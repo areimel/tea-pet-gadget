@@ -43,3 +43,6 @@ platformio_override.ini
 # Local tool state
 .claude/
 .playwright-mcp/
+
+# Downloaded asset packs (licence forbids redistributing the packs themselves)
+assets/

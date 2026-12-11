@@ -1,0 +1,124 @@
+# Tea Pet Gadget: Project Plan
+
+Source of truth for what's built and what's next. Requirements live in [PRD.md](PRD.md).
+Created 2026-12-11.
+
+## How to use this file
+
+Every session and agent working on this project follows these rules.
+
+1. **Pick work.** Take the first `[ ]` item in the current phase (the first phase that isn't marked complete). Items marked `(parallel-safe)` can be taken while others are in progress. Don't start a new phase until the current phase's **Done when** is met.
+2. **Claim before you start.** Change `[ ]` to `[~]` and append `— [<session-tag>] started YYYY-MM-DD`. Commit that change straight away, on its own (`plan: claim 2.3`), and push if the branch is shared, so other agents can see it. Skip any item that's already `[~]`.
+3. **Finish.** Change `[~]` to `[x]` and replace the claim note with `— [<session-tag>] <short commit sha or one-line note>`. Commit this tick in the same commit as the work.
+4. **Session tag.** Run `claude-session-name` if it exists; otherwise use a short kebab-case slug of the work (for example `auth-setup`). Use the same tag on your commits.
+5. **Found new work?** Add it as a new item where it belongs (use `2.3a` to insert, never renumber) instead of quietly doing it. If it changes the requirements, flag it to the user; don't edit PRD.md yourself.
+6. **Stuck or abandoning?** Put the item back to `[ ]`, and add a note under it saying why.
+7. **Finishing a phase?** Check every **Done when** criterion, then add `✅ YYYY-MM-DD` to the phase heading.
+8. **Ending a session?** Add one line to the Progress log: date, tag, what got done, what's next.
+
+Legend: `[ ]` open · `[~]` in progress (claimed) · `[x]` done
+
+Project notes for every item: read `AGENTS.md` first. Flash only a device the user has
+named, and record every physical check in `TODO.md` with date, build and observer; a
+successful compile proves nothing about the hardware. Do not push unless asked.
+
+---
+
+## Phase 1: Trim and bring-up
+**Goal:** Turn the starter template into a Stopwatch-only project and prove the device boots our firmware, so everything later builds on a known-good base.
+**Done when:**
+- `.venv/bin/pio run -e stopwatch` succeeds and `python scripts/list_envs.py` lists only `stopwatch` (plus `native` for tests).
+- `bash scripts/check.sh` passes, and `npm run check`, `npm test` and `npm run build` pass in `web/`.
+- No BLE HID, macro-clicker or other-board code, config or docs remain (`grep -ri "macro\|ble_hid\|sticks3"` finds nothing outside archived docs).
+- On the device: a test screen is visible, and presses of A and B are logged over serial. Recorded in `TODO.md`.
+
+- [ ] 1.1 Add a `stopwatch` env to `platformio.ini` (16 MB flash, `qio_opi`, a 16 MB partition table) and a `stopwatch` row to `boards/boards.yaml`; build it alongside the existing envs
+- [ ] 1.2 Flash the unmodified default app to the Stopwatch (after identifying the device per `AGENTS.md`) and record what is observed in `TODO.md`: boot log, detected board, display, buttons
+- [ ] 1.3 Remove the BLE HID module, its config sections (`ble`, `buttons`, `keys`), stubs and tests; reduce `src/main.cpp` and `StatusView` to a boot screen plus button logging
+- [ ] 1.4 Remove `examples/macro-clicker`, its env, schema and tests (parallel-safe)
+- [ ] 1.5 Remove the `sticks3`, `esp32s3`, `esp32c3` and `esp32` envs and board rows, and the GPIO board driver if nothing uses it; update `scripts/list_envs.py`, its test and the CI workflows
+- [ ] 1.6 Rewrite `AGENTS.md`, `README.md`, `docs/` and `config.yaml` (project name, comments) for the Tea Pet Gadget; reset `TODO.md` to Stopwatch checks only
+- [ ] 1.7 Update the web installer copy and fixtures (`web/src/content/site.ts`, `web/tests/fixtures/index.json`) and confirm packaging works for the 16 MB layout without writing inside NVS (parallel-safe)
+- [ ] 1.8 Add `assets/` to `.gitignore` and add `CREDITS.md` with the Sprout Lands credit and licence terms (parallel-safe)
+- [ ] 1.9 Extend `lib/board` for the Stopwatch: touch read, speaker tone, vibration on/off, brightness; flash and record each as observed or pending in `TODO.md`
+
+## Phase 2: Asset pipeline spike
+**Goal:** Resolve the riskiest unknown first: get one pet from `pet.yaml` and PNGs onto the round screen, and settle the canvas, scale and sprite format.
+**Done when:**
+- The chicken animates on the device over its background, driven only by `pets/chicken/pet.yaml` and its PNGs (observed, in `TODO.md`).
+- A deliberately broken `pet.yaml` (unknown key, missing file, frame index out of range) fails `pio run` with the key path; unit tests cover each case.
+- The canvas size, scale, safe area, sprite format and measured frame time are written in `docs/rendering.md`, and the matching open question in the PRD is reported to the user as answered.
+
+- [ ] 2.1 Extract the frames needed (chicken, cow, emotes, speech bubble, font, UI buttons, tiles for a background) from the zips in `assets/` into `pets/` and `ui/`, with a credit note per folder
+- [ ] 2.2 Spike on the device: draw a scaled sprite sheet frame and a background with M5GFX, try 2x and 3x canvases, measure full and partial redraw time; write findings to `docs/rendering.md`
+- [ ] 2.3 Define the `pet.yaml` schema (PRD FR-20 to FR-22) and write `scripts/config/sections/pets.py` with validation and unit tests in `scripts/tests/`
+- [ ] 2.4 Write the PNG converter (PNG to generated header, transparency handled) and hook it into `scripts/generate_config.py`; add Pillow to `requirements.txt` (parallel-safe)
+- [ ] 2.5 Add sprite and animation drawing to `lib/display` (`Sprite`, `Animation` with frames, fps, loop), with the frame-stepping logic pure and host-tested
+- [ ] 2.6 Add pixel-font text drawing from the UI pack font sheet to `lib/display` (parallel-safe)
+- [ ] 2.7 Show the chicken idling over its background on the device from generated data only; record in `TODO.md`
+
+## Phase 3: Tea timer
+**Goal:** Make the device useful: a full multi-steep session driven by two buttons.
+**Done when:**
+- `pio test -e native` passes tests for the session state machine covering start, pause, resume, skip, end early, last steep and time accuracy independent of tick rate.
+- An invalid `teas.yaml` (empty steeps, zero or negative time, missing name) fails the build with the key path.
+- On the device: a tea can be picked and a full session run with buttons only; the selected tea survives a power cycle (observed, in `TODO.md`).
+
+- [ ] 3.1 Write `teas.yaml` with the default teas (ask the user for teas, temperatures and steep times) and `scripts/config/sections/teas.py` with validation and tests
+- [ ] 3.2 Write `lib/timer` `Session`: a pure state machine (home, steeping, paused, steep done, between steeps, session done) fed with elapsed milliseconds and button events, emitting timer events; host tests (parallel-safe)
+- [ ] 3.3 Map A and B single, double and long presses to session actions through `lib/input/src/Gesture.h`; update the `gestures` config section if needed
+- [ ] 3.4 Build the home screen and the tea picker screen (name, temperature, steep count)
+- [ ] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time)
+- [ ] 3.6 Persist the selected tea with `lib/store` `Settings`, saved on change
+- [ ] 3.7 Run a full session on the device and record the result in `TODO.md`
+
+## Phase 4: Pet reactions and alerts
+**Goal:** Make it a companion: the pet responds to everything the timer does, and "tea's ready" cannot be missed.
+**Done when:**
+- `pio test -e native` passes tests for the pet state mapper: each timer event and the idle timeout produce the expected pet state, and undefined states fall back to `idle`.
+- On the device: starting, nearly finishing and finishing a steep each change the pet visibly; the end of a steep plays the jingle, vibrates and repeats until dismissed; mute silences only the speaker and survives a power cycle (observed, in `TODO.md`).
+- With no input the screen dims and the pet sleeps; a button press wakes both.
+
+- [ ] 4.1 Write the pure pet state mapper (timer events and idle time in, pet state out) with host tests
+- [ ] 4.2 Extend the `pet.yaml` schema and generator with `states` (animation, emote, motion) and the fallback rule; update tests (parallel-safe)
+- [ ] 4.3 Draw emote bubbles and the `hop` and `pace` motions in the pet scene
+- [ ] 4.4 Play a chiptune jingle from note data through the board speaker without blocking the loop (parallel-safe)
+- [ ] 4.5 Add vibration patterns and the repeating alert with its dismiss and limit
+- [ ] 4.6 Add the mute toggle, its icon and persistence
+- [ ] 4.7 Add idle dimming and pet sleep, never dimming an active countdown below readable
+- [ ] 4.8 Run a session on the device checking every reaction and alert; record in `TODO.md`
+
+## Phase 5: Second pet and picker
+**Goal:** Prove the "pets as data" promise by adding a pet with files only, and let the user choose.
+**Done when:**
+- The commit that adds the cow touches only `pets/cow/` (and credits): no C++ or Python changes.
+- On the device: the picker shows both pets animated with names, the choice applies at once and survives a power cycle (observed, in `TODO.md`).
+- Tapping the pet and tapping the timer work, and every action still works with buttons alone.
+
+- [ ] 5.1 Add `pets/cow/` (yaml, sprites, background, credit) using files only; fix the pipeline first, in a separate commit, if anything blocks that
+- [ ] 5.2 Build the pet picker screen and its button navigation
+- [ ] 5.3 Persist the selected pet id, falling back to the first pet if the saved id no longer exists (parallel-safe)
+- [ ] 5.4 Add touch shortcuts: tap the pet for the `poked` reaction, tap the timer to start or pause (parallel-safe)
+- [ ] 5.5 Check both pets through a full session on the device; record in `TODO.md`
+
+## Phase 6: Polish, docs and installer
+**Goal:** Make the project something that can be handed to someone else.
+**Done when:**
+- `docs/adding-a-pet.md` exists and a pet can be added by following it alone.
+- `README.md` (at or under 250 lines), `AGENTS.md`, `docs/` and the YAML comments match the code; `CREDITS.md` lists every asset with source, author and licence.
+- `bash scripts/check.sh` and the `web/` checks pass; the packaged firmware installs from a local build of the web installer (observed, in `TODO.md`).
+- Every PRD success metric has been checked by the user, and every open question is answered or explicitly deferred.
+
+- [ ] 6.1 Write `docs/adding-a-pet.md` and `docs/teas.md` with worked examples (parallel-safe)
+- [ ] 6.2 Review the look across all screens on the device: alignment in the round safe area, font sizes, colours, transitions; fix what jars
+- [ ] 6.3 Update `README.md`, `AGENTS.md` module boundaries and `docs/` to the final structure (parallel-safe)
+- [ ] 6.4 Finish the web installer page copy and test an install from a local build
+- [ ] 6.5 Resolve the UI pack licence question with the user (ask the author, or swap the UI art) before any public release
+- [ ] 6.6 Walk through the PRD success metrics with the user and record the outcome in the Progress log
+
+---
+
+## Progress log
+| Date | Session | Done | Next |
+|---|---|---|---|
+| 2026-12-11 | tea-pet-gadget-planning | Plan created | 1.1 |

@@ -1,0 +1,314 @@
+# Tea Pet Gadget: Product Requirements
+
+| | |
+|---|---|
+| Version | 1.0 |
+| Date | 2026-12-11 |
+| Status | Approved for build |
+| Plan | [PROJECT_PLAN.md](PROJECT_PLAN.md) |
+
+> This document is the fixed reference for what we are building and why. Change it only by deliberate revision: bump the version and add a line under Revision history. Day-to-day progress lives in PROJECT_PLAN.md.
+
+Items marked **(assumption)** were proposed during planning and not decided by the
+owner; they are listed again in section 14 so they can be confirmed or changed.
+
+## 1. Overview
+
+Tea Pet Gadget is firmware for the M5Stack Stopwatch that turns it into a multi-steep
+tea timer with a virtual pet for company. The pet has no needs of its own: it idles,
+watches each infusion, celebrates when the tea is ready and dozes off when ignored. It
+looks and sounds like a lo-fi Game Boy-era game, and each pet is a folder of data and
+sprites, so adding a pet needs no firmware code.
+
+## 2. Problem & motivation
+
+Gongfu-style brewing means a series of short infusions (20 s, 25 s, 35 s, ...) whose
+times change with every steep and every tea. A phone timer handles this badly: it needs
+re-entering each steep, pulls attention to a screen full of other things, and does not
+belong on a tea table. The owner has a Stopwatch device and wants a small, charming,
+single-purpose object instead. The "tea pet" (a clay figure kept on the tea tray) is the
+inspiration: this one is animated and reacts to the brew.
+
+## 3. Goals
+
+- A whole multi-steep session can be run with two buttons and no menus deeper than one
+  level: pick a tea, press A for each infusion.
+- The pet visibly reacts to every timer event (start, running, nearly done, ready,
+  session finished, long idle).
+- "Tea's ready" is impossible to miss: chiptune jingle, vibration and a pet celebration,
+  with a mute toggle that keeps vibration and the screen alert.
+- Adding a pet is files only: a new `pets/<id>/` folder plus a rebuild, with no C++
+  changes. A wrong `pet.yaml` fails the build with the path of the bad key.
+- Adding or changing a tea is one edit to `teas.yaml`.
+- The UI reads as one consistent retro pixel-art game on the round screen.
+
+## 4. Non-goals
+
+- A Tamagotchi: no hunger, mood, growth, death or persistent pet state.
+- Brew history, statistics or streaks.
+- Editing teas or pets on the device.
+- A phone app, cloud sync or accounts.
+- Loading pet packs without reflashing (possible later; see section 16).
+- Supporting boards other than the M5Stack Stopwatch.
+
+## 5. Anti-goals
+
+- Missing a steep because the alert was too quiet, too short or the screen was asleep.
+- Needing touch for any core action (hands are often wet).
+- Needing to edit C++ to add a pet or a tea.
+- Losing the selected pet, tea or mute setting on power-off.
+- Committing asset files the licence does not let us redistribute.
+- A UI that looks like a default embedded menu rather than a game.
+
+## 6. Users & personas
+
+- **Primary: the owner, at the tea table.** Brews multi-steep tea, has one hand busy,
+  glances at the device rather than studying it. Needs the next countdown to be one
+  press away and the alert to be clear.
+- **Secondary (later): pet authors.** Developers comfortable with a text editor and a
+  sprite sheet who want to add a pet. Need a documented folder format and clear build
+  errors.
+- **Later: other Stopwatch owners** who flash a release from the web installer. Not
+  served in v1 beyond keeping the installer working.
+
+## 7. Key user flows / stories
+
+1. **Brew a session.** Wake the device; the pet idles on the home screen with the last
+   tea shown. Press A: steep 1 counts down and the pet watches. At zero: jingle,
+   vibration, celebration. Press A to dismiss; the screen shows "Steep 2 · 0:25". Press
+   A again when the water is on. Repeat. After the last steep the pet does a
+   "session done" reaction and the device returns home.
+2. **Pick a tea.** Press B on the home screen: a list of teas with temperature and
+   number of steeps. A / B move, long A selects. The choice is remembered.
+3. **Pause, skip, stop.** During a countdown A pauses and resumes, double A skips to the
+   end of this steep, long B ends the session.
+4. **Mute.** Long B on the home screen toggles sound. A speaker icon shows the state.
+   Vibration and the screen alert stay on.
+5. **Change pet.** Long A on the home screen opens the pet picker: each pet shown
+   animated with its name. The choice is remembered.
+6. **Leave it alone.** After a period with no timer and no input the screen dims and
+   the pet sleeps; any button wakes both.
+7. **Add a pet (author).** Copy a pet folder, replace the PNGs, edit `pet.yaml`,
+   rebuild, flash. The new pet appears in the picker.
+8. **Touch extras.** Tap the pet for a small reaction; tap the timer to start or pause.
+
+The exact button mapping in flows 2 to 5 is an **(assumption)** to be tuned on the
+device; the fixed part is "buttons first, A = primary, B = back / secondary".
+
+Home and timer screens (round display, content inside the centred safe square):
+
+```
+      .-----------.             .-----------.
+    /   Oolong  [♪] \         /   Steep 2/6   \
+   |                 |       |                 |
+   |      (pet)      |       |      0:25       |
+   |    ~ grass ~    |       |   (pet) [..o]   |
+    \  A start  B tea/        \ A pause  B stop/
+      '-----------'             '-----------'
+```
+
+## 8. Functional requirements
+
+| ID | Requirement | Priority |
+|---|---|---|
+| **Timer** | | |
+| FR-1 | A tea preset has a name, a water temperature and an ordered list of steep durations in seconds | MVP |
+| FR-2 | Teas are defined in `teas.yaml`, validated at build time; about six teas ship by default **(assumption)** | MVP |
+| FR-3 | A session steps through the steeps of the selected tea, one countdown per steep, started by the user each time | MVP |
+| FR-4 | The timer screen shows the remaining time, the steep number and the steep count | MVP |
+| FR-5 | A countdown can be paused, resumed, skipped and the session ended early | MVP |
+| FR-6 | Countdown accuracy does not depend on frame rate or screen state (uses elapsed time, not ticks) | MVP |
+| FR-7 | The between-steeps screen shows the next steep's duration and the tea's temperature | MVP |
+| FR-8 | Extra steeps past the end of the list (repeat the last time plus a fixed step) | Later |
+| **Pet** | | |
+| FR-10 | One pet is active at a time and is drawn on the home and timer screens | MVP |
+| FR-11 | Pet states: `idle`, `brewing`, `almost_ready`, `tea_ready`, `session_done`, `sleeping`, `poked` | MVP |
+| FR-12 | Timer events and idle time map to pet states through pure, host-tested logic | MVP |
+| FR-13 | A state is an animation plus an optional emote bubble and an optional motion (`hop`, `pace`) **(assumption)** | MVP |
+| FR-14 | A state the pet does not define falls back to `idle` | MVP |
+| FR-15 | The pet picker lists every compiled-in pet, animated, with its name | MVP |
+| FR-16 | Two pets ship in v1 (chicken and cow) **(assumption)** | MVP |
+| FR-17 | Per-pet jingle | Later |
+| **Pet profiles** | | |
+| FR-20 | A pet is a folder `pets/<id>/` holding `pet.yaml`, a sprite sheet PNG, a background PNG and a credit note | MVP |
+| FR-21 | `pet.yaml` defines the name, sheet, frame size, scale, background and named animations (frames, fps, loop), and the mapping from pet state to animation, emote and motion | MVP |
+| FR-22 | A Python build step validates every pet (unknown keys, missing files, frame indexes out of range, sheet size not a multiple of the frame size) and reports the key path | MVP |
+| FR-23 | The build step converts PNGs to firmware data; the firmware parses no YAML, JSON or PNG | MVP |
+| FR-24 | `docs/adding-a-pet.md` explains the format with a worked example | MVP |
+| **Alerts** | | |
+| FR-30 | At the end of a steep: a chiptune jingle, a vibration pattern and the `tea_ready` reaction; the screen returns to full brightness | MVP |
+| FR-31 | The alert repeats at intervals until dismissed, up to a limit **(assumption)** | MVP |
+| FR-32 | Mute silences the speaker only; the state is shown on screen and remembered | MVP |
+| **Controls and UI** | | |
+| FR-40 | Every MVP action is reachable with buttons A and B through single, double and long presses | MVP |
+| FR-41 | Touch adds shortcuts (tap pet, tap timer) and is never required | MVP |
+| FR-42 | All text and UI use the pixel font and UI sprites; pixel art is drawn at integer scale only | MVP |
+| FR-43 | Content stays inside the round screen's safe area | MVP |
+| FR-44 | After inactivity the screen dims and the pet sleeps; a session in progress never dims below readable | MVP |
+| **State** | | |
+| FR-50 | The selected pet, selected tea and mute state are saved when they change and restored at boot | MVP |
+| FR-51 | A session interrupted by power-off is not resumed | MVP |
+
+Example `pets/chicken/pet.yaml` (shape, not final keys):
+
+```yaml
+name: Clucky
+sprite: { sheet: sprites.png, frame: [16, 16], scale: 8 }
+background: background.png
+animations:
+  idle: { frames: [0, 1], fps: 2, loop: true }
+  walk: { frames: [4, 5, 6, 7], fps: 6, loop: true }
+states:
+  idle:         { animation: idle }
+  brewing:      { animation: walk, motion: pace }
+  almost_ready: { animation: idle, emote: alert }
+  tea_ready:    { animation: walk, motion: hop, emote: heart }
+  sleeping:     { animation: idle, emote: sleep }
+```
+
+## 9. Non-functional requirements
+
+- **Platform:** M5Stack Stopwatch only, plus the `native` host-test env.
+- **Timing:** the alert fires within 0.5 s of the true end of a steep.
+- **Smoothness:** pet animation and the countdown update without visible flicker or
+  tearing. The target frame rate is set by the rendering spike.
+- **Robustness:** power can vanish at any moment (the power button gives the firmware
+  no warning), so nothing may depend on a clean shutdown.
+- **Battery:** no runtime claims. Idle dimming exists; automatic deep sleep is not in v1.
+- **Build safety:** every invalid `pet.yaml` or `teas.yaml` fails the build; none reaches
+  the device.
+- **Code rules (from `AGENTS.md`):** source files at or under 300 lines, optional modules
+  gated by `FEATURE_<X>`, hardware touched only in `lib/board`, pure logic host-tested,
+  no secrets in `config.yaml`, hardware behaviour reported as pending until observed.
+- **Licensing:** every committed asset has its source, author and licence recorded.
+
+## 10. Tech stack & architecture
+
+- **PlatformIO on the pinned pioarduino platform (Arduino-ESP32 3.3.x)**: already set
+  up, tested and wired into CI in this repo.
+- **M5Unified 0.2.29 and M5GFX 0.2.36** (already pinned): support the Stopwatch as
+  `board_M5StopWatch` from 0.2.19 / 0.2.26, covering display, touch, buttons, speaker,
+  vibration and power.
+- **Python build tooling** (`scripts/generate_config.py`, `scripts/config/`): extended
+  with sections for pets and teas and a PNG converter. Pillow is the expected new
+  dependency for reading PNGs **(assumption)**.
+- **Unity host tests** (`native` env) for the timer session and pet state logic.
+- **Astro web installer** (`web/`): kept, with its copy updated.
+
+```
+teas.yaml ─┐
+pets/*/ ───┼─► scripts/config (validate, convert) ─► generated headers
+config.yaml┘                                              │
+                                                          ▼
+ lib/board (buttons, touch, speaker, vibration) ─► src/main.cpp (wiring)
+ lib/input Gesture ─► lib/timer Session (pure) ─► pet state mapper (pure)
+                                                          │
+                              lib/display (sprites, font, scenes) ◄─┘
+ lib/store Settings ◄─ selected pet, tea, mute
+```
+
+Removed from the template: BLE HID keyboard, the macro-clicker example, and the
+`sticks3`, `esp32s3`, `esp32c3` and `esp32` envs. Kept: WiFi provisioning and OTA (for
+wireless flashing during development), the web installer, the config generator,
+`Gesture.h`, `Settings`, `Log.h` and `Every.h`.
+
+**Hardware** (from a third-party reference repo; treat as unverified until observed):
+
+| Part | Detail |
+|---|---|
+| SoC | ESP32-S3R8, 16 MB flash, 8 MB octal PSRAM. The screen stays dark unless the memory type is `qio_opi` |
+| Display | 1.75" round AMOLED, CO5300 over QSPI, 466x466, RGB565 |
+| Touch | CST820, single point |
+| Buttons | A (yellow, G2), B (blue, G1). The power button is on the PMIC and cannot be read |
+| Sound | ES8311 codec and AW8737A amp, used as an I2S speaker by M5Unified |
+| Other | Vibration motor (IO expander), BMI270 motion sensor, RX8130 clock, 450 mAh battery |
+| Quirks | Opening the serial port can park the board in download mode; a short power press recovers it |
+
+Open choices: the logical canvas size and scale, and whether sprites are stored as
+RGB565 or palette-indexed; both are settled by the asset pipeline spike.
+
+## 11. Data & integrations
+
+- **Stored on the device (NVS, via `lib/store`):** selected pet id, selected tea index,
+  mute flag, plus the template's WiFi credentials. Nothing else.
+- **Compiled in:** pets, teas, UI sprites, font, jingle notes.
+- **Integrations:** none at runtime. WiFi is used only for Improv provisioning and OTA
+  during development.
+- **Secrets:** OTA password and dev WiFi credentials stay in the gitignored
+  `secrets.yaml`, as in the template. Release builds ship with OTA off.
+- **Art:** Sprout Lands "Sprites - Basic pack" and "UI Pack - Basic pack" by Cup Nooble,
+  downloaded by the owner to `assets/` (zips, not committed). Licence: modification
+  allowed, non-commercial use only, credit required, no NFT or AI-training use, the pack
+  itself may not be redistributed. The Sprites pack readme allows open-source projects
+  that carry a credit note and the licence terms.
+
+## 12. Success metrics
+
+Checked by the owner on the device at the end of the build:
+
+- A six-steep session is completed using buttons only, with no missed alert.
+- The alert is noticed from across the room with sound on, and from the table when muted.
+- A third pet is added by someone following `docs/adding-a-pet.md` without touching C++.
+- Breaking a `pet.yaml` on purpose fails the build with a message naming the key.
+- After a week of real use the owner still reaches for it instead of a phone timer.
+
+## 13. Milestones
+
+- **Device alive:** trimmed firmware boots on the Stopwatch and draws to the screen.
+- **First pet on screen:** one pet animates from its YAML and PNGs alone.
+- **First usable:** a full multi-steep session works with buttons.
+- **Companion complete:** the pet reacts to every timer event, with sound and vibration.
+- **Pets as data proven:** a second pet is added with files only and can be picked.
+- **Ready to share:** docs, credits and installer are in order.
+
+## 14. Risks & assumptions
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Hardware facts come from a third-party repo and are unverified | Bring-up surprises (pins, memory, partitions) | Device bring-up is the first phase; record observations in `TODO.md` |
+| The free sprite sheets have only idle and walk frames | Reactions may look thin | Compose states from animation + emote + motion; premium frames or other packs can be added later as data |
+| Pixel art on a round 466 px screen | Cropped corners, awkward layout | Rendering spike early; safe-area rule (FR-43) |
+| Full-screen redraws over QSPI may be slow | Choppy animation | Measure in the spike; redraw only changed regions if needed |
+| UI pack licence forbids redistribution "even if modified" | Cannot publish the repo with those sprites | Open question below; keep zips out of git |
+| Serial port can park the board in download mode | Confusing dev loop | Document the recovery; prefer OTA once WiFi is provisioned |
+| Trimming the template breaks CI, tests or the web site | Lost time early | Trim in small commits, run `scripts/check.sh` after each |
+
+Assumptions made during planning, to confirm:
+
+- Teas live in a separate `teas.yaml`, with about six defaults.
+- Two pets in v1: chicken and cow from the Sprites pack.
+- Pet states are composed from animation, emote and motion, with fallback to `idle`.
+- The button mapping in section 7.
+- The alert repeats until dismissed, up to a limit.
+- The selected pet, tea and mute state are the only things persisted.
+- Pillow is acceptable as a build-time Python dependency.
+- Raw zips stay untracked (`assets/` gitignored); only the frames in use are committed.
+
+## 15. Open questions
+
+| Question | Owner | Needed by |
+|---|---|---|
+| Does the UI pack licence allow its sprites in a public open-source repo? Ask Cup Nooble or swap the UI art | Owner | Before the repo goes public |
+| Which default teas, temperatures and steep times? | Owner | Tea timer phase |
+| Logical canvas size and scale; RGB565 or indexed sprites? | Builder | End of the asset pipeline spike |
+| Which backgrounds, and are they built from the pack's tilesets? | Owner + builder | Asset pipeline spike |
+| Jingle: composed as note data, or a short sample? | Builder | Reactions and alerts phase |
+| Is the official SDL simulator worth adopting for desktop UI preview? | Builder | After first usable |
+| Keep WiFi and OTA in release builds or development only? | Owner | Ready to share |
+
+## 16. Out of scope
+
+- Pet needs, moods, growth or any persistent pet state.
+- Brew history, statistics, streaks.
+- On-device tea or pet editing.
+- Runtime pet packs loaded from storage without reflashing.
+- Phone app, Bluetooth features, cloud anything.
+- Other boards.
+- Use of the motion sensor, clock chip (time of day) or microphone.
+- Automatic deep sleep and any battery-life claim.
+- Commercial use (ruled out by the art licence).
+
+## Revision history
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-12-11 | Initial PRD |
