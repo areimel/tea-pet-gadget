@@ -5,13 +5,14 @@
 #include "UiLayout.h"
 
 namespace {
-const char* const kPageNames[] = {"menu", "timer", "demo", "about"};
+const char* const kPageNames[] = {"menu", "timer", "tea", "demo", "about"};
 static_assert(sizeof kPageNames / sizeof kPageNames[0] == size_t(PageId::Count), "page names");
 }  // namespace
 
-App::App() : ctx_{renderer_, *this}, timer_(ctx_), demo_(ctx_) {
+App::App() : ctx_{renderer_, *this}, timer_(ctx_), picker_(ctx_), demo_(ctx_) {
   pages_[uint8_t(PageId::Menu)] = &menu_;
   pages_[uint8_t(PageId::Timer)] = &timer_;
+  pages_[uint8_t(PageId::TeaPicker)] = &picker_;
   pages_[uint8_t(PageId::Demo)] = &demo_;
   pages_[uint8_t(PageId::About)] = &about_;
 }
@@ -19,6 +20,7 @@ App::App() : ctx_{renderer_, *this}, timer_(ctx_), demo_(ctx_) {
 void App::begin(Display& display, const UiTheme& theme, const PetDef& pet, uint32_t now) {
   theme_ = &theme;
   ctx_.pet = &pet;
+  ctx_.tea = TeaPickerPage::load();
   renderer_.begin(display, theme, pet, now);
   current_ = PageId::Menu;
   hasPending_ = false;

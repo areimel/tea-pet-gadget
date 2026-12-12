@@ -8,6 +8,7 @@
 #include "screens/AboutPage.h"
 #include "screens/DemoPage.h"
 #include "screens/MenuPage.h"
+#include "screens/TeaPickerPage.h"
 #include "screens/TimerPage.h"
 
 // The UI controller: owns the renderer and the pages, tracks the current page, and routes
@@ -46,6 +47,7 @@ class App : public PageHost {
   PageContext ctx_;
   MenuPage menu_;
   TimerPage timer_;
+  TeaPickerPage picker_;
   DemoPage demo_;
   AboutPage about_;
   Page* pages_[uint8_t(PageId::Count)];

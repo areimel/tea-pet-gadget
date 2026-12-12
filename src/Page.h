@@ -11,7 +11,7 @@
 // value slots and reacts to input. No drawing calls and no coordinates here: where things are
 // on screen is ui/themes/<id>/theme.yaml, drawn by the generic UiRenderer.
 
-enum class PageId : uint8_t { Menu, Timer, Demo, About, Count };
+enum class PageId : uint8_t { Menu, Timer, TeaPicker, Demo, About, Count };
 
 // How a page asks the app to switch pages. The switch happens after the current callback
 // returns, so a page may call it from anywhere and then just return.
@@ -25,6 +25,7 @@ struct PageContext {
   UiRenderer& renderer;
   PageHost& host;
   const PetDef* pet = nullptr;
+  uint8_t tea = 0;  // index of the selected tea in Teas::TEAS; shared by the timer pages
 };
 
 // True when `slot` (as the renderer passes it) is `which`.

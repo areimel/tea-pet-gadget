@@ -75,10 +75,10 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 3.0f Add the About page: project, version, art credit, battery, WiFi, and the hardware self-test (beep, buzz, brightness, touch) — [tea-pet-phase-3-ui] AboutPage hosts the self-test; device check pending
 - [x] 3.1 Write `teas.yaml` with the default teas (ask the user for teas, temperatures and steep times) and `scripts/config/sections/teas.py` with validation and tests — [tea-pet-phase-3-ui] six gongfu defaults (owner's choice) in teas.yaml; scripts/config/teas.py (not sections/: teas are not a config.yaml key) writes generated_teas.h; 28 tests
 - [x] 3.2 Write `lib/timer` `Session`: a pure state machine (home, steeping, paused, steep done, between steeps, session done) fed with elapsed milliseconds and button events, emitting timer events; host tests (parallel-safe) — [tea-pet-phase-3-ui] Session.h takes actions (start, togglePause, skip, dismiss, end) and time; 19 host tests; button mapping is 3.3
-- [~] 3.3 Map A and B single, double and long presses to session actions through `lib/input/src/Gesture.h`; update the `gestures` config section if needed — [tea-pet-phase-3-ui] started 2026-12-11
-- [~] 3.4 Build the home screen and the tea picker screen (name, temperature, steep count) — [tea-pet-phase-3-ui] started 2026-12-11
-- [~] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time) — [tea-pet-phase-3-ui] started 2026-12-11
-- [~] 3.6 Persist the selected tea with `lib/store` `Settings`, saved on change — [tea-pet-phase-3-ui] started 2026-12-11
+- [x] 3.3 Map A and B single, double and long presses to session actions through `lib/input/src/Gesture.h`; update the `gestures` config section if needed — [tea-pet-phase-3-ui] TimerPage maps A single/double and long B to Session actions; the gestures config needed no change
+- [x] 3.4 Build the home screen and the tea picker screen (name, temperature, steep count) — [tea-pet-phase-3-ui] timer_home and tea_picker screens in the theme; TeaPickerPage shows one tea per view; device check pending
+- [x] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time) — [tea-pet-phase-3-ui] steeping, steep_done, between and session_done screens; one beep at steep done until 4.4; device check pending
+- [x] 3.6 Persist the selected tea with `lib/store` `Settings`, saved on change — [tea-pet-phase-3-ui] Settings("teapet") key tea, written only when the picker changes the selection; out-of-range falls back to 0
 - [ ] 3.7 Run a full session on the device and record the result in `TODO.md`
 
 ## Phase 4: Pet reactions and alerts

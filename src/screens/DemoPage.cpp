@@ -1,8 +1,7 @@
 #include "DemoPage.h"
 #if FEATURE_DISPLAY
-#include <stdio.h>
-
 #include "Log.h"
+#include "TimerText.h"
 
 void DemoPage::enter(uint32_t now) { play(ctx_.pet->idle, now); }
 
@@ -25,7 +24,7 @@ void DemoPage::play(uint8_t index, uint32_t now) {
   if (index >= pet.animationCount) return;
   index_ = index;
   ctx_.renderer.playAnimation(index, now);
-  snprintf(position_, sizeof position_, "%u/%u", unsigned(index) + 1, unsigned(pet.animationCount));
+  timertext::position(position_, sizeof position_, uint8_t(index + 1), pet.animationCount);
   LOG_I("demo: %s %s", pet.animations[index].name, position_);
 }
 

@@ -83,57 +83,61 @@ screens:
       - { type: text, at: [117, 130], align: center, style: text, bind: wifi,    chars: 15 }
       - { type: text, at: [117, 147], align: center, style: text, bind: status,  chars: 12 }
 
-  # The pet and the selected tea, before a session.
+  # The pet and the selected tea, before a session. A starts, B opens the tea picker.
   timer_home:
     background: pet
     elements:
-      - { type: text, at: [117, 38], align: center, style: text, bind: tea_name, chars: 12 }
-      - { type: pet, at: [117, 150] }
-      - { type: text, at: [117, 160], align: center, style: text, bind: status, chars: 16 }
+      - { type: text, at: [117, 34], align: center, style: text, bind: tea_name, chars: 12 }
+      - { type: pet, at: [117, 160] }
+      - { type: text, at: [117, 174], align: center, style: text, text: "A START  B TEA" }
 
-  # One tea per view.
+  # One tea per view. B next tea, A select.
   tea_picker:
     background: pet
     elements:
       - { type: text, at: [117, 50],  align: center, style: text,  bind: tea_index,  chars: 5 }
-      - { type: text, at: [117, 90],  align: center, style: title, bind: tea_name,   chars: 12 }
-      - { type: text, at: [117, 125], align: center, style: text,  bind: tea_temp,   chars: 5 }
-      - { type: text, at: [117, 145], align: center, style: text,  bind: tea_steeps, chars: 9 }
+      - { type: text, at: [117, 84],  align: center, style: title, bind: tea_name,   chars: 12 }
+      - { type: text, at: [117, 120], align: center, style: text,  bind: tea_temp,   chars: 5 }
+      - { type: text, at: [117, 138], align: center, style: text,  bind: tea_steeps, chars: 9 }
+      - { type: pet, at: [117, 216], scale: 2 }
 
-  # Countdown running or paused.
+  # Countdown running or paused. status: the button hint, or PAUSED.
   steeping:
     background: pet
     elements:
-      - { type: text, at: [117, 36], align: center, style: text, bind: steep, chars: 11 }
-      - { type: text, at: [117, 70], align: center, style: big,  bind: time_left, chars: 5 }
-      - { type: pet, at: [117, 185], scale: 2 }
-      - { type: text, at: [117, 190], align: center, style: text, bind: status, chars: 8 }
+      - { type: text, at: [117, 30], align: center, style: text, bind: steep, chars: 11 }
+      - { type: text, at: [117, 50], align: center, style: big,  bind: time_left, chars: 5 }
+      - { type: text, at: [117, 98], align: center, style: text, bind: status, chars: 16 }
+      - { type: pet, at: [117, 196], scale: 2 }
 
-  # The alert, until dismissed.
+  # The alert, until dismissed. A continues, hold B ends the session.
   steep_done:
     background: pet
     elements:
       - { type: text, at: [117, 40], align: center, style: title, text: "TEA READY" }
-      - { type: pet, at: [117, 150] }
-      - { type: text, at: [117, 160], align: center, style: text, bind: steep, chars: 11 }
+      - { type: text, at: [117, 76], align: center, style: text, bind: steep, chars: 11 }
+      - { type: pet, at: [117, 174], scale: 2 }
+      - { type: text, at: [117, 184], align: center, style: text, text: "A OK  HOLD B END" }
 
-  # Waiting to start the next steep.
+  # Waiting to start the next steep (steep and next_time are the NEXT steep's).
   between:
     background: pet
     elements:
-      - { type: text, at: [117, 34], align: center, style: text,  bind: steep, chars: 11 }
-      - { type: text, at: [117, 54], align: center, style: text,  text: "NEXT" }
-      - { type: text, at: [117, 72], align: center, style: title, bind: next_time, chars: 5 }
-      - { type: text, at: [117, 100], align: center, style: text, bind: tea_temp, chars: 5 }
-      - { type: pet, at: [117, 185], scale: 2 }
+      - { type: text, at: [117, 28], align: center, style: text,  text: "NEXT" }
+      - { type: text, at: [117, 46], align: center, style: text,  bind: steep, chars: 11 }
+      - { type: text, at: [117, 64], align: center, style: title, bind: next_time, chars: 5 }
+      - { type: text, at: [117, 96], align: center, style: text,  bind: tea_temp, chars: 5 }
+      - { type: pet, at: [117, 184], scale: 2 }
+      - { type: text, at: [117, 192], align: center, style: text, text: "A START" }
 
-  # After the last steep.
+  # After the last steep. A returns to the timer.
   session_done:
     background: pet
     elements:
       - { type: text, at: [117, 40], align: center, style: title, text: "ALL DONE" }
-      - { type: pet, at: [117, 150] }
-      - { type: text, at: [117, 160], align: center, style: text, bind: tea_name, chars: 12 }
+      - { type: text, at: [117, 76], align: center, style: text, bind: tea_name, chars: 12 }
+      - { type: pet, at: [117, 172], scale: 2 }
+      - { type: text, at: [117, 184], align: center, style: text, text: "A OK" }
 
   # Firmware transfer in progress (drawn once; the loop does not run during it).
   updating:
