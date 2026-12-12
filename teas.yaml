@@ -1,0 +1,29 @@
+# Tea presets for the Tea Pet Gadget. Edit this file to change the teas.
+# It is validated on every build; a mistake fails the build and names the key.
+#
+#   name:    1 to 12 characters: letters, digits and spaces. Unique ignoring case.
+#            The screen draws it in capitals.
+#   temp_c:  water temperature, whole degrees Celsius, 40 to 100.
+#   steeps:  steep times in seconds, in order, one per infusion
+#            (1 to 20 steeps, each 1 to 3600).
+#
+# Up to 32 teas. The firmware shows them in this order.
+teas:
+  - name: Green
+    temp_c: 80
+    steeps: [15, 20, 25, 35, 50, 70]
+  - name: White
+    temp_c: 85
+    steeps: [30, 35, 45, 60, 80, 110]
+  - name: Oolong
+    temp_c: 95
+    steeps: [20, 20, 25, 30, 40, 55, 75]
+  - name: Black
+    temp_c: 95
+    steeps: [15, 20, 25, 35, 50, 70]
+  - name: Sheng Puerh
+    temp_c: 95
+    steeps: [10, 10, 15, 20, 30, 45, 60, 90]
+  - name: Shou Puerh
+    temp_c: 100
+    steeps: [10, 10, 15, 20, 30, 45, 60, 90]
