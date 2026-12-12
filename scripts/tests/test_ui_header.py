@@ -30,7 +30,6 @@ class HeaderTests(ThemeTestCase):
         self.assertIn("inline constexpr UiTheme THEMES[] = {", self.text)
         self.assertIn("THEME_COUNT = 2;", self.text)
         self.assertIn("ACTIVE_THEME = 1;", self.text)
-        self.assertIn("inline constexpr FontDef FONT = zed_font;", self.text)
         self.assertLess(self.text.index('{"tiny", "Tiny"'), self.text.index('{"zed", "Tiny"'))
 
     def test_default_active_theme_is_the_first(self):
@@ -74,7 +73,7 @@ class HostCompileTest(unittest.TestCase):
                 "using namespace Assets;\n"
                 'static_assert(THEME_COUNT >= 1, "themes");\n'
                 'static_assert(THEMES[ACTIVE_THEME].screenCount == (int)Ui::Screen::Count, "screens");\n'
-                'static_assert(THEMES[ACTIVE_THEME].font.cellH == FONT.cellH, "font");\n'
+                'static_assert(THEMES[ACTIVE_THEME].font.cellH > 0, "font");\n'
                 "int main() { return 0; }\n", encoding="utf-8")
             result = subprocess.run(
                 ["g++", "-std=gnu++17", "-fsyntax-only", f"-I{ROOT / 'lib/sprite/src'}",

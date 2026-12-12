@@ -15,6 +15,7 @@ SCREENS = [
     "session_done",  # after the last steep
     "demo",          # animation browser
     "about",         # device facts and the hardware self-test
+    "updating",      # firmware transfer in progress (OTA)
 ]
 
 # Text a page supplies at run time; a text element names one with `bind`.

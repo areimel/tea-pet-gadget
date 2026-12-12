@@ -85,6 +85,5 @@ def render_ui(base, active, pets):
         body += emit_theme(t)
     body += ["inline constexpr UiTheme THEMES[] = {", *[theme_entry(t) for t in themes], "};",
              f"inline constexpr uint8_t THEME_COUNT = {len(themes)};",
-             f"inline constexpr uint8_t ACTIVE_THEME = {ids.index(active)};",
-             f"inline constexpr FontDef FONT = {active}_font;"]
+             f"inline constexpr uint8_t ACTIVE_THEME = {ids.index(active)};"]
     return head, body

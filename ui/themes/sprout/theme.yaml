@@ -34,7 +34,7 @@ sprites:
   button:       { file: button.png,       slice: [4, 4, 4, 6] }
   button_focus: { file: button_focus.png, slice: [4, 4, 4, 4] }   # pressed look
 
-# Screens. The firmware has exactly the nine below; a screen may be missing or extra
+# Screens. The firmware has exactly the ten below; a screen may be missing or extra
 # only by a firmware change. Each has a `background` (`pet`: the active pet's
 # background image, or a colour name) and up to 16 `elements`, drawn in order.
 #
@@ -134,3 +134,11 @@ screens:
       - { type: text, at: [117, 40], align: center, style: title, text: "ALL DONE" }
       - { type: pet, at: [117, 150] }
       - { type: text, at: [117, 160], align: center, style: text, bind: tea_name, chars: 12 }
+
+  # Firmware transfer in progress (drawn once; the loop does not run during it).
+  updating:
+    background: pet
+    elements:
+      - { type: text, at: [117, 40], align: center, style: title, text: "UPDATING" }
+      - { type: pet, at: [117, 150] }
+      - { type: text, at: [117, 160], align: center, style: text, text: "DO NOT POWER OFF" }

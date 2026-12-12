@@ -70,15 +70,15 @@ successful compile proves nothing about the hardware. Do not push unless asked.
   - Deferred: WiFi retries every 10 s forever when the access point is gone (add a backoff); `net::updateImprov()` drains Serial in an unbounded loop (a host streaming bytes could starve the loop); stack use of the Improv path is unmeasured (the `health:` line now reports the high-water mark).
 - [x] 3.0b Define the UI theme format (`ui/themes/<id>/theme.yaml`: colours, text styles, sprites, screens of elements) and its build step: validation with key paths, `Assets::THEMES`, the `ui.theme` config key, tests; move the font into the theme folder — [tea-pet-phase-3-ui] ui_theme.py, ui_elements.py, ui_emit.py and the contract in ui_contract.py; ui/themes/sprout with button art from the UI pack; one test per rule
 - [x] 3.0c Add `lib/ui` (pure layout, hit-test and focus, host-tested) and a generic `UiRenderer` in `lib/display` that draws any theme screen with dirty-rectangle redraw — [tea-pet-phase-3-ui] UiLayout.h (9 host tests) and UiRenderer; compiles, not yet used by the app or seen on the device
-- [~] 3.0d Add the page manager (`src/App`) and the Start Menu (Timer, Demo, About): B moves, A opens, a tap opens, long B returns to the menu; replace `PetScene` — [tea-pet-phase-3-ui] started 2026-12-11
-- [~] 3.0e Add the Demo page: A and B step through the active pet's animations, showing the name and position — [tea-pet-phase-3-ui] started 2026-12-11
-- [~] 3.0f Add the About page: project, version, art credit, battery, WiFi, and the hardware self-test (beep, buzz, brightness, touch) — [tea-pet-phase-3-ui] started 2026-12-11
+- [x] 3.0d Add the page manager (`src/App`) and the Start Menu (Timer, Demo, About): B moves, A opens, a tap opens, long B returns to the menu; replace `PetScene` — [tea-pet-phase-3-ui] src/App, Page.h and MenuPage on UiRenderer; PetScene deleted; an `updating` screen added to the contract for OTA; device check pending
+- [x] 3.0e Add the Demo page: A and B step through the active pet's animations, showing the name and position — [tea-pet-phase-3-ui] DemoPage; animation names now emitted into AnimationDef; device check pending
+- [x] 3.0f Add the About page: project, version, art credit, battery, WiFi, and the hardware self-test (beep, buzz, brightness, touch) — [tea-pet-phase-3-ui] AboutPage hosts the self-test; device check pending
 - [x] 3.1 Write `teas.yaml` with the default teas (ask the user for teas, temperatures and steep times) and `scripts/config/sections/teas.py` with validation and tests — [tea-pet-phase-3-ui] six gongfu defaults (owner's choice) in teas.yaml; scripts/config/teas.py (not sections/: teas are not a config.yaml key) writes generated_teas.h; 28 tests
 - [x] 3.2 Write `lib/timer` `Session`: a pure state machine (home, steeping, paused, steep done, between steeps, session done) fed with elapsed milliseconds and button events, emitting timer events; host tests (parallel-safe) — [tea-pet-phase-3-ui] Session.h takes actions (start, togglePause, skip, dismiss, end) and time; 19 host tests; button mapping is 3.3
-- [ ] 3.3 Map A and B single, double and long presses to session actions through `lib/input/src/Gesture.h`; update the `gestures` config section if needed
-- [ ] 3.4 Build the home screen and the tea picker screen (name, temperature, steep count)
-- [ ] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time)
-- [ ] 3.6 Persist the selected tea with `lib/store` `Settings`, saved on change
+- [~] 3.3 Map A and B single, double and long presses to session actions through `lib/input/src/Gesture.h`; update the `gestures` config section if needed — [tea-pet-phase-3-ui] started 2026-12-11
+- [~] 3.4 Build the home screen and the tea picker screen (name, temperature, steep count) — [tea-pet-phase-3-ui] started 2026-12-11
+- [~] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time) — [tea-pet-phase-3-ui] started 2026-12-11
+- [~] 3.6 Persist the selected tea with `lib/store` `Settings`, saved on change — [tea-pet-phase-3-ui] started 2026-12-11
 - [ ] 3.7 Run a full session on the device and record the result in `TODO.md`
 
 ## Phase 4: Pet reactions and alerts

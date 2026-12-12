@@ -47,7 +47,8 @@ class ConversionTests(unittest.TestCase):
         self.assertIn('#include "SpriteTypes.h"', text)
         self.assertIn("namespace Assets {", text)
         self.assertIn("inline constexpr PetDef PETS[]", text)
-        self.assertIn("inline constexpr FontDef FONT = tiny_font;", text)
+        self.assertNotIn("FontDef FONT", text)
+        self.assertIn('{"idle", tiny_anim_idle,', text)
         self.assertIn('#include "UiTypes.h"', text)
         self.assertIn("tiny_anim_idle", text)
         self.assertIn("{tiny_bg_pixels, tiny_bg_palette, 234, 234, 1}", text)
@@ -115,7 +116,7 @@ class HostCompileTest(unittest.TestCase):
             (out / "x.cpp").write_text(
                 '#include "generated_assets.h"\n'
                 "static_assert(Assets::PET_COUNT >= 1, \"pets\");\n"
-                "int main() { return Assets::PETS[0].idle + Assets::FONT.glyphCount; }\n",
+                "int main() { return Assets::PETS[0].idle + Assets::THEMES[Assets::ACTIVE_THEME].font.glyphCount; }\n",
                 encoding="utf-8")
             result = subprocess.run(
                 ["g++", "-std=gnu++17", "-fsyntax-only", f"-I{ROOT / 'lib/sprite/src'}", f"-I{ROOT / 'lib/ui/src'}", f"-I{out}",

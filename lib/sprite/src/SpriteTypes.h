@@ -23,6 +23,7 @@ struct Image {
 };
 
 struct AnimationDef {
+  const char* name;       // lowercase identifier from pet.yaml, e.g. "cheer"
   const uint8_t* frames;  // indexes into SpriteSheet frames, in play order
   uint8_t frameCount;     // at least 1
   uint8_t fps;            // at least 1

@@ -99,7 +99,7 @@ def emit_pet(p):
     for a in p["anims"]:
         lines += c_array("uint8_t", f"{n}_anim_{a['name']}", a["frames"], 32)
     lines.append(f"inline constexpr AnimationDef {n}_animations[] = {{")
-    lines += [f"    {{{n}_anim_{a['name']}, {len(a['frames'])}, {a['fps']}, {str(a['loop']).lower()}}},"
+    lines += [f"    {{{cstr(a['name'])}, {n}_anim_{a['name']}, {len(a['frames'])}, {a['fps']}, {str(a['loop']).lower()}}},"
               for a in p["anims"]]
     lines.append("};")
     return lines

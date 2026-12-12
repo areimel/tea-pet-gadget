@@ -1,0 +1,135 @@
+#include "App.h"
+#if FEATURE_DISPLAY
+#include "Board.h"
+#include "Log.h"
+#include "UiLayout.h"
+
+namespace {
+const char* const kPageNames[] = {"menu", "timer", "demo", "about"};
+static_assert(sizeof kPageNames / sizeof kPageNames[0] == size_t(PageId::Count), "page names");
+}  // namespace
+
+App::App() : ctx_{renderer_, *this}, timer_(ctx_), demo_(ctx_) {
+  pages_[uint8_t(PageId::Menu)] = &menu_;
+  pages_[uint8_t(PageId::Timer)] = &timer_;
+  pages_[uint8_t(PageId::Demo)] = &demo_;
+  pages_[uint8_t(PageId::About)] = &about_;
+}
+
+void App::begin(Display& display, const UiTheme& theme, const PetDef& pet, uint32_t now) {
+  theme_ = &theme;
+  ctx_.pet = &pet;
+  renderer_.begin(display, theme, pet, now);
+  current_ = PageId::Menu;
+  hasPending_ = false;
+  LOG_I("page: %s", kPageNames[uint8_t(current_)]);
+  pages_[uint8_t(current_)]->enter(now);
+  showScreen(now);
+}
+
+const UiScreen* App::screen() const {
+  const uint8_t s = uint8_t(pages_[uint8_t(current_)]->screen());
+  return theme_ && s < theme_->screenCount ? &theme_->screens[s] : nullptr;
+}
+
+// Draws the current page's screen completely (focus on its first button).
+void App::showScreen(uint32_t now) {
+  Page& page = *pages_[uint8_t(current_)];
+  shown_ = page.screen();
+  if (const UiScreen* s = screen()) renderer_.show(*s, page, now);
+}
+
+void App::switchTo(PageId id, uint32_t now) {
+  if (id >= PageId::Count) return;
+  pages_[uint8_t(current_)]->leave(now);
+  current_ = id;
+  LOG_I("page: %s", kPageNames[uint8_t(id)]);
+  pages_[uint8_t(id)]->enter(now);
+  showScreen(now);
+}
+
+void App::applyPending(uint32_t now) {
+  if (!hasPending_) return;
+  hasPending_ = false;
+  switchTo(pending_, now);
+}
+
+void App::update(uint32_t now) {
+  Page& page = *pages_[uint8_t(current_)];
+  page.update(now);
+  applyPending(now);
+  Page& cur = *pages_[uint8_t(current_)];
+  if (cur.screen() != shown_) showScreen(now);  // the page moved to another screen
+  renderer_.update(cur, now);
+}
+
+void App::act(uint8_t action, uint32_t now) {
+  if (action >= uint8_t(Ui::Action::Count)) return;
+  const Ui::Action a = Ui::Action(action);
+  if (pages_[uint8_t(current_)]->onAction(a, now)) return;
+  switch (a) {
+    case Ui::Action::OpenTimer: open(PageId::Timer); break;
+    case Ui::Action::OpenDemo: open(PageId::Demo); break;
+    case Ui::Action::OpenAbout: open(PageId::About); break;
+    case Ui::Action::Back: open(PageId::Menu); break;
+    default: break;
+  }
+}
+
+void App::openFocused(uint32_t now) {
+  const UiScreen* s = screen();
+  const int f = renderer_.focus();
+  if (!s || f < 0 || f >= s->count) return;
+  if (s->elements[f].type == UiElementType::Button && s->elements[f].action != UI_NONE)
+    act(s->elements[f].action, now);
+}
+
+void App::moveFocus() {
+  if (const UiScreen* s = screen()) renderer_.setFocus(uilayout::nextFocus(*s, renderer_.focus()));
+}
+
+void App::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
+  Page& page = *pages_[uint8_t(current_)];
+  if (button == 1 && event == GestureEvent::HOLD) {
+    if (!page.onBack(now) && current_ != PageId::Menu) open(PageId::Menu);
+  } else if (!page.onGesture(button, event, now) && event == GestureEvent::SINGLE) {
+    const UiScreen* s = screen();
+    if (s && uilayout::firstFocus(*s) >= 0) {
+      if (button == 1) moveFocus();
+      else if (button == 0) openFocused(now);
+    }
+  }
+  applyPending(now);
+}
+
+void App::onTouch(int16_t panelX, int16_t panelY, uint32_t now) {
+  const int x = panelX / Display::ZOOM, y = panelY / Display::ZOOM;
+  const UiScreen* s = screen();
+  const int hit = s ? uilayout::hitTest(*s, x, y) : -1;
+  if (hit >= 0 && hit < UiRenderer::MAX_ELEMENTS) {
+    renderer_.setFocus(hit);
+    openFocused(now);
+  } else {
+    pages_[uint8_t(current_)]->onTouch(x, y, now);
+  }
+  applyPending(now);
+}
+
+void App::showUpdating(uint32_t now) {
+  board::vibrate(false);  // the loop that times these out does not run during the transfer
+  board::stopTone();
+  Page& page = *pages_[uint8_t(current_)];
+  page.silence();
+  savedFocus_ = renderer_.focus();
+  if (theme_ && uint8_t(Ui::Screen::Updating) < theme_->screenCount)
+    renderer_.show(theme_->screens[uint8_t(Ui::Screen::Updating)], page, now);
+  shown_ = Ui::Screen::Updating;  // a later update() redraws the page's own screen
+}
+
+void App::resume(uint32_t now) {
+  hasPending_ = false;
+  showScreen(now);
+  if (savedFocus_ >= 0) renderer_.setFocus(savedFocus_);
+  savedFocus_ = -1;
+}
+#endif  // FEATURE_DISPLAY

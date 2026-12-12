@@ -3,11 +3,11 @@
 
 static const uint8_t F4[] = {10, 11, 12, 13};
 static const uint8_t F1[] = {7};
-static const AnimationDef LOOP4 = {F4, 4, 10, true};   // 100 ms per frame
-static const AnimationDef ONCE4 = {F4, 4, 10, false};
-static const AnimationDef ONE = {F1, 1, 5, false};
-static const AnimationDef ONE_LOOP = {F1, 1, 5, true};
-static const AnimationDef FAST = {F4, 4, 30, true};
+static const AnimationDef LOOP4 = {"t", F4, 4, 10, true};   // 100 ms per frame
+static const AnimationDef ONCE4 = {"t", F4, 4, 10, false};
+static const AnimationDef ONE = {"t", F1, 1, 5, false};
+static const AnimationDef ONE_LOOP = {"t", F1, 1, 5, true};
+static const AnimationDef FAST = {"t", F4, 4, 30, true};
 
 void setUp() {}
 void tearDown() {}
@@ -156,8 +156,8 @@ void test_rebase_without_play_and_odd_rates() {
   none.rebase(5);
   TEST_ASSERT_EQUAL(0, none.frame(5));
   static const uint8_t f7[] = {1, 2, 3, 4, 5, 6, 7};
-  static const AnimationDef SEVEN = {f7, 7, 7, true};   // 7 frames at 7 fps: unit 1000 ms
-  static const AnimationDef ODD = {f7, 7, 12, true};    // fps 12 vs loop 7000 ms
+  static const AnimationDef SEVEN = {"t", f7, 7, 7, true};   // 7 frames at 7 fps: unit 1000 ms
+  static const AnimationDef ODD = {"t", f7, 7, 12, true};    // fps 12 vs loop 7000 ms
   const AnimationDef* defs[] = {&SEVEN, &ODD};
   for (const AnimationDef* d : defs) {
     AnimationPlayer p;
