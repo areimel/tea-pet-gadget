@@ -19,7 +19,7 @@ export const site = {
   otaNote,
   /** Update this when more behaviors have been observed on hardware. */
   hardwareNote:
-    "Development status: the firmware currently builds and shows a boot screen. The tea timer and the pet are not built yet, and nothing has been installed through this page on hardware.",
+    "Development status: the firmware currently draws the first pet idling. The tea timer and pet reactions are not built yet, and nothing has been installed through this page on hardware.",
   settingsNote:
     "The installer never writes the NVS settings partition, so the layout is meant to keep stored settings across a reflash unless you choose to erase. This has not been observed.",
   features: [

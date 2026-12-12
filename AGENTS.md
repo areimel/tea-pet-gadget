@@ -3,8 +3,9 @@
 Firmware for the M5Stack Stopwatch: a multi-steep tea timer with a virtual pixel
 pet. It began as an ESP32 starter template (see `docs/archive/`); its
 keyboard feature, example app and other boards were removed. What is built today is
-a boot screen, button and touch logging, a hardware self-test, WiFi
-provisioning over Improv Serial and development OTA. Everything else is
+the first pet idling on screen from `pets/sprout/` data, button and touch
+logging, a hardware self-test, WiFi provisioning over Improv Serial and
+development OTA. Everything else is
 planned: see `PROJECT_PLAN.md`.
 
 ## Working agreements
@@ -100,12 +101,21 @@ Built today:
   and advanced by `net::updateImprov()`: 15 s connection timeout, credentials
   persisted only after success, previous credentials restored on failure.
   `FEATURE_WIFI`, `FEATURE_OTA`.
-- `lib/display` (`Display.h`, `Theme.h`, shared `Draw.h`/`Draw.cpp` helpers) and
-  `src/BootScreen.{h,cpp}`: render a plain model; no input logic.
-  `FEATURE_DISPLAY`.
-- `src/main.cpp`: wiring only: board -> gestures -> boot screen, plus the
+- `lib/sprite`: pure, header-only, host-tested. `SpriteTypes.h` is the layout
+  of generated art data, `Animation.h` steps animations by elapsed time,
+  `PixelText.h` does font layout. No Arduino or hardware includes.
+- `lib/display` (`Display.h`: 234x234 canvas pushed at 2x, whole or by
+  rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and
+  `src/PetScene.{h,cpp}`: drawing only, no input logic. `FEATURE_DISPLAY`.
+  Rendering rules and measurements are in `docs/rendering.md`.
+- `pets/<id>/` (`pet.yaml`, sprite sheet, background, credit note) and `ui/`
+  (`font.yaml`, font sheet): art as data. `scripts/config/pets.py`,
+  `sprites.py` and `font.py` validate them and write `generated_assets.h`
+  (`Assets::PETS`, `PET_COUNT`, `FONT`) on every build; firmware parses no
+  YAML or PNG. Adding a pet must need no C++ or Python change.
+- `src/main.cpp`: wiring only: board -> gestures -> pet scene, plus the
   hardware self-test (A single beeps, A long toggles brightness, B single
-  vibrates briefly, touch is logged and shown).
+  vibrates briefly, touch is logged; the last event shows as a status line).
 - `scripts/package_firmware.py` and `scripts/firmware_images.py`: read build
   outputs, validate images and the NVS-overlap guard, write ESP Web Tools
   manifests and `index.json`.

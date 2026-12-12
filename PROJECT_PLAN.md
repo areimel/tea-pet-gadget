@@ -57,7 +57,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 2.4 Write the PNG converter (PNG to generated header, transparency handled) and hook it into `scripts/generate_config.py`; add Pillow to `requirements.txt` (parallel-safe) — [tea-pet-project-build] sprites.py and font.py write generated_assets.h; Pillow pinned
 - [x] 2.5 Add sprite and animation drawing to `lib/display` (`Sprite`, `Animation` with frames, fps, loop), with the frame-stepping logic pure and host-tested — [tea-pet-project-build] AnimationPlayer (pure, host-tested), SpriteDraw, 234x234 canvas with 2x and dirty-rect push
 - [x] 2.6 Add pixel-font text drawing from the UI pack font sheet to `lib/display` (parallel-safe) — [tea-pet-project-build] pixeltext layout (pure, host-tested) and pixelfont drawing with shadow and outline variants
-- [ ] 2.7 Show the chicken idling over its background on the device from generated data only; record in `TODO.md`
+- [x] 2.7 Show the chicken idling over its background on the device from generated data only; record in `TODO.md` — [tea-pet-project-build] Sprout idles from generated data; 8.3 ms per redraw logged on device; what the screen shows is pending the owner
 
 ## Phase 3: Tea timer
 **Goal:** Make the device useful: a full multi-steep session driven by two buttons.
@@ -124,3 +124,4 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 | Date | Session | Done | Next |
 |---|---|---|---|
 | 2026-12-11 | tea-pet-gadget-planning | Plan created | 1.1 |
+| 2026-12-11 | tea-pet-project-build | Phase 1 items 1.1-1.9 and Phase 2 items 2.1-2.7 built and flashed; serial evidence in TODO.md. First pet changed to the Sprout mascot (owner decision). Neither phase is marked complete: the on-device checks by eye, ear and hand are pending the owner (TODO.md, Pending) | Owner's device checklist, then PRD revision for FR-16, then 3.1 |

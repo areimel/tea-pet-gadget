@@ -54,6 +54,13 @@ Reading:
 - M5GFX reports the panel as 468x468 at 16 bits. 7.9 MB of PSRAM was free
   before the canvas was created; the 234x234 canvas needs 110 KB.
 
+## In the firmware
+
+Measured on the device on 2026-12-11 with the pet scene (`src/PetScene.cpp`),
+logged over USB serial: one idle-animation redraw (restore the background
+under the pet, draw the 32x32 frame at scale 3, push the 96x96 canvas
+rectangle) takes 8.3 ms on average, 8.3 ms at worst.
+
 ## Pending
 
 - Whether partial pushes show artefacts at odd panel coordinates is not

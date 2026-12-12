@@ -75,7 +75,10 @@ config.yaml              project name, module switches, gesture timing
 secrets.example.yaml     template for the gitignored secrets.yaml
 platformio.ini           envs: stopwatch (firmware), native (host tests)
 boards/boards.yaml       what the Stopwatch has (buttons, display, battery)
-src/                     main.cpp wiring and the boot screen
+src/                     main.cpp wiring and the pet scene
+pets/<id>/               one pet: pet.yaml, sprite sheet, background, credits
+ui/                      pixel font sheet and font.yaml
+lib/sprite               art data layouts, animation stepping, font layout (pure)
 lib/core                 Log.h, Every.h (pure)
 lib/board                Stopwatch hardware: buttons, touch, sound, vibration, brightness
 lib/input                Gesture.h: single, double and long press detection (pure)

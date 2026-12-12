@@ -152,7 +152,7 @@ Behavior and limits:
   Do not distribute binaries built with a real `secrets.yaml`; the packager
   refuses them unless given `--allow-secrets`.
 - A transfer runs inside `net::updateOta()`, so the app loop does not run
-  during it. As it starts, the app shows the updating state on the boot screen; presses during the transfer are never read. Success restarts
+  during it. As it starts, the app shows UPDATING on the pet scene's status line; presses during the transfer are never read. Success restarts
   the device. After a failed transfer the app resets its gesture state and continues.
 - No rollback is implemented. A bad OTA image needs a USB reflash.
 - OTA needs room for a second app partition; the 16 MB partition table

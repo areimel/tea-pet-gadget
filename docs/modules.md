@@ -75,7 +75,7 @@ credentials on failure. A successful provision answers with an RPC result that
 has no redirect URL, because the device serves no web page.
 
 The loop does not run during an OTA transfer. The app's `onStart` hook marks
-the boot screen as updating and draws it once; button presses during the
+the pet scene's status line as updating and draws it once; button presses during the
 transfer are never read. If the transfer fails, the app resets its gesture
 state and carries on.
 
@@ -86,21 +86,32 @@ panel handle; nothing is hard-coded.
 
 | Call | Behavior |
 |---|---|
-| `begin(gfx, brightness)` | Creates a panel-sized canvas (PSRAM first) and clears the panel; call after `board::begin` |
-| `canvas()`, `width()`, `height()` | The off-screen `M5Canvas` to compose on |
-| `push()` | Copy the canvas to the panel |
+| `begin(gfx, brightness)` | Creates a canvas half the panel size (234x234, PSRAM first) and clears the panel; call after `board::begin` |
+| `canvas()`, `width()`, `height()` | The off-screen `M5Canvas` to compose on, in canvas pixels |
+| `push()` | Copy the whole canvas to the panel at 2x |
+| `push(x, y, w, h)` | Copy one canvas rectangle; use it for anything that animates |
 
-`Theme.h` holds the palette. `Draw.{h,cpp}` are shared text and shape helpers
-(namespace `draw`). `src/BootScreen.{h,cpp}` is the current screen: a plain
-`BootModel` (button states, last gesture, touch point, updating flag) and
-`drawBoot()`, drawn inside a centred safe square. Add screens by writing a
-model and a draw function; keep input logic out of them. Whether the safe
-square fits the round panel is a pending check.
+`Theme.h` holds the palette. `Draw.{h,cpp}` are built-in-font text helpers
+(namespace `draw`). `SpriteDraw.{h,cpp}` draws palette-indexed frames at
+integer scale and restores background rectangles; `PixelFont.{h,cpp}`
+(namespace `pixelfont`) draws the compiled-in pixel font, plain, shadowed or
+outlined. Both read the data layouts in `lib/sprite/src/SpriteTypes.h`, which
+`generated_assets.h` fills from `pets/` and `ui/` at build time.
+
+`lib/sprite` is pure and host-tested: `Animation.h` (`AnimationPlayer`,
+stepped by elapsed milliseconds) and `PixelText.h` (glyph lookup, fixed-pitch
+widths, the bit accessor).
+
+`src/PetScene.{h,cpp}` is the current screen: the first pet's idle animation
+over its background, its name and one status line. After the first full draw
+it redraws and pushes only the rectangles that changed. Keep input logic out
+of scenes. Canvas size, safe area and measured timings are in
+[rendering.md](rendering.md); how the screen looks is a pending check.
 
 ## Dependency direction
 
-`main.cpp` depends on every module. `Display`, `BootScreen` and `net` do not
-depend on each other except `BootScreen -> Display`. `board`, `input`,
+`main.cpp` depends on every module. `Display`, `PetScene` and `net` do not
+depend on each other except `PetScene -> Display`. `board`, `input`,
 `store`, `core` and `improv` know nothing about the optional modules. Keep it
 that way: pure logic stays free of Arduino headers so it runs under
 `pio test -e native`.

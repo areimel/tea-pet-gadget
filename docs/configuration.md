@@ -24,7 +24,7 @@ Each section is its own module in `scripts/config/sections/`.
 
 | Key | Required | Default | Limits | Effect |
 |---|---|---|---|---|
-| `project.name` | yes | none | 1-32 printable ASCII characters (trimmed) | `AppConfig::PROJECT_NAME`; shown in the log, boot screen and installer |
+| `project.name` | yes | none | 1-32 printable ASCII characters (trimmed) | `AppConfig::PROJECT_NAME`; shown in the log and installer |
 | `project.tagline` | no | `""` | text, at most 120 characters | Site only |
 | `project.description` | no | `""` | text, at most 500 characters | Site only |
 | `wifi.enabled` | no | `false` | boolean | Sets `FEATURE_WIFI`; also enables Improv in the web installer |

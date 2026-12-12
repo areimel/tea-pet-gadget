@@ -33,16 +33,29 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   prints `Tea Pet Gadget 6c6aed6 on M5Stack Stopwatch (2 buttons)`,
   `wifi: no credentials; provision via Improv`, an Improv frame and
   `battery 100% charging=1`. The boot screen and buttons were not observed.
+- 2026-12-11, same device, rendering spike (not in the repo), observed by
+  Claude over USB serial: M5GFX reports the panel as 468x468 at 16 bits with
+  7.9 MB PSRAM free; a full-screen push takes about 31 ms and a 192x192
+  partial push about 6 ms. Full table in [docs/rendering.md](docs/rendering.md).
+- 2026-12-11, same device, env `stopwatch`, build `b123009` plus the pet
+  scene, observed by Claude over USB serial: boots, prints
+  `pet Sprout (sprout): 7 animations, 19 frames`, and reports
+  `scene: 10 redraws, avg 8272 us, max 8308 us` every 5 s (the idle animation
+  at 2 fps, each redraw restoring the background, drawing the frame and
+  pushing a 96x96 canvas rectangle). What the screen shows was not observed.
 
 ## Pending
 
-Boot app and self-test:
+Pet scene and self-test (build `b123009` plus the pet scene, or later):
 
-- [ ] Boot screen is visible and inside the round screen.
-- [ ] A and B indicators light while pressed, and serial logs down, up, single,
-  double and long for each button.
-- [ ] Touch is logged over serial (`touch x=.. y=..`, `touch up`) and shown on
-  the screen.
+- [ ] The screen shows a grass background filling the round screen, the
+  mascot in the middle bobbing about twice a second, and `SPROUT` below it,
+  with no flicker, tearing or misplaced pixels (PROJECT_PLAN Phase 2).
+- [ ] Pressing A or B changes the status line under the name (`A SINGLE`,
+  `B DOUBLE`, `A LONG`), the text stays inside the round screen, and serial
+  logs down, up, single, double and long for each button (Phase 1).
+- [ ] Touching the screen shows `TOUCH` on the status line and logs
+  `touch x=.. y=..` and `touch up` over serial.
 - [ ] A single press beeps.
 - [ ] B single press vibrates briefly.
 - [ ] A long press toggles brightness between the configured level and full.

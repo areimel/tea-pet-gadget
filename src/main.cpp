@@ -1,5 +1,5 @@
-// Boot app: shows a boot screen, logs button presses and gestures, provisions WiFi over
-// Improv Serial and optionally accepts OTA updates.
+// Wiring only: board -> gestures -> log and hardware self-test, plus the pet scene, WiFi
+// provisioning over Improv Serial and optional OTA. The tea timer is not built yet.
 #include <Arduino.h>
 
 #include "Board.h"
@@ -11,8 +11,9 @@
 #include "Net.h"
 #endif
 #if FEATURE_DISPLAY
-#include "BootScreen.h"
 #include "Display.h"
+#include "PetScene.h"
+#include "generated_assets.h"
 #endif
 
 namespace {
@@ -31,8 +32,8 @@ bool brightFull = false;  // A long press toggles between the configured level a
 bool touching = false;
 #if FEATURE_DISPLAY
 Display display;
-BootModel shown;
-BootModel current;
+PetScene scene;
+Every statsTimer(5000);
 #endif
 
 const char* gestureName(GestureEvent e) {
@@ -66,12 +67,7 @@ void updateSelfTest(uint32_t now) {
   if (!down && touching) LOG_I("touch up");
   touching = down;
 #if FEATURE_DISPLAY
-  current.touching = down;
-  if (down) {
-    current.hasTouch = true;
-    current.tx = x;
-    current.ty = y;
-  }
+  if (down) scene.setStatus("TOUCH");
 #endif
 }
 
@@ -81,14 +77,13 @@ void onButton(uint8_t i, GestureEvent event) {
   if (pressed != b.wasPressed) {
     b.wasPressed = pressed;
     LOG_I("button %c %s", 'A' + i, pressed ? "down" : "up");
-#if FEATURE_DISPLAY
-    current.held[i] = pressed;
-#endif
   }
   if (event == GestureEvent::NONE) return;
   LOG_I("button %c %s", 'A' + i, gestureName(event));
 #if FEATURE_DISPLAY
-  snprintf(current.last, sizeof current.last, "%c %s", 'A' + i, gestureName(event));
+  char status[16];
+  snprintf(status, sizeof status, "%c %s", 'A' + i, gestureName(event));
+  scene.setStatus(status);
 #endif
   selfTest(i, event);
 }
@@ -99,8 +94,11 @@ void readBattery() {
 }
 
 #if FEATURE_DISPLAY
-void refreshScreen() {
-  if (current != shown) drawBoot(display, shown = current);
+void refreshScreen(uint32_t now) {
+  scene.update(now);
+  if (!statsTimer.due(now)) return;
+  const PetScene::Stats s = scene.takeStats();
+  if (s.frames) LOG_I("scene: %u redraws, avg %u us, max %u us", unsigned(s.frames), unsigned(s.avgUs), unsigned(s.maxUs));
 }
 #endif
 
@@ -110,8 +108,8 @@ bool otaStarted = false;  // set by the start hook; still set after updateOta() 
 void onOtaStart() {
   otaStarted = true;
 #if FEATURE_DISPLAY
-  current.updating = true;
-  refreshScreen();
+  scene.setStatus("UPDATING");
+  scene.update(millis());
 #endif
 }
 #endif
@@ -132,7 +130,9 @@ void setup() {
   LOG_I("%s %s on %s (%u buttons)", AppConfig::PROJECT_NAME, FIRMWARE_VERSION, BOARD_LABEL, board::buttonCount());
 #if FEATURE_DISPLAY
   display.begin(board::display(), AppConfig::DISPLAY_BRIGHTNESS);
-  refreshScreen();
+  scene.begin(display, Assets::PETS[0], Assets::FONT, millis());
+  LOG_I("pet %s (%s): %u animations, %u frames", Assets::PETS[0].name, Assets::PETS[0].id,
+        unsigned(Assets::PETS[0].animationCount), unsigned(Assets::PETS[0].sheet.frameCount));
 #endif
 #if FEATURE_WIFI
   net::beginWifi(AppConfig::WIFI_HOSTNAME, AppConfig::DEV_WIFI_SSID, AppConfig::DEV_WIFI_PASSWORD);
@@ -155,7 +155,7 @@ void loop() {
     board::update();
     resetGestures(millis());  // input during the transfer is discarded
 #if FEATURE_DISPLAY
-    current.updating = false;
+    scene.setStatus("");
 #endif
   }
 #endif
@@ -172,7 +172,7 @@ void loop() {
   updateSelfTest(now);
   if (batteryTimer.due(now)) readBattery();
 #if FEATURE_DISPLAY
-  refreshScreen();
+  refreshScreen(now);
 #endif
   delay(1);
 }
