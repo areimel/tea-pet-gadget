@@ -15,6 +15,10 @@ class AlertOutput {
   void start(uint32_t now);   // the first play starts on the next update()
   void dismiss();             // stops the repeats, the tone and the motor
   void update(uint32_t now);
+  // True from start() until the last play has finished sounding, or dismiss().
+  bool ringing() const {
+    return (schedule_.active() && schedule_.played() < schedule_.plays()) || melody_.active() || buzz_.active();
+  }
 
  private:
   AlertSchedule schedule_;

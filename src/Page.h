@@ -62,6 +62,9 @@ class Page : public UiSlotSource {
   // A tap that hit no button, in canvas pixels, on the finger-down edge only.
   virtual void onTouch(int x, int y, uint32_t now) { (void)x; (void)y; (void)now; }
   virtual void update(uint32_t now) { (void)now; }  // every loop tick while current
+  // True while the page must stay bright and awake (a countdown or an alert): the app does
+  // not dim the screen or put the pet to sleep while this holds.
+  virtual bool busy() const { return false; }
   virtual void silence() {}                          // stop motor and tone state (OTA starting)
 
   // Text of a slot; "" for slots the page does not own (never nullptr). At most 20 characters.

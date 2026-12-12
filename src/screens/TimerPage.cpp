@@ -27,6 +27,13 @@ Ui::Screen TimerPage::screen() const {
   }
 }
 
+// A steep running or paused, or the alert still sounding. Home, between steeps, session done and
+// a finished alert nobody dismissed may dim (a static screen must not stay lit for hours).
+bool TimerPage::busy() const {
+  const SessionState s = session_.state();
+  return s == SessionState::Steeping || s == SessionState::Paused || alert_.ringing();
+}
+
 void TimerPage::enter(uint32_t now) {
   now_ = now;
   if (session_.state() == SessionState::Idle)

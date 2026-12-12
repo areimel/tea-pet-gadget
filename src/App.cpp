@@ -3,13 +3,14 @@
 #include "Board.h"
 #include "Log.h"
 #include "UiLayout.h"
+#include "generated_config.h"
 
 namespace {
 const char* const kPageNames[] = {"menu", "timer", "tea", "demo", "about"};
 static_assert(sizeof kPageNames / sizeof kPageNames[0] == size_t(PageId::Count), "page names");
 }  // namespace
 
-App::App() : ctx_{renderer_, *this}, timer_(ctx_), picker_(ctx_), demo_(ctx_) {
+App::App() : ctx_{renderer_, *this}, timer_(ctx_), picker_(ctx_), demo_(ctx_), idle_(AppConfig::IDLE_TIMEOUT_MS) {
   pages_[uint8_t(PageId::Menu)] = &menu_;
   pages_[uint8_t(PageId::Timer)] = &timer_;
   pages_[uint8_t(PageId::TeaPicker)] = &picker_;
@@ -17,8 +18,10 @@ App::App() : ctx_{renderer_, *this}, timer_(ctx_), picker_(ctx_), demo_(ctx_) {
   pages_[uint8_t(PageId::About)] = &about_;
 }
 
-void App::begin(Display& display, const UiTheme& theme, const PetDef& pet, uint32_t now) {
+void App::begin(Display& display, const UiTheme& theme, const PetDef& pet, uint8_t brightness, uint32_t now) {
   theme_ = &theme;
+  brightness_ = brightness;
+  idle_.reset(now);
   ctx_.pet = &pet;
   ctx_.tea = TeaPickerPage::load();
   timer_.load();
@@ -57,8 +60,23 @@ void App::applyPending(uint32_t now) {
   switchTo(pending_, now);
 }
 
+bool App::wake(uint32_t now) {
+  idle_.reset(now);
+  if (!ctx_.asleep) return false;
+  setAsleep(false);
+  return true;
+}
+
+void App::setAsleep(bool asleep) {
+  if (asleep == ctx_.asleep) return;
+  ctx_.asleep = asleep;
+  board::setBrightness(asleep ? AppConfig::IDLE_DIM_BRIGHTNESS : brightness_);
+  LOG_I("idle: %s", asleep ? "dim" : "wake");
+}
+
 void App::update(uint32_t now) {
   Page& page = *pages_[uint8_t(current_)];
+  setAsleep(idle_.update(now, page.busy()));  // a steep ending while dimmed wakes it too
   page.update(now);
   applyPending(now);
   Page& cur = *pages_[uint8_t(current_)];
@@ -92,6 +110,7 @@ void App::moveFocus() {
 }
 
 void App::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
+  if (wake(now)) return;
   Page& page = *pages_[uint8_t(current_)];
   if (button == 1 && event == GestureEvent::HOLD) {
     if (!page.onBack(now) && current_ != PageId::Menu) open(PageId::Menu);
@@ -106,6 +125,7 @@ void App::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
 }
 
 void App::onTouch(int16_t panelX, int16_t panelY, uint32_t now) {
+  if (wake(now)) return;
   const int x = panelX / Display::ZOOM, y = panelY / Display::ZOOM;
   const UiScreen* s = screen();
   const int hit = s ? uilayout::hitTest(*s, x, y) : -1;
@@ -130,6 +150,7 @@ void App::showUpdating(uint32_t now) {
 }
 
 void App::resume(uint32_t now) {
+  wake(now);
   hasPending_ = false;
   showScreen(now);
   if (savedFocus_ >= 0) renderer_.setFocus(savedFocus_);

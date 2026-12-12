@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 #include "Display.h"
+#include "IdleTimer.h"
 #include "Page.h"
 #include "UiRenderer.h"
 #include "screens/AboutPage.h"
@@ -19,10 +20,14 @@
 // gesture goes to the page first; if it does not consume it, then on a screen with button
 // elements B (single) moves the focus to the next button, wrapping, and A (single) opens
 // the focused one. A tap on a button element focuses and opens it.
+//
+// Idle: after config.yaml `idle.timeout_s` with no input, and while the page is not busy(), the
+// screen dims to `idle.dim_brightness` and PageContext::asleep is set (the pet sleeps). The
+// button press or touch that wakes it is not passed on to the page.
 class App : public PageHost {
  public:
   App();
-  void begin(Display& display, const UiTheme& theme, const PetDef& pet, uint32_t now);
+  void begin(Display& display, const UiTheme& theme, const PetDef& pet, uint8_t brightness, uint32_t now);
   void onGesture(uint8_t button, GestureEvent event, uint32_t now);
   void onTouch(int16_t panelX, int16_t panelY, uint32_t now);  // call on the finger-down edge only
   void update(uint32_t now);  // pages, page switches, redraws
@@ -40,6 +45,8 @@ class App : public PageHost {
   void act(uint8_t action, uint32_t now);
   void openFocused(uint32_t now);
   void moveFocus();
+  bool wake(uint32_t now);  // input arrived: true when it only woke the screen (consume it)
+  void setAsleep(bool asleep);
   const UiScreen* screen() const;
 
   const UiTheme* theme_ = nullptr;
@@ -56,5 +63,7 @@ class App : public PageHost {
   bool hasPending_ = false;
   Ui::Screen shown_ = Ui::Screen::Count;  // Count: nothing shown yet, or a redraw is due
   int savedFocus_ = -1;
+  IdleTimer idle_;
+  uint8_t brightness_ = 0;  // the awake brightness, from begin()
 };
 #endif  // FEATURE_DISPLAY

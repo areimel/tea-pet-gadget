@@ -30,6 +30,7 @@ class TimerPage : public Page {
   bool onBack(uint32_t now) override;
   void update(uint32_t now) override;
   void silence() override { alert_.dismiss(); }
+  bool busy() const override;
   const char* slotText(uint8_t slot) override;
 
  private:
