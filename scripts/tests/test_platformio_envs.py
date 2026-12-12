@@ -16,15 +16,8 @@ class DefaultEnvsTests(unittest.TestCase):
         self.assertNotIn("native", defaults)
 
     def test_default_envs_exclude_aliases_and_native(self):
-        options = {
-            "sticks3": {},
-            "esp32": {},
-            "esp32c3": {},
-            "sticks3-macro": {"custom_board": "sticks3"},
-            "native": {},
-            "esp32s3": {"custom_board": "esp32s3"},
-        }
-        self.assertEqual(default_envs(options, BOARDS), ["sticks3", "esp32", "esp32c3", "esp32s3"])
+        options = {"stopwatch": {}, "native": {}, "stopwatch-alt": {"custom_board": "stopwatch"}}
+        self.assertEqual(default_envs(options, BOARDS), ["stopwatch"])
 
 
 if __name__ == "__main__":

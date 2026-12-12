@@ -15,9 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from config.boards import firmware_version, load_boards  # noqa: E402
 from config.core import ConfigError, Context, load_secrets, load_yaml  # noqa: E402
-from config.sections.buttons import button_count  # noqa: E402
 from firmware_images import (  # noqa: E402
-    BOOT_APP0_SIZE, PARTITIONS_OFFSET, bootloader_offset, check_parts, flash_layout,
+    BOOT_APP0_SIZE, PARTITIONS_OFFSET, BOOTLOADER_OFFSET, check_parts, flash_layout,
     image_parser, parse_partitions, validate_image,
 )
 from generate_config import render  # noqa: E402
@@ -41,7 +40,7 @@ def pio_env_options(project):
 
 
 def default_envs(options, boards):
-    """Envs whose board id equals the env name (so aliases like sticks3-macro are skipped)."""
+    """Envs whose board id equals the env name (so env aliases that pick another board are skipped)."""
     return [env for env, opts in options.items()
             if env in boards and opts.get("custom_board", env) == env]
 
@@ -101,7 +100,7 @@ def board_build(project, env, opts, boards, version, core, allow_secrets=False):
         raise ValueError(f"{env}: unexpected boot_app0.bin size")
     if len(blobs["firmware.bin"]) > app_size:
         raise ValueError(f"{env}: firmware.bin exceeds the app partition")
-    offsets = {"bootloader.bin": bootloader_offset(chip), "partitions.bin": PARTITIONS_OFFSET,
+    offsets = {"bootloader.bin": BOOTLOADER_OFFSET, "partitions.bin": PARTITIONS_OFFSET,
                "boot_app0.bin": otadata, "firmware.bin": app_offset}
     check_parts([(f"{env}/{n}", offsets[n], len(blobs[n])) for n in offsets], nvs)
     parser = image_parser(core, chip)
@@ -115,7 +114,7 @@ def board_build(project, env, opts, boards, version, core, allow_secrets=False):
                 "builds": [{"chipFamily": chip,
                             "parts": [{"path": n, "offset": offsets[n]} for n in offsets]}]}
     record = {"id": board_id, "label": board["label"], "chip": chip,
-              "buttons": button_count(board),
+              "buttons": board["buttons"],
               "display": bool(board.get("display")), "battery": bool(board.get("battery")),
               "features": sorted(k[8:].lower() for k, on in features.items() if on),
               "manifest": f"{env}/manifest.json",

@@ -54,9 +54,8 @@ class PackagingCase(unittest.TestCase):
         (self.root / "boards").mkdir(parents=True)
         (self.root / "boards/boards.yaml").write_bytes((ROOT / "boards/boards.yaml").read_bytes())
         self.write_config(default_config())
-        self.options = {"sticks3": {}, "esp32": {}, "esp32c3": {}, "sticks3-macro": {"custom_board": "sticks3"}}
-        for env in ("sticks3", "esp32", "esp32c3"):
-            self.make_build(env)
+        self.options = {"stopwatch": {}}
+        self.make_build("stopwatch")
 
     def write_config(self, config):
         (self.root / "config.yaml").write_text(yaml.safe_dump(config))
@@ -76,7 +75,7 @@ class PackagingCase(unittest.TestCase):
         (build / "partitions.bin").write_bytes(partition_table(parts))
 
     def package(self, **kwargs):
-        kwargs.setdefault("envs", ["sticks3", "esp32", "esp32c3"])
+        kwargs.setdefault("envs", ["stopwatch"])
         return package(self.root, self.output, "v1.0.0", "a" * 40, platformio_dir=self.core,
                        env_options=self.options, **kwargs)
 

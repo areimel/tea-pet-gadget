@@ -8,15 +8,10 @@ import sys
 SECTOR = 0x1000
 PARTITIONS_OFFSET = 0x8000
 BOOT_APP0_SIZE = 0x2000
-# Bootloader offset by chip: classic ESP32 is the exception, all others use 0x0.
-BOOTLOADER_OFFSETS = {"ESP32": 0x1000}
+# The only supported chip is the ESP32-S3, whose bootloader lives at 0x0.
+BOOTLOADER_OFFSET = 0x0
 # One table maps a board's `chip` to the vendored esptool image class name.
-IMAGE_CLASSES = {"ESP32": "ESP32FirmwareImage", "ESP32-S3": "ESP32S3FirmwareImage",
-                 "ESP32-C3": "ESP32C3FirmwareImage"}
-
-
-def bootloader_offset(chip):
-    return BOOTLOADER_OFFSETS.get(chip, 0)
+IMAGE_CLASSES = {"ESP32-S3": "ESP32S3FirmwareImage"}
 
 
 def image_parser(core, chip):
