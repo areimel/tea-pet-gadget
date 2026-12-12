@@ -2,11 +2,13 @@
 
 Firmware for the M5Stack Stopwatch: a multi-steep tea timer with a virtual pixel
 pet. It began as an ESP32 starter template (see `docs/archive/`); its
-keyboard feature, example app and other boards were removed. What is built today is
+keyboard feature, example app and other boards were removed. What is built today
+is a Start Menu (Timer, Demo, About) drawn by a generic renderer from UI themes
+in `ui/themes/`, a tea timer with a tea picker over the presets in `teas.yaml`,
 the first pet, Sprout (the Sprout Lands mascot), idling on screen from
-`pets/sprout/` data, button and touch logging, a hardware self-test, WiFi provisioning over Improv Serial and
-development OTA. Everything else is
-planned: see `PROJECT_PLAN.md`.
+`pets/sprout/` data, button and touch logging, a hardware self-test on the About
+page, WiFi provisioning over Improv Serial and development OTA. Everything else
+is planned: see `PROJECT_PLAN.md`.
 
 ## Working agreements
 
@@ -44,6 +46,9 @@ planned: see `PROJECT_PLAN.md`.
 | Bootloader offset | `BOOTLOADER_OFFSET` in `scripts/firmware_images.py` (0x0 for the ESP32-S3) | elsewhere |
 | OTA password, dev WiFi credentials | gitignored `secrets.yaml` | `config.yaml`, tests, fixtures, manifests, `index.json` |
 | Site project copy | `firmware/index.json` (from `config.yaml`), then `web/src/content/site.ts` | duplicated literals |
+| UI look and layout: colours, text styles, sprites, font, position of every element on every screen | `ui/themes/<id>/theme.yaml` | C++, docs copies of coordinates |
+| UI contract: the screens, value slots and button actions a theme may use | `scripts/config/ui_contract.py` | `theme.yaml`, C++ enums (emitted from it), docs copies of the lists |
+| Teas: names, temperatures, steep times | `teas.yaml` | firmware, docs copies |
 | Physical observations | `TODO.md` | README, docs |
 | Art credits and licence terms | `CREDITS.md` | elsewhere |
 
@@ -68,8 +73,8 @@ planned: see `PROJECT_PLAN.md`.
 - **Art licensing:** the Sprout Lands packs are free for non-commercial use and
   may not be redistributed as packs. The pack zips live in `assets/`, which is
   gitignored and never committed; only the files the project uses are
-  extracted (today: the mascot sheet and font from the UI pack, a background
-  composed from Sprites pack tiles). Whether UI pack art may sit in a public
+  extracted (today: the mascot sheet, the font and the two button images from the UI
+  pack, in `ui/themes/sprout/`, and a background composed from Sprites pack tiles). Whether UI pack art may sit in a public
   repo is an open question in `PRD.md` section 15; the owner chose to commit
   it meanwhile. `CREDITS.md` holds the credit and the licence terms; keep it
   current with every asset added. The project is non-commercial.
@@ -94,8 +99,9 @@ Built today:
   the vibration motor, brightness, battery or the M5 display handle. API:
   `begin`, `update`, `buttonCount`, `isPressed`, `batteryPercent`, `charging`,
   `touch(x, y)`, `tone(hz, ms)`, `stopTone()`, `vibrate(on)`,
-  `setBrightness(level)` and `display()`. Touch, tone, vibration and
-  brightness exist in code; their hardware behavior is pending.
+  `setBrightness(level)`, `health()` (heap, PSRAM, stack and uptime numbers
+  for the periodic `health:` log line) and `display()`. Touch, tone, vibration
+  and brightness exist in code; their hardware behavior is pending.
 - `lib/input/src/Gesture.h`: pure, header-only, host-tested; no Arduino or
   hardware includes.
 - `lib/store`: `Settings` wraps NVS (Preferences) and skips unchanged writes.
@@ -107,18 +113,42 @@ Built today:
 - `lib/sprite`: pure, header-only, host-tested. `SpriteTypes.h` is the layout
   of generated art data, `Animation.h` steps animations by elapsed time,
   `PixelText.h` does font layout. No Arduino or hardware includes.
+- `lib/timer`: pure, header-only, host-tested; no Arduino or hardware includes.
+  `Session.h` is the tea session state machine, `Tea.h` the `TeaDef` layout,
+  `TimerText.h` the slot text formats.
+- `lib/ui`: pure, header-only, host-tested. `UiTypes.h` is the layout of
+  compiled theme data, `UiLayout.h` rectangles, hit testing, focus order, text
+  placement and the nine-slice plan.
 - `lib/display` (`Display.h`: 234x234 canvas pushed at 2x, whole or by
-  rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and
-  `src/PetScene.{h,cpp}`: drawing only, no input logic. `FEATURE_DISPLAY`.
-  Rendering rules and measurements are in `docs/rendering.md`.
-- `pets/<id>/` (`pet.yaml`, sprite sheet, background, credit note) and `ui/`
-  (`font.yaml`, font sheet): art as data. `scripts/config/pets.py`,
-  `sprites.py` and `font.py` validate them and write `generated_assets.h`
-  (`Assets::PETS`, `PET_COUNT`, `FONT`) on every build; firmware parses no
-  YAML or PNG. Adding a pet must need no C++ or Python change.
-- `src/main.cpp`: wiring only: board -> gestures -> pet scene, plus the
-  hardware self-test (A single beeps, A long toggles brightness, B single
-  vibrates briefly, touch is logged; the last event shows as a status line).
+  rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and `UiRenderer`:
+  the generic renderer that draws any theme screen from data, no layout or
+  input logic of its own. `FEATURE_DISPLAY`. Rendering rules and measurements
+  are in `docs/rendering.md`.
+- `src/App.{h,cpp}`, `src/Page.h` and `src/screens/*`: the UI controller and the
+  pages (Menu, Timer, Tea picker, Demo, About). A page names its theme screen,
+  supplies slot text and reacts to input; it has no drawing calls and no
+  coordinates. `App` routes gestures, taps and button actions and shows the
+  `updating` screen during OTA (motor and tone stopped). `FEATURE_DISPLAY`.
+- `pets/<id>/` (`pet.yaml`, sprite sheet, background, credit note): art as
+  data. `scripts/config/pets.py` and `sprites.py` validate them and write
+  `generated_assets.h` (`Assets::PETS`, `PET_COUNT`) on every build; firmware
+  parses no YAML or PNG. Adding a pet must need no C++ or Python change.
+- `ui/themes/<id>/` (`theme.yaml`, `font.yaml`, font sheet, sprite PNGs, credit
+  note): the UI as data, selected by `ui.theme` in `config.yaml`.
+  `scripts/config/ui_theme.py`, `ui_elements.py`, `ui_emit.py` and `font.py`
+  validate them against `ui_contract.py` and add `Assets::THEMES`,
+  `ACTIVE_THEME` and the enums `Ui::Screen`, `Ui::Slot` and `Ui::Action` to
+  `generated_assets.h`. Adding a theme needs no C++ or Python change; adding a
+  screen, slot or action is a firmware change (contract plus a page). Reference:
+  `docs/ui.md`.
+- `teas.yaml` and `scripts/config/teas.py`: the tea presets, validated on every
+  build into `generated_teas.h` (`Teas::TEAS`, `TEA_COUNT`). The selected tea
+  index is the only stored choice so far (NVS namespace `teapet`).
+- `src/main.cpp`: wiring only: board -> gestures and touch -> `App`, plus the
+  serial logs (buttons, touch, battery, a `health:` line a minute), WiFi and
+  OTA. The hardware self-test lives on the About page (A single beeps, A long
+  toggles brightness, B single vibrates briefly, touch is logged; the last event
+  shows as a status line).
 - `scripts/package_firmware.py` and `scripts/firmware_images.py`: read build
   outputs, validate images and the NVS-overlap guard, write ESP Web Tools
   manifests and `index.json`.
@@ -126,9 +156,10 @@ Built today:
   `index.json` and `src/content/site.ts`; it does not duplicate `config.yaml`.
 
 Planned, not yet existing (see `PROJECT_PLAN.md` for order and "done when"):
-`lib/timer` (pure session state machine), pet state mapping (the `states`
-block in `pet.yaml`), `teas.yaml`, the tea and pet pickers, alerts, and a
-second pet (chicken or cow).
+pet state mapping (the `states` block in `pet.yaml`), the pet picker, alerts
+beyond the single beep at the end of a steep (the jingle, vibration and
+reactions), mute, idle dimming, and a second pet (chicken or cow). The pet
+reacts to nothing yet; it idles on every page.
 Do not describe these as existing until they are built.
 
 ## Build and validation

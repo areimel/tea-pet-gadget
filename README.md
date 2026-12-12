@@ -1,26 +1,40 @@
 # Tea Pet Gadget
 
-Firmware for the M5Stack Stopwatch that is meant to become a multi-steep tea
-timer with a virtual pixel pet for company. The pet idles, watches each
-infusion and reacts when the tea is ready. The first pet is Sprout, the
-mascot of the Sprout Lands art packs.
+Firmware for the M5Stack Stopwatch: a multi-steep tea timer with a virtual
+pixel pet for company. The first pet is Sprout, the mascot of the Sprout Lands
+art packs.
 
 ## Status
 
-Early. The app draws Sprout idling over a grass background with its name
-below, built entirely from the data in `pets/sprout/` and `ui/`. It also logs
-button gestures and touch over serial, shows the last one as a status line,
-runs a small hardware self-test (beep, brightness, vibration), provisions WiFi
-over Improv Serial and accepts OTA updates in development builds. There is no
-timer, no tea list and no pet reaction to anything yet.
+Early. The device starts on a Start Menu with three buttons: Timer, Demo and
+About. B moves the highlight, A opens the highlighted page, a tap opens a
+button, and a long press of B goes back to the menu.
 
-What is planned, and in what order, is in [PROJECT_PLAN.md](PROJECT_PLAN.md);
-the requirements are in [PRD.md](PRD.md).
+- **Timer:** shows the selected tea. A starts a steep, A pauses and resumes,
+  double A skips to the end of the steep, and a beep plays when it ends. A then
+  dismisses the alert, and A starts the next steep. After the last steep an
+  all-done screen waits for A. B (before a session) opens the tea picker: B
+  next tea, A select (remembered across restarts), long B back. Long B ends a
+  running session.
+- **Demo:** A plays the pet's next animation, B the previous one.
+- **About:** project name, version, battery and WiFi state, and the hardware
+  self-test (A beeps, long A toggles brightness, B vibrates).
+- The teas are in [teas.yaml](teas.yaml). Every screen's look (colours, text,
+  buttons, positions) is a theme in `ui/themes/`, changed without touching
+  code: see [docs/ui.md](docs/ui.md).
+- Also: WiFi provisioning over Improv Serial, development OTA, and a
+  `health:` log line a minute (memory and uptime, serial only).
 
-Hardware behavior is mostly unverified. Booting, board detection, pet loading
-and redraw timing have been observed over USB serial; what the screen shows,
-and the buttons, touch, sound and vibration, are pending. Both lists are in
-[TODO.md](TODO.md).
+Not built yet: the pet reacts to nothing (it idles on every page), alerts are a
+single beep, and there is no mute, pet picker, idle dimming or second pet. What
+is planned, and in what order, is in [PROJECT_PLAN.md](PROJECT_PLAN.md); the
+requirements are in [PRD.md](PRD.md).
+
+Hardware behavior is mostly unverified. The device has been seen to boot this
+firmware to the Start Menu and log `health:` lines over USB serial, and the
+owner has seen the earlier pet screen look right. How the new pages look, touch
+taps, the beep, the vibration and a timer session have not been observed. The
+lists are in [TODO.md](TODO.md).
 
 ## Hardware
 
@@ -65,7 +79,7 @@ behavior.
 ## Configuration
 
 Edit [config.yaml](config.yaml) and rebuild. It holds the project name, WiFi,
-OTA and display switches, and button gesture timing. Invalid entries fail the
+OTA and display switches, button gesture timing and which UI theme to use. Invalid entries fail the
 build with the path of the problem. Never put secrets in it: it is embedded in
 published firmware. OTA and development WiFi credentials go in the gitignored
 `secrets.yaml` (copy `secrets.example.yaml`). Reference:
@@ -78,9 +92,10 @@ config.yaml              project name, module switches, gesture timing
 secrets.example.yaml     template for the gitignored secrets.yaml
 platformio.ini           envs: stopwatch (firmware), native (host tests)
 boards/boards.yaml       what the Stopwatch has (buttons, display, battery)
-src/                     main.cpp wiring and the pet scene
+teas.yaml                the tea presets
+src/                     main.cpp wiring, App, Page.h and screens/ (the pages)
 pets/<id>/               one pet: pet.yaml, sprite sheet, background, credits
-ui/                      pixel font sheet and font.yaml
+ui/themes/<id>/          one UI theme: theme.yaml, font, button art, credits
 lib/sprite               art data layouts, animation stepping, font layout (pure)
 lib/core                 Log.h, Every.h (pure)
 lib/board                Stopwatch hardware: buttons, touch, sound, vibration, brightness
@@ -88,7 +103,9 @@ lib/input                Gesture.h: single, double and long press detection (pur
 lib/store                NVS settings wrapper
 lib/improv               Improv Serial codec (pure)
 lib/net                  WiFi, Improv handler, OTA
-lib/display              display canvas and drawing helpers
+lib/display              display canvas, drawing helpers and the theme renderer
+lib/ui                   theme data layouts and layout logic (pure)
+lib/timer                tea session state machine and text formats (pure)
 scripts/                 config generator, packaging, checks and their tests
 test/                    native C++ tests
 web/                     Astro site with the browser installer
@@ -102,9 +119,11 @@ AGENTS.md                working rules for people and agents
 
 A pet is a folder: `pets/<id>/pet.yaml` names the sprite sheet, frame size,
 scale, background and animations, and the build converts it into firmware
-data (see [docs/rendering.md](docs/rendering.md)). A wrong `pet.yaml` fails
-the build with the path of the bad key. The planned `lib/timer` and
-`teas.yaml` do not exist yet.
+data (see [docs/rendering.md](docs/rendering.md)). A theme is a folder too:
+`ui/themes/<id>/theme.yaml` places every piece of text, button and image on
+every screen, and `ui.theme` in `config.yaml` picks it ([docs/ui.md](docs/ui.md)).
+`teas.yaml` lists the teas and their steep times. A mistake in any of them
+fails the build with the file and the path of the bad key.
 
 ## Docs
 
@@ -112,6 +131,7 @@ the build with the path of the bad key. The planned `lib/timer` and
 - [Configuration](docs/configuration.md)
 - [Flashing, OTA and releases](docs/flashing-and-ota.md)
 - [Modules](docs/modules.md)
+- [UI themes](docs/ui.md)
 - [Board](docs/boards.md)
 - [Rendering](docs/rendering.md)
 - [Testing](docs/testing.md)
@@ -120,7 +140,7 @@ the build with the path of the bad key. The planned `lib/timer` and
 ## Credits
 
 The art comes from the Sprout Lands packs by Cup Nooble, used under their
-free non-commercial licence: the mascot and the pixel font from the UI pack,
+free non-commercial licence: the mascot, the pixel font and the button art from the UI pack,
 the background tiles from the Sprites pack. Only the files in use are in this
 repository, not the packs. See
 [CREDITS.md](CREDITS.md) for the terms; the code licence does not cover the art.

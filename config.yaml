@@ -26,7 +26,11 @@
 #   schema    optional top-level path to a .py module that adds project-specific
 #             sections (not used today)
 #
-# Planned sections (pets, teas) do not exist yet; see PROJECT_PLAN.md.
+# Not config sections, each in its own validated file:
+#   pets/<id>/pet.yaml          pets (sprites, animations)
+#   ui/themes/<id>/theme.yaml   UI themes; `ui.theme` above picks one
+#   teas.yaml                   the tea presets (name, temp_c, steeps)
+# See docs/configuration.md and docs/ui.md.
 
 project:
   name: Tea Pet Gadget
