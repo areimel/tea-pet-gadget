@@ -89,13 +89,15 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - On the device: starting, nearly finishing and finishing a steep each change the pet visibly; the end of a steep plays the jingle, vibrates and repeats until dismissed; mute silences only the speaker and survives a power cycle (observed, in `TODO.md`).
 - With no input the screen dims and the pet sleeps; a button press wakes both.
 
-- [ ] 4.1 Write the pure pet state mapper (timer events and idle time in, pet state out) with host tests
-- [ ] 4.2 Extend the `pet.yaml` schema and generator with `states` (animation, emote, motion) and the fallback rule; update tests (parallel-safe)
-- [ ] 4.3 Draw emote bubbles and the `hop` and `pace` motions in the pet scene
-- [ ] 4.4 Play a chiptune jingle from note data through the board speaker without blocking the loop (parallel-safe)
-- [ ] 4.5 Add vibration patterns and the repeating alert with its dismiss and limit
-- [ ] 4.6 Add the mute toggle, its icon and persistence
-- [ ] 4.7 Add idle dimming and pet sleep, never dimming an active countdown below readable
+- [~] 4.1 Write the pure pet state mapper (timer events and idle time in, pet state out) with host tests — [tea-pet-phase-4-reactions] started 2026-12-12
+- [~] 4.2 Extend the `pet.yaml` schema and generator with `states` (animation, emote, motion) and the fallback rule; update tests (parallel-safe) — [tea-pet-phase-4-reactions] started 2026-12-12
+- [~] 4.3 Draw emote bubbles and the `hop` and `pace` motions in the pet scene — [tea-pet-phase-4-reactions] started 2026-12-12
+- [ ] 4.3a Add the `emote` key to `pet.yaml` states and draw emote bubbles (extract the bubble art from the UI pack) when a pet needs them; Sprout uses its own expressions
+  - 2026-12-12 [tea-pet-phase-4-reactions]: split out of 4.3 and deferred to Phase 5 (the cow has only idle and walk frames). 4.3 covers animations and the `hop` and `pace` motions.
+- [~] 4.4 Play a chiptune jingle from note data through the board speaker without blocking the loop (parallel-safe) — [tea-pet-phase-4-reactions] started 2026-12-12
+- [~] 4.5 Add vibration patterns and the repeating alert with its dismiss and limit — [tea-pet-phase-4-reactions] started 2026-12-12
+- [~] 4.6 Add the mute toggle, its icon and persistence — [tea-pet-phase-4-reactions] started 2026-12-12
+- [~] 4.7 Add idle dimming and pet sleep, never dimming an active countdown below readable — [tea-pet-phase-4-reactions] started 2026-12-12
   - Health review 2026-12-11: until this exists a static picture stays lit on the AMOLED panel indefinitely (burn-in risk on long runs).
 - [ ] 4.8 Run a session on the device checking every reaction and alert; record in `TODO.md`
 
