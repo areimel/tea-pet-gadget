@@ -37,20 +37,24 @@ and `App` in `src/` are not built for the host.
 | `test_session_edges` | `Session`: millis wraparound during a steep and a pause, no tea, `setTea` mid-session, calls in the wrong state |
 | `test_timer_text` | `timertext::`: clock rounding up, minute cap, the label formats |
 | `test_ui_layout` | `uilayout::` (`lib/ui`): rectangles, hit testing, focus order, text placement, the nine-slice plan |
+| `test_pet_state` | `petstate::` (`lib/pet`): each session state and the idle flag give the expected pet state, the almost-ready flag, `resolve` with defined, undefined and invalid states (falls back to idle), state names |
+| `test_pet_motion` | `petmotion::` (`lib/pet`): hop and pace offsets stay in bounds, are periodic, and are wrap-safe for large elapsed times |
+| `test_step_player` | `StepPlayer` (`lib/alert`): step timing, rate independence, skipping stale steps, replay, stop, empty sequences, and the jingle and vibration data |
+| `test_alert_schedule` | `AlertSchedule` (`lib/alert`): the number of plays, one per due time with no burst after a stall, dismiss, restart, wrap |
+| `test_idle_timer` | `IdleTimer` (`lib/input`): timeout, wake and postpone on input, busy holding the timer awake, zero timeout, wrap |
 
 Add a suite as `test/test_<name>/test_main.cpp` with Unity. Files that include
 Arduino or hardware headers cannot run here; put the logic in a header with no
-Arduino includes and test that. `lib/timer` and `lib/ui` are built that way;
-the planned pet state mapper is meant to be too (see
-[../PROJECT_PLAN.md](../PROJECT_PLAN.md)).
+Arduino includes and test that. `lib/timer`, `lib/ui`, `lib/pet`, `lib/alert`
+and `IdleTimer.h` are built that way.
 
 ## Python tests (`scripts/tests/`)
 
 | File | Covers |
 |---|---|
 | `test_config_core.py` | YAML loader (duplicate keys), `fields`, `integer`, `cstr`, secrets loading (errors never quote the file), section loading |
-| `test_sections.py` | Each built-in section: limits, defaults, errors with paths, feature flags, OTA gating |
-| `test_pets.py` | `pets/<id>/pet.yaml` validation: keys, files, frame and scale rules, palette limits, errors with the file and key path |
+| `test_sections.py` | Each built-in section: limits, defaults, errors with paths, feature flags, OTA gating, the `alert` and `idle` limits |
+| `test_pets.py` | `pets/<id>/pet.yaml` validation: keys, files, frame and scale rules, palette limits, the `states` block, errors with the file and key path |
 | `test_assets.py` | Pet and font conversion to `generated_assets.h` (palettes, frame de-duplication, font bit packing), and a host compile of the header |
 | `test_ui.py` | `theme.yaml` validation: key rules, name lookups, text and element rules, the visible-circle and canvas geometry, slices, theme folders and `ui.theme` |
 | `test_ui_header.py` | The emitted UI header: enums follow `ui_contract.py`, theme constants, solid backgrounds, and a host compile of the real theme |

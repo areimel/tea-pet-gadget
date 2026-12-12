@@ -5,18 +5,21 @@ pet. It began as an ESP32 starter template (see `docs/archive/`); its
 keyboard feature, example app and other boards were removed. What is built today
 is a Start Menu (Timer, Demo, About) drawn by a generic renderer from UI themes
 in `ui/themes/`, a tea timer with a tea picker over the presets in `teas.yaml`,
-the first pet, Sprout (the Sprout Lands mascot), idling on screen from
-`pets/sprout/` data, button and touch logging, a hardware self-test on the About
-page, WiFi provisioning over Improv Serial and development OTA. Everything else
-is planned: see `PROJECT_PLAN.md`.
+a tea-ready alert (a jingle and vibration, repeated until dismissed) with a mute
+toggle, the first pet, Sprout (the Sprout Lands mascot), reacting to the timer
+from `pets/sprout/` data, dimming and sleeping when idle, button and touch
+logging, a hardware self-test on the About page, WiFi provisioning over Improv
+Serial and development OTA. Everything else is planned: see `PROJECT_PLAN.md`.
+The alert, mute, idle and pet reactions are built and host-tested but not yet
+observed on the device.
 
 ## Working agreements
 
 - Keep the app small and readable, prefer clear modules over extra features,
   and do not add network services, runtime configuration systems or captive
   portals without a request. The only runtime configuration is WiFi credentials
-  provisioned over Improv Serial (plus, once built, the remembered tea, pet and
-  mute choices).
+  provisioned over Improv Serial, plus the remembered tea and mute choices (and,
+  once built, the remembered pet).
 - `PRD.md` is the fixed requirements document. Change it only by deliberate
   revision (bump its version and add a revision-history line); never edit it
   as a side effect of other work.
@@ -39,7 +42,7 @@ is planned: see `PROJECT_PLAN.md`.
 |---|---|---|
 | Requirements and goals | `PRD.md` | code comments, README |
 | Task status and order | `PROJECT_PLAN.md` | commit messages, README |
-| Project name, module switches, gesture timing | `config.yaml` | firmware, web copy, generated headers (`generated_config.h` is generated, ignored) |
+| Project name, module switches, gesture timing, alert and idle timing, UI theme | `config.yaml` | firmware, web copy, generated headers (`generated_config.h` is generated, ignored) |
 | Version | git tag or `--version`; fallback `git describe --tags --always`, then `0.0.0-dev` | `config.yaml` |
 | Build facts: board, partitions, flash, memory type | `platformio.ini` | `boards/boards.yaml` |
 | Board capabilities: label, chip, buttons, display, battery, driver | `boards/boards.yaml` | `platformio.ini` |
@@ -49,6 +52,7 @@ is planned: see `PROJECT_PLAN.md`.
 | UI look and layout: colours, text styles, sprites, font, position of every element on every screen | `ui/themes/<id>/theme.yaml` | C++, docs copies of coordinates |
 | UI contract: the screens, value slots and button actions a theme may use | `scripts/config/ui_contract.py` | `theme.yaml`, C++ enums (emitted from it), docs copies of the lists |
 | Teas: names, temperatures, steep times | `teas.yaml` | firmware, docs copies |
+| Pet looks and reactions: animation and motion per pet state | `pets/<id>/pet.yaml` (`states`) | firmware, docs copies |
 | Physical observations | `TODO.md` | README, docs |
 | Art credits and licence terms | `CREDITS.md` | elsewhere |
 
@@ -103,7 +107,8 @@ Built today:
   for the periodic `health:` log line) and `display()`. Touch, tone, vibration
   and brightness exist in code; their hardware behavior is pending.
 - `lib/input/src/Gesture.h`: pure, header-only, host-tested; no Arduino or
-  hardware includes.
+  hardware includes. `IdleTimer.h` is the inactivity detector behind the idle
+  dimming (busy counts as activity).
 - `lib/store`: `Settings` wraps NVS (Preferences) and skips unchanged writes.
 - `lib/improv`: pure Improv Serial codec, host-tested.
 - `lib/net`: WiFi, Improv Serial handler and ArduinoOTA. Improv is non-blocking
@@ -111,28 +116,57 @@ Built today:
   persisted only after success, previous credentials restored on failure.
   `FEATURE_WIFI`, `FEATURE_OTA`.
 - `lib/sprite`: pure, header-only, host-tested. `SpriteTypes.h` is the layout
-  of generated art data, `Animation.h` steps animations by elapsed time,
-  `PixelText.h` does font layout. No Arduino or hardware includes.
+  of generated art data (including `PetState`, `PetMotion` and `PetStateDef`),
+  `Animation.h` steps animations by elapsed time, `PixelText.h` does font
+  layout. No Arduino or hardware includes.
 - `lib/timer`: pure, header-only, host-tested; no Arduino or hardware includes.
-  `Session.h` is the tea session state machine, `Tea.h` the `TeaDef` layout,
-  `TimerText.h` the slot text formats.
+  `Session.h` is the tea session state machine (it also keeps the almost-ready
+  flag the pet reads), `Tea.h` the `TeaDef` layout, `TimerText.h` the slot text
+  formats.
+- `lib/pet`: pure, header-only, host-tested. `PetState.h` maps the session
+  state and the idle flag to a pet state and resolves it against the pet's
+  `states` (an undefined state falls back to idle's entry, then to the pet's
+  idle animation). `PetMotion.h` gives the hop and pace offsets from the time
+  since the motion began.
+- `lib/alert`: pure, header-only, host-tested. `StepPlayer.h` plays a timed
+  sequence of steps without blocking (melody or vibration), `AlertSchedule.h`
+  is the repeat rule (plays, gap, until dismissed), `Jingles.h` the data for the
+  tea-ready melody and the vibration pattern.
 - `lib/ui`: pure, header-only, host-tested. `UiTypes.h` is the layout of
   compiled theme data, `UiLayout.h` rectangles, hit testing, focus order, text
   placement and the nine-slice plan.
 - `lib/display` (`Display.h`: 234x234 canvas pushed at 2x, whole or by
   rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and `UiRenderer`:
   the generic renderer that draws any theme screen from data, no layout or
-  input logic of its own. `FEATURE_DISPLAY`. Rendering rules and measurements
-  are in `docs/rendering.md`.
+  input logic of its own. `UiRenderer::setPetOffset` moves the pet element
+  (for a hop or pace) and redraws both its old and new place. `FEATURE_DISPLAY`.
+  Rendering rules and measurements are in `docs/rendering.md`.
 - `src/App.{h,cpp}`, `src/Page.h` and `src/screens/*`: the UI controller and the
   pages (Menu, Timer, Tea picker, Demo, About). A page names its theme screen,
   supplies slot text and reacts to input; it has no drawing calls and no
   coordinates. `App` routes gestures, taps and button actions and shows the
   `updating` screen during OTA (motor and tone stopped). `FEATURE_DISPLAY`.
+  Idle: after `idle.timeout_s` with no input, and while the page's `busy()` is
+  false, `App` dims the screen to `idle.dim_brightness` and sets
+  `PageContext::asleep`; the input that wakes it is consumed. `Page::busy()` is
+  true while a steep runs or pauses or the alert rings.
+- `src/AlertOutput.{h,cpp}`: the tea-ready alert on the board. Each play is the
+  jingle (unless muted) and the vibration pattern, repeated by `AlertSchedule`
+  until dismissed or the `alert.plays` limit. Mute silences the speaker only.
+  Owned by `TimerPage`.
+- `src/screens/TimerPage`: the tea timer. It shows the timer screens, starts the
+  alert at the end of a steep and handles mute (double B on the home screen,
+  saved in NVS). It also drives the pet: the state from `petstate::of`, the
+  animation and motion from the pet's `states`, and the pet sleeps when `asleep`.
 - `pets/<id>/` (`pet.yaml`, sprite sheet, background, credit note): art as
   data. `scripts/config/pets.py` and `sprites.py` validate them and write
   `generated_assets.h` (`Assets::PETS`, `PET_COUNT`) on every build; firmware
-  parses no YAML or PNG. Adding a pet must need no C++ or Python change.
+  parses no YAML or PNG. The optional `states` block maps each pet state
+  (idle, brewing, almost_ready, tea_ready, session_done, sleeping, poked) to an
+  animation and a motion (none, hop, pace); `scripts/config/pet_states.py`
+  validates it and emits the table, with static asserts that tie its order to
+  the `PetState` and `PetMotion` enums. Adding a pet must need no C++ or Python
+  change.
 - `ui/themes/<id>/` (`theme.yaml`, `font.yaml`, font sheet, sprite PNGs, credit
   note): the UI as data, selected by `ui.theme` in `config.yaml`.
   `scripts/config/ui_theme.py`, `ui_elements.py`, `ui_emit.py` and `font.py`
@@ -142,8 +176,12 @@ Built today:
   screen, slot or action is a firmware change (contract plus a page). Reference:
   `docs/ui.md`.
 - `teas.yaml` and `scripts/config/teas.py`: the tea presets, validated on every
-  build into `generated_teas.h` (`Teas::TEAS`, `TEA_COUNT`). The selected tea
-  index is the only stored choice so far (NVS namespace `teapet`).
+  build into `generated_teas.h` (`Teas::TEAS`, `TEA_COUNT`). The stored choices
+  are the selected tea index and the mute flag (NVS namespace `teapet`, keys
+  `tea` and `mute`).
+- `config.yaml` sections `alert` (repeat gap and number of plays of the alert)
+  and `idle` (timeout and dimmed brightness), validated by
+  `scripts/config/sections/alert.py` and `idle.py` like the others.
 - `src/main.cpp`: wiring only: board -> gestures and touch -> `App`, plus the
   serial logs (buttons, touch, battery, a `health:` line a minute), WiFi and
   OTA. The hardware self-test lives on the About page (A single beeps, A long
@@ -156,10 +194,9 @@ Built today:
   `index.json` and `src/content/site.ts`; it does not duplicate `config.yaml`.
 
 Planned, not yet existing (see `PROJECT_PLAN.md` for order and "done when"):
-pet state mapping (the `states` block in `pet.yaml`), the pet picker, alerts
-beyond the single beep at the end of a steep (the jingle, vibration and
-reactions), mute, idle dimming, and a second pet (chicken or cow). The pet
-reacts to nothing yet; it idles on every page.
+emote bubbles (plan 4.3a), the pet picker, remembering the pet, touch shortcuts
+(tap the pet for `poked`, tap the timer to start or pause; `poked` is defined in
+`states` but nothing triggers it yet), and a second pet (chicken or cow).
 Do not describe these as existing until they are built.
 
 ## Build and validation

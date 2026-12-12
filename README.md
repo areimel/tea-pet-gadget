@@ -11,11 +11,19 @@ About. B moves the highlight, A opens the highlighted page, a tap opens a
 button, and a long press of B goes back to the menu.
 
 - **Timer:** shows the selected tea. A starts a steep, A pauses and resumes,
-  double A skips to the end of the steep, and a beep plays when it ends. A then
-  dismisses the alert, and A starts the next steep. After the last steep an
-  all-done screen waits for A. B (before a session) opens the tea picker: B
-  next tea, A select (remembered across restarts), long B back. Long B ends a
-  running session.
+  double A skips to the end of the steep. When a steep ends a tea-ready jingle
+  and a vibration play; they repeat until A dismisses them, and A then starts
+  the next steep. The number of repeats is set in `config.yaml`. After the last
+  steep an all-done screen waits for A. B (before a session) opens the tea
+  picker: B next tea, A select (remembered across restarts), long B back. Double
+  B on the home screen mutes or unmutes the sound (remembered; MUTED is shown).
+  Long B ends a running session.
+- **The pet:** Sprout watches while tea brews, hops when tea is ready and
+  sleeps when nothing runs. Which animation and motion each state uses is the
+  `states` block of `pets/sprout/pet.yaml`.
+- **Idle:** after a while with no button press or touch (set in `config.yaml`),
+  the screen dims. On the timer pages the pet sleeps too. The press or touch that
+  wakes it does nothing else.
 - **Demo:** A plays the pet's next animation, B the previous one.
 - **About:** project name, version, battery and WiFi state, and the hardware
   self-test (A beeps, long A toggles brightness, B vibrates).
@@ -25,16 +33,15 @@ button, and a long press of B goes back to the menu.
 - Also: WiFi provisioning over Improv Serial, development OTA, and a
   `health:` log line a minute (memory and uptime, serial only).
 
-Not built yet: the pet reacts to nothing (it idles on every page), alerts are a
-single beep, and there is no mute, pet picker, idle dimming or second pet. What
-is planned, and in what order, is in [PROJECT_PLAN.md](PROJECT_PLAN.md); the
-requirements are in [PRD.md](PRD.md).
+Not built yet: emote bubbles, a pet picker, a second pet, and touch on the pet
+(tapping it does nothing yet). What is planned, and in what order, is in
+[PROJECT_PLAN.md](PROJECT_PLAN.md); the requirements are in [PRD.md](PRD.md).
 
 Hardware behavior is mostly unverified. The device has been seen to boot this
 firmware to the Start Menu and log `health:` lines over USB serial, and the
 owner has seen the earlier pet screen look right. How the new pages look, touch
-taps, the beep, the vibration and a timer session have not been observed. The
-lists are in [TODO.md](TODO.md).
+taps, the jingle, the vibration, mute, idle dimming, the pet's reactions and a
+timer session have not been observed. The lists are in [TODO.md](TODO.md).
 
 ## Hardware
 
@@ -79,7 +86,8 @@ behavior.
 ## Configuration
 
 Edit [config.yaml](config.yaml) and rebuild. It holds the project name, WiFi,
-OTA and display switches, button gesture timing and which UI theme to use. Invalid entries fail the
+OTA and display switches, button gesture timing, the alert and idle timing and
+which UI theme to use. Invalid entries fail the
 build with the path of the problem. Never put secrets in it: it is embedded in
 published firmware. OTA and development WiFi credentials go in the gitignored
 `secrets.yaml` (copy `secrets.example.yaml`). Reference:
@@ -97,9 +105,11 @@ src/                     main.cpp wiring, App, Page.h and screens/ (the pages)
 pets/<id>/               one pet: pet.yaml, sprite sheet, background, credits
 ui/themes/<id>/          one UI theme: theme.yaml, font, button art, credits
 lib/sprite               art data layouts, animation stepping, font layout (pure)
+lib/pet                  pet state mapping and motion offsets (pure)
+lib/alert                alert steps, repeat schedule and jingle data (pure)
 lib/core                 Log.h, Every.h (pure)
 lib/board                Stopwatch hardware: buttons, touch, sound, vibration, brightness
-lib/input                Gesture.h: single, double and long press detection (pure)
+lib/input                Gesture.h: single, double and long press; IdleTimer.h (pure)
 lib/store                NVS settings wrapper
 lib/improv               Improv Serial codec (pure)
 lib/net                  WiFi, Improv handler, OTA
@@ -118,8 +128,9 @@ AGENTS.md                working rules for people and agents
 ```
 
 A pet is a folder: `pets/<id>/pet.yaml` names the sprite sheet, frame size,
-scale, background and animations, and the build converts it into firmware
-data (see [docs/rendering.md](docs/rendering.md)). A theme is a folder too:
+scale, background and animations, and says which animation and motion show
+each pet state (`states`). The build converts it into firmware data (see
+[docs/rendering.md](docs/rendering.md) and [docs/configuration.md](docs/configuration.md)). A theme is a folder too:
 `ui/themes/<id>/theme.yaml` places every piece of text, button and image on
 every screen, and `ui.theme` in `config.yaml` picks it ([docs/ui.md](docs/ui.md)).
 `teas.yaml` lists the teas and their steep times. A mistake in any of them

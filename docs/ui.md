@@ -111,7 +111,7 @@ The firmware has these ten, in this order. A theme must define each.
 | Screen | Shown when |
 |---|---|
 | `menu` | Start Menu: Timer, Demo, About |
-| `timer_home` | Timer page with no session: the pet and the selected tea |
+| `timer_home` | Timer page with no session: the pet, the selected tea and the `mute` line |
 | `tea_picker` | One tea per view |
 | `steeping` | A steep counting down or paused |
 | `steep_done` | A steep finished, until dismissed |
@@ -143,6 +143,7 @@ does not own). A slot's text is at most 20 characters.
 | `version` | firmware version | about |
 | `battery` | e.g. `BATTERY 87` or `NO BATTERY` | about |
 | `wifi` | IP address, `CONNECTING`, `NO WIFI` or `WIFI OFF` | about |
+| `mute` | `MUTED` while the sound is off, else empty | timer |
 
 ### Actions
 
@@ -159,6 +160,31 @@ not handle them itself.
 Buttons take focus in element order, wrapping; the first one starts focused. On
 a screen with buttons, B moves the focus, A opens the focused button and a tap
 opens the button under the finger. On the device these are pending checks.
+
+The timer pages add their own gestures. On the timer home screen (no session),
+B single opens the tea picker and B double toggles mute; the choice is saved and
+shows as `MUTED` on the `mute` slot. Mute silences the speaker only. On the
+running timer, A single pauses or resumes, A double skips the steep, and A
+dismisses the alert once it rings.
+
+## Idle, dimming and the pet
+
+After `idle.timeout_s` with no button press or touch, the screen dims to
+`idle.dim_brightness` (both in `config.yaml`, see [configuration.md](configuration.md)).
+A page keeps the screen bright while it reports `busy()`: on the timer, while a
+steep runs or is paused, and while the alert rings. The press or touch that
+wakes the screen is not passed on to the page. On the timer pages the pet
+sleeps while dimmed and nothing runs; the `sleeping` state in `pet.yaml`
+decides how it looks.
+
+The pet's state comes from the timer, and `states` in `pets/<id>/pet.yaml` maps
+each state to an animation and a motion (`none`, `hop` or `pace`). A motion moves
+the whole pet element by a few canvas pixels on top of its animation; the theme
+still places the pet at rest. Undefined states use the `idle` entry. Emote
+bubbles and touch on the pet are not built.
+
+These behaviours are host-tested at the logic level and not yet observed on the
+device ([../TODO.md](../TODO.md)).
 
 ## Worked example
 
