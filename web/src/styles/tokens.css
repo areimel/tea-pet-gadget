@@ -1,15 +1,33 @@
-/* Design tokens. The only file that contains literal colors. Dark is the default. */
+/* Design tokens. The only file that contains literal colors.
+   The day palette comes from the device: ink and cream are the Sprout theme's
+   two colours (ui/themes/sprout/theme.yaml) and the greens are the commonest
+   colours in pets/sprout/background.png. Dusk is the same meadow after dark. */
 :root {
-  --bg: #141310;
-  --panel: #1c1b17;
-  --ink: #efebe0;
-  --dim: #a39e90;
-  --line: #39372f;
-  --accent: #ff5b1a;
-  --accent-ink: #141310;
-  color-scheme: dark;
+  --ground: #c0d470;
+  --ground-deep: #a4c263;
+  --ink: #4a352a;
+  --dim: #6b5647;
+  --paper: #f6f0d8;
+  --paper-shade: #e3d8b2;
+  --accent: #e9a53c;
+  --accent-ink: #4a352a;
+  --sky: #25607f;
+  --tufts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' shape-rendering='crispEdges' fill='%23a4c263'%3E%3Cpath d='M24 40h4v4h-4zM32 36h4v8h-4zM40 40h4v4h-4zM128 136h4v4h-4zM136 132h4v8h-4zM108 28h8v4h-8zM52 152h8v4h-8z'/%3E%3C/svg%3E");
+  color-scheme: light;
 
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* The device keeps its own colours in both schemes. */
+  --screen-ink: #4a352a;
+  --screen-cream: #f6f0d8;
+  --bezel: #3b3a40;
+  --bezel-edge: #26252a;
+  --bezel-button: #e9a53c;
+
+  --pixel: "Jersey 15", "Courier New", monospace;
+  --body: "Nunito Variable", "Trebuchet MS", "Segoe UI", sans-serif;
+  --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* One "pixel" of the page's pixel art: borders, corners and offsets. */
+  --px: 4px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -17,28 +35,33 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 40px;
+  --space-7: 64px;
 
-  --text-xs: 0.6875rem;
-  --text-sm: 0.8125rem;
-  --text-md: 0.9375rem;
-  --text-lg: 1.25rem;
-  --text-xl: clamp(2rem, 6vw, 3.25rem);
+  /* Jersey 15 is drawn on a 15-pixel grid: sizes are whole multiples of it. */
+  --pixel-sm: 1.25rem;
+  --pixel-md: 1.875rem;
+  --pixel-lg: 2.8125rem;
+  --pixel-xl: 3.75rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-code: 0.8125rem;
 
-  --track-tight: -0.02em;
-  --track-wide: 0.16em;
-  --radius: 2px;
-  --measure: 72rem;
+  --measure: 62rem;
+  --prose: 38rem;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #f6f2e8;
-    --panel: #fffdf7;
-    --ink: #1d1b16;
-    --dim: #655f52;
-    --line: #d4cdbb;
-    --accent: #b83700;
-    --accent-ink: #fffdf7;
-    color-scheme: light;
+    --ground: #213329;
+    --ground-deep: #1a2921;
+    --ink: #f6f0d8;
+    --dim: #bcc7a6;
+    --paper: #2e4437;
+    --paper-shade: #263a2f;
+    --accent: #f0b24a;
+    --accent-ink: #4a352a;
+    --sky: #a5d5e8;
+    --tufts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' shape-rendering='crispEdges' fill='%231a2921'%3E%3Cpath d='M24 40h4v4h-4zM32 36h4v8h-4zM40 40h4v4h-4zM128 136h4v4h-4zM136 132h4v8h-4zM108 28h8v4h-8zM52 152h8v4h-8z'/%3E%3C/svg%3E");
+    color-scheme: dark;
   }
 }

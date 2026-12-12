@@ -1,0 +1,31 @@
+---
+/* Classes: pet. The only component that draws the mascot; which pet it is
+   comes from SITE_PET in lib/device.ts. */
+import { readPet, SITE_PET, spriteAnimation } from "../lib/device";
+import { withBase } from "../lib/project";
+interface Props {
+  /** An animation name from pet.yaml. */
+  animation?: string;
+  /** Canvas pixels per sprite pixel. */
+  scale?: number;
+  /** Bottom-centre on the device canvas, when inside a screen. */
+  at?: [number, number];
+}
+const { animation = "idle", scale = 2, at } = Astro.props;
+const pet = readPet(SITE_PET);
+const css = spriteAnimation(`pet-${animation}`, pet.animations[animation] ?? pet.animations.idle, pet.grid);
+const vars = {
+  "--w": pet.frame[0],
+  "--h": pet.frame[1],
+  "--cols": pet.grid.columns,
+  "--rows": pet.grid.rows,
+  "--scale": scale,
+  ...(at && { "--x": at[0], "--y": at[1] }),
+  "background-image": `url(${withBase("device/sprites.png")})`,
+  "background-position": css.first,
+  animation: css.animation,
+};
+---
+
+<Fragment set:html={`<style>${css.keyframes}</style>`} />
+<div class="pet" style={vars} aria-hidden="true"></div>

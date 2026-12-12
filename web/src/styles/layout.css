@@ -1,8 +1,9 @@
-/* Page structure: shell, header, footer, sections, grids. */
+/* Page structure: shell, header, nav, footer, sections. */
 .skip-link {
   position: absolute;
   left: var(--space-3);
   top: var(--space-3);
+  z-index: 1;
   padding: var(--space-2) var(--space-3);
   background: var(--accent);
   color: var(--accent-ink);
@@ -10,9 +11,6 @@
 }
 .skip-link:focus {
   transform: none;
-}
-.skip-link:hover {
-  color: var(--accent-ink);
 }
 
 .shell {
@@ -24,77 +22,72 @@
 .site-footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2) var(--space-5);
   padding: var(--space-4) 0;
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--track-wide);
 }
-.site-header {
-  border-bottom: 1px solid var(--line);
+.site-name,
+.site-nav {
+  font-family: var(--pixel);
+  font-size: var(--pixel-sm);
+  line-height: 1;
+}
+.site-name {
+  text-decoration: none;
+}
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.site-nav a {
+  text-decoration: none;
+}
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: var(--px);
+  text-underline-offset: 6px;
 }
 .site-footer {
-  margin-top: var(--space-6);
-  border-top: 1px solid var(--line);
+  margin-top: var(--space-7);
+  border-top: var(--px) dashed var(--ground-deep);
   color: var(--dim);
+  font-size: var(--text-sm);
 }
 main {
-  padding-bottom: var(--space-5);
+  display: grid;
+  gap: var(--space-7);
+  padding: var(--space-5) 0;
 }
 
-.hero {
+/* A page's opening: its h1 and a sentence or two. */
+.page-intro {
   display: grid;
   gap: var(--space-3);
-  max-width: 48rem;
-  padding: var(--space-6) 0 var(--space-5);
 }
-.eyebrow {
-  color: var(--accent);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--track-wide);
+.lede {
+  font-size: 1.25rem;
+  line-height: 1.45;
 }
 
 .section {
   display: grid;
   gap: var(--space-4);
-  margin-top: var(--space-6);
 }
-.section-title {
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--line);
-  color: var(--dim);
+.section > .btn {
+  justify-self: start;
 }
 
-.feature-grid {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-}
-.steps {
-  display: grid;
-  gap: var(--space-3);
-  padding-left: var(--space-5);
-}
-.steps li::marker {
-  color: var(--accent);
-}
 @media (max-width: 480px) {
   .shell {
     padding: 0 var(--space-3);
   }
-  .hero {
-    padding-top: var(--space-5);
+  main {
+    gap: var(--space-6);
   }
-  .section {
-    margin-top: var(--space-5);
-  }
-}
-
-main > [data-install-for] {
-  margin-top: var(--space-4);
-}
-.section > .btn {
-  justify-self: start;
 }

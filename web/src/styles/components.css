@@ -1,40 +1,84 @@
-/* Components: panel, kv, btn, note, disclosure. */
-.muted,
-.board-meta {
+/* Shared components: sign, btn, note, kv, disclosure, steps, code. */
+.muted {
   color: var(--dim);
 }
-.board-meta {
-  font-size: var(--text-sm);
-}
-.note {
-  margin-top: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--accent);
-  background: var(--panel);
-  font-size: var(--text-sm);
-}
 
-.panel {
+/* A cream signboard with pixel-stepped corners: the page's one panel. The four
+   small backgrounds are the inner corner pixels; the clip removes the outer. */
+.sign {
+  --corner: linear-gradient(var(--ink), var(--ink));
   display: grid;
   align-content: start;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  padding: var(--space-5);
+  border: var(--px) solid var(--ink);
+  background:
+    var(--corner) top left / var(--px) var(--px) no-repeat,
+    var(--corner) top right / var(--px) var(--px) no-repeat,
+    var(--corner) bottom left / var(--px) var(--px) no-repeat,
+    var(--corner) bottom right / var(--px) var(--px) no-repeat,
+    var(--paper);
+  box-shadow: inset 0 calc(-1 * var(--px)) 0 var(--paper-shade);
+  clip-path: polygon(
+    var(--px) 0,
+    calc(100% - var(--px)) 0,
+    calc(100% - var(--px)) var(--px),
+    100% var(--px),
+    100% calc(100% - var(--px)),
+    calc(100% - var(--px)) calc(100% - var(--px)),
+    calc(100% - var(--px)) 100%,
+    var(--px) 100%,
+    var(--px) calc(100% - var(--px)),
+    0 calc(100% - var(--px)),
+    0 var(--px),
+    var(--px) var(--px)
+  );
 }
-.panel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
+@media (max-width: 480px) {
+  .sign {
+    padding: var(--space-4);
+  }
 }
-.panel-tag {
-  color: var(--accent);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--track-wide);
+
+/* A short remark that qualifies what is next to it. */
+.note {
+  padding-left: var(--space-3);
+  border-left: var(--px) solid var(--accent);
+  font-size: var(--text-sm);
+}
+
+/* A button like the device's: pixel label, flat face, a lip underneath that
+   closes when pressed. */
+.btn {
+  display: inline-block;
+  padding: var(--space-2) var(--space-5) calc(var(--space-2) + 2px);
+  border: var(--px) solid var(--ink);
+  background: var(--paper);
+  box-shadow: 0 var(--px) 0 var(--ink);
+  color: var(--ink);
+  font-family: var(--pixel);
+  font-size: var(--pixel-sm);
+  line-height: 1.2;
+  text-decoration: none;
+}
+.btn:hover:not(:disabled) {
+  background: var(--paper-shade);
+  color: var(--ink);
+}
+.btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(var(--px));
+}
+.btn-primary {
+  border-color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 var(--px) 0 var(--accent-ink);
+  color: var(--accent-ink);
+  font-size: var(--pixel-md);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--screen-cream);
+  color: var(--accent-ink);
 }
 
 .kv {
@@ -45,10 +89,6 @@
 }
 .kv-label {
   color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: var(--track-wide);
-  font-size: var(--text-xs);
-  padding-top: 0.15em;
 }
 .kv-value {
   min-width: 0;
@@ -64,47 +104,15 @@
   }
 }
 
-.btn {
-  display: inline-block;
-  padding: var(--space-3) var(--space-5);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--ink);
-  font-size: var(--text-sm);
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: var(--track-wide);
-}
-.btn:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--bg);
-}
-.btn-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.btn-primary:hover:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-.btn-ghost {
-  border-color: var(--line);
-}
-.btn-ghost:hover:not(:disabled) {
-  border-color: var(--ink);
-}
-
 .disclosure {
   display: grid;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px dashed var(--paper-shade);
 }
 .disclosure > summary {
   display: flex;
   padding: var(--space-3) 0;
   cursor: pointer;
+  font-weight: 700;
   list-style: none;
 }
 .disclosure > summary::-webkit-details-marker {
@@ -113,19 +121,47 @@
 .disclosure > summary::before {
   content: "+";
   flex: none;
-  width: 1.5em;
-  color: var(--accent);
+  width: 1.25em;
+  font-family: var(--pixel);
+  font-size: var(--pixel-sm);
+  line-height: 1.3;
 }
 .disclosure[open] > summary::before {
   content: "\2212";
 }
 .disclosure > :not(summary) {
   margin-bottom: var(--space-3);
-  max-width: 100%;
   justify-self: start;
+  max-width: 100%;
 }
-.disclosure ul {
-  padding-left: var(--space-5);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
+
+/* Numbered only because the order matters. */
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: baseline;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  font-family: var(--pixel);
+  font-size: var(--pixel-md);
+  line-height: 1;
+}
+
+/* A file from the repository, shown as it is. */
+.code {
+  max-height: 26rem;
+  overflow: auto;
+  padding: var(--space-4);
+  background: var(--paper-shade);
+  line-height: 1.5;
+  tab-size: 2;
 }
