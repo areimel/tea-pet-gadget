@@ -43,6 +43,10 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   `scene: 10 redraws, avg 8272 us, max 8308 us` every 5 s (the idle animation
   at 2 fps, each redraw restoring the background, drawing the frame and
   pushing a 96x96 canvas rectangle). What the screen shows was not observed.
+- 2026-12-11, same device, pet scene build (branch `phase-1-2-build`, merged as
+  `aab3d9c`), observed by the owner: Sprout is on the grass background and the
+  screen looks right. Flicker, the status line, touch, sound and vibration were
+  not reported.
 
 ## Pending
 
