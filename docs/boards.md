@@ -1,96 +1,72 @@
-# Boards
+# Board
 
-Pick the env that matches your hardware, or add a row for a new board. Facts
-are split on purpose: `boards/boards.yaml` says what the hardware has,
-`platformio.ini` says how to build for it. Nothing is stated twice.
+The project targets one board, the M5Stack Stopwatch. Facts are split on
+purpose: `boards/boards.yaml` says what the hardware has, `platformio.ini` says
+how to build for it. Nothing is stated twice.
 
 ## Capability table (`boards/boards.yaml`)
 
-| Env / board id | Label | Chip | Driver | Buttons | Status LED | Display | Battery |
-|---|---|---|---|---|---|---|---|
-| `sticks3` | M5Stack Stick-S3 | ESP32-S3 | `m5` (M5Unified) | 2 | none | yes | yes |
-| `esp32s3` | ESP32-S3 DevKitC-1 | ESP32-S3 | `gpio` | 1 on GPIO 0 (BOOT) | GPIO 48, RGB | no | no |
-| `esp32c3` | ESP32-C3 DevKitM-1 | ESP32-C3 | `gpio` | 1 on GPIO 9 (BOOT) | GPIO 8, RGB | no | no |
-| `esp32` | ESP32 DevKit (classic) | ESP32 | `gpio` | 1 on GPIO 0 (BOOT) | GPIO 2, plain | no | no |
+| Env / board id | Label | Chip | Driver | Buttons | Display | Battery |
+|---|---|---|---|---|---|---|
+| `stopwatch` | M5Stack Stopwatch | ESP32-S3 | `m5` (M5Unified) | 2 (A and B) | yes | yes |
 
-GPIO buttons are read active-low with the internal pull-up. An RGB LED is
-driven with `rgbLedWrite`; a plain LED with `digitalWrite`. Pin assignments
-are copied from the boards' standard layouts and are not yet verified against
-your hardware; check them against your own board before relying on them.
-
-`sticks3-macro` is a second env on the `sticks3` board that builds the
-[macro clicker example](../examples/macro-clicker/README.md); `native` is the
-host test env and has no board.
+`native` is the host test env and has no board.
 
 ## Build facts (`platformio.ini`)
 
 | Env | PlatformIO board | Partitions and memory | Extra |
 |---|---|---|---|
-| `sticks3` | `esp32-s3-devkitc-1` | `default_8MB.csv`, `qio_opi`, 8 MB flash | PSRAM, USB CDC on boot, M5Unified, M5GFX |
-| `esp32s3` | `esp32-s3-devkitc-1` | board default | none |
-| `esp32c3` | `esp32-c3-devkitm-1` | board default | none |
-| `esp32` | `esp32dev` | board default | none |
+| `stopwatch` | `esp32-s3-devkitc-1` | `default_16MB.csv`, `qio_opi`, 16 MB flash | PSRAM, USB CDC on boot, M5Unified, M5GFX |
 
-All envs share the pioarduino platform (Arduino-ESP32 3.3.x) and
-NimBLE-Arduino from `[env]`. Pins are exact versions.
+The env uses the pioarduino platform (Arduino-ESP32 3.3.x); pins are exact
+versions. The screen stays dark unless the memory type is `qio_opi`.
 
-## Memory
+## Hardware
 
-Compile-only measurements, one set: `pio run -e <env>` on commit `b049935`
-with no `secrets.yaml` (OTA off), the default `config.yaml` (BLE HID on, WiFi
-on, display on where the board has one). These show headroom, not behavior.
+The first table comes from the [PRD](../PRD.md), which took it from a
+third-party reference repo. Treat every row as unverified unless the last
+column says it was observed. Observations are recorded in
+[../TODO.md](../TODO.md#observed).
 
-| Env | Flash (app partition) | RAM |
+| Part | Detail | Status |
 |---|---|---|
-| `sticks3` | 41.0% of 3,342,336 bytes | 19.2% |
-| `esp32s3` | 33.7% of 3,342,336 bytes | 17.3% |
-| `esp32c3` | 94.6% of 1,310,720 bytes | 14.7% |
-| `esp32` | 90.9% of 1,310,720 bytes | 18.6% |
+| SoC | ESP32-S3R8, 16 MB flash, 8 MB octal PSRAM | Observed by esptool `flash-id`: ESP32-S3 rev v0.2, 16 MB flash, 8 MB embedded PSRAM; USB `303a:1001` |
+| Board detection | M5GFX autodetect reports board id 30 (`board_M5StopWatch`) | Observed on four consecutive boots |
+| Display | 1.75" round AMOLED, CO5300 over QSPI, 466x466, RGB565 | Unverified; display not observed |
+| Touch | CST820, single point | Unverified |
+| Buttons | A (yellow, G2), B (blue, G1); the power button is on the PMIC and cannot be read | Unverified; buttons not observed |
+| Sound | ES8311 codec and AW8737A amp, I2S speaker through M5Unified | Unverified |
+| Other | Vibration motor (IO expander), BMI270 motion sensor, RX8130 clock, 450 mAh battery | Unverified; the app reads `battery 100% charging=1` over serial, not otherwise checked |
+| Quirk | After an upload the board stays in ROM download mode | Observed; recovery in [flashing-and-ota.md](flashing-and-ota.md#after-an-upload-download-mode) |
 
-The C3 and classic ESP32 apps use the default two-app layout and have little
-room. The `Flash:` line undercounts the image: the `esp32c3` `firmware.bin` is
-1,270,320 bytes (96.9% of the partition) with OTA off. One build with a
-temporary `secrets.yaml` (OTA and dev WiFi credentials on) printed
-`Flash: 97.7%`, but its `firmware.bin` was 1,317,440 bytes, larger than the
-1,310,720-byte app partition: with the default config, OTA does not fit on the
-C3 (the packager also rejects an oversized image). `sticks3` with OTA on printed
-42.1%. Before adding code, check the `Flash:` line and the `firmware.bin` size;
-drop modules in `config.yaml` (for example `ble.enabled: false`) if you run
-out, and rebuild with OTA only when you need it. Release and CI builds ship with OTA off. Re-measure after any
-dependency, source or config change; these numbers move.
+The BMI270 and RX8130 are not used by any code.
 
 ## What is verified
 
 | Env | Status |
 |---|---|
-| `sticks3` | Compiles. One boot observed over USB serial (see [../TODO.md](../TODO.md#observed)); display, pairing, typing, buttons and everything else pending |
-| `esp32s3`, `esp32c3`, `esp32` | Compiles. No hardware behavior has been observed |
+| `stopwatch` | Compiles. One boot of an earlier build observed over USB serial (see [../TODO.md](../TODO.md#observed)); display, buttons, touch, sound, vibration, WiFi, OTA and everything else pending |
 | `native` | Unit tests pass on the host |
 
-Per-board physical checks are in [../TODO.md](../TODO.md).
+## Memory
 
-## One-button boards
-
-The default `config.yaml` defines two buttons. On a 1-button board the second
-entry is dropped with a build warning, and the first button is the only input.
-On 1-button boards the hold-at-boot to clear Bluetooth bonds is 5 s instead
-of 3 s ([getting-started.md](getting-started.md#4-use-the-default-app)). `display:` is accepted everywhere and ignored on
-boards without a display.
+No memory measurement exists for the current build. Record one (flash and RAM
+from `pio run -e stopwatch`, and the `firmware.bin` size against the app
+partition) before claiming headroom; these numbers move with every dependency,
+source or config change.
 
 ## Add a board
 
-1. Add a row to `boards/boards.yaml`. Required: `label`, `chip` (`ESP32`,
-   `ESP32-S3` or `ESP32-C3`; the packager has image parsers for these only),
-   `driver` (`m5` or `gpio`), `display`, `battery`. A `gpio` row also needs
-   `button_pins` and may have `led: {pin, rgb}`; an `m5` row needs `buttons`.
+The project supports only the Stopwatch and does not plan other boards. If that
+changes, the steps are:
+
+1. Add a row to `boards/boards.yaml`. Required: `label`, `chip` (only
+   `ESP32-S3` has an image parser in the packager),
+   `driver` (`m5`), `buttons`, `display`, `battery`.
 2. Add `[env:<id>]` to `platformio.ini` with the PlatformIO `board` and any
    partition, memory or flash settings. Use `custom_board = <id>` when the env
    name differs from the board id.
 3. If the chip is new, extend `IMAGE_CLASSES` in `scripts/firmware_images.py`,
-   and `BOOTLOADER_OFFSETS` if its bootloader is not at `0x0`.
-4. Build it: `.venv/bin/pio run -e <id>`. CI and the release workflow pick the
-   env up automatically from `scripts/list_envs.py`.
-5. Use [../TODO.md](../TODO.md) to record the physical checks you still owe.
-
-The `gpio` driver needs only pins. The `m5` driver is written for the
-Stick-S3; other M5Stack boards have not been tried.
+   and revisit `BOOTLOADER_OFFSET` if its bootloader is not at `0x0`.
+4. Build it and record the physical checks you still owe in
+   [../TODO.md](../TODO.md).

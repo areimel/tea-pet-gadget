@@ -4,9 +4,8 @@
 #include "Log.h"
 
 namespace {
-// M5GFX autodetect probes the Stick-S3 power chip over I2C and was observed to miss it on
-// some resets, reporting another ESP32-S3-PICO board with the wrong display, button and
-// power mapping. A restart re-runs the probe; the counter survives it in RTC memory and
+// M5GFX autodetect probes the board over I2C and may miss it on some resets, reporting
+// another board with the wrong display, button and power mapping. A restart re-runs the probe; the counter survives it in RTC memory and
 // bounds the retries so a genuinely different board still boots, with a warning.
 constexpr uint32_t kRetryMagic = 0xB0A2D000;
 constexpr uint32_t kMaxDetectRetries = 3;
@@ -15,12 +14,12 @@ RTC_NOINIT_ATTR uint32_t detectRetries;
 void checkDetectedBoard() {
   const bool counting = (detectRetries & 0xFFFFFF00) == kRetryMagic;
   const uint32_t tries = counting ? (detectRetries & 0xFF) : 0;
-  if (M5.getBoard() == m5::board_t::board_M5StickS3) {
-    if (tries) LOG_I("Stick-S3 detected after %u restart(s)", unsigned(tries));
+  if (M5.getBoard() == m5::board_t::board_M5StopWatch) {
+    if (tries) LOG_I("Stopwatch detected after %u restart(s)", unsigned(tries));
     detectRetries = 0;
     return;
   }
-  LOG_W("expected Stick-S3, detected M5 board id %d", int(M5.getBoard()));
+  LOG_W("expected Stopwatch, detected M5 board id %d", int(M5.getBoard()));
   if (tries >= kMaxDetectRetries) {
     detectRetries = 0;
     return;
@@ -33,18 +32,18 @@ void checkDetectedBoard() {
 namespace board {
 void begin(uint8_t brightness) {
   auto cfg = M5.config();
-  cfg.internal_spk = false;
+  cfg.internal_spk = true;  // ES8311 + AW8737A via M5Unified's Stopwatch enable callback
   cfg.internal_mic = false;
   cfg.internal_imu = false;
   cfg.internal_rtc = false;
   cfg.output_power = false;
   M5.begin(cfg);
 #if BOARD_HAS_DISPLAY
-  M5.Display.setRotation(1);
   M5.Display.setBrightness(brightness);
 #else
   (void)brightness;
 #endif
+  M5.Speaker.setVolume(160);
   // Callers own debounce; M5Unified only supplies the current button state.
   M5.BtnA.setDebounceThresh(0);
   M5.BtnB.setDebounceThresh(0);
@@ -64,7 +63,29 @@ int batteryPercent() {
 }
 
 bool charging() { return M5.Power.isCharging() == m5::Power_Class::is_charging; }
-void setStatusLed(bool) {}  // the Stick-S3 has no status LED exposed through this layer
+
+bool touch(int16_t& x, int16_t& y) {
+  if (M5.Touch.getCount() == 0) return false;
+  const auto& t = M5.Touch.getDetail(0);
+  if (!t.isPressed()) return false;
+  x = t.x;
+  y = t.y;
+  return true;
+}
+
+void tone(uint16_t hz, uint16_t ms) { M5.Speaker.tone(hz, ms, -1, true); }
+void stopTone() { M5.Speaker.stop(); }
+
+// M5Unified drives the Stopwatch motor through IO expander PWM1 on IO9 (Power_Class.inl).
+void vibrate(bool on) { M5.Power.setVibration(on ? 255 : 0); }
+
+void setBrightness(uint8_t level) {
+#if BOARD_HAS_DISPLAY
+  M5.Display.setBrightness(level);
+#else
+  (void)level;
+#endif
+}
 
 #if BOARD_HAS_DISPLAY
 M5GFX& display() { return M5.Display; }

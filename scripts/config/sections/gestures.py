@@ -2,6 +2,7 @@
 from config.core import ConfigError, fields, integer
 
 KEY, REQUIRED = "gestures", False
+INCLUDES = ["<stdint.h>"]
 DEFAULT = {"debounce_ms": 25, "double_click_ms": 250, "long_press_ms": 650}
 
 

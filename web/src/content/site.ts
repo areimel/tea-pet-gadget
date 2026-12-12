@@ -1,13 +1,12 @@
 const otaNote =
   "Release builds have OTA disabled. OTA is for local development builds, enabled by an ota_password in your own secrets.yaml.";
 
-/** Generic template copy. Project identity from firmware/index.json overrides `project`. */
+/** Site copy. Project identity from firmware/index.json overrides `project`. */
 export const site = {
   project: {
-    name: "ESP32 Starter",
-    tagline: "A small, dependable starting point for ESP32 firmware.",
-    description:
-      "A PlatformIO and Arduino template for ESP32 boards with optional Bluetooth HID, WiFi, OTA and display modules, configured from a single YAML file and installable from the browser.",
+    name: "Tea Pet Gadget",
+    tagline: "Firmware in development.",
+    description: "Firmware for the M5Stack Stopwatch. The timer and the pet are not built yet.",
   },
   /** Source link for forks: REPO_URL, else GitHub Actions' repository, else none. */
   repository:
@@ -18,23 +17,19 @@ export const site = {
   noRelease:
     "No release published yet. Build locally with pio run, or publish a release to enable browser install.",
   otaNote,
-  /** Update this when more boards or behaviors have been observed on hardware. */
+  /** Update this when more behaviors have been observed on hardware. */
   hardwareNote:
-    "Hardware status: only the M5Stack Stick-S3 default app has been flashed and seen to boot. Nothing else has been observed on hardware (pairing, typing, display, Improv, OTA, other boards); the other boards are compile-checked only.",
+    "Development status: the firmware currently draws the first pet idling. The tea timer and pet reactions are not built yet, and nothing has been installed through this page on hardware.",
   settingsNote:
     "The installer never writes the NVS settings partition, so the layout is meant to keep stored settings across a reflash unless you choose to erase. This has not been observed.",
   features: [
     {
-      title: "One config file",
-      body: "Name, Bluetooth, WiFi, display and button gestures live in config.yaml and are validated at build time.",
+      title: "Target",
+      body: "The M5Stack Stopwatch (ESP32-S3, 16 MB flash). No other board is supported.",
     },
     {
-      title: "Board profiles",
-      body: "Pick an ESP32, ESP32-S3, ESP32-C3 or M5Stack Stick-S3 environment; board capabilities come from one table.",
-    },
-    {
-      title: "Optional modules",
-      body: "Bluetooth HID, WiFi with Improv provisioning, OTA and display are compiled in only when enabled.",
+      title: "Planned",
+      body: "A multi-steep tea timer with a virtual pixel pet. None of it works yet.",
     },
     {
       title: "Safe browser flashing",
@@ -42,10 +37,10 @@ export const site = {
     },
   ],
   steps: [
-    "Connect your board over USB with a data cable.",
-    "Choose your board and press Install.",
+    "Connect the Stopwatch over USB with a data cable.",
+    "Press Install.",
     "Pick the serial port in the browser prompt and confirm.",
-    "Wait for the flash to finish, then follow any WiFi or pairing prompts.",
+    "Wait for the flash to finish.",
   ],
   faq: [
     {
@@ -54,7 +49,7 @@ export const site = {
     },
     {
       q: "The port does not appear.",
-      a: "Use a USB data cable, close any serial monitor, and for some boards hold BOOT while plugging in to enter download mode.",
+      a: "Use a USB data cable and close any serial monitor. If the device still does not show up, put it into download mode as described in M5Stack's documentation.",
     },
     {
       q: "Does the released firmware support OTA updates?",
@@ -63,10 +58,6 @@ export const site = {
     {
       q: "How do I recover a bad flash?",
       a: "Reflash from this page and choose to erase the device (the erase option has not been tried on hardware), or run pio run -t erase followed by pio run -t upload.",
-    },
-    {
-      q: "Bluetooth will not pair after an update.",
-      a: "Forget the device in your system Bluetooth settings, then pair again.",
     },
   ],
 };

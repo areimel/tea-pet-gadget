@@ -23,31 +23,23 @@ class SectionTests(unittest.TestCase):
         header, features = render(self.data, make_ctx())
         self.assertIn("#pragma once", header)
         self.assertIn("namespace AppConfig {", header)
-        self.assertIn('PROJECT_NAME = "ESP32 Starter"', header)
-        self.assertIn('BLE_NAME = "ESP32 Starter"', header)
-        self.assertIn("KEYSTROKE_MS = 15;", header)
+        self.assertIn('PROJECT_NAME = "Tea Pet Gadget"', header)
         self.assertIn("DISPLAY_BRIGHTNESS = 64;", header)
-        self.assertIn('WIFI_HOSTNAME = "esp32-starter"', header)
+        self.assertIn('WIFI_HOSTNAME = "tea-pet"', header)
         self.assertIn('DEV_WIFI_SSID = ""', header)
-        self.assertEqual(features["FEATURE_BLE_HID"], True)
         self.assertEqual(features["FEATURE_DISPLAY"], True)
         self.assertEqual(features["FEATURE_OTA"], False)  # no secrets
 
     def test_optional_sections_default(self):
-        for key in ("wifi", "ota", "display", "gestures", "buttons"):
+        for key in ("wifi", "ota", "display", "gestures"):
             del self.data[key]
         header, features = render(self.data, make_ctx())
         self.assertIn("LONG_PRESS_MS = 650;", header)
-        self.assertIn("BUTTON_SLOTS", header)
         self.assertEqual(features["FEATURE_WIFI"], False)
 
     def test_bounds(self):
         self.rejected("project", "name", "")
         self.rejected("project", "name", "x" * 33)
-        self.rejected("ble", "name", "é" * 15)  # 30 UTF-8 bytes
-        self.rejected("ble", "name", "bad\x07")
-        self.rejected("ble", "keystroke_ms", 4)
-        self.rejected("ble", "keystroke_ms", 101)
         self.rejected("wifi", "hostname", "-bad")
         self.rejected("wifi", "hostname", "a" * 33)
         self.rejected("wifi", "hostname", "has_underscore")
@@ -65,14 +57,23 @@ class SectionTests(unittest.TestCase):
                       str(caught.exception))
 
     def test_display_feature_needs_board_display(self):
-        _, features = render(self.data, make_ctx("esp32"))
+        ctx = make_ctx()
+        ctx.board = {**ctx.board, "display": False}
+        _, features = render(self.data, ctx)
         self.assertFalse(features["FEATURE_DISPLAY"])
 
+    def test_removed_sections_are_unknown(self):
+        for key in ("ble", "buttons"):
+            with self.subTest(key=key):
+                self.data[key] = {}
+                with self.assertRaises(ConfigError) as caught:
+                    render(self.data, make_ctx())
+                self.assertIn(key, str(caught.exception))
+                del self.data[key]
+
     def test_disabled_features(self):
-        self.data["ble"]["enabled"] = False
         self.data["wifi"]["enabled"] = False
         _, features = render(self.data, make_ctx(secrets={"ota_password": "pw"}))
-        self.assertFalse(features["FEATURE_BLE_HID"])
         self.assertFalse(features["FEATURE_WIFI"])
         self.assertFalse(features["FEATURE_OTA"])  # OTA needs WiFi
 

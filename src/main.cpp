@@ -1,130 +1,124 @@
-// Minimal default app: buttons send configured key combos over BLE HID, WiFi is
-// provisioned over Improv Serial, OTA is optional, and the status display shows it all.
+// Wiring only: board -> gestures -> log and hardware self-test, plus the pet scene, WiFi
+// provisioning over Improv Serial and optional OTA. The tea timer is not built yet.
 #include <Arduino.h>
 
 #include "Board.h"
-#include "BootHold.h"
 #include "Every.h"
 #include "Gesture.h"
 #include "Log.h"
 #include "generated_config.h"
-#if FEATURE_BLE_HID
-#include "BleKeyboard.h"
-#endif
 #if FEATURE_WIFI
 #include "Net.h"
 #endif
 #if FEATURE_DISPLAY
 #include "Display.h"
-#include "StatusView.h"
+#include "PetScene.h"
+#include "generated_assets.h"
 #endif
 
 namespace {
-using AppConfig::BUTTON_ACTIONS;
-using AppConfig::BUTTON_SLOTS;
-using AppConfig::ButtonAction;
-
-constexpr uint32_t kLedBlinkMs = 80;
-// 1-button boards need a longer hold so a stray press cannot clear bonds.
-constexpr uint32_t kBondHoldMs = BUTTON_SLOTS >= 2 ? 3000 : 5000;
+constexpr uint8_t kMaxButtons = 2;  // A and B
 
 struct Button {
   Gesture gesture{AppConfig::DEBOUNCE_MS, AppConfig::DOUBLE_CLICK_MS, AppConfig::LONG_PRESS_MS};
-} buttons[BUTTON_SLOTS];
+  bool wasPressed = false;
+} buttons[kMaxButtons];
+uint8_t buttonCount = 0;
 Every batteryTimer(30000);
-Every redrawTimer(1000);  // idle redraw
-int battery = -1;
-bool charging = false;
-const char* lastAction = "";
-uint32_t ledOffAt = 0;
-bool ledOn = false;
-#if FEATURE_BLE_HID
-BleKeyboard keyboard;
-uint32_t lastGeneration = 0;
-#endif
+constexpr uint32_t kVibrateMs = 150;
+bool vibrating = false;
+uint32_t vibrateStart = 0;
+bool brightFull = false;  // A long press toggles between the configured level and 255
+bool touching = false;
 #if FEATURE_DISPLAY
 Display display;
-StatusModel shown;
+PetScene scene;
+Every statsTimer(5000);
 #endif
 
-bool assigned(const ButtonAction& a) { return a.mods != 0 || a.usage != 0; }
-
-bool linkReady() {
-#if FEATURE_BLE_HID
-  return keyboard.ready();
-#endif
-  return true;  // no transport: actions are only logged
+const char* gestureName(GestureEvent e) {
+  return e == GestureEvent::SINGLE ? "single" : e == GestureEvent::DOUBLE ? "double" : "long";
 }
 
-// A send is never retried or queued; input on a not-ready link is discarded.
-void handle(uint8_t button, GestureEvent event, uint32_t now) {
-  if (event == GestureEvent::NONE) return;
-  const uint8_t slot = uint8_t(event) - 1;  // SINGLE, DOUBLE, HOLD -> 0, 1, 2
-  const ButtonAction& action = BUTTON_ACTIONS[button][slot];
-  if (!assigned(action)) return;
-  if (!linkReady()) return;
-#if FEATURE_BLE_HID
-  if (!keyboard.send(action.mods, action.usage)) return;  // busy: dropped
+// Hardware self-test: A single = beep, A long = brightness toggle, B single = buzz.
+void selfTest(uint8_t i, GestureEvent event) {
+  if (i == 0 && event == GestureEvent::SINGLE) {
+    board::tone(880, 120);
+  } else if (i == 0 && event == GestureEvent::HOLD) {
+    brightFull = !brightFull;
+    board::setBrightness(brightFull ? 255 : AppConfig::DISPLAY_BRIGHTNESS);
+    LOG_I("brightness %d", brightFull ? 255 : int(AppConfig::DISPLAY_BRIGHTNESS));
+  } else if (i == 1 && event == GestureEvent::SINGLE) {
+    board::vibrate(true);
+    vibrating = true;
+    vibrateStart = millis();
+    LOG_I("vibrate");
+  }
+}
+
+void updateSelfTest(uint32_t now) {
+  if (vibrating && now - vibrateStart >= kVibrateMs) {
+    board::vibrate(false);
+    vibrating = false;
+  }
+  int16_t x = 0, y = 0;
+  const bool down = board::touch(x, y);
+  if (down && !touching) LOG_I("touch x=%d y=%d", x, y);
+  if (!down && touching) LOG_I("touch up");
+  touching = down;
+#if FEATURE_DISPLAY
+  if (down) scene.setStatus("TOUCH");
 #endif
-  lastAction = action.label;
-  LOG_I("button %u slot %u: %s", button, slot, action.label);
-  board::setStatusLed(ledOn = true);
-  ledOffAt = now + kLedBlinkMs;
+}
+
+void onButton(uint8_t i, GestureEvent event) {
+  Button& b = buttons[i];
+  const bool pressed = b.gesture.pressed();
+  if (pressed != b.wasPressed) {
+    b.wasPressed = pressed;
+    LOG_I("button %c %s", 'A' + i, pressed ? "down" : "up");
+  }
+  if (event == GestureEvent::NONE) return;
+  LOG_I("button %c %s", 'A' + i, gestureName(event));
+#if FEATURE_DISPLAY
+  char status[16];
+  snprintf(status, sizeof status, "%c %s", 'A' + i, gestureName(event));
+  scene.setStatus(status);
+#endif
+  selfTest(i, event);
 }
 
 void readBattery() {
-  battery = board::batteryPercent();
-  charging = board::charging();
-#if FEATURE_BLE_HID
-  if (battery >= 0) keyboard.setBatteryLevel(uint8_t(battery > 100 ? 100 : battery));
-#endif
-  if (battery >= 0) LOG_I("battery %d%% charging=%d", battery, charging);
+  const int percent = board::batteryPercent();
+  if (percent >= 0) LOG_I("battery %d%% charging=%d", percent, board::charging());
 }
 
 #if FEATURE_DISPLAY
-StatusModel model(bool updating = false) {
-  StatusModel m;
-  m.updating = updating;
-#if FEATURE_BLE_HID
-  m.ble = keyboard.ready()       ? BleStatus::Ready
-          : keyboard.connected() ? BleStatus::Connecting
-                                 : BleStatus::Advertising;
-#endif
-#if FEATURE_WIFI
-  m.wifi = toStatus(net::wifiState());
-  snprintf(m.ip, sizeof m.ip, "%s", net::ipAddress());
-#endif
-  m.battery = battery;
-  m.charging = charging;
-  m.lastAction = lastAction;
-  return m;
-}
-
 void refreshScreen(uint32_t now) {
-  const StatusModel next = model();
-  if (next == shown && !redrawTimer.due(now)) return;
-  drawStatus(display, shown = next);
+  scene.update(now);
+  if (!statsTimer.due(now)) return;
+  const PetScene::Stats s = scene.takeStats();
+  if (s.frames) LOG_I("scene: %u redraws, avg %u us, max %u us", unsigned(s.frames), unsigned(s.avgUs), unsigned(s.maxUs));
 }
-#endif  // FEATURE_DISPLAY
+#endif
 
 #if FEATURE_OTA
 bool otaStarted = false;  // set by the start hook; still set after updateOta() only if the transfer failed
 // Runs inside updateOta() as a transfer begins; the loop does not run until it fails or restarts.
 void onOtaStart() {
   otaStarted = true;
-#if FEATURE_BLE_HID
-  keyboard.releaseAll();  // a key held mid-press must not stay down on the host for the transfer
-#endif
 #if FEATURE_DISPLAY
-  drawStatus(display, shown = model(true));
+  scene.setStatus("UPDATING");
+  scene.update(millis());
 #endif
 }
 #endif
 
 void resetGestures(uint32_t now) {
-  for (uint8_t i = 0; i < BUTTON_SLOTS; ++i) {
-    buttons[i].gesture.setAssigned(assigned(BUTTON_ACTIONS[i][1]), assigned(BUTTON_ACTIONS[i][2]));
+  for (uint8_t i = 0; i < buttonCount; ++i) {
+    buttons[i].gesture.setAssigned(true, true);  // detect double and long presses too
     buttons[i].gesture.reset(board::isPressed(i), now);
+    buttons[i].wasPressed = false;
   }
 }
 }  // namespace
@@ -132,23 +126,13 @@ void resetGestures(uint32_t now) {
 void setup() {
   Serial.begin(115200);  // never wait for a USB serial host
   board::begin(AppConfig::DISPLAY_BRIGHTNESS);
+  buttonCount = board::buttonCount() < kMaxButtons ? board::buttonCount() : kMaxButtons;
   LOG_I("%s %s on %s (%u buttons)", AppConfig::PROJECT_NAME, FIRMWARE_VERSION, BOARD_LABEL, board::buttonCount());
 #if FEATURE_DISPLAY
   display.begin(board::display(), AppConfig::DISPLAY_BRIGHTNESS);
-  display.splash(AppConfig::PROJECT_NAME, FIRMWARE_VERSION);
-#endif
-#if FEATURE_BLE_HID
-  // begin() first (clearing bonds needs NimBLE); bonds clear before the screen says so.
-  keyboard.begin(AppConfig::BLE_NAME, AppConfig::KEYSTROKE_MS);
-  holdAllButtonsAtBoot(
-      kBondHoldMs,
-      [](uint32_t remaining) {
-#if FEATURE_DISPLAY
-        display.holdProgress("BONDS", remaining, remaining == 0);
-#endif
-        (void)remaining;
-      },
-      [] { keyboard.clearBonds(); LOG_I("Bluetooth bonds cleared; forget the device and re-pair"); });
+  scene.begin(display, Assets::PETS[0], Assets::FONT, millis());
+  LOG_I("pet %s (%s): %u animations, %u frames", Assets::PETS[0].name, Assets::PETS[0].id,
+        unsigned(Assets::PETS[0].animationCount), unsigned(Assets::PETS[0].sheet.frameCount));
 #endif
 #if FEATURE_WIFI
   net::beginWifi(AppConfig::WIFI_HOSTNAME, AppConfig::DEV_WIFI_SSID, AppConfig::DEV_WIFI_PASSWORD);
@@ -169,7 +153,10 @@ void loop() {
   if (otaStarted) {
     otaStarted = false;
     board::update();
-    resetGestures(millis());  // input during the transfer is discarded, never replayed
+    resetGestures(millis());  // input during the transfer is discarded
+#if FEATURE_DISPLAY
+    scene.setStatus("");
+#endif
   }
 #endif
   board::update();
@@ -178,20 +165,11 @@ void loop() {
   net::updateWifi(now);
   net::updateImprov();
 #endif
-#if FEATURE_BLE_HID
-  // A link change may have dropped a stroke; it is never resumed.
-  if (keyboard.linkGeneration() != lastGeneration) {
-    lastGeneration = keyboard.linkGeneration();
-    for (Button& b : buttons) b.gesture.cancel();
+  for (uint8_t i = 0; i < buttonCount; ++i) {
+    const GestureEvent event = buttons[i].gesture.update(board::isPressed(i), now);
+    onButton(i, event);
   }
-#endif
-  for (uint8_t i = 0; i < BUTTON_SLOTS; ++i) {
-    handle(i, buttons[i].gesture.update(board::isPressed(i), now), now);
-  }
-#if FEATURE_BLE_HID
-  keyboard.update(now);
-#endif
-  if (ledOn && int32_t(now - ledOffAt) >= 0) board::setStatusLed(ledOn = false);
+  updateSelfTest(now);
   if (batteryTimer.due(now)) readBattery();
 #if FEATURE_DISPLAY
   refreshScreen(now);

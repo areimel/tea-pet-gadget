@@ -32,15 +32,15 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - No BLE HID, macro-clicker or other-board code, config or docs remain (`grep -ri "macro\|ble_hid\|sticks3"` finds nothing outside archived docs).
 - On the device: a test screen is visible, and presses of A and B are logged over serial. Recorded in `TODO.md`.
 
-- [ ] 1.1 Add a `stopwatch` env to `platformio.ini` (16 MB flash, `qio_opi`, a 16 MB partition table) and a `stopwatch` row to `boards/boards.yaml`; build it alongside the existing envs
-- [ ] 1.2 Flash the unmodified default app to the Stopwatch (after identifying the device per `AGENTS.md`) and record what is observed in `TODO.md`: boot log, detected board, display, buttons
-- [ ] 1.3 Remove the BLE HID module, its config sections (`ble`, `buttons`, `keys`), stubs and tests; reduce `src/main.cpp` and `StatusView` to a boot screen plus button logging
-- [ ] 1.4 Remove `examples/macro-clicker`, its env, schema and tests (parallel-safe)
-- [ ] 1.5 Remove the `sticks3`, `esp32s3`, `esp32c3` and `esp32` envs and board rows, and the GPIO board driver if nothing uses it; update `scripts/list_envs.py`, its test and the CI workflows
-- [ ] 1.6 Rewrite `AGENTS.md`, `README.md`, `docs/` and `config.yaml` (project name, comments) for the Tea Pet Gadget; reset `TODO.md` to Stopwatch checks only
-- [ ] 1.7 Update the web installer copy and fixtures (`web/src/content/site.ts`, `web/tests/fixtures/index.json`) and confirm packaging works for the 16 MB layout without writing inside NVS (parallel-safe)
-- [ ] 1.8 Add `assets/` to `.gitignore` and add `CREDITS.md` with the Sprout Lands credit and licence terms (parallel-safe)
-- [ ] 1.9 Extend `lib/board` for the Stopwatch: touch read, speaker tone, vibration on/off, brightness; flash and record each as observed or pending in `TODO.md`
+- [x] 1.1 Add a `stopwatch` env to `platformio.ini` (16 MB flash, `qio_opi`, a 16 MB partition table) and a `stopwatch` row to `boards/boards.yaml`; build it alongside the existing envs — [tea-pet-project-build] env builds; all six envs and check.sh pass
+- [x] 1.2 Flash the unmodified default app to the Stopwatch (after identifying the device per `AGENTS.md`) and record what is observed in `TODO.md`: boot log, detected board, display, buttons — [tea-pet-project-build] boots, detects board id 30 (StopWatch); display and buttons pending
+- [x] 1.3 Remove the BLE HID module, its config sections (`ble`, `buttons`, `keys`), stubs and tests; reduce `src/main.cpp` and `StatusView` to a boot screen plus button logging — [tea-pet-project-build] BLE removed; boot screen and button logging build, device check pending
+- [x] 1.4 Remove `examples/macro-clicker`, its env, schema and tests (parallel-safe) — [tea-pet-project-build] examples/ and macro tests deleted
+- [x] 1.5 Remove the `sticks3`, `esp32s3`, `esp32c3` and `esp32` envs and board rows, and the GPIO board driver if nothing uses it; update `scripts/list_envs.py`, its test and the CI workflows — [tea-pet-project-build] only stopwatch and native remain; GPIO driver and BootHold removed
+- [x] 1.6 Rewrite `AGENTS.md`, `README.md`, `docs/` and `config.yaml` (project name, comments) for the Tea Pet Gadget; reset `TODO.md` to Stopwatch checks only — [tea-pet-project-build] docs, AGENTS.md, README, TODO and config comments rewritten; template plan and spec archived
+- [x] 1.7 Update the web installer copy and fixtures (`web/src/content/site.ts`, `web/tests/fixtures/index.json`) and confirm packaging works for the 16 MB layout without writing inside NVS (parallel-safe) — [tea-pet-project-build] single-board site; 16 MB parts verified clear of NVS (0x9000-0xE000) by test
+- [x] 1.8 Add `assets/` to `.gitignore` and add `CREDITS.md` with the Sprout Lands credit and licence terms (parallel-safe) — [tea-pet-project-build] CREDITS.md added; assets/ already ignored
+- [x] 1.9 Extend `lib/board` for the Stopwatch: touch read, speaker tone, vibration on/off, brightness; flash and record each as observed or pending in `TODO.md` — [tea-pet-project-build] API added and self-test wired; every hardware check pending the owner
 
 ## Phase 2: Asset pipeline spike
 **Goal:** Resolve the riskiest unknown first: get one pet from `pet.yaml` and PNGs onto the round screen, and settle the canvas, scale and sprite format.
@@ -49,13 +49,15 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - A deliberately broken `pet.yaml` (unknown key, missing file, frame index out of range) fails `pio run` with the key path; unit tests cover each case.
 - The canvas size, scale, safe area, sprite format and measured frame time are written in `docs/rendering.md`, and the matching open question in the PRD is reported to the user as answered.
 
-- [ ] 2.1 Extract the frames needed (chicken, cow, emotes, speech bubble, font, UI buttons, tiles for a background) from the zips in `assets/` into `pets/` and `ui/`, with a credit note per folder
-- [ ] 2.2 Spike on the device: draw a scaled sprite sheet frame and a background with M5GFX, try 2x and 3x canvases, measure full and partial redraw time; write findings to `docs/rendering.md`
-- [ ] 2.3 Define the `pet.yaml` schema (PRD FR-20 to FR-22) and write `scripts/config/sections/pets.py` with validation and unit tests in `scripts/tests/`
-- [ ] 2.4 Write the PNG converter (PNG to generated header, transparency handled) and hook it into `scripts/generate_config.py`; add Pillow to `requirements.txt` (parallel-safe)
-- [ ] 2.5 Add sprite and animation drawing to `lib/display` (`Sprite`, `Animation` with frames, fps, loop), with the frame-stepping logic pure and host-tested
-- [ ] 2.6 Add pixel-font text drawing from the UI pack font sheet to `lib/display` (parallel-safe)
-- [ ] 2.7 Show the chicken idling over its background on the device from generated data only; record in `TODO.md`
+- [x] 2.1 Extract the frames needed (chicken, cow, emotes, speech bubble, font, UI buttons, tiles for a background) from the zips in `assets/` into `pets/` and `ui/`, with a credit note per folder — [tea-pet-project-build] pets/sprout (mascot sheet, composed 234x234 background) and ui/font.png extracted with credit notes
+  - Owner decision 2026-12-11: the first pet is the Sprout Lands mascot (the UI pack's emote sheet, `pets/sprout/`), not the chicken; chicken and cow come later. UI pack frames are committed to the repo (owner's call on the licence question). Read "chicken" in the Phase 2 items and Done-when as "the first pet (`pets/sprout`)". PRD revised to 1.1 for this on 2026-12-11.
+  - Only what Phase 2 uses is extracted now: the mascot sheet, the font sheet and a background. Bubble, buttons and icons are extracted in the phase that first draws them.
+- [x] 2.2 Spike on the device: draw a scaled sprite sheet frame and a background with M5GFX, try 2x and 3x canvases, measure full and partial redraw time; write findings to `docs/rendering.md` — [tea-pet-project-build] spike measured on device; 234x234 canvas at 2x, indexed sprites, dirty-rect redraw (docs/rendering.md)
+- [x] 2.3 Define the `pet.yaml` schema (PRD FR-20 to FR-22) and write `scripts/config/sections/pets.py` with validation and unit tests in `scripts/tests/` — [tea-pet-project-build] pet.yaml schema and validation in scripts/config/pets.py (not sections/: pets are not a config.yaml key), one test per rule
+- [x] 2.4 Write the PNG converter (PNG to generated header, transparency handled) and hook it into `scripts/generate_config.py`; add Pillow to `requirements.txt` (parallel-safe) — [tea-pet-project-build] sprites.py and font.py write generated_assets.h; Pillow pinned
+- [x] 2.5 Add sprite and animation drawing to `lib/display` (`Sprite`, `Animation` with frames, fps, loop), with the frame-stepping logic pure and host-tested — [tea-pet-project-build] AnimationPlayer (pure, host-tested), SpriteDraw, 234x234 canvas with 2x and dirty-rect push
+- [x] 2.6 Add pixel-font text drawing from the UI pack font sheet to `lib/display` (parallel-safe) — [tea-pet-project-build] pixeltext layout (pure, host-tested) and pixelfont drawing with shadow and outline variants
+- [x] 2.7 Show the chicken idling over its background on the device from generated data only; record in `TODO.md` — [tea-pet-project-build] Sprout idles from generated data; 8.3 ms per redraw logged on device; what the screen shows is pending the owner
 
 ## Phase 3: Tea timer
 **Goal:** Make the device useful: a full multi-steep session driven by two buttons.
@@ -122,3 +124,4 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 | Date | Session | Done | Next |
 |---|---|---|---|
 | 2026-12-11 | tea-pet-gadget-planning | Plan created | 1.1 |
+| 2026-12-11 | tea-pet-project-build | Phase 1 items 1.1-1.9 and Phase 2 items 2.1-2.7 built and flashed; serial evidence in TODO.md. First pet changed to the Sprout mascot (owner decision). Neither phase is marked complete: the on-device checks by eye, ear and hand are pending the owner (TODO.md, Pending) | Owner's device checklist, then PRD revision for FR-16, then 3.1 |

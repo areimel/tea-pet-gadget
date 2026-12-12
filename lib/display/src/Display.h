@@ -3,25 +3,27 @@
 #include <M5GFX.h>
 #include <stdint.h>
 
-// Shared screen chrome for the 240x135 panel. Drawing only: an app composes its
-// own screens on canvas() and calls push() to show them. Colors come from Theme.h.
+// Logical off-screen canvas for the panel (docs/rendering.md). The canvas is
+// half the panel size in each direction (234x234 on the 468x468 Stopwatch) and
+// is pushed at 2x zoom, so one canvas pixel is 2x2 panel pixels. Drawing only: an
+// app composes on canvas() and calls push() to show it. Colors: Theme.h.
 class Display {
  public:
-  // Creates the 240x135 sprite and clears the panel. Rotation 1 and brightness
-  // match board::begin(), so this is safe to call after it.
+  static constexpr int ZOOM = 2;
+
+  // Creates the canvas (PSRAM first, panel size / ZOOM) and clears the panel.
+  // Does not change rotation: the panel default is used.
   void begin(M5GFX& gfx, uint8_t brightness);
   M5Canvas& canvas() { return canvas_; }
-  void push();  // copy the sprite to the panel
-
-  // Title bar: marker, title, optional status left of the battery readout
-  // (battery -1 shows "--"). Draws only; does not clear or push.
-  void header(const char* title, const char* status, int battery, bool charging);
-  void splash(const char* name, const char* version);  // ~700 ms, blocking
-  // Bond-reset screen. `action` is shown large (truncated to 11 characters).
-  void holdProgress(const char* action, uint32_t remainingMs, bool done);
-  void fatal(const char* msg);  // red halt screen; pushes
+  int width() const { return canvas_.width(); }    // canvas pixels
+  int height() const { return canvas_.height(); }  // canvas pixels
+  void push();  // whole canvas to the panel (~31 ms; use for screen changes)
+  // Only the canvas rectangle (x, y, w, h), clamped to the canvas. Cost scales
+  // with the area (about 6 ms for 96x96 canvas pixels).
+  void push(int x, int y, int w, int h);
 
  private:
+  void pushZoomed();
   M5GFX* gfx_ = nullptr;
   M5Canvas canvas_;
 };

@@ -1,15 +1,32 @@
-# ESP32 Starter Template
+# Tea Pet Gadget
+
+Firmware for the M5Stack Stopwatch: a multi-steep tea timer with a virtual pixel
+pet. It began as an ESP32 starter template (see `docs/archive/`); its
+keyboard feature, example app and other boards were removed. What is built today is
+the first pet, Sprout (the Sprout Lands mascot), idling on screen from
+`pets/sprout/` data, button and touch logging, a hardware self-test, WiFi provisioning over Improv Serial and
+development OTA. Everything else is
+planned: see `PROJECT_PLAN.md`.
 
 ## Working agreements
 
-- This is a template: keep the default app small and readable, prefer clear
-  modules over extra features, and do not add network services, runtime
-  configuration systems or captive portals without a request. The only runtime
-  configuration is WiFi credentials provisioned over Improv Serial.
-- Targets are the envs in `platformio.ini`: `sticks3`, `esp32s3`, `esp32c3`,
-  `esp32`, `sticks3-macro` and `native`, on the pinned pioarduino platform
-  (Arduino-ESP32 3.3.x), NimBLE, M5Unified and M5GFX. Do not bump pins without
-  a build of every env.
+- Keep the app small and readable, prefer clear modules over extra features,
+  and do not add network services, runtime configuration systems or captive
+  portals without a request. The only runtime configuration is WiFi credentials
+  provisioned over Improv Serial (plus, once built, the remembered tea, pet and
+  mute choices).
+- `PRD.md` is the fixed requirements document. Change it only by deliberate
+  revision (bump its version and add a revision-history line); never edit it
+  as a side effect of other work.
+- `PROJECT_PLAN.md` is the task list. Follow its rules: take the first open
+  item, claim it (`[~]`) in its own commit before starting, tick it (`[x]`) in
+  the commit that does the work, add new work as a new item instead of doing it
+  silently, and add a Progress log line when a session ends.
+- Targets are the envs in `platformio.ini`: `stopwatch` (firmware) and `native`
+  (host tests), on the pinned pioarduino platform (Arduino-ESP32 3.3.x),
+  M5Unified and M5GFX. Do not bump pins without a build of every env.
+- The Python virtual environment must use Python 3.10 to 3.14. The pinned
+  platform rejects 3.15 (observed).
 - Preserve user changes. Do not push commits unless requested. Use a TODO list
   and focused local commits with descriptive titles and bodies. Keep parallel
   workstreams on distinct files and coordinate shared interfaces.
@@ -18,13 +35,17 @@
 
 | Fact | Lives in | Never also in |
 |---|---|---|
-| Project name, BLE name, module switches, gestures, buttons | `config.yaml` | firmware, web copy, generated headers (`generated_config.h` is generated, ignored) |
+| Requirements and goals | `PRD.md` | code comments, README |
+| Task status and order | `PROJECT_PLAN.md` | commit messages, README |
+| Project name, module switches, gesture timing | `config.yaml` | firmware, web copy, generated headers (`generated_config.h` is generated, ignored) |
 | Version | git tag or `--version`; fallback `git describe --tags --always`, then `0.0.0-dev` | `config.yaml` |
 | Build facts: board, partitions, flash, memory type | `platformio.ini` | `boards/boards.yaml` |
-| Board capabilities: label, chip, buttons or pins, LED, display, battery, driver | `boards/boards.yaml` | `platformio.ini` |
-| Bootloader offset | one map in `scripts/firmware_images.py` (`ESP32` 0x1000, others 0x0) | elsewhere |
+| Board capabilities: label, chip, buttons, display, battery, driver | `boards/boards.yaml` | `platformio.ini` |
+| Bootloader offset | `BOOTLOADER_OFFSET` in `scripts/firmware_images.py` (0x0 for the ESP32-S3) | elsewhere |
 | OTA password, dev WiFi credentials | gitignored `secrets.yaml` | `config.yaml`, tests, fixtures, manifests, `index.json` |
 | Site project copy | `firmware/index.json` (from `config.yaml`), then `web/src/content/site.ts` | duplicated literals |
+| Physical observations | `TODO.md` | README, docs |
+| Art credits and licence terms | `CREDITS.md` | elsewhere |
 
 ## Global constraints
 
@@ -34,8 +55,8 @@
   `ota_password` in `secrets.yaml` all hold. CI and release builds have no
   secrets file, so they ship with OTA off.
 - **Gating:** every optional module's `.cpp` is wrapped in `#if FEATURE_<X>`
-  (`FEATURE_BLE_HID`, `FEATURE_WIFI`, `FEATURE_OTA`, `FEATURE_DISPLAY`). Do not
-  rely on `lib_ldf_mode`. `FEATURE_DISPLAY` also needs a board with a display.
+  (`FEATURE_WIFI`, `FEATURE_OTA`, `FEATURE_DISPLAY`). Do not rely on
+  `lib_ldf_mode`. `FEATURE_DISPLAY` also needs a board with a display.
 - **Serial:** never block waiting for USB serial. Improv Serial shares the log
   port and must tolerate non-Improv bytes.
 - **Reflash safety:** the web installer must never write inside the NVS
@@ -44,75 +65,84 @@
 - **File size:** every source file stays at or under 300 lines (README at or
   under 250). Anything repeated three or more times becomes a shared helper or
   component.
-- **HID descriptor:** unchanged. Changing it requires telling users to forget
-  the device and re-pair.
-- **Keep Bluetooth awake.** Do not add automatic sleep without considering
-  missed input and reconnect delay.
-- **Hardware claims:** report hardware behavior as pending unless observed.
-  Compile success is the only claim for `esp32c3` and `esp32`. Make no battery
-  life claims.
+- **Art licensing:** the Sprout Lands packs are free for non-commercial use and
+  may not be redistributed as packs. The pack zips live in `assets/`, which is
+  gitignored and never committed; only the files the project uses are
+  extracted (today: the mascot sheet and font from the UI pack, a background
+  composed from Sprites pack tiles). Whether UI pack art may sit in a public
+  repo is an open question in `PRD.md` section 15; the owner chose to commit
+  it meanwhile. `CREDITS.md` holds the credit and the licence terms; keep it
+  current with every asset added. The project is non-commercial.
+- **Hardware claims:** report hardware behavior as pending unless observed. A
+  compile or a passing host test is not an observation. Make no battery life
+  claims.
 
 ## Module boundaries
 
-- `examples/macro-clicker/include/Macro.h` (`Stroke`, `Macro`, `Profile`) and the
-  other `examples/macro-clicker/` sources belong to the example only; the
-  default app does not include them.
+Built today:
+
 - `scripts/generate_config.py` plus `scripts/config/core.py` and
-  `scripts/config/sections/*.py` validate YAML and compile combos and labels into
+  `scripts/config/sections/*.py` validate YAML and compile values into
   `generated_config.h`; firmware never parses key names or text. Each section
   exports `KEY`, `REQUIRED`, `DEFAULT`, `INCLUDES`, `validate(value, ctx)`,
   `emit(cfg, ctx)` and optionally `features(cfg, ctx)`. Unknown keys are errors
   reported with the key path. `scripts/platformio_config.py` runs it before each
-  build and defines the `BOARD_*` and `FEATURE_*` macros.
+  build and defines the `BOARD_*` and `FEATURE_*` compiler defines.
 - `lib/core`: `Log.h` and `Every.h`. Pure, no hardware.
-- `lib/board`: `Board.h` and `BootHold.h`, with `BoardM5.cpp` or
-  `BoardGpio.cpp` chosen by `BOARD_DRIVER_*`. The only place that touches
-  button pins, the status LED, battery or the M5 display handle.
+- `lib/board`: `Board.h` with `BoardM5.cpp` (the only driver, selected by
+  `BOARD_DRIVER_M5`). The only place that touches buttons, touch, the speaker,
+  the vibration motor, brightness, battery or the M5 display handle. API:
+  `begin`, `update`, `buttonCount`, `isPressed`, `batteryPercent`, `charging`,
+  `touch(x, y)`, `tone(hz, ms)`, `stopTone()`, `vibrate(on)`,
+  `setBrightness(level)` and `display()`. Touch, tone, vibration and
+  brightness exist in code; their hardware behavior is pending.
 - `lib/input/src/Gesture.h`: pure, header-only, host-tested; no Arduino or
   hardware includes.
 - `lib/store`: `Settings` wraps NVS (Preferences) and skips unchanged writes.
-- `lib/ble_hid`: HID transport only, one keystroke at a time, paced by
-  `keystroke_ms`; no queue, no macro logic. `FEATURE_BLE_HID`.
 - `lib/improv`: pure Improv Serial codec, host-tested.
 - `lib/net`: WiFi, Improv Serial handler and ArduinoOTA. Improv is non-blocking
   and advanced by `net::updateImprov()`: 15 s connection timeout, credentials
   persisted only after success, previous credentials restored on failure.
   `FEATURE_WIFI`, `FEATURE_OTA`.
-- `lib/display` (`Display.h`, `Theme.h`, shared `Draw.h`/`Draw.cpp` helpers) and `src/StatusView.{h,cpp}`: render a
-  plain model; no input logic. `FEATURE_DISPLAY`.
-- `src/main.cpp`: wiring only: board -> gestures -> keyboard -> status view.
+- `lib/sprite`: pure, header-only, host-tested. `SpriteTypes.h` is the layout
+  of generated art data, `Animation.h` steps animations by elapsed time,
+  `PixelText.h` does font layout. No Arduino or hardware includes.
+- `lib/display` (`Display.h`: 234x234 canvas pushed at 2x, whole or by
+  rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and
+  `src/PetScene.{h,cpp}`: drawing only, no input logic. `FEATURE_DISPLAY`.
+  Rendering rules and measurements are in `docs/rendering.md`.
+- `pets/<id>/` (`pet.yaml`, sprite sheet, background, credit note) and `ui/`
+  (`font.yaml`, font sheet): art as data. `scripts/config/pets.py`,
+  `sprites.py` and `font.py` validate them and write `generated_assets.h`
+  (`Assets::PETS`, `PET_COUNT`, `FONT`) on every build; firmware parses no
+  YAML or PNG. Adding a pet must need no C++ or Python change.
+- `src/main.cpp`: wiring only: board -> gestures -> pet scene, plus the
+  hardware self-test (A single beeps, A long toggles brightness, B single
+  vibrates briefly, touch is logged; the last event shows as a status line).
 - `scripts/package_firmware.py` and `scripts/firmware_images.py`: read build
   outputs, validate images and the NVS-overlap guard, write ESP Web Tools
   manifests and `index.json`.
 - `web/` is the independent Astro site. It reads everything from the packaged
   `index.json` and `src/content/site.ts`; it does not duplicate `config.yaml`.
 
-## examples/macro-clicker
-
-Built by env `sticks3-macro`; it has its own `config.yaml`, `config_schema.py`
-(`profiles` section), sources and native tests (`test_macro_*`,
-`scripts/tests/test_macro_schema.py`). Profiles stay compile-time; the only
-runtime state is the remembered active profile index. When changing it,
-preserve: one-shot long presses, release suppression after a long press,
-explicit HID key release, discarding input during disconnection, aborting
-playback on any new press, the A+B chord (which cancels pending gestures so
-releases fire nothing), and never replaying or resuming a macro after a
-disconnect or abort. The picker must keep working while disconnected; macros
-play only when the link is ready. Never put secrets in macro text: it is typed
-in clear and embedded in the manifest.
+Planned, not yet existing (see `PROJECT_PLAN.md` for order and "done when"):
+`lib/timer` (pure session state machine), pet state mapping (the `states`
+block in `pet.yaml`), `teas.yaml`, the tea and pet pickers, alerts, and a
+second pet (chicken or cow).
+Do not describe these as existing until they are built.
 
 ## Build and validation
 
-Create a Python virtual environment and install `requirements.txt` into it.
-Use `.venv/bin/pio run -e <env>` for a firmware build and
+Create a Python 3.10 to 3.14 virtual environment and install `requirements.txt`
+into it. Use `.venv/bin/pio run -e stopwatch` for a firmware build and
 `.venv/bin/pio device list` to identify serial devices. On Windows the same
 tools are `.venv\Scripts\pio` and `.venv\Scripts\python`. The PlatformIO Python
-environment must contain PyYAML for the pre-build generator.
+environment must contain PyYAML and Pillow for the pre-build generator (on this machine that was `~/.platformio/penv`, not `.venv`).
 
 - Logic changes: `.venv/bin/pio test -e native` and
   `.venv/bin/python -m unittest discover -s scripts/tests -v`, or both with
-  `bash scripts/check.sh`. Build every env first; the packaging tests use
-  PlatformIO's esptool.
+  `bash scripts/check.sh`. Build the firmware env first; the packaging tests
+  use PlatformIO's esptool.
 - Build every env you could have affected (`python scripts/list_envs.py` lists
   them) and verify a build after integration.
 - Web changes: `npm ci`, `npm run check`, `npm test` and `npm run build` in `web/`.
@@ -121,9 +151,8 @@ environment must contain PyYAML for the pre-build generator.
 - Keep the README, `docs/`, `config.yaml` comments and the validation limits in
   `scripts/config/sections/*.py` aligned. Do not copy a limit into docs without
   checking the code.
-- Do not claim a successful compile proves Bluetooth pairing, button identity,
-  display rendering, typing reliability, WiFi provisioning, OTA or battery
-  runtime.
+- Do not claim a successful compile proves display rendering, touch, sound,
+  vibration, button identity, WiFi provisioning, OTA or battery runtime.
 
 ## Flashing safety
 
@@ -132,7 +161,15 @@ flash identity. Flash only within the user's authorization. Port names are
 examples, not stable device identifiers. Close serial monitors before uploading.
 Never run erase, upload or `espota` against a device the user has not named.
 Report physical checks as pending unless observed or confirmed by the user, and
-record them in `TODO.md`.
+record them in `TODO.md` with date, build and observer.
+
+Observed on the Stopwatch (2026-12-11, recorded in `TODO.md`):
+
+- After `pio run -t upload`, or any esptool run that ends with "Hard resetting
+  via RTS pin", the board stays in ROM download mode. Return it to the app with
+  `esptool --port <port> --after watchdog-reset chip-id`.
+- The port re-enumerates and its `/dev/ttyACM*` name can change. Use the
+  `/dev/serial/by-id/` path instead of a `ttyACM` number.
 
 ## CodeGraph
 

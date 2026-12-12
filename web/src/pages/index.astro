@@ -2,7 +2,6 @@
 /* Classes: note (plus those of the components it composes) */
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Hero from "../components/Hero.astro";
-import BoardPicker from "../components/BoardPicker.astro";
 import InstallCard from "../components/InstallCard.astro";
 import Steps from "../components/Steps.astro";
 import FeatureGrid from "../components/FeatureGrid.astro";
@@ -23,18 +22,11 @@ const project = index?.project ?? site.project;
   {
     index ? (
       <>
-        {index.boards.length > 1 ? (
-          <>
-            <BoardPicker boards={index.boards} />
-            {index.boards.map((board, i) => (
-              <InstallCard board={board} version={index.version} hidden={i !== 0} />
-            ))}
-          </>
-        ) : (
-          <Section id="install" title="Install">
-            <InstallCard board={index.boards[0]} version={index.version} />
-          </Section>
-        )}
+        <Section id="install" title="Install">
+          {index.boards.map((board) => (
+            <InstallCard board={board} version={index.version} />
+          ))}
+        </Section>
         <Steps steps={site.steps} />
         <FeatureGrid features={site.features} />
         <Downloads index={index} />

@@ -14,14 +14,14 @@ test("readIndex returns null for a missing directory", () => {
   assert.equal(readIndex(join(tmpdir(), "no-such-firmware-dir")), null);
 });
 
-test("readIndex returns boards in file order", () => {
+test("readIndex returns the single stopwatch board", () => {
   const index = readIndex(fixtures);
   assert.ok(index);
   assert.deepEqual(
     index.boards.map((b) => b.id),
-    ["sticks3", "esp32"],
+    ["stopwatch"],
   );
-  assert.equal(index.project.name, "Fixture Starter");
+  assert.equal(index.project.name, "Fixture Gadget");
 });
 
 test("boardSummary describes board capabilities", () => {
@@ -30,7 +30,6 @@ test("boardSummary describes board capabilities", () => {
     boardSummary(index.boards[0]),
     "ESP32-S3 · 2 buttons · display · battery",
   );
-  assert.equal(boardSummary(index.boards[1]), "ESP32 · 1 button");
 });
 
 test("withBase normalizes slashes for any base", () => {
@@ -143,7 +142,7 @@ test("check-firmware fails when a board manifest is missing", () => {
 
 test("check-firmware fails when a board manifest is not JSON", () => {
   const dir = packaged();
-  writeFileSync(join(dir, "sticks3/manifest.json"), "{nope");
+  writeFileSync(join(dir, "stopwatch/manifest.json"), "{nope");
   const r = run(dir);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /manifest/i);
