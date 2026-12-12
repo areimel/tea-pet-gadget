@@ -124,6 +124,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [ ] 6.2 Review the look across all screens on the device: alignment in the round safe area, font sizes, colours, transitions; fix what jars
 - [ ] 6.3 Update `README.md`, `AGENTS.md` module boundaries and `docs/` to the final structure (parallel-safe)
 - [ ] 6.4 Finish the web installer page copy and test an install from a local build
+- [~] 6.4a Redesign the website in the device's pixel-game style: home, install and makers pages (parallel-safe; requested by the owner ahead of Phase 6) — [redesign-tea-pet-site] started 2026-12-12
 - [ ] 6.5 Resolve the UI pack licence question with the user (ask the author, or swap the UI art) before any public release
 - [ ] 6.6 Walk through the PRD success metrics with the user and record the outcome in the Progress log
 
