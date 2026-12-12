@@ -14,6 +14,7 @@ class Display {
   // Creates the canvas (PSRAM first, panel size / ZOOM) and clears the panel.
   // Does not change rotation: the panel default is used.
   void begin(M5GFX& gfx, uint8_t brightness);
+  bool ok() const { return ok_; }  // false when the canvas could not be allocated; push() is then a no-op
   M5Canvas& canvas() { return canvas_; }
   int width() const { return canvas_.width(); }    // canvas pixels
   int height() const { return canvas_.height(); }  // canvas pixels
@@ -25,6 +26,7 @@ class Display {
  private:
   void pushZoomed();
   M5GFX* gfx_ = nullptr;
+  bool ok_ = false;
   M5Canvas canvas_;
 };
 #endif  // FEATURE_DISPLAY

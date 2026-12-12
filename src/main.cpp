@@ -1,10 +1,11 @@
-// Wiring only: board -> gestures -> log and hardware self-test, plus the pet scene, WiFi
-// provisioning over Improv Serial and optional OTA. The tea timer is not built yet.
+// Wiring only: board -> gestures -> App (pages drawn by the theme renderer), plus the serial
+// logs, WiFi provisioning over Improv Serial and optional OTA. Pages: src/screens/.
 #include <Arduino.h>
 
 #include "Board.h"
 #include "Every.h"
 #include "Gesture.h"
+#include "GestureName.h"
 #include "Log.h"
 #include "generated_config.h"
 #if FEATURE_WIFI
@@ -12,7 +13,7 @@
 #endif
 #if FEATURE_DISPLAY
 #include "Display.h"
-#include "PetScene.h"
+#include "App.h"
 #include "generated_assets.h"
 #endif
 
@@ -25,49 +26,25 @@ struct Button {
 } buttons[kMaxButtons];
 uint8_t buttonCount = 0;
 Every batteryTimer(30000);
-constexpr uint32_t kVibrateMs = 150;
-bool vibrating = false;
-uint32_t vibrateStart = 0;
-bool brightFull = false;  // A long press toggles between the configured level and 255
+Every healthTimer(60000);
+constexpr uint32_t kLoopPaceMs = 5;  // loop period; gesture debounce is 25 ms, M5Unified polls touch at most every 4 ms
 bool touching = false;
 #if FEATURE_DISPLAY
 Display display;
-PetScene scene;
+App app;
 Every statsTimer(5000);
 #endif
 
-const char* gestureName(GestureEvent e) {
-  return e == GestureEvent::SINGLE ? "single" : e == GestureEvent::DOUBLE ? "double" : "long";
-}
-
-// Hardware self-test: A single = beep, A long = brightness toggle, B single = buzz.
-void selfTest(uint8_t i, GestureEvent event) {
-  if (i == 0 && event == GestureEvent::SINGLE) {
-    board::tone(880, 120);
-  } else if (i == 0 && event == GestureEvent::HOLD) {
-    brightFull = !brightFull;
-    board::setBrightness(brightFull ? 255 : AppConfig::DISPLAY_BRIGHTNESS);
-    LOG_I("brightness %d", brightFull ? 255 : int(AppConfig::DISPLAY_BRIGHTNESS));
-  } else if (i == 1 && event == GestureEvent::SINGLE) {
-    board::vibrate(true);
-    vibrating = true;
-    vibrateStart = millis();
-    LOG_I("vibrate");
-  }
-}
-
-void updateSelfTest(uint32_t now) {
-  if (vibrating && now - vibrateStart >= kVibrateMs) {
-    board::vibrate(false);
-    vibrating = false;
-  }
+// Logs finger down/up with panel coordinates; the app gets the finger-down edge.
+void updateTouch() {
   int16_t x = 0, y = 0;
   const bool down = board::touch(x, y);
-  if (down && !touching) LOG_I("touch x=%d y=%d", x, y);
+  const bool edge = down && !touching;
+  if (edge) LOG_I("touch x=%d y=%d", x, y);
   if (!down && touching) LOG_I("touch up");
   touching = down;
 #if FEATURE_DISPLAY
-  if (down) scene.setStatus("TOUCH");
+  if (edge) app.onTouch(x, y, millis());
 #endif
 }
 
@@ -81,11 +58,8 @@ void onButton(uint8_t i, GestureEvent event) {
   if (event == GestureEvent::NONE) return;
   LOG_I("button %c %s", 'A' + i, gestureName(event));
 #if FEATURE_DISPLAY
-  char status[16];
-  snprintf(status, sizeof status, "%c %s", 'A' + i, gestureName(event));
-  scene.setStatus(status);
+  app.onGesture(i, event, millis());
 #endif
-  selfTest(i, event);
 }
 
 void readBattery() {
@@ -93,11 +67,19 @@ void readBattery() {
   if (percent >= 0) LOG_I("battery %d%% charging=%d", percent, board::charging());
 }
 
+// One line a minute so a long run shows leaks, fragmentation or stack growth in the log.
+void logHealth() {
+  const board::Health h = board::health();
+  LOG_I("health: up %us heap free %u min %u largest %u psram %u stack free %u", unsigned(h.uptimeS),
+        unsigned(h.freeHeap), unsigned(h.minFreeHeap), unsigned(h.largestBlock), unsigned(h.freePsram),
+        unsigned(h.stackFree));
+}
+
 #if FEATURE_DISPLAY
 void refreshScreen(uint32_t now) {
-  scene.update(now);
+  app.update(now);
   if (!statsTimer.due(now)) return;
-  const PetScene::Stats s = scene.takeStats();
+  const UiRenderer::Stats s = app.takeStats();
   if (s.frames) LOG_I("scene: %u redraws, avg %u us, max %u us", unsigned(s.frames), unsigned(s.avgUs), unsigned(s.maxUs));
 }
 #endif
@@ -108,8 +90,10 @@ bool otaStarted = false;  // set by the start hook; still set after updateOta() 
 void onOtaStart() {
   otaStarted = true;
 #if FEATURE_DISPLAY
-  scene.setStatus("UPDATING");
-  scene.update(millis());
+  app.showUpdating(millis());  // stops the motor and tone (the loop that times them out does not run) and says UPDATING
+#else
+  board::vibrate(false);
+  board::stopTone();
 #endif
 }
 #endif
@@ -125,12 +109,15 @@ void resetGestures(uint32_t now) {
 
 void setup() {
   Serial.begin(115200);  // never wait for a USB serial host
+  // A host that is attached but not reading would otherwise stall each log line for up to 20 x 100 ms
+  // (HWCDC::write). Now at most 20 x 5 ms; output is dropped, not queued, past that.
+  Serial.setTxTimeoutMs(5);
   board::begin(AppConfig::DISPLAY_BRIGHTNESS);
   buttonCount = board::buttonCount() < kMaxButtons ? board::buttonCount() : kMaxButtons;
   LOG_I("%s %s on %s (%u buttons)", AppConfig::PROJECT_NAME, FIRMWARE_VERSION, BOARD_LABEL, board::buttonCount());
 #if FEATURE_DISPLAY
   display.begin(board::display(), AppConfig::DISPLAY_BRIGHTNESS);
-  scene.begin(display, Assets::PETS[0], Assets::FONT, millis());
+  app.begin(display, Assets::THEMES[Assets::ACTIVE_THEME], Assets::PETS[0], millis());
   LOG_I("pet %s (%s): %u animations, %u frames", Assets::PETS[0].name, Assets::PETS[0].id,
         unsigned(Assets::PETS[0].animationCount), unsigned(Assets::PETS[0].sheet.frameCount));
 #endif
@@ -145,6 +132,8 @@ void setup() {
   resetGestures(millis());
   batteryTimer.due(millis());  // first reading happens here, the next one 30 s later
   readBattery();
+  healthTimer.due(millis());
+  logHealth();
 }
 
 void loop() {
@@ -155,7 +144,7 @@ void loop() {
     board::update();
     resetGestures(millis());  // input during the transfer is discarded
 #if FEATURE_DISPLAY
-    scene.setStatus("");
+    app.resume(millis());  // the previous page again
 #endif
   }
 #endif
@@ -169,10 +158,11 @@ void loop() {
     const GestureEvent event = buttons[i].gesture.update(board::isPressed(i), now);
     onButton(i, event);
   }
-  updateSelfTest(now);
+  updateTouch();
   if (batteryTimer.due(now)) readBattery();
+  if (healthTimer.due(now)) logHealth();
 #if FEATURE_DISPLAY
   refreshScreen(now);
 #endif
-  delay(1);
+  delay(kLoopPaceMs);
 }

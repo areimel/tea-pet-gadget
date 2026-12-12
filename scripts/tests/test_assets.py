@@ -47,7 +47,9 @@ class ConversionTests(unittest.TestCase):
         self.assertIn('#include "SpriteTypes.h"', text)
         self.assertIn("namespace Assets {", text)
         self.assertIn("inline constexpr PetDef PETS[]", text)
-        self.assertIn("inline constexpr FontDef FONT", text)
+        self.assertNotIn("FontDef FONT", text)
+        self.assertIn('{"idle", tiny_anim_idle,', text)
+        self.assertIn('#include "UiTypes.h"', text)
         self.assertIn("tiny_anim_idle", text)
         self.assertIn("{tiny_bg_pixels, tiny_bg_palette, 234, 234, 1}", text)
 
@@ -57,7 +59,7 @@ class ConversionTests(unittest.TestCase):
         self.assertIn("tiny_animations, 2, 1},", pets.render_assets(self.base))
 
     def test_font_bit_packing(self):
-        font = fontmod.load_font(self.base)
+        font = fontmod.load_font(self.base, "tiny")
         self.assertEqual(font["chars"], "ABC")
         self.assertEqual((font["cell_w"], font["cell_h"]), (3, 2))
         # A: row0 = X.. -> 0x80, row1 = ..X -> 0x20 ; B: row0 = X.. ; C: row0 = X..
@@ -68,8 +70,8 @@ class ConversionTests(unittest.TestCase):
         make_font(self.base, cfg)
         # sheet is only 9 px wide: origin 1 + 9 > 9
         with self.assertRaises(ConfigError) as caught:
-            fontmod.load_font(self.base)
-        self.assertIn("ui/font.yaml: rows[0]", str(caught.exception))
+            fontmod.load_font(self.base, "tiny")
+        self.assertIn("ui/themes/tiny/font.yaml: rows[0]", str(caught.exception))
 
     def test_font_errors_name_file_and_key(self):
         cases = [({**FONT, "extra": 1}, "extra: unknown field"),
@@ -81,17 +83,17 @@ class ConversionTests(unittest.TestCase):
             with self.subTest(fragment):
                 make_font(self.base, cfg)
                 with self.assertRaises(ConfigError) as caught:
-                    fontmod.load_font(self.base)
-                self.assertIn("ui/font.yaml: " + fragment, str(caught.exception))
+                    fontmod.load_font(self.base, "tiny")
+                self.assertIn("ui/themes/tiny/font.yaml: " + fragment, str(caught.exception))
 
     def test_font_missing_yaml(self):
-        (self.base / "ui/font.yaml").unlink()
+        (self.base / "ui/themes/tiny/font.yaml").unlink()
         with self.assertRaises(ConfigError) as caught:
-            fontmod.load_font(self.base)
-        self.assertIn("ui/font.yaml: missing file", str(caught.exception))
+            fontmod.load_font(self.base, "tiny")
+        self.assertIn("ui/themes/tiny/font.yaml: missing file", str(caught.exception))
 
     def test_real_font(self):
-        font = fontmod.load_font(ROOT)
+        font = fontmod.load_font(ROOT, "sprout")
         self.assertEqual(len(font["chars"]), 53)
         self.assertEqual(len(font["bits"]), 53 * 14)
         self.assertTrue(any(font["bits"][0:14]))  # 'A' has ink
@@ -114,10 +116,10 @@ class HostCompileTest(unittest.TestCase):
             (out / "x.cpp").write_text(
                 '#include "generated_assets.h"\n'
                 "static_assert(Assets::PET_COUNT >= 1, \"pets\");\n"
-                "int main() { return Assets::PETS[0].idle + Assets::FONT.glyphCount; }\n",
+                "int main() { return Assets::PETS[0].idle + Assets::THEMES[Assets::ACTIVE_THEME].font.glyphCount; }\n",
                 encoding="utf-8")
             result = subprocess.run(
-                ["g++", "-std=gnu++17", "-fsyntax-only", f"-I{ROOT / 'lib/sprite/src'}", f"-I{out}",
+                ["g++", "-std=gnu++17", "-fsyntax-only", f"-I{ROOT / 'lib/sprite/src'}", f"-I{ROOT / 'lib/ui/src'}", f"-I{out}",
                  str(out / "x.cpp")], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 

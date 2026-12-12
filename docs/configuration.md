@@ -35,6 +35,7 @@ Each section is its own module in `scripts/config/sections/`.
 | `gestures.debounce_ms` | no | `25` | integer 1-100 | Button debounce |
 | `gestures.double_click_ms` | no | `250` | integer 50-1000 | Window for a second press |
 | `gestures.long_press_ms` | no | `650` | integer 100-10000 | Hold time for a long press |
+| `ui.theme` | no | the first folder under `ui/themes/` | a theme folder name: lowercase letters, digits and `_`; checked against the folders at build time | Selects the theme for every screen; see [ui.md](ui.md) |
 | `schema` | no | none | path to a `.py` file relative to the config | Adds sections |
 
 `gestures` must satisfy `debounce_ms < double_click_ms < long_press_ms`.
@@ -42,6 +43,37 @@ Each section is its own module in `scripts/config/sections/`.
 The shipped `config.yaml` has `wifi`, `ota` and `display` enabled, which is more
 than the section defaults. Disabling a module removes its code from the build.
 The generator also reads `gestures` for the button timing the boot app uses.
+
+## Data outside config.yaml
+
+`config.yaml` holds switches and numbers. Content lives in its own files, each
+validated on every build with errors that name the file and key path:
+
+| Data | Where | Reference |
+|---|---|---|
+| Pets | `pets/<id>/pet.yaml`, the sprite sheet and the background | [rendering.md](rendering.md) |
+| UI themes: colours, styles, sprites, font, the layout of every screen | `ui/themes/<id>/theme.yaml`, `font.yaml` and PNGs | [ui.md](ui.md) |
+| Teas | `teas.yaml` at the repo root | [below](#teasyaml) |
+
+Adding a pet or a theme needs no C++ or Python change. The generated headers
+(`generated_assets.h`, `generated_teas.h`, next to `generated_config.h`) are
+not edited.
+
+## teas.yaml
+
+A mapping with one key, `teas`: a list of 1 to 32 teas, shown in file order.
+Rules are in `scripts/config/teas.py`; the file's own comments say the same.
+
+| Key | Rule |
+|---|---|
+| `name` | 1 to 12 characters: letters, digits and spaces, not blank. Unique ignoring case. Drawn in capitals |
+| `temp_c` | integer, 40 to 100 (degrees Celsius) |
+| `steeps` | list of 1 to 20 integers, each 1 to 3600 (seconds), one per infusion |
+
+Unknown keys are errors, for example `teas.yaml: teas[2].steeps[0]: ...`. The
+build writes `generated_teas.h` (`Teas::TEAS`, `Teas::TEA_COUNT`). The selected
+tea's index is stored in NVS (namespace `teapet`, key `tea`); if the list
+shrinks so the stored index is out of range, the first tea is used.
 
 ## OTA gating
 
@@ -95,8 +127,9 @@ contract as `scripts/config/sections/*.py`:
 
 `ctx` has `board_id`, `board`, `secrets`, `warnings` and `features`. Helpers
 (`fields`, `integer`, `boolean`, `cstr`, `ConfigError`) are in
-`scripts/config/core.py`. The planned `pets` and `teas` sections will use this contract
-(see [../PROJECT_PLAN.md](../PROJECT_PLAN.md)); none exists yet.
+`scripts/config/core.py`. Pets, themes and teas are not config sections: they
+are read from their own files by `scripts/config/pets.py`, `ui_theme.py` and
+`teas.py` (see above).
 
 ## Generated defines
 

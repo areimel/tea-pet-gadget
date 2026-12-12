@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.1 |
+| Version | 1.2 |
 | Date | 2026-12-11 |
 | Status | Approved for build |
 | Plan | [PROJECT_PLAN.md](PROJECT_PLAN.md) |
@@ -32,8 +32,8 @@ inspiration: this one is animated and reacts to the brew.
 
 ## 3. Goals
 
-- A whole multi-steep session can be run with two buttons and no menus deeper than one
-  level: pick a tea, press A for each infusion.
+- A whole multi-steep session can be run with two buttons: open the Timer from the
+  Start Menu, pick a tea, press A for each infusion.
 - The pet visibly reacts to every timer event (start, running, nearly done, ready,
   session finished, long idle).
 - "Tea's ready" is impossible to miss: chiptune jingle, vibration and a pet celebration,
@@ -42,6 +42,9 @@ inspiration: this one is animated and reacts to the brew.
   changes. A wrong `pet.yaml` fails the build with the path of the bad key.
 - Adding or changing a tea is one edit to `teas.yaml`.
 - The UI reads as one consistent retro pixel-art game on the round screen.
+- Re-skinning the UI is files only: a theme folder `ui/themes/<id>/` holds the colours,
+  text styles, UI sprites and the layout of every screen. A wrong `theme.yaml` fails the
+  build with the path of the bad key.
 
 ## 4. Non-goals
 
@@ -74,27 +77,41 @@ inspiration: this one is animated and reacts to the brew.
 
 ## 7. Key user flows / stories
 
-1. **Brew a session.** Wake the device; the pet idles on the home screen with the last
+0. **Start Menu.** The device boots to a menu with three buttons: Timer, Demo and
+   About. B moves the highlight, A opens the highlighted page, and tapping a button on
+   the touch screen opens it directly. Long B returns to the menu from any page (during
+   a session it first ends the session).
+1. **Brew a session.** Open Timer; the pet idles on the Timer home page with the last
    tea shown. Press A: steep 1 counts down and the pet watches. At zero: jingle,
    vibration, celebration. Press A to dismiss; the screen shows "Steep 2 · 0:25". Press
    A again when the water is on. Repeat. After the last steep the pet does a
    "session done" reaction and the device returns home.
-2. **Pick a tea.** Press B on the home screen: a list of teas with temperature and
-   number of steeps. A / B move, long A selects. The choice is remembered.
+2. **Pick a tea.** Press B on the Timer home page: one tea per view with its
+   temperature and number of steeps. B shows the next tea, A selects it, long B goes
+   back without changing. The choice is remembered.
 3. **Pause, skip, stop.** During a countdown A pauses and resumes, double A skips to the
    end of this steep, long B ends the session.
-4. **Mute.** Long B on the home screen toggles sound. A speaker icon shows the state.
+4. **Mute.** Double B on the Timer home page toggles sound. A speaker icon shows the state.
    Vibration and the screen alert stay on.
-5. **Change pet.** Long A on the home screen opens the pet picker: each pet shown
+5. **Change pet.** Long A on the Timer home page opens the pet picker: each pet shown
    animated with its name. The choice is remembered.
 6. **Leave it alone.** After a period with no timer and no input the screen dims and
    the pet sleeps; any button wakes both.
 7. **Add a pet (author).** Copy a pet folder, replace the PNGs, edit `pet.yaml`,
    rebuild, flash. The new pet appears in the picker.
-8. **Touch extras.** Tap the pet for a small reaction; tap the timer to start or pause.
+8. **Touch extras.** Tap the pet for a small reaction; tap the timer to start or pause;
+   tap any on-screen button.
+9. **Demo.** Open Demo from the Start Menu: A shows the pet's next animation, B the
+   previous one, with the animation's name and position (`3/7`) on screen.
+10. **About.** Open About from the Start Menu: project name, version, art credit,
+    battery and WiFi state. A beeps, B buzzes and long A toggles brightness, as a
+    hardware self-test.
+11. **Re-skin (author).** Copy a theme folder, change colours, sprites or element
+    positions in `theme.yaml`, set `ui.theme` in `config.yaml`, rebuild, flash.
 
-The exact button mapping in flows 2 to 5 is an **(assumption)** to be tuned on the
-device; the fixed part is "buttons first, A = primary, B = back / secondary".
+The owner chose the Start Menu mapping (B moves, A opens, long B back) on 2026-12-11.
+The rest of the mapping in flows 2 to 5 is an **(assumption)** to be tuned on the
+device; the fixed part is "buttons first, A = primary, B = next / back".
 
 Home and timer screens (round display, content inside the centred safe square):
 
@@ -146,6 +163,16 @@ Home and timer screens (round display, content inside the centred safe square):
 | FR-42 | All text and UI use the pixel font and UI sprites; pixel art is drawn at integer scale only | MVP |
 | FR-43 | Content stays inside the round screen's safe area | MVP |
 | FR-44 | After inactivity the screen dims and the pet sleeps; a session in progress never dims below readable | MVP |
+| FR-45 | The device boots to a Start Menu with Timer, Demo and About; B moves the highlight, A opens, a tap opens, and long B returns to the menu from any page | MVP |
+| FR-46 | The Demo page steps through every animation of the active pet with A (next) and B (previous), showing its name and position | MVP |
+| FR-47 | The About page shows the project name, version, art credit, battery and WiFi state, and hosts the hardware self-test | MVP |
+| **UI themes** | | |
+| FR-60 | A theme is a folder `ui/themes/<id>/` holding `theme.yaml`, the font and the UI sprite PNGs, with a credit note | MVP |
+| FR-61 | `theme.yaml` defines named colours, text styles, sprites and, for every screen the firmware has, a list of elements (text, pet, sprite, button) with positions | MVP |
+| FR-62 | The build step validates every theme (unknown keys, missing screens, unknown value slots or actions, missing files, elements outside the visible circle) and reports the key path; the firmware parses no YAML | MVP |
+| FR-63 | The firmware draws every screen with one generic renderer from the theme data; no screen layout, colour or text position is hard-coded in C++ | MVP |
+| FR-64 | Adding a theme needs no C++ or Python change; `ui.theme` in `config.yaml` selects the active one | MVP |
+| FR-65 | Choosing a theme on the device | Later |
 | **State** | | |
 | FR-50 | The selected pet, selected tea and mute state are saved when they change and restored at boot | MVP |
 | FR-51 | A session interrupted by power-off is not resumed | MVP |
@@ -203,13 +230,15 @@ states:
 
 ```
 teas.yaml ─┐
+ui/themes/*┤
 pets/*/ ───┼─► scripts/config (validate, convert) ─► generated headers
 config.yaml┘                                              │
                                                           ▼
  lib/board (buttons, touch, speaker, vibration) ─► src/main.cpp (wiring)
  lib/input Gesture ─► lib/timer Session (pure) ─► pet state mapper (pure)
                                                           │
-                              lib/display (sprites, font, scenes) ◄─┘
+                 lib/ui (layout, focus) + lib/display (UI renderer) ◄─┘
+                              src/App + pages (menu, timer, demo, about)
  lib/store Settings ◄─ selected pet, tea, mute
 ```
 
@@ -237,7 +266,7 @@ RGB565 or palette-indexed; both are settled by the asset pipeline spike.
 
 - **Stored on the device (NVS, via `lib/store`):** selected pet id, selected tea index,
   mute flag, plus the template's WiFi credentials. Nothing else.
-- **Compiled in:** pets, teas, UI sprites, font, jingle notes.
+- **Compiled in:** pets, teas, UI themes (sprites, font, screen layouts), jingle notes.
 - **Integrations:** none at runtime. WiFi is used only for Improv provisioning and OTA
   during development.
 - **Secrets:** OTA password and dev WiFi credentials stay in the gitignored
@@ -286,7 +315,7 @@ Assumptions made during planning, to confirm:
 - Teas live in a separate `teas.yaml`, with about six defaults.
 - The first pet is the Sprout Lands mascot (decided by the owner, 2026-12-11); chicken and cow from the Sprites pack come later.
 - Pet states are composed from animation, emote and motion, with fallback to `idle`.
-- The button mapping in section 7.
+- The button mapping in section 7 beyond the Start Menu.
 - The alert repeats until dismissed, up to a limit.
 - The selected pet, tea and mute state are the only things persisted.
 - Pillow is acceptable as a build-time Python dependency.
@@ -321,3 +350,4 @@ Assumptions made during planning, to confirm:
 |---|---|---|
 | 1.0 | 2026-12-11 | Initial PRD |
 | 1.1 | 2026-12-11 | The first pet is the Sprout Lands mascot (`pets/sprout`) instead of the chicken; chicken and cow come later. Updated FR-16, the example `pet.yaml`, the art note, one risk, one assumption and the UI pack licence question |
+| 1.2 | 2026-12-11 | Owner request: Start Menu with Timer, Demo and About pages (FR-45 to FR-47); UI themes as data (FR-60 to FR-65) and a re-skin goal; button mapping revised (B moves, A opens, long B back; tea picker shows one tea per view; mute moves to double B); architecture diagram and compiled-in data updated |

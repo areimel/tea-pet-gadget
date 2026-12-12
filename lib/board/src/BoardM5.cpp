@@ -1,6 +1,8 @@
 #include "Board.h"
 #if BOARD_DRIVER_M5
 #include <M5Unified.h>
+#include <esp_heap_caps.h>
+#include <esp_timer.h>
 #include "Log.h"
 
 namespace {
@@ -85,6 +87,17 @@ void setBrightness(uint8_t level) {
 #else
   (void)level;
 #endif
+}
+
+Health health() {
+  Health h;
+  h.freeHeap = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  h.minFreeHeap = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  h.largestBlock = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  h.freePsram = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+  h.stackFree = uxTaskGetStackHighWaterMark(nullptr);  // bytes on ESP32 FreeRTOS
+  h.uptimeS = uint32_t(esp_timer_get_time() / 1000000);
+  return h;
 }
 
 #if BOARD_HAS_DISPLAY

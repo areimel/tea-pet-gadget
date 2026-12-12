@@ -1,0 +1,69 @@
+#include "UiRenderer.h"
+#if FEATURE_DISPLAY
+#include "PixelFont.h"
+#include "SpriteDraw.h"
+
+// The drawing half of UiRenderer: one element at a time, onto the canvas, inside whatever
+// clip rectangle the caller set. Nothing here decides what changed.
+
+using namespace uilayout;
+
+void UiRenderer::restoreBackground(const UiRect& r) {
+  M5Canvas& c = display_->canvas();
+  c.fillRect(r.x, r.y, r.w, r.h, screen_->bgColor);  // also covers anything outside the image
+  if (screen_->petBackground)
+    draw::drawImageRect(c, pet_->background, 0, 0, r.x, r.y, r.w, r.h);
+}
+
+void UiRenderer::drawElement(int i) {
+  const UiElement& e = screen_->elements[i];
+  M5Canvas& c = display_->canvas();
+  switch (e.type) {
+    case UiElementType::Text: drawText(e, i); break;
+    case UiElementType::Pet: {
+      const UiRect r = rectOf(i);
+      const int scale = e.scale ? e.scale : pet_->scale;
+      draw::drawFrame(c, pet_->sheet, curFrame_, r.x, r.y, scale);
+      break;
+    }
+    case UiElementType::Sprite:
+      if (e.sprite < theme_->spriteCount)
+        drawSprite(theme_->sprites[e.sprite], e.rect, e.scale ? e.scale : 1);
+      break;
+    case UiElementType::Button: drawButton(e, i); break;
+  }
+}
+
+void UiRenderer::drawText(const UiElement& e, int i) {
+  if (e.style >= theme_->styleCount) return;
+  const UiTextStyle& st = theme_->styles[e.style];
+  const FontDef& f = theme_->font;
+  const int x = textX(e, st, f, cur_[i]), y = textY(e, st, f);
+  M5Canvas& c = display_->canvas();
+  if (st.hasOutline) pixelfont::drawTextOutline(c, f, x, y, cur_[i], st.color, st.outline, st.scale);
+  else pixelfont::drawText(c, f, x, y, cur_[i], st.color, st.scale);
+}
+
+void UiRenderer::drawButton(const UiElement& e, int i) {
+  uint8_t sp = e.sprite;
+  if (i == focus_ && e.focusSprite != UI_NONE) sp = e.focusSprite;
+  if (sp < theme_->spriteCount) drawSprite(theme_->sprites[sp], e.rect, e.scale ? e.scale : 1);
+  drawText(e, i);
+}
+
+// Nine-slice (or plain) sprite filling `target`: each planned piece is tiled across its
+// destination and cropped at the piece's edge.
+void UiRenderer::drawSprite(const UiSprite& sp, const UiRect& target, int scale) {
+  M5Canvas& c = display_->canvas();
+  SlicePiece pieces[9];
+  const int n = ninePlan(sp, target, scale, pieces);
+  for (int k = 0; k < n; ++k) {
+    const SlicePiece& p = pieces[k];
+    const int tw = p.src.w * scale, th = p.src.h * scale;
+    for (int ty = p.dst.y; ty < p.dst.y + p.dst.h; ty += th)
+      for (int tx = p.dst.x; tx < p.dst.x + p.dst.w; tx += tw)
+        draw::drawFrameRect(c, sp.sheet, 0, p.src.x, p.src.y, p.src.w, p.src.h, tx, ty, scale,
+                            p.dst.x, p.dst.y, p.dst.w, p.dst.h);
+  }
+}
+#endif  // FEATURE_DISPLAY

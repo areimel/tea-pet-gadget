@@ -39,9 +39,44 @@ def make_pet(base, pet_id="tiny", pet=None, sheet=True, background=True):
     return folder
 
 
-def make_font(base, font=None):
-    """Sheet is 13x7: cells at x = 1, 5, y = 1, 4. Ink pixels: A has (0,0) and (2,1)."""
-    folder = Path(base) / "ui"
+SCREEN_NAMES = ["menu", "timer_home", "tea_picker", "steeping", "steep_done", "between",
+                "session_done", "demo", "about", "updating"]
+# Fixture theme for font cells of 3x2 and the `tiny` pet (2x2 frames at scale 2). The menu
+# screen holds one element of each type; the other screens are empty.
+THEME = {
+    "name": "Tiny",
+    "colors": {"ink": "#000000", "cream": "#ffffff"},
+    "styles": {"text": {"color": "ink", "outline": "cream"}, "big": {"color": "ink", "scale": 2}},
+    "sprites": {"panel": {"file": "panel.png", "slice": [1, 1, 1, 1]},
+                "panel_on": {"file": "panel_on.png", "slice": [2, 2, 2, 2]}},
+    "screens": {name: {"background": "pet", "elements": []} for name in SCREEN_NAMES},
+}
+THEME["screens"]["menu"]["elements"] = [
+    {"type": "text", "at": [117, 50], "align": "center", "style": "text", "text": "AB"},
+    {"type": "text", "at": [200, 100], "align": "right", "style": "big", "bind": "tea_name", "chars": 3},
+    {"type": "sprite", "at": [10, 20], "sprite": "panel", "scale": 2},
+    {"type": "button", "at": [90, 100], "size": [40, 20], "label": "ab", "style": "text",
+     "sprite": "panel", "focus_sprite": "panel_on", "action": "back"},
+    {"type": "pet", "at": [117, 200]},
+]
+
+
+def make_theme(base, theme_id="tiny", theme=None, png=True):
+    """Write ui/themes/<id>/theme.yaml and its two 8x6 sprite PNGs (the font is make_font's)."""
+    folder = Path(base) / "ui/themes" / theme_id
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "theme.yaml").write_text(yaml.safe_dump(theme or copy.deepcopy(THEME), sort_keys=False),
+                                       encoding="utf-8")
+    if png:
+        for name, colour in (("panel.png", (200, 0, 0, 255)), ("panel_on.png", (0, 200, 0, 128))):
+            Image.new("RGBA", (8, 6), colour).save(folder / name)
+    return folder
+
+
+def make_font(base, font=None, theme_id="tiny"):
+    """Sheet is 9x7: cells at x = 1, 5, y = 1, 4. Ink pixels: A has (0,0) and (2,1).
+    Also writes the fixture theme unless the folder already has a theme.yaml."""
+    folder = Path(base) / "ui/themes" / theme_id
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "font.yaml").write_text(yaml.safe_dump(font or copy.deepcopy(FONT)), encoding="utf-8")
     img = Image.new("RGB", (9, 7), (243, 244, 231))
@@ -50,4 +85,6 @@ def make_font(base, font=None):
     img.putpixel((5, 1), (0, 0, 0))
     img.putpixel((1, 4), (0, 0, 0))
     img.save(folder / "font.png")
+    if not (folder / "theme.yaml").exists():
+        make_theme(base, theme_id)
     return folder

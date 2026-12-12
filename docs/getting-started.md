@@ -51,23 +51,28 @@ The firmware never waits for a USB serial host. The log prints at 115200 baud,
 for example `[I] Tea Pet Gadget <version> on M5Stack Stopwatch (2 buttons)`.
 Levels are set with `-DLOG_LEVEL=n` (0 off to 4 debug, default 3).
 
-## 4. Use the boot app
+## 4. Use the app
 
-The screen shows the project name, the version and indicators for buttons A and
-B that light while pressed, the last gesture, and the last touch point. Serial
-logs every button down and up, each single, double and long press, and touch
-down (with coordinates) and up.
+The device starts on the Start Menu with three buttons: Timer, Demo and About.
+B moves the highlight, A opens the highlighted page, a tap on a button opens it,
+and a long press of B goes back to the menu from any page. Serial logs every
+button down and up, each gesture, touch down (with coordinates) and up, page
+changes, timer events and, once a minute, a `health:` line (memory and uptime).
 
-| Input | Result |
-|---|---|
-| A single | Short beep |
-| A long | Toggles brightness between the configured level and full (255) |
-| B single | Short vibration (150 ms) |
-| Touch | Logged and shown |
-| Any other gesture | Logged only |
+| Page | Input | Result |
+|---|---|---|
+| Timer | A | Start the first steep; during a steep, pause or resume; when a steep ends, dismiss it and (between steeps) start the next |
+| Timer | double A | Skip to the end of the current steep |
+| Timer | B (no session) | Open the tea picker |
+| Timer | long B | End a running session; with none, back to the menu |
+| Tea picker | B / A / long B | Next tea / select it (remembered) / back without changing |
+| Demo | A / B | Next / previous animation of the pet |
+| About | A, long A, B | Beep, toggle brightness (configured level and full 255), vibrate 150 ms; the last gesture shows as a status line |
 
-Hardware behavior is pending: the beep, vibration, brightness change and touch
-are in the code but have not been observed (see [../TODO.md](../TODO.md)).
+The teas come from `teas.yaml` ([configuration.md](configuration.md#teasyaml)).
+At the end of a steep the device plays one beep. The pages exist in code; their
+on-screen look, touch, the beep, the vibration and a full timer session are
+pending checks (see [../TODO.md](../TODO.md)).
 
 ## 5. Join WiFi
 

@@ -56,10 +56,13 @@ Reading:
 
 ## In the firmware
 
-Measured on the device on 2026-12-11 with the pet scene (`src/PetScene.cpp`),
-logged over USB serial: one idle-animation redraw (restore the background
-under the pet, draw the 32x32 frame at scale 3, push the 96x96 canvas
-rectangle) takes 8.3 ms on average, 8.3 ms at worst.
+Measured on the device on 2026-12-11 with the earlier `PetScene` (since
+replaced by the generic `UiRenderer`, see [modules.md](modules.md) and
+[ui.md](ui.md)), logged over USB serial: one idle-animation redraw (restore the
+background under the pet, draw the 32x32 frame at scale 3, push the 96x96
+canvas rectangle) takes 8.3 ms on average, 8.3 ms at worst. `UiRenderer` uses
+the same dirty-rectangle approach and `main.cpp` logs its `scene:` redraw
+times every 5 s, but its timings have not been recorded here.
 
 ## Pending
 

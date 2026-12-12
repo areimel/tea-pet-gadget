@@ -1,36 +1,17 @@
 """Discover and validate pets/<id>/pet.yaml, convert their art, emit generated_assets.h."""
-import re
 from pathlib import Path
 
-from config import font
 from config.core import ConfigError, cstr, fields, integer, is_printable
-from config.sprites import (CANVAS, asset_path, c_array, in_file, open_png, pixels_of,
-                            read_yaml, require_pillow, to_palette)
+from config.sprites import (CANVAS, IDENT, asset_path, c_array, discover_ids, in_file, int_list, open_png,
+                            pixels_of, read_yaml, require_pillow, to_palette)
+from config.ui_emit import render_ui
 
-IDENT = re.compile(r"[a-z][a-z0-9_]*\Z")
-HEADER = "// Generated from pets/*/pet.yaml and ui/font.yaml. Edit those, not this file."
+HEADER = "// Generated from pets/*/pet.yaml and ui/themes/*/. Edit those, not this file."
 
 
 def discover(base):
     """Sorted pet ids: every directory under pets/ (each must hold a pet.yaml)."""
-    root = Path(base) / "pets"
-    ids = sorted(p.name for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")) \
-        if root.is_dir() else []
-    if not ids:
-        raise ConfigError("pets", "no pets found: add a folder pets/<id>/ with a pet.yaml")
-    for pet_id in ids:
-        if not IDENT.match(pet_id):
-            raise ConfigError(f"pets/{pet_id}", "pet id (folder name) must be a lowercase "
-                                                "identifier: a-z, 0-9 and _, starting with a letter")
-        if not (root / pet_id / "pet.yaml").is_file():
-            raise ConfigError(f"pets/{pet_id}", "folder has no pet.yaml")
-    return ids
-
-
-def int_list(value, path, low, high, count=None):
-    if not isinstance(value, list) or (count is not None and len(value) != count):
-        raise ConfigError(path, f"must be a list of {count} integers" if count else "must be a list")
-    return [integer(v, low, high, f"{path}[{i}]") for i, v in enumerate(value)]
+    return discover_ids(base, "pets", "pet", "pet.yaml")
 
 
 def load_sheet(folder, sprite):
@@ -118,7 +99,7 @@ def emit_pet(p):
     for a in p["anims"]:
         lines += c_array("uint8_t", f"{n}_anim_{a['name']}", a["frames"], 32)
     lines.append(f"inline constexpr AnimationDef {n}_animations[] = {{")
-    lines += [f"    {{{n}_anim_{a['name']}, {len(a['frames'])}, {a['fps']}, {str(a['loop']).lower()}}},"
+    lines += [f"    {{{cstr(a['name'])}, {n}_anim_{a['name']}, {len(a['frames'])}, {a['fps']}, {str(a['loop']).lower()}}},"
               for a in p["anims"]]
     lines.append("};")
     return lines
@@ -134,16 +115,19 @@ def pet_entry(p):
             f"     {n}_animations, {len(p['anims'])}, {idle}}},")
 
 
-def render_assets(base):
-    """Validate every pet and the font under `base`; return generated_assets.h text."""
+def render_assets(base, theme=None):
+    """Validate every pet and theme under `base`; return generated_assets.h text.
+    `theme` is the ui.theme id from config.yaml (default: the first theme)."""
     require_pillow()
     pets = [load_pet(base, pet_id) for pet_id in discover(base)]
     if len(pets) > 255:
         raise ConfigError("pets", "at most 255 pets")
-    lines = [HEADER, "#pragma once", '#include "SpriteTypes.h"', "", "namespace Assets {"]
+    lines = [HEADER, "#pragma once", '#include "SpriteTypes.h"', '#include "UiTypes.h"', ""]
+    ui_head, ui_body = render_ui(base, theme, pets)
+    lines += [*ui_head, "namespace Assets {"]
     for p in pets:
         lines += emit_pet(p)
     lines += ["inline constexpr PetDef PETS[] = {", *[pet_entry(p) for p in pets], "};",
               f"inline constexpr uint8_t PET_COUNT = {len(pets)};",
-              *font.emit(font.load_font(base)), "} // namespace Assets", ""]
+              *ui_body, "} // namespace Assets", ""]
     return "\n".join(lines)

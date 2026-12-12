@@ -23,18 +23,25 @@ PlatformIO's esptool, so run `pio run -e stopwatch` first.
 ## Native tests (`test/`)
 
 `[env:native]` builds with the host compiler and `-Itest/stubs`, and ignores
-`board`, `net`, `display` and `store`. Only pure logic runs there.
+`board`, `net`, `display` and `store`. Only pure logic runs there; the pages
+and `App` in `src/` are not built for the host.
 
 | Suite | Covers |
 |---|---|
 | `test_gesture` | `Gesture`: debounce, double window, one-shot long press, release suppression, `cancel`, `reset` |
 | `test_every` | `Every`: first call, period, millis wraparound, no burst |
 | `test_improv` | Improv codec: round trips, garbage then a frame, bad checksum resync, truncated length, WiFi settings, RPC results (with and without strings) |
+| `test_animation` | `AnimationPlayer`: looping, one-shot, large jumps, millis wraparound, restart, call-rate independence, `rebase()` |
+| `test_pixel_text` | `PixelText.h`: glyph lookup, widths, height, the glyph bit accessor |
+| `test_session` | `Session` (`lib/timer`): start, full session, exact pause and resume, skip, end from each state, last steep, tick-rate independence, the almost-ready event |
+| `test_session_edges` | `Session`: millis wraparound during a steep and a pause, no tea, `setTea` mid-session, calls in the wrong state |
+| `test_timer_text` | `timertext::`: clock rounding up, minute cap, the label formats |
+| `test_ui_layout` | `uilayout::` (`lib/ui`): rectangles, hit testing, focus order, text placement, the nine-slice plan |
 
 Add a suite as `test/test_<name>/test_main.cpp` with Unity. Files that include
 Arduino or hardware headers cannot run here; put the logic in a header with no
-Arduino includes and test that. The planned timer state machine and pet state
-mapper are meant to be tested this way (see
+Arduino includes and test that. `lib/timer` and `lib/ui` are built that way;
+the planned pet state mapper is meant to be too (see
 [../PROJECT_PLAN.md](../PROJECT_PLAN.md)).
 
 ## Python tests (`scripts/tests/`)
@@ -43,9 +50,17 @@ mapper are meant to be tested this way (see
 |---|---|
 | `test_config_core.py` | YAML loader (duplicate keys), `fields`, `integer`, `cstr`, secrets loading (errors never quote the file), section loading |
 | `test_sections.py` | Each built-in section: limits, defaults, errors with paths, feature flags, OTA gating |
+| `test_pets.py` | `pets/<id>/pet.yaml` validation: keys, files, frame and scale rules, palette limits, errors with the file and key path |
+| `test_assets.py` | Pet and font conversion to `generated_assets.h` (palettes, frame de-duplication, font bit packing), and a host compile of the header |
+| `test_ui.py` | `theme.yaml` validation: key rules, name lookups, text and element rules, the visible-circle and canvas geometry, slices, theme folders and `ui.theme` |
+| `test_ui_header.py` | The emitted UI header: enums follow `ui_contract.py`, theme constants, solid backgrounds, and a host compile of the real theme |
+| `test_teas.py` | `teas.yaml` validation (every limit, duplicates, key paths in errors) and the emitted `generated_teas.h`, including a host compile |
 | `test_packaging.py` | Manifest shape, offsets, NVS-overlap guard, checksums, atomic publish, image validation (fixture in `packaging_support.py`) |
 | `test_packaging_secrets.py` | Refusal to package builds with `secrets.yaml` values or OTA, `allow_secrets`, no secret in any packaged `.bin` or `.json` |
 | `test_platformio_envs.py` | `default_envs` in `platformio.ini` matches `list_envs.py`; aliases and `native` are not packaged |
+
+`support.py`, `pet_support.py`, `ui_support.py` and `packaging_support.py` are
+shared fixtures, not tests.
 
 ## Site tests (`web/`)
 

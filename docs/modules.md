@@ -2,9 +2,9 @@
 
 Each directory under `lib/` is a PlatformIO library with its public headers in
 `lib/<name>/src/`. `src/main.cpp` wires them together; the headers are the
-authoritative API. Modules planned but not built (`lib/timer`, pet state
-mapping, the sprite pipeline) are listed in
-[../PROJECT_PLAN.md](../PROJECT_PLAN.md) and not described here.
+authoritative API. Modules planned but not built (pet state mapping, alerts,
+the pet picker) are listed in [../PROJECT_PLAN.md](../PROJECT_PLAN.md) and not
+described here.
 
 ## Feature gating
 
@@ -28,13 +28,20 @@ optional module from always-on code without a guard.
 |---|---|---|
 | `lib/core` | `Log.h` | `LOG_E/W/I/D(fmt, ...)` print `[E]`..`[D]` lines to `Serial`; `LOG_LEVEL` 0-4, default 3 |
 | `lib/core` | `Every.h` | `Every(periodMs)`; `due(now)` is true on the first call, then once per period; wrap-safe, never bursts |
-| `lib/board` | `Board.h` | `board::begin(brightness)`, `update()`, `buttonCount()`, `isPressed(i)`, `batteryPercent()` (-1 if none), `charging()`, `touch(x, y)`, `tone(hz, ms)`, `stopTone()`, `vibrate(on)`, `setBrightness(level)`, and `display()` when `BOARD_HAS_DISPLAY` |
+| `lib/board` | `Board.h` | `board::begin(brightness)`, `update()`, `buttonCount()`, `isPressed(i)`, `batteryPercent()` (-1 if none), `charging()`, `touch(x, y)`, `tone(hz, ms)`, `stopTone()`, `vibrate(on)`, `setBrightness(level)`, `health()` and `display()` when `BOARD_HAS_DISPLAY` |
 | `lib/input` | `Gesture.h` | `Gesture(debounce, doubleMs, longMs)`; `update(raw, now)` returns `NONE`, `SINGLE`, `DOUBLE` or `HOLD`; `setAssigned`, `reset`, `cancel`, `pressed`, `holdFired` |
 | `lib/store` | `Settings.h` | `Settings(ns)`; `getU8(key, def)`; `putU8(key, v)` skips the write when unchanged |
+| `lib/timer` | `Session.h` | `Session`: the tea session state machine over a `TeaDef` (`Idle`, `Steeping`, `Paused`, `SteepDone`, `Between`, `Done`); `setTea`, `start`, `togglePause`, `skip`, `dismiss`, `end`, `update(now)` (returns a `SessionEvent`), `remainingMs(now)`. Time is a wrap-safe `uint32` difference, independent of the update rate |
+| `lib/timer` | `Tea.h`, `TimerText.h` | `TeaDef` (name, temperature, steep seconds; filled from `teas.yaml`); `timertext::clock`, `steep`, `steeps`, `temp`, `position` format slot text (`0:25`, `STEEP 2/6`, `7 STEEPS`, `95C`, `2/6`) |
+| `lib/ui` | `UiTypes.h`, `UiLayout.h` | `UiTheme`, `UiScreen`, `UiElement` and friends: the layout of compiled theme data. `uilayout::` rectangles, hit testing, focus order, text placement and the nine-slice plan |
 | `lib/improv` | `Improv.h` | Improv Serial codec: `ImprovParser::feed`, `improvFrame`, `improvRpcResult`, `improvWifiSettings` |
 
 Notes:
 
+- `board::health()` returns a `Health` struct (free heap, lowest free heap,
+  largest free block, free PSRAM, the loop task's least free stack, uptime in
+  seconds from a 64-bit timer). `main.cpp` logs it once a minute as a
+  `health:` line over serial only; call it from the loop task.
 - `board` has one driver, `BoardM5.cpp` (`BOARD_DRIVER_M5`, built on
   M5Unified). It does not wait for USB serial.
 - `touch(x, y)` returns true while a finger is down, in panel coordinates.
@@ -48,7 +55,8 @@ Notes:
   changing assignments or the link state, call `reset()` or `cancel()`.
 - `Settings` opens and closes the NVS namespace on every call: read-only for
   `getU8` (a missing namespace returns `def` and is not created), read-write for
-  `putU8`. The boot app does not use it yet.
+  `putU8`. The tea picker stores the selected tea index with it
+(namespace `teapet`, key `tea`); no other setting is stored yet.
 - `ImprovParser` ignores non-Improv bytes, resyncs after a bad checksum or a
   truncated frame, and has no Arduino dependency.
 
@@ -74,10 +82,13 @@ credentials only after a successful connection, and restores the previous
 credentials on failure. A successful provision answers with an RPC result that
 has no redirect URL, because the device serves no web page.
 
-The loop does not run during an OTA transfer. The app's `onStart` hook marks
-the pet scene's status line as updating and draws it once; button presses during the
-transfer are never read. If the transfer fails, the app resets its gesture
-state and carries on.
+The loop does not run during an OTA transfer. The app's `onStart` hook calls
+`App::showUpdating()`, which switches the motor and any tone off (the code
+that would time them out does not run during the transfer), tells the current
+page to `silence()`, and draws the theme's `updating` screen once. Button
+presses during the transfer are never read. If the transfer fails, the app
+resets its gesture state and `App::resume()` shows the previous page again.
+The on-device behavior is pending ([../TODO.md](../TODO.md)).
 
 ### `lib/display`: `Display` (`FEATURE_DISPLAY`)
 
@@ -94,27 +105,55 @@ panel handle; nothing is hard-coded.
 `Theme.h` holds the palette. `Draw.{h,cpp}` are built-in-font text helpers
 (namespace `draw`). `SpriteDraw.{h,cpp}` draws palette-indexed frames at
 integer scale and restores background rectangles; `PixelFont.{h,cpp}`
-(namespace `pixelfont`) draws the compiled-in pixel font, plain, shadowed or
+(namespace `pixelfont`) draws a compiled-in pixel font, plain, shadowed or
 outlined. Both read the data layouts in `lib/sprite/src/SpriteTypes.h`, which
-`generated_assets.h` fills from `pets/` and `ui/` at build time.
+`generated_assets.h` fills from `pets/` and `ui/themes/` at build time.
+
+`UiRenderer.{h,cpp}`, `UiRendererDraw.cpp` draw any `UiScreen` of the active
+theme (`UiTheme`, from `lib/ui`) over the active pet. `begin(display, theme,
+pet, now)`, `show(screen, source, now)` draws a screen completely and pushes
+it once, `update(source, now)` redraws and pushes only the rectangles of
+elements whose text, pet frame or focus changed, `setFocus`, `playAnimation`,
+`setPet`. Text comes from a `UiSlotSource` (`slotText(slot)`), which every page
+is. It draws and has no layout or input logic of its own. How a theme is
+written is in [ui.md](ui.md). Its on-screen result is not yet observed.
 
 `lib/sprite` is pure and host-tested: `Animation.h` (`AnimationPlayer`,
-stepped by elapsed milliseconds) and `PixelText.h` (glyph lookup, fixed-pitch
-widths, the bit accessor).
+stepped by elapsed milliseconds; `rebase()` keeps elapsed time away from the
+`uint32` wrap), `PixelText.h` (glyph lookup, fixed-pitch widths, the bit
+accessor) and `SpriteTypes.h`.
 
-`src/PetScene.{h,cpp}` is the current screen: the first pet's idle animation
-over its background, its name and one status line. After the first full draw
-it redraws and pushes only the rectangles that changed. Keep input logic out
-of scenes. Canvas size, safe area and measured timings are in
-[rendering.md](rendering.md); how the screen looks is a pending check.
+Canvas size, safe area and measured timings are in [rendering.md](rendering.md).
+
+## App and pages (`src/`, `FEATURE_DISPLAY`)
+
+`src/` is the application; `lib/` stays reusable.
+
+| File | Role |
+|---|---|
+| `main.cpp` | Wiring only: board, gestures and touch into `App`; serial logs; WiFi, Improv and OTA; the `health:` line |
+| `Page.h` | `Page`: one controller for one or more theme screens. It names its screen (`screen()`), supplies slot text (`slotText`) and reacts to `onGesture`, `onAction`, `onBack` (long B), `onTouch`, `update`, `enter`, `leave` and `silence`. `PageHost::open(id)` switches pages after the callback returns. No drawing, no coordinates |
+| `App.{h,cpp}` | Owns the `UiRenderer` and the pages; routes input. Long B goes to the page's `onBack()`, else back to the Start Menu. Otherwise the page sees the gesture first; on a screen with buttons B moves the focus and A opens the focused one, and a tap on a button opens it. `showUpdating()` and `resume()` for OTA |
+| `screens/MenuPage.h` | Start Menu (`menu` screen): Timer, Demo, About |
+| `screens/TimerPage.{h,cpp}` | Runs a `Session` for the selected tea and picks the screen from its state (`timer_home`, `steeping`, `steep_done`, `between`, `session_done`). A starts, pauses, resumes and dismisses; double A skips the steep; B opens the tea picker before a session; long B ends a session. One 880 Hz, 300 ms tone when a steep finishes; `AlmostReady` is ignored |
+| `screens/TeaPickerPage.{h,cpp}` | One tea per view from `Teas::TEAS`: B next, A selects (saved to NVS only when it changes), long B goes back without changing |
+| `screens/DemoPage.{h,cpp}` | A plays the next animation of the pet, B the previous one, with its name and position |
+| `screens/AboutPage.{h,cpp}` | Project, version, battery and WiFi texts, and the hardware self-test: A single beeps, long A toggles brightness, B single vibrates for 150 ms, a tap and every gesture show in the status line |
+
+Every page and the screens exist in code; whether they work on the device is
+pending ([../TODO.md](../TODO.md)). The pet idles on every page: no page
+changes its animation except Demo.
 
 ## Dependency direction
 
-`main.cpp` depends on every module. `Display`, `PetScene` and `net` do not
-depend on each other except `PetScene -> Display`. `board`, `input`,
-`store`, `core` and `improv` know nothing about the optional modules. Keep it
-that way: pure logic stays free of Arduino headers so it runs under
-`pio test -e native`.
+`main.cpp` depends on `App`, `board`, `input`, `net` and `core`. `App` owns the
+pages and the `UiRenderer`; pages depend on `Page.h`, `board`, `store`,
+`lib/timer` and the generated data, and never draw. `UiRenderer` depends on
+`Display`, `lib/ui` and `lib/sprite`. `lib/ui`, `lib/timer`, `lib/sprite`,
+`input` and `improv` are pure (no Arduino headers) and run under
+`pio test -e native`. `Display` and `net` do not depend on each other. `board`,
+`input`, `store`, `core` and `improv` know nothing about the optional modules.
+Keep it that way.
 
 ## Adding a module
 

@@ -1,10 +1,9 @@
-"""ui/font.yaml: describe a fixed-cell bitmap font sheet and pack it to 1 bit per pixel."""
+"""ui/themes/<id>/font.yaml: describe a fixed-cell bitmap font sheet and pack it to 1 bit per pixel."""
 from pathlib import Path
 
 from config.core import ConfigError, cstr, fields, integer, is_printable
 from config.sprites import asset_path, c_array, in_file, open_png, read_yaml
 
-FILE = "ui/font.yaml"
 MAX_GLYPHS = 255
 
 
@@ -65,19 +64,21 @@ def pack(cfg, width, height, rgb):
     return bytes(bits)
 
 
-def load_font(base):
-    """Read and convert the font; returns {bits, chars, cell_w, cell_h}."""
-    with in_file(FILE):
-        cfg = validate(read_yaml(base, FILE))
-        sheet = asset_path(Path(base) / "ui", cfg["sheet"], "sheet")
+def load_font(base, theme_id):
+    """Read and convert a theme's font; returns {bits, chars, cell_w, cell_h}."""
+    display = f"ui/themes/{theme_id}/font.yaml"
+    with in_file(display):
+        cfg = validate(read_yaml(base, display))
+        sheet = asset_path(Path(base) / "ui/themes" / theme_id, cfg["sheet"], "sheet")
         width, height, rgb = open_png(sheet, "sheet", "RGB")
         bits = pack(cfg, width, height, rgb)
     return {"bits": bits, "chars": "".join(cfg["rows"]), "cell_w": cfg["cell"][0],
             "cell_h": cfg["cell"][1]}
 
 
-def emit(font):
-    return [*c_array("uint8_t", "font_bits", list(font["bits"]), 32),
-            f"inline constexpr char font_chars[] = {cstr(font['chars'])};",
-            "inline constexpr FontDef FONT = {font_bits, font_chars, "
+def emit(font, prefix):
+    """Arrays plus `inline constexpr FontDef <prefix>font`."""
+    return [*c_array("uint8_t", f"{prefix}font_bits", list(font["bits"]), 32),
+            f"inline constexpr char {prefix}font_chars[] = {cstr(font['chars'])};",
+            f"inline constexpr FontDef {prefix}font = {{{prefix}font_bits, {prefix}font_chars, "
             f"{font['cell_w']}, {font['cell_h']}, {len(font['chars'])}}};"]

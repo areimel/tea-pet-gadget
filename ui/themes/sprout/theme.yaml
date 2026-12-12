@@ -1,0 +1,148 @@
+# Sprout theme: how every screen of the firmware looks. The build validates this
+# file (scripts/config/ui_theme.py) and compiles it into constants; errors name the
+# key path. Re-skin by editing it, or copy this folder to ui/themes/<id>/ and set
+# `ui: theme: <id>` in config.yaml. No code changes are needed.
+#
+# Coordinates are canvas pixels on the 234x234 canvas (each is 2x2 panel pixels).
+# The screen is a circle: centre (117, 117), radius 116. Text and buttons must lie
+# wholly inside it; the build rejects any that do not. Sprites must be on the canvas
+# and every pet must fit where a `pet` element puts it.
+#
+# The font (font.yaml, font.png) is 8x14 pixels per character plus 1 pixel spacing;
+# a text of n characters at scale s is n * 9 * s - s pixels wide, 14 * s high. Text
+# is upper-cased on screen, so lowercase letters in literals are fine.
+
+name: Sprout            # shown to the user; 1-16 printable ASCII characters
+
+# Named colours, written "#rrggbb". Everything below refers to them by name.
+colors:
+  ink: "#4a352a"
+  cream: "#f6f0d8"
+
+# Text styles: color (required), outline (a colour name, one `scale` pixels wide on
+# every side; optional) and scale (integer 1-4, default 1).
+styles:
+  text:  { color: ink, outline: cream }            # normal text on a pet background
+  title: { color: ink, outline: cream, scale: 2 }  # headings
+  big:   { color: ink, outline: cream, scale: 3 }  # the countdown
+  label: { color: ink }                            # button labels (no outline)
+
+# Images in this folder (PNG with transparency). `slice: [left, top, right, bottom]`
+# (each 0-64) makes a sprite a nine-slice: those borders keep their size and the
+# rest is tiled, so one image fits any button size.
+sprites:
+  button:       { file: button.png,       slice: [4, 4, 4, 6] }
+  button_focus: { file: button_focus.png, slice: [4, 4, 4, 4] }   # pressed look
+
+# Screens. The firmware has exactly the ten below; a screen may be missing or extra
+# only by a firmware change. Each has a `background` (`pet`: the active pet's
+# background image, or a colour name) and up to 16 `elements`, drawn in order.
+#
+# Element types:
+#   text    at: [x, y]  align: left|center|right (default left): x is the left edge,
+#           centre or right edge of the text, y the top of the letters. style: a style.
+#           Either `text: "LITERAL"` (1-20 characters, ones the font has) or
+#           `bind: <slot>` with `chars: n`, the widest text the slot will show
+#           (1-20); that width is reserved, so changing text never jitters.
+#   pet     at: [x, y] = bottom-centre of the pet; scale: 1-7 (omit for the pet's own).
+#   sprite  at: [x, y] top-left; sprite: <name>; scale: 1-4 (default 1).
+#   button  at: [x, y] top-left; size: [w, h]; label: "TEXT"; style; sprite;
+#           focus_sprite (drawn while selected); action: open_timer | open_demo |
+#           open_about | back. The size must cover the sprites' slice borders.
+# Slots for `bind`: pet_name tea_name tea_temp tea_steeps tea_index steep time_left
+#   next_time status anim_name anim_index project version battery wifi
+screens:
+  # Start Menu: three buttons. 100x26, centred (x = 117 - 50).
+  menu:
+    background: pet
+    elements:
+      - { type: text, at: [117, 40], align: center, style: title, text: "TEA PET" }
+      - { type: button, at: [67, 76],  size: [100, 26], label: "TIMER", style: label,
+          sprite: button, focus_sprite: button_focus, action: open_timer }
+      - { type: button, at: [67, 108], size: [100, 26], label: "DEMO",  style: label,
+          sprite: button, focus_sprite: button_focus, action: open_demo }
+      - { type: button, at: [67, 140], size: [100, 26], label: "ABOUT", style: label,
+          sprite: button, focus_sprite: button_focus, action: open_about }
+
+  # Animation browser.
+  demo:
+    background: pet
+    elements:
+      - { type: pet, at: [117, 150] }
+      - { type: text, at: [117, 158], align: center, style: text, bind: anim_name,  chars: 10 }
+      - { type: text, at: [117, 176], align: center, style: text, bind: anim_index, chars: 5 }
+
+  # Device facts and the hardware self-test (status shows the last event).
+  about:
+    background: pet
+    elements:
+      - { type: text, at: [117, 62],  align: center, style: text, bind: project, chars: 16 }
+      - { type: text, at: [117, 79],  align: center, style: text, bind: version, chars: 16 }
+      - { type: text, at: [117, 96],  align: center, style: text, text: "ART: CUP NOOBLE" }
+      - { type: text, at: [117, 113], align: center, style: text, bind: battery, chars: 12 }
+      - { type: text, at: [117, 130], align: center, style: text, bind: wifi,    chars: 15 }
+      - { type: text, at: [117, 147], align: center, style: text, bind: status,  chars: 12 }
+
+  # The pet and the selected tea, before a session. A starts, B opens the tea picker.
+  timer_home:
+    background: pet
+    elements:
+      - { type: text, at: [117, 34], align: center, style: text, bind: tea_name, chars: 12 }
+      - { type: pet, at: [117, 160] }
+      - { type: text, at: [117, 174], align: center, style: text, text: "A START  B TEA" }
+
+  # One tea per view. B next tea, A select.
+  tea_picker:
+    background: pet
+    elements:
+      - { type: text, at: [117, 50],  align: center, style: text,  bind: tea_index,  chars: 5 }
+      - { type: text, at: [117, 84],  align: center, style: title, bind: tea_name,   chars: 12 }
+      - { type: text, at: [117, 120], align: center, style: text,  bind: tea_temp,   chars: 5 }
+      - { type: text, at: [117, 138], align: center, style: text,  bind: tea_steeps, chars: 9 }
+      - { type: pet, at: [117, 216], scale: 2 }
+
+  # Countdown running or paused. status: the button hint, or PAUSED.
+  steeping:
+    background: pet
+    elements:
+      - { type: text, at: [117, 30], align: center, style: text, bind: steep, chars: 11 }
+      - { type: text, at: [117, 50], align: center, style: big,  bind: time_left, chars: 5 }
+      - { type: text, at: [117, 98], align: center, style: text, bind: status, chars: 16 }
+      - { type: pet, at: [117, 196], scale: 2 }
+
+  # The alert, until dismissed. A continues, hold B ends the session.
+  steep_done:
+    background: pet
+    elements:
+      - { type: text, at: [117, 40], align: center, style: title, text: "TEA READY" }
+      - { type: text, at: [117, 76], align: center, style: text, bind: steep, chars: 11 }
+      - { type: pet, at: [117, 174], scale: 2 }
+      - { type: text, at: [117, 184], align: center, style: text, text: "A OK  HOLD B END" }
+
+  # Waiting to start the next steep (steep and next_time are the NEXT steep's).
+  between:
+    background: pet
+    elements:
+      - { type: text, at: [117, 28], align: center, style: text,  text: "NEXT" }
+      - { type: text, at: [117, 46], align: center, style: text,  bind: steep, chars: 11 }
+      - { type: text, at: [117, 64], align: center, style: title, bind: next_time, chars: 5 }
+      - { type: text, at: [117, 96], align: center, style: text,  bind: tea_temp, chars: 5 }
+      - { type: pet, at: [117, 184], scale: 2 }
+      - { type: text, at: [117, 192], align: center, style: text, text: "A START" }
+
+  # After the last steep. A returns to the timer.
+  session_done:
+    background: pet
+    elements:
+      - { type: text, at: [117, 40], align: center, style: title, text: "ALL DONE" }
+      - { type: text, at: [117, 76], align: center, style: text, bind: tea_name, chars: 12 }
+      - { type: pet, at: [117, 172], scale: 2 }
+      - { type: text, at: [117, 184], align: center, style: text, text: "A OK" }
+
+  # Firmware transfer in progress (drawn once; the loop does not run during it).
+  updating:
+    background: pet
+    elements:
+      - { type: text, at: [117, 40], align: center, style: title, text: "UPDATING" }
+      - { type: pet, at: [117, 150] }
+      - { type: text, at: [117, 160], align: center, style: text, text: "DO NOT POWER OFF" }

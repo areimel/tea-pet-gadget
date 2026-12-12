@@ -1,10 +1,28 @@
 """PNG reading, palette conversion and C array formatting for the asset pipeline."""
+import re
 from contextlib import contextmanager
 from pathlib import Path
 
-from config.core import ConfigError, load_yaml
+from config.core import ConfigError, integer, load_yaml
 
 CANVAS = 234
+IDENT = re.compile(r"[a-z][a-z0-9_]*\Z")
+
+
+def discover_ids(base, subdir, noun, marker):
+    """Sorted ids of the folders under `subdir`/ (each must be a lowercase identifier and hold `marker`)."""
+    root = Path(base) / subdir
+    ids = sorted(p.name for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")) \
+        if root.is_dir() else []
+    if not ids:
+        raise ConfigError(subdir, f"no {noun}s found: add a folder {subdir}/<id>/ with a {marker}")
+    for item in ids:
+        if not IDENT.match(item):
+            raise ConfigError(f"{subdir}/{item}", f"{noun} id (folder name) must be a lowercase "
+                                                  "identifier: a-z, 0-9 and _, starting with a letter")
+        if not (root / item / marker).is_file():
+            raise ConfigError(f"{subdir}/{item}", f"folder has no {marker}")
+    return ids
 
 
 @contextmanager
@@ -16,6 +34,12 @@ def in_file(display):
         if exc.path == display:
             raise
         raise ConfigError(display, f"{exc.path}: {exc.msg}" if exc.path else exc.msg) from None
+
+
+def int_list(value, path, low, high, count=None):
+    if not isinstance(value, list) or (count is not None and len(value) != count):
+        raise ConfigError(path, f"must be a list of {count} integers" if count else "must be a list")
+    return [integer(v, low, high, f"{path}[{i}]") for i, v in enumerate(value)]
 
 
 def read_yaml(base, display):

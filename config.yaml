@@ -20,10 +20,17 @@
 #             double_click_ms (50-1000, default 250), long_press_ms
 #             (100-10000, default 650); must satisfy
 #             debounce_ms < double_click_ms < long_press_ms
+#   ui        theme (default: the first folder under ui/themes/; a folder name
+#             there, lowercase letters, digits and _); the theme's theme.yaml
+#             sets every screen's look
 #   schema    optional top-level path to a .py module that adds project-specific
 #             sections (not used today)
 #
-# Planned sections (pets, teas) do not exist yet; see PROJECT_PLAN.md.
+# Not config sections, each in its own validated file:
+#   pets/<id>/pet.yaml          pets (sprites, animations)
+#   ui/themes/<id>/theme.yaml   UI themes; `ui.theme` above picks one
+#   teas.yaml                   the tea presets (name, temp_c, steeps)
+# See docs/configuration.md and docs/ui.md.
 
 project:
   name: Tea Pet Gadget
@@ -45,3 +52,6 @@ gestures:
   debounce_ms: 25
   double_click_ms: 250
   long_press_ms: 650
+
+ui:
+  theme: sprout

@@ -31,6 +31,7 @@ Some or all art assets in this project are made by Cup Nooble (Sprout Lands), us
 
 - The downloaded zip files live in `assets/`, which is gitignored and never committed.
 - Only the individual frames the firmware uses are stored in the repo. Each folder carrying them has its own credit note.
+- Carried today: the mascot sheet and a composed background (`pets/sprout/`), and the font sheet and two button images (`ui/themes/sprout/`). Each file's source and any modification is in that folder's `CREDITS.md`.
 - This project is non-commercial.
 
 ## Open question

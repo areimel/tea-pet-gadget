@@ -2,26 +2,43 @@
 #if FEATURE_DISPLAY
 
 namespace draw {
-void drawFrame(M5Canvas& c, const SpriteSheet& s, uint16_t frame, int x, int y, int scale) {
+void drawFrameRect(M5Canvas& c, const SpriteSheet& s, uint16_t frame, int sx, int sy, int sw,
+                   int sh, int x, int y, int scale, int cx, int cy, int cw, int ch) {
   if (!s.pixels || !s.palette || frame >= s.frameCount || scale < 1) return;
-  const int w = s.frameW, h = s.frameH;
-  if (x >= c.width() || y >= c.height() || x + w * scale <= 0 || y + h * scale <= 0) return;
-  const uint8_t* base = s.pixels + size_t(frame) * w * h;
-  for (int row = 0; row < h; ++row) {
-    const int py = y + row * scale;
-    if (py >= c.height()) break;
-    if (py + scale <= 0) continue;
-    const uint8_t* p = base + row * w;
-    for (int col = 0; col < w;) {
+  const int fw = s.frameW, fh = s.frameH;
+  if (sx < 0) { sw += sx; x -= sx * scale; sx = 0; }
+  if (sy < 0) { sh += sy; y -= sy * scale; sy = 0; }
+  if (sx + sw > fw) sw = fw - sx;
+  if (sy + sh > fh) sh = fh - sy;
+  // Clip rectangle: the request intersected with the canvas.
+  const int cx0 = cx > 0 ? cx : 0, cy0 = cy > 0 ? cy : 0;
+  const int cx1 = cx + cw < c.width() ? cx + cw : c.width();
+  const int cy1 = cy + ch < c.height() ? cy + ch : c.height();
+  if (sw <= 0 || sh <= 0 || cx0 >= cx1 || cy0 >= cy1) return;
+  const uint8_t* base = s.pixels + size_t(frame) * fw * fh;
+  for (int row = sy; row < sy + sh; ++row) {
+    int py = y + (row - sy) * scale, ph = scale;
+    if (py < cy0) { ph -= cy0 - py; py = cy0; }
+    if (py + ph > cy1) ph = cy1 - py;
+    if (ph <= 0) continue;
+    const uint8_t* p = base + row * fw;
+    for (int col = sx; col < sx + sw;) {
       const uint8_t idx = p[col];
       int run = 1;
-      while (col + run < w && p[col + run] == idx) ++run;  // same colour: one fillRect
+      while (col + run < sx + sw && p[col + run] == idx) ++run;  // same colour: one fillRect
       if (idx != 0 && idx < s.paletteSize) {
-        c.fillRect(x + col * scale, py, run * scale, scale, s.palette[idx]);
+        int px = x + (col - sx) * scale, pw = run * scale;
+        if (px < cx0) { pw -= cx0 - px; px = cx0; }
+        if (px + pw > cx1) pw = cx1 - px;
+        if (pw > 0) c.fillRect(px, py, pw, ph, s.palette[idx]);
       }
       col += run;
     }
   }
+}
+
+void drawFrame(M5Canvas& c, const SpriteSheet& s, uint16_t frame, int x, int y, int scale) {
+  drawFrameRect(c, s, frame, 0, 0, s.frameW, s.frameH, x, y, scale, 0, 0, c.width(), c.height());
 }
 
 void drawImageRect(M5Canvas& c, const Image& img, int ix, int iy, int x, int y, int w, int h) {
