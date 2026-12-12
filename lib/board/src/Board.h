@@ -19,6 +19,17 @@ void tone(uint16_t hz, uint16_t ms);  // non-blocking; replaces any tone in prog
 void stopTone();
 void vibrate(bool on);               // motor on/off; callers own the timing
 void setBrightness(uint8_t level);   // 0-255; no-op without a display
+
+// Memory and uptime numbers for the periodic health log line. Bytes unless noted.
+struct Health {
+  uint32_t freeHeap;      // free internal heap now
+  uint32_t minFreeHeap;   // lowest free internal heap since boot
+  uint32_t largestBlock;  // largest single allocatable internal block (fragmentation)
+  uint32_t freePsram;     // free PSRAM, 0 when there is none
+  uint32_t stackFree;     // calling task's stack high-water mark: least free stack ever
+  uint32_t uptimeS;       // seconds since boot, from a 64-bit timer (no millis() rollover)
+};
+Health health();  // call from the loop task so stackFree describes it
 #if BOARD_HAS_DISPLAY
 M5GFX& display();
 #endif

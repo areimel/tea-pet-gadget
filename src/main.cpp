@@ -25,6 +25,8 @@ struct Button {
 } buttons[kMaxButtons];
 uint8_t buttonCount = 0;
 Every batteryTimer(30000);
+Every healthTimer(60000);
+constexpr uint32_t kLoopPaceMs = 5;  // loop period; gesture debounce is 25 ms, M5Unified polls touch at most every 4 ms
 constexpr uint32_t kVibrateMs = 150;
 bool vibrating = false;
 uint32_t vibrateStart = 0;
@@ -93,6 +95,14 @@ void readBattery() {
   if (percent >= 0) LOG_I("battery %d%% charging=%d", percent, board::charging());
 }
 
+// One line a minute so a long run shows leaks, fragmentation or stack growth in the log.
+void logHealth() {
+  const board::Health h = board::health();
+  LOG_I("health: up %us heap free %u min %u largest %u psram %u stack free %u", unsigned(h.uptimeS),
+        unsigned(h.freeHeap), unsigned(h.minFreeHeap), unsigned(h.largestBlock), unsigned(h.freePsram),
+        unsigned(h.stackFree));
+}
+
 #if FEATURE_DISPLAY
 void refreshScreen(uint32_t now) {
   scene.update(now);
@@ -107,6 +117,9 @@ bool otaStarted = false;  // set by the start hook; still set after updateOta() 
 // Runs inside updateOta() as a transfer begins; the loop does not run until it fails or restarts.
 void onOtaStart() {
   otaStarted = true;
+  board::vibrate(false);  // the loop that times these out does not run during the transfer
+  board::stopTone();
+  vibrating = false;
 #if FEATURE_DISPLAY
   scene.setStatus("UPDATING");
   scene.update(millis());
@@ -125,6 +138,9 @@ void resetGestures(uint32_t now) {
 
 void setup() {
   Serial.begin(115200);  // never wait for a USB serial host
+  // A host that is attached but not reading would otherwise stall each log line for up to 20 x 100 ms
+  // (HWCDC::write). Now at most 20 x 5 ms; output is dropped, not queued, past that.
+  Serial.setTxTimeoutMs(5);
   board::begin(AppConfig::DISPLAY_BRIGHTNESS);
   buttonCount = board::buttonCount() < kMaxButtons ? board::buttonCount() : kMaxButtons;
   LOG_I("%s %s on %s (%u buttons)", AppConfig::PROJECT_NAME, FIRMWARE_VERSION, BOARD_LABEL, board::buttonCount());
@@ -145,6 +161,8 @@ void setup() {
   resetGestures(millis());
   batteryTimer.due(millis());  // first reading happens here, the next one 30 s later
   readBattery();
+  healthTimer.due(millis());
+  logHealth();
 }
 
 void loop() {
@@ -171,8 +189,9 @@ void loop() {
   }
   updateSelfTest(now);
   if (batteryTimer.due(now)) readBattery();
+  if (healthTimer.due(now)) logHealth();
 #if FEATURE_DISPLAY
   refreshScreen(now);
 #endif
-  delay(1);
+  delay(kLoopPaceMs);
 }

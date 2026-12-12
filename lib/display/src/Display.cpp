@@ -11,8 +11,12 @@ void Display::begin(M5GFX& gfx, uint8_t brightness) {
   canvas_.setPsram(true);
   if (!canvas_.createSprite(w, h)) {
     canvas_.setPsram(false);  // no PSRAM: fall back to internal RAM
-    if (!canvas_.createSprite(w, h)) LOG_E("display: cannot allocate %dx%d canvas", w, h);
+    if (!canvas_.createSprite(w, h)) {
+      LOG_E("display: cannot allocate %dx%d canvas", w, h);
+      return;  // ok() stays false: push() does nothing; the failed sprite is 0x0 so every draw is clipped away
+    }
   }
+  ok_ = true;
   canvas_.fillScreen(Theme::BG);
   push();
 }
@@ -24,12 +28,12 @@ void Display::pushZoomed() {
 }
 
 void Display::push() {
-  if (!gfx_) return;
+  if (!ok_) return;
   pushZoomed();
 }
 
 void Display::push(int x, int y, int w, int h) {
-  if (!gfx_) return;
+  if (!ok_) return;
   const int x1 = x + w < width() ? x + w : width();
   const int y1 = y + h < height() ? y + h : height();
   if (x < 0) x = 0;

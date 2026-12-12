@@ -117,6 +117,72 @@ void test_unplayed() {
   TEST_ASSERT_TRUE(p.finished(123));
 }
 
+// Reference: the frame a never-wrapping 64-bit clock would show.
+static uint8_t reference(const AnimationDef& d, uint64_t elapsed64) {
+  const uint64_t n = elapsed64 * d.fps / 1000;
+  return d.frames[d.loop ? n % d.frameCount : (n < d.frameCount ? n : d.frameCount - 1u)];
+}
+
+void test_rebase_keeps_frames_identical() {
+  // 30 fps x 4 frames (loop 133.33 ms, not an integer) and 10 fps x 4 frames, started near a wrap.
+  const AnimationDef* defs[] = {&FAST, &LOOP4};
+  for (const AnimationDef* d : defs) {
+    AnimationPlayer p;
+    const uint32_t start = 0xFFFFF000u;
+    p.play(*d, start);
+    uint64_t e = 0;
+    // Step 997 ms at a time for 120 days of simulated time, rebasing on every update.
+    for (; e < 120ull * 24 * 3600 * 1000; e += 997) {
+      const uint32_t now = start + uint32_t(e);
+      p.rebase(now);
+      TEST_ASSERT_EQUAL(reference(*d, e), p.frame(now));
+    }
+  }
+}
+
+void test_rebase_is_noop_early_and_restart_safe() {
+  AnimationPlayer p;
+  p.play(LOOP4, 1000);
+  p.rebase(1500);
+  TEST_ASSERT_EQUAL(10, p.frame(1000));
+  TEST_ASSERT_EQUAL(12, p.frame(1250));
+  p.rebase(1250);  // repeated rebase calls are harmless
+  p.rebase(1250);
+  TEST_ASSERT_EQUAL(12, p.frame(1250));
+}
+
+void test_rebase_without_play_and_odd_rates() {
+  AnimationPlayer none;
+  none.rebase(5);
+  TEST_ASSERT_EQUAL(0, none.frame(5));
+  static const uint8_t f7[] = {1, 2, 3, 4, 5, 6, 7};
+  static const AnimationDef SEVEN = {f7, 7, 7, true};   // 7 frames at 7 fps: unit 1000 ms
+  static const AnimationDef ODD = {f7, 7, 12, true};    // fps 12 vs loop 7000 ms
+  const AnimationDef* defs[] = {&SEVEN, &ODD};
+  for (const AnimationDef* d : defs) {
+    AnimationPlayer p;
+    p.play(*d, 123);
+    for (uint64_t e = 0; e < 60ull * 24 * 3600 * 1000; e += 1999) {
+      p.rebase(123 + uint32_t(e));
+      TEST_ASSERT_EQUAL(reference(*d, e), p.frame(123 + uint32_t(e)));
+    }
+  }
+}
+
+void test_rebase_one_shot_stays_finished() {
+  AnimationPlayer p;
+  p.play(ONCE4, 0);
+  uint64_t e = 0;
+  for (; e < 100ull * 24 * 3600 * 1000; e += 100000) {
+    const uint32_t now = uint32_t(e);
+    p.rebase(now);
+    if (e >= 400) {
+      TEST_ASSERT_TRUE(p.finished(now));
+      TEST_ASSERT_EQUAL(13, p.frame(now));
+    }
+  }
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_loop_wraps);
@@ -127,5 +193,9 @@ int main() {
   RUN_TEST(test_single_frame);
   RUN_TEST(test_independent_of_call_rate);
   RUN_TEST(test_unplayed);
+  RUN_TEST(test_rebase_keeps_frames_identical);
+  RUN_TEST(test_rebase_is_noop_early_and_restart_safe);
+  RUN_TEST(test_rebase_without_play_and_odd_rates);
+  RUN_TEST(test_rebase_one_shot_stays_finished);
   return UNITY_END();
 }

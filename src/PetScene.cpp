@@ -45,7 +45,8 @@ void PetScene::setStatus(const char* text) {
 }
 
 void PetScene::update(uint32_t nowMs) {
-  if (!display_) return;
+  if (!display_ || !display_->ok()) return;
+  player_.rebase(nowMs);  // keeps the looping idle animation correct past 49.7 days
   const bool petDirty = player_.frame(nowMs) != shownFrame_;
   if (!petDirty && !statusDirty_) return;
   const uint32_t t0 = micros();
