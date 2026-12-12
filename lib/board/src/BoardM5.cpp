@@ -32,7 +32,7 @@ void checkDetectedBoard() {
 namespace board {
 void begin(uint8_t brightness) {
   auto cfg = M5.config();
-  cfg.internal_spk = false;
+  cfg.internal_spk = true;  // ES8311 + AW8737A via M5Unified's Stopwatch enable callback
   cfg.internal_mic = false;
   cfg.internal_imu = false;
   cfg.internal_rtc = false;
@@ -43,6 +43,7 @@ void begin(uint8_t brightness) {
 #else
   (void)brightness;
 #endif
+  M5.Speaker.setVolume(160);
   // Callers own debounce; M5Unified only supplies the current button state.
   M5.BtnA.setDebounceThresh(0);
   M5.BtnB.setDebounceThresh(0);
@@ -62,6 +63,29 @@ int batteryPercent() {
 }
 
 bool charging() { return M5.Power.isCharging() == m5::Power_Class::is_charging; }
+
+bool touch(int16_t& x, int16_t& y) {
+  if (M5.Touch.getCount() == 0) return false;
+  const auto& t = M5.Touch.getDetail(0);
+  if (!t.isPressed()) return false;
+  x = t.x;
+  y = t.y;
+  return true;
+}
+
+void tone(uint16_t hz, uint16_t ms) { M5.Speaker.tone(hz, ms, -1, true); }
+void stopTone() { M5.Speaker.stop(); }
+
+// M5Unified drives the Stopwatch motor through IO expander PWM1 on IO9 (Power_Class.inl).
+void vibrate(bool on) { M5.Power.setVibration(on ? 255 : 0); }
+
+void setBrightness(uint8_t level) {
+#if BOARD_HAS_DISPLAY
+  M5.Display.setBrightness(level);
+#else
+  (void)level;
+#endif
+}
 
 #if BOARD_HAS_DISPLAY
 M5GFX& display() { return M5.Display; }

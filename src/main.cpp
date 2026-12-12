@@ -24,6 +24,11 @@ struct Button {
 } buttons[kMaxButtons];
 uint8_t buttonCount = 0;
 Every batteryTimer(30000);
+constexpr uint32_t kVibrateMs = 150;
+bool vibrating = false;
+uint32_t vibrateStart = 0;
+bool brightFull = false;  // A long press toggles between the configured level and 255
+bool touching = false;
 #if FEATURE_DISPLAY
 Display display;
 BootModel shown;
@@ -32,6 +37,42 @@ BootModel current;
 
 const char* gestureName(GestureEvent e) {
   return e == GestureEvent::SINGLE ? "single" : e == GestureEvent::DOUBLE ? "double" : "long";
+}
+
+// Hardware self-test: A single = beep, A long = brightness toggle, B single = buzz.
+void selfTest(uint8_t i, GestureEvent event) {
+  if (i == 0 && event == GestureEvent::SINGLE) {
+    board::tone(880, 120);
+  } else if (i == 0 && event == GestureEvent::HOLD) {
+    brightFull = !brightFull;
+    board::setBrightness(brightFull ? 255 : AppConfig::DISPLAY_BRIGHTNESS);
+    LOG_I("brightness %d", brightFull ? 255 : int(AppConfig::DISPLAY_BRIGHTNESS));
+  } else if (i == 1 && event == GestureEvent::SINGLE) {
+    board::vibrate(true);
+    vibrating = true;
+    vibrateStart = millis();
+    LOG_I("vibrate");
+  }
+}
+
+void updateSelfTest(uint32_t now) {
+  if (vibrating && now - vibrateStart >= kVibrateMs) {
+    board::vibrate(false);
+    vibrating = false;
+  }
+  int16_t x = 0, y = 0;
+  const bool down = board::touch(x, y);
+  if (down && !touching) LOG_I("touch x=%d y=%d", x, y);
+  if (!down && touching) LOG_I("touch up");
+  touching = down;
+#if FEATURE_DISPLAY
+  current.touching = down;
+  if (down) {
+    current.hasTouch = true;
+    current.tx = x;
+    current.ty = y;
+  }
+#endif
 }
 
 void onButton(uint8_t i, GestureEvent event) {
@@ -49,6 +90,7 @@ void onButton(uint8_t i, GestureEvent event) {
 #if FEATURE_DISPLAY
   snprintf(current.last, sizeof current.last, "%c %s", 'A' + i, gestureName(event));
 #endif
+  selfTest(i, event);
 }
 
 void readBattery() {
@@ -127,6 +169,7 @@ void loop() {
     const GestureEvent event = buttons[i].gesture.update(board::isPressed(i), now);
     onButton(i, event);
   }
+  updateSelfTest(now);
   if (batteryTimer.due(now)) readBattery();
 #if FEATURE_DISPLAY
   refreshScreen();

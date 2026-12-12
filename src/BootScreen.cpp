@@ -17,6 +17,23 @@ void indicator(M5Canvas& c, int cx, int cy, const char* name, bool held) {
   else c.drawCircle(cx, cy, kRadius, DIM);
   label(c, cx - 12, cy - 16, name, held ? BG : INK, 4, 0);
 }
+
+int clampSafe(int v, int centre) {
+  const int lo = centre - kSafe / 2 + 6, hi = centre + kSafe / 2 - 6;
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+void touchInfo(M5Canvas& c, int cx, int cy, const BootModel& m) {
+  char text[32];
+  if (m.hasTouch) snprintf(text, sizeof text, "touch %d,%d", m.tx, m.ty);
+  else snprintf(text, sizeof text, "touch the screen");
+  labelCenter(c, cx, cy - kSafe / 2 + 108, text, m.touching ? ACCENT : DIM, 2);
+  if (m.hasTouch) {
+    const int x = clampSafe(m.tx, cx), y = clampSafe(m.ty, cy);
+    if (m.touching) c.fillCircle(x, y, 6, ACCENT);
+    else c.drawCircle(x, y, 6, DIM);
+  }
+}
 }  // namespace
 
 void drawBoot(Display& display, const BootModel& m) {
@@ -34,6 +51,7 @@ void drawBoot(Display& display, const BootModel& m) {
   const char* line = m.updating ? "UPDATING" : (m.last[0] ? m.last : "press a button");
   labelCenter(c, cx, top + kSafe - 70, line, m.updating ? ACCENT : INK, 2);
   labelCenter(c, cx, top + kSafe - 32, BOARD_LABEL, DIM, 1);
+  touchInfo(c, cx, cy, m);
   display.push();
 }
 #endif  // FEATURE_DISPLAY
