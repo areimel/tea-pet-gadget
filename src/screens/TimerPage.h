@@ -10,7 +10,8 @@
 // from PageContext::tea (chosen in TeaPickerPage). Nothing about a session is saved.
 //
 // A single starts / pauses / dismisses / starts the next steep; A double skips to the end of
-// the steep; B single on the home screen opens the tea picker; long B ends the session
+// the steep; B single on the home screen opens the tea picker and B double there toggles mute
+// (saved; it silences the speaker only); long B ends the session
 // (page-handled) or, when idle, leaves for the Start Menu (app).
 //
 // The end of a steep starts the alert (AlertOutput: jingle and vibration, repeated until A
@@ -21,6 +22,7 @@
 class TimerPage : public Page {
  public:
   explicit TimerPage(PageContext& ctx) : ctx_(ctx) {}
+  void load();  // restore the saved mute state; call once after boot
   Ui::Screen screen() const override;
   void enter(uint32_t now) override;
   void leave(uint32_t now) override;

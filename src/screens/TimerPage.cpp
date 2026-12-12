@@ -3,8 +3,18 @@
 #include "Log.h"
 #include "PetMotion.h"
 #include "PetState.h"
+#include "Settings.h"
 #include "TimerText.h"
 #include "generated_teas.h"
+
+namespace {
+constexpr const char* kMuteKey = "mute";
+}  // namespace
+
+void TimerPage::load() {
+  alert_.setMuted(Settings(kSettingsNamespace).getU8(kMuteKey, 0) != 0);
+  LOG_I("mute: %s", alert_.muted() ? "on" : "off");
+}
 
 Ui::Screen TimerPage::screen() const {
   switch (session_.state()) {
@@ -73,8 +83,15 @@ void TimerPage::handle(SessionEvent event, uint32_t now) {
 bool TimerPage::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
   now_ = now;
   if (button == 1) {
-    if (event == GestureEvent::SINGLE && session_.state() == SessionState::Idle) {
+    if (session_.state() != SessionState::Idle) return false;
+    if (event == GestureEvent::SINGLE) {
       ctx_.host.open(PageId::TeaPicker);
+      return true;
+    }
+    if (event == GestureEvent::DOUBLE) {
+      alert_.setMuted(!alert_.muted());
+      Settings(kSettingsNamespace).putU8(kMuteKey, alert_.muted() ? 1 : 0);
+      LOG_I("mute: %s", alert_.muted() ? "on" : "off");
       return true;
     }
     return false;
@@ -116,6 +133,7 @@ void TimerPage::update(uint32_t now) {
 }
 
 const char* TimerPage::slotText(uint8_t slot) {
+  if (isSlot(slot, Ui::Slot::Mute)) return alert_.muted() ? "MUTED" : "";
   const TeaDef* tea = session_.tea();
   if (!tea) return "";
   if (isSlot(slot, Ui::Slot::TeaName)) return tea->name;

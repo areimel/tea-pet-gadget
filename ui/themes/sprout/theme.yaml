@@ -50,7 +50,7 @@ sprites:
 #           focus_sprite (drawn while selected); action: open_timer | open_demo |
 #           open_about | back. The size must cover the sprites' slice borders.
 # Slots for `bind`: pet_name tea_name tea_temp tea_steeps tea_index steep time_left
-#   next_time status anim_name anim_index project version battery wifi
+#   next_time status anim_name anim_index project version battery wifi mute
 screens:
   # Start Menu: three buttons. 100x26, centred (x = 117 - 50).
   menu:
@@ -83,11 +83,13 @@ screens:
       - { type: text, at: [117, 130], align: center, style: text, bind: wifi,    chars: 15 }
       - { type: text, at: [117, 147], align: center, style: text, bind: status,  chars: 12 }
 
-  # The pet and the selected tea, before a session. A starts, B opens the tea picker.
+  # The pet and the selected tea, before a session. A starts, B opens the tea picker,
+  # double B toggles sound (mute shows MUTED while it is off).
   timer_home:
     background: pet
     elements:
-      - { type: text, at: [117, 34], align: center, style: text, bind: tea_name, chars: 12 }
+      - { type: text, at: [117, 32], align: center, style: text, bind: tea_name, chars: 12 }
+      - { type: text, at: [117, 48], align: center, style: text, bind: mute, chars: 5 }
       - { type: pet, at: [117, 160] }
       - { type: text, at: [117, 174], align: center, style: text, text: "A START  B TEA" }
 

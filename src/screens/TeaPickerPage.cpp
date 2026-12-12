@@ -6,7 +6,6 @@
 #include "generated_teas.h"
 
 namespace {
-constexpr const char* kNamespace = "teapet";
 constexpr const char* kKey = "tea";
 
 void logTea(uint8_t index) {
@@ -15,7 +14,7 @@ void logTea(uint8_t index) {
 }  // namespace
 
 uint8_t TeaPickerPage::load() {
-  Settings settings(kNamespace);
+  Settings settings(kSettingsNamespace);
   uint8_t index = settings.getU8(kKey, 0);
   if (index >= Teas::TEA_COUNT) index = 0;
   logTea(index);
@@ -37,7 +36,7 @@ bool TeaPickerPage::onGesture(uint8_t button, GestureEvent event, uint32_t now) 
   if (button != 0) return false;
   if (view_ != ctx_.tea) {  // write only when the choice changes
     ctx_.tea = view_;
-    Settings(kNamespace).putU8(kKey, view_);
+    Settings(kSettingsNamespace).putU8(kKey, view_);
   }
   logTea(view_);
   ctx_.host.open(PageId::Timer);

@@ -96,7 +96,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
   - 2026-12-12 [tea-pet-phase-4-reactions]: split out of 4.3 and deferred to Phase 5 (the cow has only idle and walk frames). 4.3 covers animations and the `hop` and `pace` motions.
 - [x] 4.4 Play a chiptune jingle from note data through the board speaker without blocking the loop (parallel-safe) — [tea-pet-phase-4-reactions] jingles::TEA_READY note data played by StepPlayer through AlertOutput (src/AlertOutput.cpp), non-blocking; device check pending
 - [x] 4.5 Add vibration patterns and the repeating alert with its dismiss and limit — [tea-pet-phase-4-reactions] jingles::BUZZ pattern and AlertSchedule: plays at the end of a steep and every alert.repeat_s until dismissed, alert.plays in total (owner: 15 s, 3); device check pending
-- [~] 4.6 Add the mute toggle, its icon and persistence — [tea-pet-phase-4-reactions] started 2026-12-12
+- [x] 4.6 Add the mute toggle, its icon and persistence — [tea-pet-phase-4-reactions] double B on Timer home toggles mute (speaker only), saved as Settings("teapet") key mute; shown as the text MUTED (the UI pack has no speaker icon); device check pending
 - [~] 4.7 Add idle dimming and pet sleep, never dimming an active countdown below readable — [tea-pet-phase-4-reactions] started 2026-12-12
   - Health review 2026-12-11: until this exists a static picture stays lit on the AMOLED panel indefinitely (burn-in risk on long runs).
 - [ ] 4.8 Run a session on the device checking every reaction and alert; record in `TODO.md`

@@ -29,6 +29,9 @@ struct PageContext {
   bool asleep = false;  // no input for a while: the screen is dimmed and the pet should sleep
 };
 
+// NVS namespace of the remembered choices (the tea, mute).
+constexpr const char* kSettingsNamespace = "teapet";
+
 // True when `slot` (as the renderer passes it) is `which`.
 inline bool isSlot(uint8_t slot, Ui::Slot which) { return slot == uint8_t(which); }
 

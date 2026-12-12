@@ -21,6 +21,7 @@ void App::begin(Display& display, const UiTheme& theme, const PetDef& pet, uint3
   theme_ = &theme;
   ctx_.pet = &pet;
   ctx_.tea = TeaPickerPage::load();
+  timer_.load();
   renderer_.begin(display, theme, pet, now);
   current_ = PageId::Menu;
   hasPending_ = false;

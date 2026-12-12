@@ -35,6 +35,7 @@ SLOTS = [
     "version",     # firmware version
     "battery",     # e.g. BATTERY 87
     "wifi",        # WiFi state or IP address
+    "mute",        # MUTED while sound is off, else empty
 ]
 
 # What a button element may send with `action`.
