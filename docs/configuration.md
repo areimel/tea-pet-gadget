@@ -35,6 +35,10 @@ Each section is its own module in `scripts/config/sections/`.
 | `gestures.debounce_ms` | no | `25` | integer 1-100 | Button debounce |
 | `gestures.double_click_ms` | no | `250` | integer 50-1000 | Window for a second press |
 | `gestures.long_press_ms` | no | `650` | integer 100-10000 | Hold time for a long press |
+| `alert.repeat_s` | no | `15` | integer 5-600 | `AppConfig::ALERT_REPEAT_MS` (seconds × 1000): gap between repeats of the tea-ready alert while not dismissed |
+| `alert.plays` | no | `3` | integer 1-20 | `AppConfig::ALERT_PLAYS`: how many times the alert plays in total, including the first |
+| `idle.timeout_s` | no | `60` | integer 10-3600 | `AppConfig::IDLE_TIMEOUT_MS` (seconds × 1000): input-free time, with no tea running, before the screen dims and the pet sleeps |
+| `idle.dim_brightness` | no | `8` | integer 1-255 | `AppConfig::IDLE_DIM_BRIGHTNESS`: screen brightness while dimmed |
 | `ui.theme` | no | the first folder under `ui/themes/` | a theme folder name: lowercase letters, digits and `_`; checked against the folders at build time | Selects the theme for every screen; see [ui.md](ui.md) |
 | `schema` | no | none | path to a `.py` file relative to the config | Adds sections |
 

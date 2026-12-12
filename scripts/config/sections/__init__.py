@@ -1,6 +1,6 @@
 """Built-in config sections. Each module exposes KEY, REQUIRED, DEFAULT,
 validate(value, ctx) and emit(cfg, ctx); it may add INCLUDES (header list) and
 features(cfg, ctx) -> {flag: bool}."""
-from . import project, wifi, ota, display, gestures, ui
+from . import project, wifi, ota, display, gestures, alert, idle, ui
 
-BUILTIN = [project, wifi, ota, display, gestures, ui]
+BUILTIN = [project, wifi, ota, display, gestures, alert, idle, ui]

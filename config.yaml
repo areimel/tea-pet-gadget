@@ -20,6 +20,14 @@
 #             double_click_ms (50-1000, default 250), long_press_ms
 #             (100-10000, default 650); must satisfy
 #             debounce_ms < double_click_ms < long_press_ms
+#   alert     repeat_s (seconds between repeats of the tea-ready alert while it
+#             is not dismissed, integer 5-600, default 15) and plays (how many
+#             times it plays in total, including the first, integer 1-20,
+#             default 3)
+#   idle      timeout_s (seconds without input, with no tea running, before the
+#             screen dims and the pet sleeps, integer 10-3600, default 60) and
+#             dim_brightness (screen brightness while dimmed, integer 1-255,
+#             default 8)
 #   ui        theme (default: the first folder under ui/themes/; a folder name
 #             there, lowercase letters, digits and _); the theme's theme.yaml
 #             sets every screen's look
@@ -52,6 +60,14 @@ gestures:
   debounce_ms: 25
   double_click_ms: 250
   long_press_ms: 650
+
+alert:
+  repeat_s: 15
+  plays: 3
+
+idle:
+  timeout_s: 60
+  dim_brightness: 8
 
 ui:
   theme: sprout

@@ -31,11 +31,60 @@ class SectionTests(unittest.TestCase):
         self.assertEqual(features["FEATURE_OTA"], False)  # no secrets
 
     def test_optional_sections_default(self):
-        for key in ("wifi", "ota", "display", "gestures"):
+        for key in ("wifi", "ota", "display", "gestures", "alert", "idle"):
             del self.data[key]
         header, features = render(self.data, make_ctx())
         self.assertIn("LONG_PRESS_MS = 650;", header)
+        self.assertIn("ALERT_REPEAT_MS = 15000;", header)
+        self.assertIn("ALERT_PLAYS = 3;", header)
+        self.assertIn("IDLE_TIMEOUT_MS = 60000;", header)
+        self.assertIn("IDLE_DIM_BRIGHTNESS = 8;", header)
         self.assertEqual(features["FEATURE_WIFI"], False)
+
+    def test_alert_and_idle_custom_values(self):
+        self.data["alert"] = {"repeat_s": 5, "plays": 20}
+        self.data["idle"] = {"timeout_s": 3600, "dim_brightness": 255}
+        header, _ = render(self.data, make_ctx())
+        self.assertIn("constexpr uint32_t ALERT_REPEAT_MS = 5000;", header)
+        self.assertIn("constexpr uint8_t ALERT_PLAYS = 20;", header)
+        self.assertIn("constexpr uint32_t IDLE_TIMEOUT_MS = 3600000;", header)
+        self.assertIn("constexpr uint8_t IDLE_DIM_BRIGHTNESS = 255;", header)
+
+    def test_alert_and_idle_partial_keys_take_defaults(self):
+        self.data["alert"] = {"plays": 1}
+        self.data["idle"] = {"timeout_s": 10}
+        header, _ = render(self.data, make_ctx())
+        self.assertIn("ALERT_REPEAT_MS = 15000;", header)
+        self.assertIn("ALERT_PLAYS = 1;", header)
+        self.assertIn("IDLE_TIMEOUT_MS = 10000;", header)
+        self.assertIn("IDLE_DIM_BRIGHTNESS = 8;", header)
+
+    def test_alert_and_idle_bounds(self):
+        self.rejected("alert", "repeat_s", 4)
+        self.rejected("alert", "repeat_s", 601)
+        self.rejected("alert", "plays", 0)
+        self.rejected("alert", "plays", 21)
+        self.rejected("idle", "timeout_s", 9)
+        self.rejected("idle", "timeout_s", 3601)
+        self.rejected("idle", "dim_brightness", 0)
+        self.rejected("idle", "dim_brightness", 256)
+
+    def test_alert_and_idle_reject_non_integers(self):
+        self.rejected("alert", "repeat_s", 15.0, "between 5 and 600")
+        self.rejected("alert", "plays", "3", "between 1 and 20")
+        self.rejected("idle", "timeout_s", True, "between 10 and 3600")
+        self.rejected("idle", "dim_brightness", 8.5, "between 1 and 255")
+
+    def test_alert_and_idle_reject_unknown_keys(self):
+        self.data["alert"] = {"repeat_s": 15, "volume": 3}
+        with self.assertRaises(ConfigError) as caught:
+            render(self.data, make_ctx())
+        self.assertIn("alert.volume", str(caught.exception))
+        self.data["alert"] = {"repeat_s": 15}
+        self.data["idle"] = {"sleep_s": 60}
+        with self.assertRaises(ConfigError) as caught:
+            render(self.data, make_ctx())
+        self.assertIn("idle.sleep_s", str(caught.exception))
 
     def test_bounds(self):
         self.rejected("project", "name", "")
