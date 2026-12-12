@@ -10,7 +10,7 @@ export const install = {
   otaNote,
   /** Update this when more behaviors have been observed on hardware. */
   hardwareNote:
-    "The firmware has a start menu, a tea timer with a tea picker, and Sprout idling on screen. Installing it through this page has not been tried on the real device yet.",
+    "Installing through this page has not been tried on the real device yet. Flashing over USB with PlatformIO has.",
   imagesNote:
     "The installer writes four images: bootloader, partition table, boot_app0 and firmware. It never writes the settings partition, so saved settings should survive a reflash. This has not been observed yet.",
   steps: [

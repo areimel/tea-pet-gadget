@@ -30,10 +30,11 @@ test("the repository's own teas.yaml and Sprout load", () => {
 });
 
 test("parsePet works out the sheet grid and needs idle", () => {
-  const yaml = "name: P\nsprite: { frame: [32, 32] }\nanimations:\n  idle: { frames: [5, 6], fps: 2, loop: true }\n  blink: { frames: [1], fps: 8 }\n";
+  const yaml = "name: P\nsprite: { frame: [32, 32] }\nanimations:\n  idle: { frames: [5, 6], fps: 2, loop: true }\n  blink: { frames: [1], fps: 8 }\nstates:\n  brewing: { animation: blink, motion: hop }\n  lost: { animation: nope }\n";
   const pet = parsePet("p", yaml, [160, 480]);
   assert.deepEqual(pet.grid, { columns: 5, rows: 15 });
   assert.equal(pet.animations.blink.loop, false);
+  assert.deepEqual(pet.states, { brewing: "blink" });
   assert.throws(() => parsePet("p", "name: P\nsprite: { frame: [32, 32] }\n", [32, 32]), /idle/);
 });
 

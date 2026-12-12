@@ -19,9 +19,9 @@ export const makers = {
     text: "A pet is a folder, pets/<id>/. It holds a pet.yaml, a sprite sheet PNG, a 234x234 background PNG and a credit note. The build checks them and turns them into data for the firmware, so adding a pet needs no C++.",
     path: "pets/sprout/pet.yaml",
     animationsText:
-      "This is Sprout's file. Its animations block lists frames from the sheet. Here is each animation playing.",
+      "This is Sprout's file. Its animations block lists frames from the sheet, and its states block says which animation goes with each moment of a session. Here is each animation playing.",
     honest:
-      "Today the pet only idles. Making it react to the timer, and picking a pet on the device, are planned and not built yet.",
+      "Picking a pet on the device is planned and not built yet, so today the firmware shows the first pet.",
     licence:
       "Sprout's art is from Sprout Lands by Cup Nooble. It is free for non-commercial use and you may not redistribute it as a pack. For your own pet, bring your own art and credit its author.",
     licenceLink: "The licence terms are in CREDITS.md.",

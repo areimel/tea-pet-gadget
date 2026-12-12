@@ -36,6 +36,8 @@ export interface Pet {
   /** Frames across and down the sheet. */
   grid: { columns: number; rows: number };
   animations: Record<string, PetAnimation>;
+  /** Pet state (idle, brewing, tea_ready, ...) to the animation that shows it. */
+  states: Record<string, string>;
 }
 
 function fail(file: string, message: string): never {
@@ -81,6 +83,11 @@ export function parsePet(id: string, text: string, sheet: [number, number]): Pet
     frame: frame as [number, number],
     grid: { columns: sheet[0] / frame[0], rows: sheet[1] / frame[1] },
     animations,
+    states: Object.fromEntries(
+      Object.entries<any>(raw.states ?? {})
+        .filter(([, state]) => typeof state?.animation === "string" && animations[state.animation])
+        .map(([name, state]) => [name, state.animation]),
+    ),
   };
 }
 
