@@ -56,7 +56,7 @@ class ConversionTests(unittest.TestCase):
     def test_idle_index_follows_yaml_order(self):
         data = {**PET, "animations": {"wave": PET["animations"]["wave"], "idle": PET["animations"]["idle"]}}
         make_pet(self.base, pet=data)
-        self.assertIn("tiny_animations, 2, 1},", pets.render_assets(self.base))
+        self.assertIn("tiny_animations, 2, 1, tiny_states},", pets.render_assets(self.base))
 
     def test_font_bit_packing(self):
         font = fontmod.load_font(self.base, "tiny")

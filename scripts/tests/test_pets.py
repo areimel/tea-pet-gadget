@@ -61,7 +61,7 @@ class PetValidationTests(unittest.TestCase):
                                        "frame 99 is outside the sheet (4 frames)")
 
     def test_unknown_keys_at_every_level(self):
-        cases = [(lambda d: d.update(states={}), "states: unknown field"),
+        cases = [(lambda d: d.update(mood=1), "mood: unknown field"),
                  (lambda d: d["sprite"].update(tint=1), "sprite.tint: unknown field"),
                  (lambda d: d["animations"]["idle"].update(speed=1), "animations.idle.speed: unknown field")]
         for mutate, message in cases:
@@ -186,6 +186,59 @@ class PetValidationTests(unittest.TestCase):
     def test_real_repo_renders(self):
         text = render_assets(ROOT)
         self.assertIn('"sprout"', text)
+        self.assertIn("sprout_states[]", text)
+
+    def states(self, **block):
+        self.pet(lambda d: d.update(states=block))
+
+    def test_states_absent_emits_all_undefined(self):
+        self.pet()
+        text = render_assets(self.base)
+        self.assertEqual(text.count("{PET_ANIM_NONE, PetMotion::None},"), 7)
+        self.assertIn("tiny_animations, 2, 0, tiny_states}", text)
+
+    def test_states_emit_indexes_and_motions(self):
+        self.states(idle={"animation": "idle"}, tea_ready={"animation": "wave", "motion": "hop"})
+        text = render_assets(self.base)
+        self.assertIn("{0, PetMotion::None},  // idle", text)
+        self.assertIn("{PET_ANIM_NONE, PetMotion::None},  // brewing", text)
+        self.assertIn("{1, PetMotion::Hop},  // tea_ready", text)
+
+    def test_header_has_state_asserts(self):
+        self.pet()
+        text = render_assets(self.base)
+        self.assertIn('static_assert(uint8_t(PetState::AlmostReady) == 2, "pet state order");', text)
+        self.assertIn('static_assert(PET_STATE_COUNT == 7, "pet state count");', text)
+        self.assertIn('static_assert(uint8_t(PetMotion::Pace) == 2, "pet motion order");', text)
+        self.assertIn('static_assert(uint8_t(PetMotion::Count) == 3, "pet motion count");', text)
+
+    def test_states_must_be_mapping(self):
+        self.pet(lambda d: d.update(states=["idle"]))
+        self.assertEqual(self.fails("pets/tiny/pet.yaml: states:", "must be a mapping").count("states.idle"), 0)
+
+    def test_unknown_state_name(self):
+        self.states(dancing={"animation": "idle"})
+        self.fails("states.dancing:", "unknown state", "almost_ready")
+
+    def test_unknown_key_in_state(self):
+        self.states(idle={"animation": "idle", "speed": 2})
+        self.fails("states.idle.speed: unknown field")
+
+    def test_state_missing_animation(self):
+        self.states(idle={"motion": "hop"})
+        self.fails("states.idle:", "missing fields ['animation']")
+
+    def test_state_must_be_mapping(self):
+        self.states(idle="idle")
+        self.fails("states.idle: must be a mapping")
+
+    def test_unknown_animation(self):
+        self.states(idle={"animation": "dance"})
+        self.fails("states.idle.animation:", "unknown animation 'dance'")
+
+    def test_bad_motion(self):
+        self.states(idle={"animation": "idle", "motion": "fly"})
+        self.fails("states.idle.motion:", "none, hop, pace")
 
 
 class MissingPillowTest(unittest.TestCase):
