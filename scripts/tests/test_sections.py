@@ -24,7 +24,7 @@ class SectionTests(unittest.TestCase):
         self.assertIn("#pragma once", header)
         self.assertIn("namespace AppConfig {", header)
         self.assertIn('PROJECT_NAME = "Tea Pet Gadget"', header)
-        self.assertIn("DISPLAY_BRIGHTNESS = 64;", header)
+        self.assertIn("DISPLAY_BRIGHTNESS = 160;", header)
         self.assertIn('WIFI_HOSTNAME = "tea-pet"', header)
         self.assertIn('DEV_WIFI_SSID = ""', header)
         self.assertEqual(features["FEATURE_DISPLAY"], True)

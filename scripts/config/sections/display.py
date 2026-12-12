@@ -2,13 +2,13 @@
 from config.core import boolean, fields, integer
 
 KEY, REQUIRED = "display", False
-DEFAULT = {"enabled": False, "brightness": 64}
+DEFAULT = {"enabled": False, "brightness": 160}
 
 
 def validate(value, ctx):
     value = fields(value, [], KEY, ["enabled", "brightness"])
     return {"enabled": boolean(value.get("enabled", False), "display.enabled"),
-            "brightness": integer(value.get("brightness", 64), 1, 255, "display.brightness")}
+            "brightness": integer(value.get("brightness", DEFAULT["brightness"]), 1, 255, "display.brightness")}
 
 
 def features(cfg, ctx):

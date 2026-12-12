@@ -24,6 +24,20 @@ void test_reset_wakes() {
   TEST_ASSERT_TRUE(t.update(70000, false));
 }
 
+// The reset may carry a later clock reading than the update that follows it in the same loop
+// pass (main.cpp once read millis() separately for input). That must not look like a huge
+// elapsed time: the device went dark again right after every wake.
+void test_update_earlier_than_reset_stays_awake() {
+  IdleTimer t(60000);
+  t.reset(1000);
+  TEST_ASSERT_TRUE(t.update(61000, false));
+  t.reset(61005);                             // input, stamped 5 ms after the loop's `now`
+  TEST_ASSERT_FALSE(t.update(61000, false));  // same loop pass, older `now`
+  TEST_ASSERT_FALSE(t.update(61010, false));
+  TEST_ASSERT_FALSE(t.update(121004, false));
+  TEST_ASSERT_TRUE(t.update(121005, false));
+}
+
 void test_reset_postpones() {
   IdleTimer t(30000);
   t.reset(0);
@@ -81,6 +95,7 @@ int main() {
   RUN_TEST(test_idle_after_timeout);
   RUN_TEST(test_reset_wakes);
   RUN_TEST(test_reset_postpones);
+  RUN_TEST(test_update_earlier_than_reset_stays_awake);
   RUN_TEST(test_busy_holds_awake_and_restarts);
   RUN_TEST(test_busy_wakes_idle);
   RUN_TEST(test_zero_never_idles);
