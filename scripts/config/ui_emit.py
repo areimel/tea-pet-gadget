@@ -1,0 +1,90 @@
+"""Emit the UI themes as C constants of the types in lib/ui/src/UiTypes.h."""
+from config import font as fontmod
+from config import ui_contract as contract
+from config.core import ConfigError, cstr
+from config.sprites import c_array, require_pillow
+from config.ui_theme import discover, load_theme
+
+HEX = "0x{:04X}"
+
+
+def camel(name):
+    return "".join(part.capitalize() for part in name.split("_"))
+
+
+def enum_lines(name, items):
+    return [f"enum class {name} : uint8_t {{ {', '.join(camel(i) for i in items)}, Count }};"]
+
+
+def emit_element(n, e):
+    x, y, w, h = e["rect"]
+    text = cstr(e["text"]) if e["text"] is not None else "nullptr"
+    return (f"    {{UiElementType::{e['type']}, {{{x}, {y}, {w}, {h}}}, UiAlign::{e['align']}, {e['style']}, "
+            f"{e['sprite']}, {e['focus']}, {text}, {e['slot']}, {e['action']}, {e['scale']}}},")
+
+
+def sized(name, count):
+    return f"{name}, {count}" if count else f"nullptr, 0"
+
+
+def emit_theme(t):
+    n = t["id"] + "_"
+    lines = [*fontmod.emit(t["font"], n)]
+    for s in t["sprites"]:
+        lines += c_array("uint8_t", f"{n}sprite_{s['name']}_pixels", list(s["pixels"]), 32)
+        lines += c_array("uint16_t", f"{n}sprite_{s['name']}_palette", s["palette"], 16, HEX)
+    if t["styles"]:
+        lines += [f"inline constexpr UiTextStyle {n}styles[] = {{",
+                  *[f"    {{{HEX.format(s['color'])}, {HEX.format(s['outline'] or 0)}, "
+                    f"{str(s['outline'] is not None).lower()}, {s['scale']}}}," for s in t["styles"]], "};"]
+    if t["sprites"]:
+        lines += [f"inline constexpr UiSprite {n}sprites[] = {{"]
+        for s in t["sprites"]:
+            p, (l, tp, r, b) = f"{n}sprite_{s['name']}", s["slice"]
+            lines.append(f"    {{{{{p}_pixels, {p}_palette, {s['w']}, {s['h']}, 1, {len(s['palette'])}}}, "
+                         f"{l}, {tp}, {r}, {b}}},")
+        lines.append("};")
+    for name, screen in zip(contract.SCREENS, t["screens"]):
+        if screen["elements"]:
+            lines += [f"inline constexpr UiElement {n}screen_{name}[] = {{",
+                      *[emit_element(n, e) for e in screen["elements"]], "};"]
+    lines.append(f"inline constexpr UiScreen {n}screens[] = {{")
+    for name, screen in zip(contract.SCREENS, t["screens"]):
+        els = f"{n}screen_{name}" if screen["elements"] else "nullptr"
+        bg = screen["bg"]
+        lines.append(f"    {{{els}, {len(screen['elements'])}, {str(bg is None).lower()}, "
+                     f"{HEX.format(bg or 0)}}},")
+    lines.append("};")
+    return lines
+
+
+def theme_entry(t):
+    n = t["id"] + "_"
+    return (f"    {{{cstr(t['id'])}, {cstr(t['name'])}, {n}font,\n"
+            f"     {sized(n + 'styles', len(t['styles']))}, {sized(n + 'sprites', len(t['sprites']))},\n"
+            f"     {n}screens, {len(contract.SCREENS)}}},")
+
+
+def render_ui(base, active, pets):
+    """Validate the themes; returns (lines outside Assets: the Ui enums, lines inside Assets).
+    `active` is the ui.theme id (None: the first theme)."""
+    require_pillow()
+    ids = discover(base)
+    if active is None:
+        active = ids[0]
+    if active not in ids:
+        raise ConfigError("ui.theme", f"unknown theme {active!r}; available: {', '.join(ids)}")
+    if len(ids) > 255:
+        raise ConfigError("ui/themes", "at most 255 themes")
+    fit = [{"id": p["id"], "w": p["sheet"]["w"], "h": p["sheet"]["h"], "scale": p["scale"]} for p in pets]
+    themes = [load_theme(base, theme_id, fit) for theme_id in ids]
+    head = ["namespace Ui {", *enum_lines("Screen", contract.SCREENS), *enum_lines("Slot", contract.SLOTS),
+            *enum_lines("Action", contract.ACTIONS), "} // namespace Ui", ""]
+    body = []
+    for t in themes:
+        body += emit_theme(t)
+    body += ["inline constexpr UiTheme THEMES[] = {", *[theme_entry(t) for t in themes], "};",
+             f"inline constexpr uint8_t THEME_COUNT = {len(themes)};",
+             f"inline constexpr uint8_t ACTIVE_THEME = {ids.index(active)};",
+             f"inline constexpr FontDef FONT = {active}_font;"]
+    return head, body

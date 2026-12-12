@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from config.boards import load_boards, select_board  # noqa: E402
 from config.pets import render_assets  # noqa: E402
+from config.teas import render_teas  # noqa: E402
 from config.core import (  # noqa: E402
     ConfigError, Context, fields, load_secrets, load_sections, load_yaml, write_if_changed,
 )
@@ -45,20 +46,23 @@ def render(data, ctx, base=Path(".")):
 
 
 def generate(source, destination, ctx):
-    """Render `source` into `destination` and the pet/font assets next to it; returns the feature flags."""
+    """Render `source` into `destination` and the pet, theme and tea data next to it; returns the feature flags."""
     source = Path(source)
     try:
-        header, features = render(load_yaml(source), ctx, source.parent)
+        data = load_yaml(source)
+        header, features = render(data, ctx, source.parent)
     except (ConfigError, yaml.YAMLError) as exc:
         # load_yaml errors already name the file; print the path once.
         detail = exc.msg if isinstance(exc, ConfigError) and exc.path == str(source) else exc
         raise ConfigError("", f"Invalid {source}: {detail}") from exc
     try:
-        assets = render_assets(source.parent)
+        assets = render_assets(source.parent, (data.get("ui") or {}).get("theme"))
+        teas = render_teas(source.parent)
     except ConfigError as exc:
         raise ConfigError("", exc.msg if exc.path == "" else f"Invalid {exc}") from exc
     write_if_changed(destination, header)
     write_if_changed(Path(destination).parent / "generated_assets.h", assets)
+    write_if_changed(Path(destination).parent / "generated_teas.h", teas)
     return features
 
 
