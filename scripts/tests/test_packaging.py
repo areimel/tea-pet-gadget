@@ -14,6 +14,20 @@ class PackagingTests(PackagingCase):
         index = self.package()
         self.assertEqual(self.offsets(self.board(index, "stopwatch"))["bootloader.bin"], 0)
 
+    def test_16mb_layout_keeps_every_part_out_of_nvs(self):
+        # default_16MB.csv: nvs 0x9000..0xE000, otadata 0xE000, app0 0x10000.
+        index = self.package()
+        board = self.board(index, "stopwatch")
+        self.assertEqual(self.offsets(board), {"bootloader.bin": 0, "partitions.bin": 0x8000,
+                                               "boot_app0.bin": 0xE000, "firmware.bin": 0x10000})
+        for part in board["parts"]:
+            end = (part["offset"] + part["size"] + 0xFFF) & ~0xFFF
+            self.assertTrue(end <= 0x9000 or part["offset"] >= 0xE000, part["path"])
+        manifest = json.loads((self.output / "stopwatch/manifest.json").read_text())
+        self.assertEqual([p["path"] for p in manifest["builds"][0]["parts"]],
+                         ["bootloader.bin", "partitions.bin", "boot_app0.bin", "firmware.bin"])
+        self.assertIs(manifest["new_install_prompt_erase"], True)
+
     def test_offsets_come_from_partition_table(self):
         parts = [("nvs", 1, 2, 0x9000, 0x4000), ("otadata", 1, 0, 0xD000, 0x2000),
                  ("app0", 0, 0x10, 0x20000, 0x100000)]

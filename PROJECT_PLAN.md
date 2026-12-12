@@ -38,7 +38,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 1.4 Remove `examples/macro-clicker`, its env, schema and tests (parallel-safe) — [tea-pet-project-build] examples/ and macro tests deleted
 - [x] 1.5 Remove the `sticks3`, `esp32s3`, `esp32c3` and `esp32` envs and board rows, and the GPIO board driver if nothing uses it; update `scripts/list_envs.py`, its test and the CI workflows — [tea-pet-project-build] only stopwatch and native remain; GPIO driver and BootHold removed
 - [~] 1.6 Rewrite `AGENTS.md`, `README.md`, `docs/` and `config.yaml` (project name, comments) for the Tea Pet Gadget; reset `TODO.md` to Stopwatch checks only — [tea-pet-project-build] started 2026-12-11
-- [~] 1.7 Update the web installer copy and fixtures (`web/src/content/site.ts`, `web/tests/fixtures/index.json`) and confirm packaging works for the 16 MB layout without writing inside NVS (parallel-safe) — [tea-pet-project-build] started 2026-12-11
+- [x] 1.7 Update the web installer copy and fixtures (`web/src/content/site.ts`, `web/tests/fixtures/index.json`) and confirm packaging works for the 16 MB layout without writing inside NVS (parallel-safe) — [tea-pet-project-build] single-board site; 16 MB parts verified clear of NVS (0x9000-0xE000) by test
 - [x] 1.8 Add `assets/` to `.gitignore` and add `CREDITS.md` with the Sprout Lands credit and licence terms (parallel-safe) — [tea-pet-project-build] CREDITS.md added; assets/ already ignored
 - [x] 1.9 Extend `lib/board` for the Stopwatch: touch read, speaker tone, vibration on/off, brightness; flash and record each as observed or pending in `TODO.md` — [tea-pet-project-build] API added and self-test wired; every hardware check pending the owner
 

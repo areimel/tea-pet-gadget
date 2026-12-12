@@ -7,13 +7,12 @@ import KeyValue from "./KeyValue.astro";
 interface Props {
   board: Board;
   version: string;
-  hidden?: boolean;
 }
-const { board, version, hidden = false } = Astro.props;
+const { board, version } = Astro.props;
 const manifest = withBase(`firmware/${board.manifest}`);
 ---
 
-<div id={`install-${board.id}`} data-install-for={board.id} hidden={hidden}>
+<div id={`install-${board.id}`}>
   <Panel tag="Install" title={board.label}>
     <p class="board-meta">{boardSummary(board)}</p>
     <KeyValue

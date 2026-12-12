@@ -15,8 +15,10 @@ from generate_config import render
 from package_firmware import package
 
 CHIP_IDS = {"ESP32": 0, "ESP32-S3": 9, "ESP32-C3": 5}
+# default_16MB.csv, the stopwatch env's real partition table.
 DEFAULT_PARTS = [("nvs", 1, 2, 0x9000, 0x5000), ("otadata", 1, 0, 0xE000, 0x2000),
-                 ("app0", 0, 0x10, 0x10000, 0x140000), ("spiffs", 1, 0x82, 0x150000, 0x20000)]
+                 ("app0", 0, 0x10, 0x10000, 0x640000), ("app1", 0, 0x11, 0x650000, 0x640000),
+                 ("spiffs", 1, 0x82, 0xC90000, 0x360000), ("coredump", 1, 3, 0xFF0000, 0x10000)]
 SECRET = "hunter2-ota-secret"
 
 
