@@ -1,0 +1,70 @@
+---
+/* Classes: page-intro, lede, section, sign, note, muted, code, pet-row, pet-item */
+import "../styles/makers.css";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Section from "../components/Section.astro";
+import FileExcerpt from "../components/FileExcerpt.astro";
+import PetSprite from "../components/PetSprite.astro";
+import { makers as m } from "../content/makers";
+import { repoFile } from "../content/site";
+import { readRepoFile, readPet, SITE_PET, headerComment } from "../lib/device";
+
+const teas = readRepoFile(m.tea.path);
+const pet = readRepoFile(m.pet.path);
+const animations = Object.keys(readPet(SITE_PET).animations);
+const theme = headerComment(readRepoFile(m.theme.path));
+const themeFull = repoFile(m.theme.path);
+const themeDocs = repoFile(m.theme.docsPath);
+const credits = repoFile(m.pet.creditsPath);
+const guide = repoFile(m.build.commandsPath);
+---
+
+<SiteLayout title={m.title}>
+  <div class="page-intro">
+    <h1>{m.intro.heading}</h1>
+    <p class="lede">{m.intro.lede}</p>
+    <p>{m.intro.detail}</p>
+  </div>
+
+  <Section id={m.tea.id} title={m.tea.title}>
+    <p>{m.tea.text}</p>
+    <FileExcerpt path={m.tea.path} text={teas} />
+  </Section>
+
+  <Section id={m.pet.id} title={m.pet.title}>
+    <p>{m.pet.text}</p>
+    <FileExcerpt path={m.pet.path} text={pet} />
+    <p>{m.pet.animationsText}</p>
+    <ul class="pet-row">
+      {animations.map((name) => (
+        <li class="pet-item">
+          <PetSprite animation={name} scale={2} />
+          <code>{name}</code>
+        </li>
+      ))}
+    </ul>
+    <p class="note">{m.pet.honest}</p>
+    <p>
+      {m.pet.licence}{" "}
+      {credits ? <a href={credits}>{m.pet.licenceLink}</a> : <code>{m.pet.creditsPath}</code>}
+    </p>
+  </Section>
+
+  <Section id={m.theme.id} title={m.theme.title}>
+    <p>{m.theme.text}</p>
+    <FileExcerpt path={m.theme.path} text={theme} partial={m.theme.partial} />
+    <p>
+      {themeFull ? <a href={themeFull}>{m.theme.fullText}</a> : <code>{m.theme.path}</code>}
+      {" "}{m.theme.and}{" "}
+      {themeDocs ? <a href={themeDocs}>{m.theme.docsText}</a> : <code>{m.theme.docsPath}</code>}
+    </p>
+  </Section>
+
+  <Section id={m.build.id} title={m.build.title}>
+    <p>{m.build.text}</p>
+    <pre class="code" tabindex="0"><code>{m.build.commands}</code></pre>
+    <p>
+      {guide ? <a href={guide}>{m.build.guideText}</a> : <>{m.build.noLink} <code>{m.build.commandsPath}</code></>}
+    </p>
+  </Section>
+</SiteLayout>

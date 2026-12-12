@@ -1,0 +1,36 @@
+---
+/* Classes: file-excerpt, file-caption, code, muted */
+import { repoFile } from "../content/site";
+interface Props {
+  /** Repository path, shown as the caption and linked when the repository is known. */
+  path: string;
+  text: string;
+  /** Said under the code when the text is only part of the file. */
+  partial?: string;
+}
+const { path, text, partial } = Astro.props;
+const href = repoFile(path);
+---
+
+<figure class="file-excerpt">
+  <figcaption class="file-caption">
+    {href ? <a href={href}><code>{path}</code></a> : <code>{path}</code>}
+  </figcaption>
+  <pre class="code" tabindex="0"><code>{text}</code></pre>
+  {partial && <p class="muted">{partial}</p>}
+</figure>
+
+<style>
+  .file-excerpt {
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .file-caption {
+    overflow-wrap: anywhere;
+  }
+  .file-excerpt pre {
+    margin: 0;
+  }
+</style>

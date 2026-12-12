@@ -1,0 +1,54 @@
+/** All copy for the Make your own page. The files shown come from the repository. */
+export const makers = {
+  title: "Make your own",
+  intro: {
+    heading: "Make your own",
+    lede: "Teas, pets and the look of every screen are files. Edit one, rebuild and flash.",
+    detail:
+      "The build checks each file. A mistake fails the build and names the key that is wrong, so you never flash a broken setup.",
+  },
+  tea: {
+    id: "add-a-tea",
+    title: "Add a tea",
+    text: "Every tea on the picker is an entry in one short file. Add an entry, or change one, and the picker follows. The comment at the top of the file states the rules.",
+    path: "teas.yaml",
+  },
+  pet: {
+    id: "add-a-pet",
+    title: "Add a pet",
+    text: "A pet is a folder, pets/<id>/. It holds a pet.yaml, a sprite sheet PNG, a 234x234 background PNG and a credit note. The build checks them and turns them into data for the firmware, so adding a pet needs no C++.",
+    path: "pets/sprout/pet.yaml",
+    animationsText:
+      "This is Sprout's file. Its animations block lists frames from the sheet. Here is each animation playing.",
+    honest:
+      "Today the pet only idles. Making it react to the timer, and picking a pet on the device, are planned and not built yet.",
+    licence:
+      "Sprout's art is from Sprout Lands by Cup Nooble. It is free for non-commercial use and you may not redistribute it as a pack. For your own pet, bring your own art and credit its author.",
+    licenceLink: "The licence terms are in CREDITS.md.",
+    creditsPath: "CREDITS.md",
+  },
+  theme: {
+    id: "re-skin-the-screens",
+    title: "Re-skin the screens",
+    text: "A theme is a folder, ui/themes/<id>/. It holds the colours, text styles, sprites, font and the position of every element on every screen. Set ui.theme in config.yaml to choose one. Adding a theme needs no C++.",
+    path: "ui/themes/sprout/theme.yaml",
+    partial: "Only the header of the file is shown here. The rest lists each screen.",
+    docsPath: "docs/ui.md",
+    and: "or",
+    docsText: "read the format reference",
+    fullText: "Read the whole theme file",
+  },
+  build: {
+    id: "build-and-flash",
+    title: "Build and flash",
+    text: "Make a Python virtual environment, install the requirements, then build the firmware. A bad key stops the build and names it.",
+    commands: [
+      "python3 -m venv .venv",
+      ".venv/bin/pip install -r requirements.txt",
+      ".venv/bin/pio run -e stopwatch",
+    ].join("\n"),
+    commandsPath: "docs/getting-started.md",
+    guideText: "The getting started guide covers flashing, the serial log and WiFi.",
+    noLink: "Flashing, the serial log and WiFi are covered in",
+  },
+};

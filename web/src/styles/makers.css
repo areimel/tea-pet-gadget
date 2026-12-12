@@ -1,0 +1,14 @@
+/* Make your own: the row of Sprout's animations. */
+.pet-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pet-item {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
