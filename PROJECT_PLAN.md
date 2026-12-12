@@ -89,7 +89,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - On the device: starting, nearly finishing and finishing a steep each change the pet visibly; the end of a steep plays the jingle, vibrates and repeats until dismissed; mute silences only the speaker and survives a power cycle (observed, in `TODO.md`).
 - With no input the screen dims and the pet sleeps; a button press wakes both.
 
-- [~] 4.1 Write the pure pet state mapper (timer events and idle time in, pet state out) with host tests — [tea-pet-phase-4-reactions] started 2026-12-12
+- [x] 4.1 Write the pure pet state mapper (timer events and idle time in, pet state out) with host tests — [tea-pet-phase-4-reactions] petstate::of and resolve in lib/pet/src/PetState.h (stateless, from the session state); host tests drive a real Session; also the motion, step-player, alert-schedule and idle-timer logic used by 4.3-4.7
 - [~] 4.2 Extend the `pet.yaml` schema and generator with `states` (animation, emote, motion) and the fallback rule; update tests (parallel-safe) — [tea-pet-phase-4-reactions] started 2026-12-12
 - [~] 4.3 Draw emote bubbles and the `hop` and `pace` motions in the pet scene — [tea-pet-phase-4-reactions] started 2026-12-12
 - [ ] 4.3a Add the `emote` key to `pet.yaml` states and draw emote bubbles (extract the bubble art from the UI pack) when a pet needs them; Sprout uses its own expressions
