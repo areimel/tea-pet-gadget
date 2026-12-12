@@ -5,14 +5,25 @@
 # Never put passwords, tokens or other secrets here. OTA and dev WiFi
 # credentials go in the gitignored secrets.yaml (see secrets.example.yaml).
 #
-# Sections:
-#   project   name (1-32 chars), tagline and description for the UI and web installer
-#   wifi      enabled, hostname (RFC 1123 label, 1-32); provision via Improv Serial
-#   ota       enabled; needs wifi.enabled: true and ota_password in secrets.yaml,
-#             otherwise it is left out of the build with a warning
-#   display   enabled, brightness (1-255); ignored on boards without a display
-#   gestures  debounce_ms < double_click_ms < long_press_ms
-#   schema    optional path to a .py module that adds project-specific sections
+# Sections (only these exist; unknown keys are errors):
+#   project   name (required, 1-32 printable ASCII characters), tagline (text,
+#             at most 120 characters) and description (text, at most 500
+#             characters); the name is shown in the log, boot screen and
+#             installer, tagline and description on the web installer page
+#   wifi      enabled (default false), hostname (default esp32-device; RFC 1123
+#             label of 1-32 letters, digits or hyphens, also the OTA hostname);
+#             provision credentials over Improv Serial
+#   ota       enabled (default false); needs wifi.enabled: true and ota_password
+#             in secrets.yaml, otherwise it is left out of the build with a warning
+#   display   enabled (default false), brightness (default 64, integer 1-255)
+#   gestures  button timing in ms: debounce_ms (1-100, default 25),
+#             double_click_ms (50-1000, default 250), long_press_ms
+#             (100-10000, default 650); must satisfy
+#             debounce_ms < double_click_ms < long_press_ms
+#   schema    optional top-level path to a .py module that adds project-specific
+#             sections (not used today)
+#
+# Planned sections (pets, teas) do not exist yet; see PROJECT_PLAN.md.
 
 project:
   name: Tea Pet Gadget

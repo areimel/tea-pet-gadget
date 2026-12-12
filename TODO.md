@@ -1,37 +1,17 @@
 # Remaining physical checks
 
-Every checklist item below is pending. The firmware compiles for every env and
-the host tests pass, which says nothing about pairing, display, buttons, WiFi,
-OTA or battery. The only observation so far is recorded under
-[Observed](#observed). Mark an item done only with a date, the board, the
-firmware version and who observed it. Never claim battery life.
+Target: M5Stack Stopwatch only. Every checklist item below is pending. The
+firmware compiles and the host tests pass, which says nothing about the
+display, buttons, touch, sound, vibration, WiFi, OTA or battery. The
+observations so far are recorded under [Observed](#observed). Mark an item done
+only with a date, the build and who observed it. Never claim battery life.
 
-Before any flashing: run `.venv/bin/pio device list`, confirm the chip and flash
-size match the env, and close serial monitors. Port names are examples.
+Before any flashing: identify the device (prefer its `/dev/serial/by-id/`
+path), confirm the chip and flash size match the env, and close serial
+monitors. Port names are examples. After an upload the board can stay in ROM
+download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-upload-download-mode).
 
 ## Observed
-
-- 2026-11-23, M5Stack Stick-S3 (ESP32-S3-PICO-1, 8 MB flash, 8 MB PSRAM), env
-  `sticks3`, build `v0.1.0-29-gcfbe729`, observed by Claude over USB serial:
-  the default app boots and prints its version, `M5Stack Stick-S3 (2 buttons)`,
-  `BLE advertising: ESP32 Starter`, a battery reading, an Improv state frame
-  and `wifi: no credentials`. It also printed the boot error
-  `STA connect failed! 0x300a: ESP_ERR_WIFI_SSID`. Later firmware no longer
-  attempts a connection without credentials.
-- 2026-11-23, same device, env `sticks3`, build `v0.1.0-40-g65c8496`, observed
-  by Claude over USB serial: the `ESP_ERR_WIFI_SSID` boot error is gone. In 2 of
-  9 USB resets M5GFX autodetect reported board id 155 (M5StampS3Mini) instead of
-  the Stick-S3.
-- 2026-11-23, same device, the following commit (board-detection retry),
-  observed by Claude over USB serial across 12 USB resets: 11 detected the
-  Stick-S3 first time; 1 misdetected, restarted once and then detected it
-  (`Stick-S3 detected after 1 restart(s)`). Whether a cold power-on misdetects
-  is not yet observed.
-- 2026-11-23, same device, env `sticks3-macro`, build `v0.1.0-41-g73e075d`,
-  observed by Claude over USB serial: the macro example boots and prints
-  `Stick-S3 Macro ... on M5Stack Stick-S3, profiles=4`,
-  `BLE advertising: Stick-S3 Macro`, `Active profile 1: CLAUDE` and a battery
-  reading.
 
 - 2026-12-11, M5Stack Stopwatch (ESP32-S3 rev v0.2, 16 MB flash, 8 MB embedded
   PSRAM per esptool `flash-id`; USB `303a:1001`), env `stopwatch`, build
@@ -48,76 +28,46 @@ size match the env, and close serial monitors. Port names are examples.
   `esptool --after watchdog-reset chip-id` returns it to the app; the port then
   re-enumerates and its name can change (`/dev/ttyACM0` became `/dev/ttyACM1`),
   so use the `/dev/serial/by-id/` path.
+- 2026-12-11, same device, env `stopwatch`, build `6c6aed6` (BLE, the example app
+  and other boards removed), observed by Claude over USB serial: boots and
+  prints `Tea Pet Gadget 6c6aed6 on M5Stack Stopwatch (2 buttons)`,
+  `wifi: no credentials; provision via Improv`, an Improv frame and
+  `battery 100% charging=1`. The boot screen and buttons were not observed.
 
-Display, pairing, typing, buttons, gestures, the picker, bond reset, Improv
-provisioning, OTA and all other boards remain pending.
+## Pending
 
-## All boards
+Boot app and self-test:
 
-- [ ] USB upload with `pio run -e <env> -t upload` keeps bonds and WiFi settings.
-- [ ] Serial log prints the project name, version and button count at boot and
-  never blocks without a host attached.
-- [ ] Bluetooth: pairs as `ble.name`, a configured button types its combo on the
-  host, and input while disconnected is discarded without replay.
-- [ ] Hold-at-boot clears bonds (times in [docs/getting-started.md](docs/getting-started.md)); the host
-  must forget and re-pair afterwards. On the GPIO boards, BOOT pressed within
-  about 1 s after reset starts the hold, and BOOT held during reset still
-  enters download mode. A boot without a hold continues about 1 s later.
+- [ ] Boot screen is visible and inside the round screen.
+- [ ] A and B indicators light while pressed, and serial logs down, up, single,
+  double and long for each button.
+- [ ] Touch is logged over serial (`touch x=.. y=..`, `touch up`) and shown on
+  the screen.
+- [ ] A single press beeps.
+- [ ] B single press vibrates briefly.
+- [ ] A long press toggles brightness between the configured level and full.
+- [ ] Battery percentage and charging indicator are plausible.
+
+Connectivity and install:
+
 - [ ] WiFi provisioning with Improv Serial from the web installer and from a
   serial client: success persists across reboot, a wrong password leaves the
   previous credentials working, and the 15 s timeout reports failure.
-- [ ] Dev WiFi credentials from `secrets.yaml` are used only when none are stored,
-  and never overwrite Improv-provisioned credentials (they stay in RAM).
-- [ ] With no credentials at all, boot no longer logs `ESP_ERR_WIFI_SSID`; with
-  stored credentials, the status shows WiFi connecting while disconnected and
-  the 10 s retry reconnects after a drop.
-- [ ] The STA hostname on the network (DHCP / router list) is `wifi.hostname`.
-- [ ] After Improv provisioning the installer offers no dead "Visit device" link.
-- [ ] Browser install from a packaged release: normal install keeps bonds and
-  WiFi settings; choosing erase removes them; Improv prompt appears when
-  `wifi.enabled` is true.
+- [ ] Dev WiFi credentials from `secrets.yaml` are used only when none are
+  stored, and never overwrite Improv-provisioned credentials.
 - [ ] OTA (development build with `ota_password`): upload over `espota` works,
-  wrong password is rejected, a key held when the transfer starts is released
-  on the host, `OTA UPDATING` shows on the display, and the device resumes
-  normal input after a failed transfer.
+  a wrong password is rejected, `UPDATING` shows on the display and the device
+  resumes normal input after a failed transfer.
 - [ ] Release build confirmed to have OTA off.
+- [ ] USB upload with `pio run -e stopwatch -t upload` keeps stored WiFi
+  credentials.
+- [ ] Web installer: a normal install keeps NVS (WiFi credentials survive),
+  choosing erase removes them, and the Improv prompt appears when
+  `wifi.enabled` is true.
+- [ ] Download-mode quirk: a short power-button press returns the board to the
+  app after an upload (unverified; the watchdog-reset recovery is observed).
 
-## `sticks3` (M5Stack Stick-S3)
-
-- [ ] Both buttons map to the configured combos for single, double and long press.
-- [ ] Display: splash, status screen (Bluetooth, WiFi with IP, battery, last
-  action), bond-hold screen and brightness setting render correctly.
-- [ ] Battery percentage and charging indicator are plausible.
-- [ ] Status LED behavior, if the hardware has one, matches `BOARD_LED_PIN`.
-- [ ] Browser install works end to end on this board.
-
-## `esp32s3` (DevKitC-1)
-
-- [ ] BOOT button (GPIO 0) is read as button 0 and does not interfere with boot.
-- [ ] RGB status LED on GPIO 48 blinks on a sent action.
-- [ ] Flash and RAM headroom is acceptable with OTA on.
-
-## `esp32c3` (DevKitM-1)
-
-- [ ] Compile-verified only. BOOT button (GPIO 9) and RGB LED (GPIO 8) work.
-- [ ] A build with OTA on boots and completes an OTA update. With the default
-  config the OTA image does not fit the app partition (measured, see
-  [docs/boards.md](docs/boards.md#memory)); drop a module first.
-- [ ] Bluetooth and WiFi coexist stably.
-
-## `esp32` (classic DevKit)
-
-- [ ] Compile-verified only. BOOT button (GPIO 0) and plain LED (GPIO 2) work.
-- [ ] Browser install writes the bootloader at 0x1000 and the board boots.
-- [ ] Bluetooth and WiFi coexist stably on the nearly full app partition (see [docs/boards.md](docs/boards.md#memory)).
-
-## `sticks3-macro` (macro clicker example)
-
-- [ ] Physical acceptance list in
-  [examples/macro-clicker/README.md](examples/macro-clicker/README.md) (pending
-  from that example).
-
-## Site
+Site:
 
 - [ ] Rendered site checked on desktop and phone widths with a real packaged
   release, in light and dark mode.
@@ -125,8 +75,8 @@ provisioning, OTA and all other boards remain pending.
 
 ## Known limitations
 
-- Pin assignments for the GPIO boards come from standard layouts and have not
-  been checked against hardware.
+- Hardware facts other than those under Observed come from a third-party
+  reference (see the table in [docs/boards.md](docs/boards.md)).
 - Release and CI builds have no OTA; OTA exists only for development builds.
 - No OTA rollback.
 - No battery-life measurement exists.

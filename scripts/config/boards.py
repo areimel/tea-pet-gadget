@@ -25,7 +25,7 @@ def firmware_version(cwd):
 
 def board_defines(board_id, board, features, version):
     """Return [(name, value)] for CPPDEFINES; string values are pre-quoted by the caller."""
-    # M5Unified reads a numeric BOARD_ID macro, so ours is APP_BOARD_ID.
+    # M5Unified reads a numeric BOARD_ID define, so ours is APP_BOARD_ID.
     defines = [("APP_BOARD_ID", board_id), ("BOARD_LABEL", board["label"]), ("FIRMWARE_VERSION", version)]
     plain = [("BOARD_DRIVER_M5", 1),
              ("BOARD_HAS_DISPLAY", int(board.get("display", False))),

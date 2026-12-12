@@ -1,17 +1,18 @@
 # Modules
 
 Each directory under `lib/` is a PlatformIO library with its public headers in
-`lib/<name>/src/`. `src/main.cpp` wires them together; the headers below are
-the authoritative API.
+`lib/<name>/src/`. `src/main.cpp` wires them together; the headers are the
+authoritative API. Modules planned but not built (`lib/timer`, pet state
+mapping, the sprite pipeline) are listed in
+[../PROJECT_PLAN.md](../PROJECT_PLAN.md) and not described here.
 
 ## Feature gating
 
-`config.yaml` drives four flags, emitted as compiler defines (0 or 1) by
+`config.yaml` drives three flags, emitted as compiler defines (0 or 1) by
 `scripts/platformio_config.py`:
 
 | Flag | On when |
 |---|---|
-| `FEATURE_BLE_HID` | `ble.enabled` |
 | `FEATURE_WIFI` | `wifi.enabled` |
 | `FEATURE_OTA` | `ota.enabled`, `wifi.enabled` and a password; see [flashing-and-ota.md](flashing-and-ota.md#ota-development-only) |
 | `FEATURE_DISPLAY` | `display.enabled` and the board has a display |
@@ -27,54 +28,31 @@ optional module from always-on code without a guard.
 |---|---|---|
 | `lib/core` | `Log.h` | `LOG_E/W/I/D(fmt, ...)` print `[E]`..`[D]` lines to `Serial`; `LOG_LEVEL` 0-4, default 3 |
 | `lib/core` | `Every.h` | `Every(periodMs)`; `due(now)` is true on the first call, then once per period; wrap-safe, never bursts |
-| `lib/board` | `Board.h` | `board::begin(brightness)`, `update()`, `buttonCount()`, `isPressed(i)`, `batteryPercent()` (-1 if none), `charging()`, `setStatusLed(on)`, and `display()` when `BOARD_HAS_DISPLAY` |
-| `lib/board` | `BootHold.h` | `holdAllButtonsAtBoot(holdMs, progress, onHeld)`: true if every button is held for `holdMs`, with the hold starting within `kBootHoldGraceMs` (1000 ms) of the call |
+| `lib/board` | `Board.h` | `board::begin(brightness)`, `update()`, `buttonCount()`, `isPressed(i)`, `batteryPercent()` (-1 if none), `charging()`, `touch(x, y)`, `tone(hz, ms)`, `stopTone()`, `vibrate(on)`, `setBrightness(level)`, and `display()` when `BOARD_HAS_DISPLAY` |
 | `lib/input` | `Gesture.h` | `Gesture(debounce, doubleMs, longMs)`; `update(raw, now)` returns `NONE`, `SINGLE`, `DOUBLE` or `HOLD`; `setAssigned`, `reset`, `cancel`, `pressed`, `holdFired` |
 | `lib/store` | `Settings.h` | `Settings(ns)`; `getU8(key, def)`; `putU8(key, v)` skips the write when unchanged |
 | `lib/improv` | `Improv.h` | Improv Serial codec: `ImprovParser::feed`, `improvFrame`, `improvRpcResult`, `improvWifiSettings` |
 
 Notes:
 
-- `board` selects `BoardM5.cpp` or `BoardGpio.cpp` from `BOARD_DRIVER_M5` or
-  `BOARD_DRIVER_GPIO`. Neither waits for USB serial. The GPIO driver reads the
-  `BOARD_BUTTON_PINS` list (active-low), the M5 driver uses M5Unified.
-- `holdAllButtonsAtBoot` waits up to `kBootHoldGraceMs` (1000 ms) for every
-  button to be pressed, so a boot without a hold continues about 1 s later; a
-  board with no buttons returns at once. The grace window exists because the
-  GPIO boards' only button is a strapping pin (GPIO 0, or GPIO 9 on the C3):
-  held during reset it enters ROM download mode, so it is pressed right after
-  reset instead. While held it calls `progress(remainingMs)`. When the hold
-  completes, `onHeld()` runs first (the maintenance action), then `progress(0)`
-  draws the done screen, then it waits for release for at most 5000 ms before
-  continuing. The default app's hold times are in
-  [getting-started.md](getting-started.md#4-use-the-default-app).
+- `board` has one driver, `BoardM5.cpp` (`BOARD_DRIVER_M5`, built on
+  M5Unified). It does not wait for USB serial.
+- `touch(x, y)` returns true while a finger is down, in panel coordinates.
+  `tone(hz, ms)` is non-blocking and replaces any tone in progress;
+  `stopTone()` ends it. `vibrate(on)` switches the motor; the caller owns the
+  timing. `setBrightness(level)` takes 0-255 and does nothing without a
+  display. These exist in code; their hardware behavior is pending
+  ([../TODO.md](../TODO.md)).
 - `Gesture` is header-only with no Arduino includes. A press is always
   classified; whether it maps to an action is the caller's decision. After
   changing assignments or the link state, call `reset()` or `cancel()`.
 - `Settings` opens and closes the NVS namespace on every call: read-only for
   `getU8` (a missing namespace returns `def` and is not created), read-write for
-  `putU8`. The default app does not use it; the macro example persists the
-  active profile with it.
+  `putU8`. The boot app does not use it yet.
 - `ImprovParser` ignores non-Improv bytes, resyncs after a bad checksum or a
   truncated frame, and has no Arduino dependency.
 
 ## Optional modules
-
-### `lib/ble_hid`: `BleKeyboard` (`FEATURE_BLE_HID`)
-
-| Call | Behavior |
-|---|---|
-| `begin(name, keystrokeMs)` | Starts NimBLE and advertising as `name` |
-| `update(now)` | Call every loop; advances the press, hold, release, gap phases |
-| `send(mods, usage)` | Accepts one stroke when `ready()` and `idle()`; otherwise returns false. Modifier-only chords use `usage 0` |
-| `releaseAll()` | Drops an unsent stroke and releases a held key |
-| `connected()`, `ready()` | Link up; link up, encrypted and subscribed |
-| `linkGeneration()` | Changes on connect, disconnect, resubscribe, bond clear or failed encryption; abort work when it changes |
-| `setBatteryLevel(pct)`, `clearBonds()` | Battery service value; remove all bonds |
-
-There is no queue: a stroke accepted before a reconnect is never sent after it.
-Release is an explicit all-zero report. The HID report descriptor is fixed;
-changing it requires telling users to forget the device and re-pair.
 
 ### `lib/net`: WiFi, Improv, OTA (`FEATURE_WIFI`, `FEATURE_OTA`)
 
@@ -96,38 +74,36 @@ credentials only after a successful connection, and restores the previous
 credentials on failure. A successful provision answers with an RPC result that
 has no redirect URL, because the device serves no web page.
 
-The loop does not run during an OTA transfer. The default app's `onStart` hook
-releases any held key and draws the `OTA UPDATING` row once; button presses
-during the transfer are never read. If the transfer fails, the app resets its
-gesture state and carries on.
+The loop does not run during an OTA transfer. The app's `onStart` hook marks
+the boot screen as updating and draws it once; button presses during the
+transfer are never read. If the transfer fails, the app resets its gesture
+state and carries on.
 
 ### `lib/display`: `Display` (`FEATURE_DISPLAY`)
 
-For the 240x135 panel only, built on M5GFX. It draws; apps decide what to show.
+Built on M5GFX. It draws; apps decide what to show. The size comes from the
+panel handle; nothing is hard-coded.
 
 | Call | Behavior |
 |---|---|
-| `begin(gfx, brightness)` | Creates the sprite; call after `board::begin` |
-| `canvas()`, `push()` | Compose on the sprite, then copy it to the panel |
-| `header(title, status, battery, charging)` | Shared title bar (battery -1 shows `--`); does not clear or push |
-| `splash(name, version)` | About 700 ms, blocking |
-| `holdProgress(action, remainingMs, done)` | Boot maintenance screen, `action` truncated to 11 characters |
-| `fatal(msg)` | Red halt screen |
+| `begin(gfx, brightness)` | Creates a panel-sized canvas (PSRAM first) and clears the panel; call after `board::begin` |
+| `canvas()`, `width()`, `height()` | The off-screen `M5Canvas` to compose on |
+| `push()` | Copy the canvas to the panel |
 
-`Theme.h` holds the RGB565 palette. `Draw.{h,cpp}` are shared text and shape
-helpers (namespace `draw`) used by `Display`, `StatusView` and the macro
-example's screens. `src/StatusView.{h,cpp}` is the default
-app's screen: a plain `StatusModel` (Bluetooth, WiFi and IP, battery, last
-action) and `drawStatus()`. Add screens by writing a model and a draw function;
-keep input logic out of them.
+`Theme.h` holds the palette. `Draw.{h,cpp}` are shared text and shape helpers
+(namespace `draw`). `src/BootScreen.{h,cpp}` is the current screen: a plain
+`BootModel` (button states, last gesture, touch point, updating flag) and
+`drawBoot()`, drawn inside a centred safe square. Add screens by writing a
+model and a draw function; keep input logic out of them. Whether the safe
+square fits the round panel is a pending check.
 
 ## Dependency direction
 
-`main.cpp` depends on every module. `Display`, `StatusView`, `BleKeyboard`
-and `net` do not depend on each other except `StatusView -> Display` and
-`StatusView -> Net` (for the `WifiState` mapping). `board`, `input`, `store`,
-`core` and `improv` know nothing about the optional modules. Keep it that way:
-pure logic stays free of Arduino headers so it runs under `pio test -e native`.
+`main.cpp` depends on every module. `Display`, `BootScreen` and `net` do not
+depend on each other except `BootScreen -> Display`. `board`, `input`,
+`store`, `core` and `improv` know nothing about the optional modules. Keep it
+that way: pure logic stays free of Arduino headers so it runs under
+`pio test -e native`.
 
 ## Adding a module
 

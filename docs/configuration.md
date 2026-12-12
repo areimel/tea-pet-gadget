@@ -10,7 +10,7 @@ text or labels.
 Rules:
 
 - Unknown keys, duplicate keys and wrong types are errors, reported with the
-  path, for example `buttons[1].long: unsupported key 'FOO' in 'FOO'`.
+  path, for example `display.brigthness: unknown field`.
 - Never put secrets in `config.yaml`. It is embedded in the firmware and in the
   published `firmware/index.json`.
 - Keys marked "required" must be present; every other section may be omitted
@@ -24,12 +24,9 @@ Each section is its own module in `scripts/config/sections/`.
 
 | Key | Required | Default | Limits | Effect |
 |---|---|---|---|---|
-| `project.name` | yes | none | 1-32 printable ASCII characters (trimmed) | `AppConfig::PROJECT_NAME`; shown in the log, display and installer |
+| `project.name` | yes | none | 1-32 printable ASCII characters (trimmed) | `AppConfig::PROJECT_NAME`; shown in the log, boot screen and installer |
 | `project.tagline` | no | `""` | text, at most 120 characters | Site only |
 | `project.description` | no | `""` | text, at most 500 characters | Site only |
-| `ble.enabled` | no | `true` | boolean | Sets `FEATURE_BLE_HID` |
-| `ble.name` | yes | none | 1-29 UTF-8 bytes, no control characters | `AppConfig::BLE_NAME`, the pairing name |
-| `ble.keystroke_ms` | no | `15` | integer 5-100 | `AppConfig::KEYSTROKE_MS`: time each key is held, and the gap after it |
 | `wifi.enabled` | no | `false` | boolean | Sets `FEATURE_WIFI`; also enables Improv in the web installer |
 | `wifi.hostname` | no | `esp32-device` | RFC 1123 label, 1-32 letters, digits or hyphens | `AppConfig::WIFI_HOSTNAME`; also the OTA hostname |
 | `ota.enabled` | no | `false` | boolean | Requests `FEATURE_OTA`; see [OTA gating](#ota-gating) |
@@ -38,56 +35,13 @@ Each section is its own module in `scripts/config/sections/`.
 | `gestures.debounce_ms` | no | `25` | integer 1-100 | Button debounce |
 | `gestures.double_click_ms` | no | `250` | integer 50-1000 | Window for a second press |
 | `gestures.long_press_ms` | no | `650` | integer 100-10000 | Hold time for a long press |
-| `buttons` | no | `[]` | list, one entry per button | See [Buttons](#buttons) |
-| `buttons[i].single` | no | `null` | action | Single press |
-| `buttons[i].double` | no | `null` | action | Double press |
-| `buttons[i].long` | no | `null` | action | Long press |
 | `schema` | no | none | path to a `.py` file relative to the config | Adds sections |
 
 `gestures` must satisfy `debounce_ms < double_click_ms < long_press_ms`.
 
-The shipped `config.yaml` has `ble`, `wifi`, `ota`, `display` all enabled, which
-is more than the section defaults. Disabling a module removes its code from the
-build.
-
-## Buttons
-
-`buttons` is a list; entry `i` configures physical button `i`. Each entry has
-`single`, `double` and `long`. An action is `null` (unassigned), a key combo
-string, or a mapping:
-
-```yaml
-buttons:
-  - single: { keys: "CTRL+C", label: COPY }   # label 1-10 printable ASCII
-    double: "CTRL+V"                          # label omitted
-    long: null
-  - single: ESC
-```
-
-- Extra entries beyond the board's button count are dropped with
-  `warning: buttons[<i>] ignored: board <id> has <n> button(s)`. Missing
-  entries are filled with unassigned slots, so one shared `config.yaml` builds
-  for 1-button and 2-button boards.
-- The generated table is `AppConfig::BUTTON_ACTIONS[BUTTON_SLOTS][3]`
-  (single, double, long) of `{label, mods, usage}`. `0/0` means unassigned.
-- Labels are uppercased. `label` is only a display string; it is optional.
-- If a button has no double action, a single press fires on release with no
-  wait. If it has no long action, a long press is an ordinary tap.
-- A combo is one or more names joined by `+`: zero or more modifiers followed
-  by at most one key, for example `CMD+SHIFT+4`. A modifier-only combo such as
-  `SHIFT` is accepted and sent as a modifier-only chord. An empty combo or
-  empty name is an error, as are a second key or a modifier after the key. Names are case-insensitive. A bare YAML digit (`4`)
-  is accepted as the key `4`.
-
-Modifiers: `CTRL`/`CONTROL`, `SHIFT`, `ALT`/`OPT`/`OPTION`,
-`CMD`/`GUI`/`WIN`/`META`/`SUPER`.
-
-Keys: `A`-`Z`, `0`-`9`, `F1`-`F24`, `ENTER`, `ESC`/`ESCAPE`, `BACKSPACE`, `TAB`,
-`SPACE`, `DELETE`, `INSERT`, `HOME`, `END`, `PAGE_UP`, `PAGE_DOWN`, `UP`, `DOWN`,
-`LEFT`, `RIGHT`, `CAPS_LOCK`, `PRINT_SCREEN`, `MINUS`, `EQUAL`, `LBRACKET`,
-`RBRACKET`, `BACKSLASH`, `SEMICOLON`, `QUOTE`, `GRAVE`, `COMMA`, `PERIOD`,
-`SLASH`. The tables live in `scripts/config/sections/keys.py` and use US
-keyboard HID usages.
+The shipped `config.yaml` has `wifi`, `ota` and `display` enabled, which is more
+than the section defaults. Disabling a module removes its code from the build.
+The generator also reads `gestures` for the button timing the boot app uses.
 
 ## OTA gating
 
@@ -141,15 +95,13 @@ contract as `scripts/config/sections/*.py`:
 
 `ctx` has `board_id`, `board`, `secrets`, `warnings` and `features`. Helpers
 (`fields`, `integer`, `boolean`, `cstr`, `ConfigError`) are in
-`scripts/config/core.py`. The macro example's schema adds a `profiles` section;
-see [../examples/macro-clicker/README.md](../examples/macro-clicker/README.md).
+`scripts/config/core.py`. The planned `pets` and `teas` sections will use this contract
+(see [../PROJECT_PLAN.md](../PROJECT_PLAN.md)); none exists yet.
 
 ## Generated defines
 
 The pre-build script also defines, per env: `APP_BOARD_ID`, `BOARD_LABEL`,
-`FIRMWARE_VERSION`, `BOARD_DRIVER_M5` or `BOARD_DRIVER_GPIO`,
-`BOARD_BUTTON_COUNT`, `BOARD_BUTTON_PINS` (GPIO boards), `BOARD_LED_PIN`,
-`BOARD_LED_RGB`, `BOARD_HAS_DISPLAY`, `BOARD_HAS_BATTERY` and one
-`FEATURE_BLE_HID`/`FEATURE_WIFI`/`FEATURE_OTA`/`FEATURE_DISPLAY` flag as 0 or 1.
+`FIRMWARE_VERSION`, `BOARD_DRIVER_M5`, `BOARD_HAS_DISPLAY`, `BOARD_HAS_BATTERY`
+and one `FEATURE_WIFI`/`FEATURE_OTA`/`FEATURE_DISPLAY` flag as 0 or 1.
 `FIRMWARE_VERSION` is `git describe --tags --always`, or `0.0.0-dev` outside a
 git checkout; there is no version in `config.yaml`.
