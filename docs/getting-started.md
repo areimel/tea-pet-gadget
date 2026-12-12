@@ -9,7 +9,7 @@ from one boot of an earlier build, none of it has been observed on a device
 
 ```sh
 python3 -m venv .venv                        # Python 3.10 to 3.14
-.venv/bin/pip install -r requirements.txt    # PlatformIO and PyYAML
+.venv/bin/pip install -r requirements.txt    # PlatformIO, PyYAML and Pillow
 ```
 
 The pinned platform rejects Python 3.15 (observed). On Windows the same tools

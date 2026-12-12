@@ -1,0 +1,15 @@
+# Bitmap font sheet for lib/display. Cell (col, row) starts at
+# origin + pitch * (col, row) and is `cell` pixels; ink pixels become 1 bits.
+sheet: font.png         # relative to this folder
+cell: [8, 14]           # glyph width, height (1-32)
+origin: [1, 1]          # top-left of the first cell
+pitch: [9, 15]          # distance between cell origins (cell size plus grid line)
+ink: [0, 0, 0]          # colour of drawn pixels; anything else is background
+# One string per sheet row; glyph i draws the i-th character overall. The sheet
+# also holds lowercase rows, drawn like uppercase; the firmware upper-cases text.
+rows:
+  - "ABCDEFGHIJKLM"
+  - "NOPQRSTUVWXYZ"
+  - "1234567890"
+  - "><.:,;'\"(!?)+"
+  - "-*/="

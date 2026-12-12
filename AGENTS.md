@@ -124,7 +124,7 @@ Create a Python 3.10 to 3.14 virtual environment and install `requirements.txt`
 into it. Use `.venv/bin/pio run -e stopwatch` for a firmware build and
 `.venv/bin/pio device list` to identify serial devices. On Windows the same
 tools are `.venv\Scripts\pio` and `.venv\Scripts\python`. The PlatformIO Python
-environment must contain PyYAML for the pre-build generator.
+environment must contain PyYAML and Pillow for the pre-build generator (on this machine that was `~/.platformio/penv`, not `.venv`).
 
 - Logic changes: `.venv/bin/pio test -e native` and
   `.venv/bin/python -m unittest discover -s scripts/tests -v`, or both with
