@@ -36,7 +36,9 @@ Every statsTimer(5000);
 #endif
 
 // Logs finger down/up with panel coordinates; the app gets the finger-down edge.
-void updateTouch() {
+// `now` is the loop's one clock reading: input and app.update() must share it, or the app's
+// timers see time run backwards (a log line between two millis() calls takes milliseconds).
+void updateTouch(uint32_t now) {
   int16_t x = 0, y = 0;
   const bool down = board::touch(x, y);
   const bool edge = down && !touching;
@@ -44,11 +46,11 @@ void updateTouch() {
   if (!down && touching) LOG_I("touch up");
   touching = down;
 #if FEATURE_DISPLAY
-  if (edge) app.onTouch(x, y, millis());
+  if (edge) app.onTouch(x, y, now);
 #endif
 }
 
-void onButton(uint8_t i, GestureEvent event) {
+void onButton(uint8_t i, GestureEvent event, uint32_t now) {
   Button& b = buttons[i];
   const bool pressed = b.gesture.pressed();
   if (pressed != b.wasPressed) {
@@ -58,7 +60,7 @@ void onButton(uint8_t i, GestureEvent event) {
   if (event == GestureEvent::NONE) return;
   LOG_I("button %c %s", 'A' + i, gestureName(event));
 #if FEATURE_DISPLAY
-  app.onGesture(i, event, millis());
+  app.onGesture(i, event, now);
 #endif
 }
 
@@ -156,9 +158,9 @@ void loop() {
 #endif
   for (uint8_t i = 0; i < buttonCount; ++i) {
     const GestureEvent event = buttons[i].gesture.update(board::isPressed(i), now);
-    onButton(i, event);
+    onButton(i, event, now);
   }
-  updateTouch();
+  updateTouch(now);
   if (batteryTimer.due(now)) readBattery();
   if (healthTimer.due(now)) logHealth();
 #if FEATURE_DISPLAY
