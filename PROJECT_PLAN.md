@@ -52,11 +52,11 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 2.1 Extract the frames needed (chicken, cow, emotes, speech bubble, font, UI buttons, tiles for a background) from the zips in `assets/` into `pets/` and `ui/`, with a credit note per folder — [tea-pet-project-build] pets/sprout (mascot sheet, composed 234x234 background) and ui/font.png extracted with credit notes
   - Owner decision 2026-12-11: the first pet is the Sprout Lands mascot (the UI pack's emote sheet, `pets/sprout/`), not the chicken; chicken and cow come later. UI pack frames are committed to the repo (owner's call on the licence question). Read "chicken" in the Phase 2 items and Done-when as "the first pet (`pets/sprout`)". PRD FR-16 and section 14 still say chicken and cow: flagged to the owner for a PRD revision.
   - Only what Phase 2 uses is extracted now: the mascot sheet, the font sheet and a background. Bubble, buttons and icons are extracted in the phase that first draws them.
-- [ ] 2.2 Spike on the device: draw a scaled sprite sheet frame and a background with M5GFX, try 2x and 3x canvases, measure full and partial redraw time; write findings to `docs/rendering.md`
-- [ ] 2.3 Define the `pet.yaml` schema (PRD FR-20 to FR-22) and write `scripts/config/sections/pets.py` with validation and unit tests in `scripts/tests/`
-- [ ] 2.4 Write the PNG converter (PNG to generated header, transparency handled) and hook it into `scripts/generate_config.py`; add Pillow to `requirements.txt` (parallel-safe)
-- [ ] 2.5 Add sprite and animation drawing to `lib/display` (`Sprite`, `Animation` with frames, fps, loop), with the frame-stepping logic pure and host-tested
-- [ ] 2.6 Add pixel-font text drawing from the UI pack font sheet to `lib/display` (parallel-safe)
+- [x] 2.2 Spike on the device: draw a scaled sprite sheet frame and a background with M5GFX, try 2x and 3x canvases, measure full and partial redraw time; write findings to `docs/rendering.md` — [tea-pet-project-build] spike measured on device; 234x234 canvas at 2x, indexed sprites, dirty-rect redraw (docs/rendering.md)
+- [~] 2.3 Define the `pet.yaml` schema (PRD FR-20 to FR-22) and write `scripts/config/sections/pets.py` with validation and unit tests in `scripts/tests/` — [tea-pet-project-build] started 2026-12-11
+- [~] 2.4 Write the PNG converter (PNG to generated header, transparency handled) and hook it into `scripts/generate_config.py`; add Pillow to `requirements.txt` (parallel-safe) — [tea-pet-project-build] started 2026-12-11
+- [~] 2.5 Add sprite and animation drawing to `lib/display` (`Sprite`, `Animation` with frames, fps, loop), with the frame-stepping logic pure and host-tested — [tea-pet-project-build] started 2026-12-11
+- [~] 2.6 Add pixel-font text drawing from the UI pack font sheet to `lib/display` (parallel-safe) — [tea-pet-project-build] started 2026-12-11
 - [ ] 2.7 Show the chicken idling over its background on the device from generated data only; record in `TODO.md`
 
 ## Phase 3: Tea timer
