@@ -1,19 +1,21 @@
 const otaNote =
-  "Release builds have OTA disabled. OTA is for local development builds, enabled by an ota_password in your own secrets.yaml.";
+  "Release builds have OTA updates turned off. OTA is for local development builds, enabled by an ota_password in your own secrets.yaml.";
 
 /** Copy for the install page. */
 export const install = {
+  intro:
+    "You need an M5Stack Stopwatch, a USB data cable and a Chromium-based browser such as Chrome, Edge or Opera.",
   noRelease:
-    "No release published yet. Build locally with pio run, or publish a release to enable browser install.",
+    "No release has been published yet, so there is nothing to install from this page. To build the firmware yourself, run pio run -e stopwatch from the repository.",
   otaNote,
   /** Update this when more behaviors have been observed on hardware. */
   hardwareNote:
-    "Development status: the firmware currently draws the first pet idling. The tea timer and pet reactions are not built yet, and nothing has been installed through this page on hardware.",
-  settingsNote:
-    "The installer never writes the NVS settings partition, so the layout is meant to keep stored settings across a reflash unless you choose to erase. This has not been observed.",
+    "The firmware has a start menu, a tea timer with a tea picker, and Sprout idling on screen. Installing it through this page has not been tried on the real device yet.",
+  imagesNote:
+    "The installer writes four images: bootloader, partition table, boot_app0 and firmware. It never writes the settings partition, so saved settings should survive a reflash. This has not been observed yet.",
   steps: [
     "Connect the Stopwatch over USB with a data cable.",
-    "Press Install.",
+    "Press the install button.",
     "Pick the serial port in the browser prompt and confirm.",
     "Wait for the flash to finish.",
   ],

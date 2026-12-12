@@ -38,7 +38,7 @@ const base = withBase("firmware/");
           items={board.parts.map((part) => ({
             label: `${part.path} @ 0x${part.offset.toString(16).toUpperCase()}`,
             href: `${base}${part.path}`,
-            value: `${part.size.toLocaleString("en-US")} bytes · ${part.sha256}`,
+            value: `${part.size.toLocaleString("en-US")} bytes, SHA256 ${part.sha256}`,
           }))}
         />
       </Disclosure>

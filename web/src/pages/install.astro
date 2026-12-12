@@ -1,0 +1,39 @@
+---
+/* Classes: page-intro, lede, sign, note, muted (plus those of the components it composes) */
+import SiteLayout from "../layouts/SiteLayout.astro";
+import InstallCard from "../components/InstallCard.astro";
+import Steps from "../components/Steps.astro";
+import Downloads from "../components/Downloads.astro";
+import Troubleshooting from "../components/Troubleshooting.astro";
+import { install } from "../content/install";
+import { readIndex } from "../lib/project";
+
+const index = readIndex();
+---
+
+<SiteLayout title="Install">
+  <header class="page-intro">
+    <h1>Install the firmware</h1>
+    <p class="lede">{install.intro}</p>
+  </header>
+  {
+    index ? (
+      <>
+        {index.boards.map((board) => (
+          <InstallCard board={board} version={index.version} />
+        ))}
+        <div class="page-intro">
+          <p class="note">{install.hardwareNote}</p>
+          <p class="note">{install.otaNote}</p>
+        </div>
+        <Steps steps={install.steps} />
+        <Downloads index={index} />
+      </>
+    ) : (
+      <section class="sign">
+        <p>{install.noRelease}</p>
+      </section>
+    )
+  }
+  <Troubleshooting faq={install.faq} />
+</SiteLayout>
