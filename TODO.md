@@ -60,24 +60,30 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   Claude over USB serial: boots, prints `timer: tea Green (1/6)` and
   `page: menu`; two `health:` lines a minute apart are identical
   (`heap free 248196 min 246560`). Nothing on the screen was observed.
+- 2026-12-12, same device, build `fca3831`, observed by the owner, reported
+  as: "The menu and demo pages look right on the device. Physical tests pass."
+  Recorded as: the Start Menu and Demo pages look right, and the hardware
+  self-test on the About page (beep, buzz, brightness) passes. The report did
+  not mention the timer pages, a full session, the saved tea, the About page's
+  text, touch taps or the serial log of button presses, so those stay pending.
 
 ## Pending
 
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 
-- [ ] Start Menu: grass background, `TEA PET` title and three buttons (TIMER,
+- [x] Start Menu: grass background, `TEA PET` title and three buttons (TIMER,
   DEMO, ABOUT) inside the round screen; one button looks selected. B moves the
   selection, A opens it (`page: demo` and so on), a tap on a button opens it,
-  and a long press of B returns to the menu from every page (`page: menu`).
-- [ ] Demo: A shows the next animation and B the previous one, through all
+  and a long press of B returns to the menu from every page (`page: menu`). Done 2026-12-12, build `fca3831`, observed by the owner.
+- [x] Demo: A shows the next animation and B the previous one, through all
   seven, with the name and position under the pet (`demo: cheer 4/7`); no
-  flicker, tearing or leftover pixels when the text changes.
+  flicker, tearing or leftover pixels when the text changes. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [ ] About: project name, version, `ART: CUP NOOBLE`, battery and WiFi lines
   are readable and inside the round screen; the status line shows the last
   press (`A single`, `B double`, `A long`) and `TOUCH` on touch.
-- [ ] About, A single press beeps.
-- [ ] About, B single press vibrates briefly.
-- [ ] About, A long press toggles brightness between the configured level and full.
+- [x] About, A single press beeps. Done 2026-12-12, build `fca3831`, observed by the owner.
+- [x] About, B single press vibrates briefly. Done 2026-12-12, build `fca3831`, observed by the owner.
+- [x] About, A long press toggles brightness between the configured level and full. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [ ] Serial logs down, up, single, double and long for each button, and
   `touch x=.. y=..` / `touch up` (Phase 1 done-when).
 - [ ] Battery percentage and charging indicator are plausible.

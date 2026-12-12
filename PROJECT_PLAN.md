@@ -42,7 +42,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 1.8 Add `assets/` to `.gitignore` and add `CREDITS.md` with the Sprout Lands credit and licence terms (parallel-safe) — [tea-pet-project-build] CREDITS.md added; assets/ already ignored
 - [x] 1.9 Extend `lib/board` for the Stopwatch: touch read, speaker tone, vibration on/off, brightness; flash and record each as observed or pending in `TODO.md` — [tea-pet-project-build] API added and self-test wired; every hardware check pending the owner
 
-## Phase 2: Asset pipeline spike
+## Phase 2: Asset pipeline spike ✅ 2026-12-12
 **Goal:** Resolve the riskiest unknown first: get one pet from `pet.yaml` and PNGs onto the round screen, and settle the canvas, scale and sprite format.
 **Done when:**
 - The chicken animates on the device over its background, driven only by `pets/chicken/pet.yaml` and its PNGs (observed, in `TODO.md`).
@@ -135,3 +135,4 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 | 2026-12-11 | tea-pet-gadget-planning | Plan created | 1.1 |
 | 2026-12-11 | tea-pet-project-build | Phase 1 items 1.1-1.9 and Phase 2 items 2.1-2.7 built and flashed; serial evidence in TODO.md. First pet changed to the Sprout mascot (owner decision). Neither phase is marked complete: the on-device checks by eye, ear and hand are pending the owner (TODO.md, Pending) | Owner's device checklist, then PRD revision for FR-16, then 3.1 |
 | 2026-12-11 | tea-pet-phase-3-ui | PRD 1.2 (Start Menu, UI themes). Items 3.0a-3.0f and 3.1-3.6 built: health fixes, theme pipeline and generic renderer, page manager with Start Menu, Demo and About, teas.yaml, Session, timer pages, saved tea. Flashed `fca3831`; boot and a 35-minute idle soak observed over serial (steady heap) | Owner's checklist in TODO.md (pages, taps, beep, buzz, a full session = 3.7), then mark Phases 1-3 and start 4.1 |
+| 2026-12-12 | tea-pet-phase-3-ui | Owner checked build `fca3831`: Start Menu and Demo look right, the beep, buzz and brightness self-test passes (TODO.md). Phase 2 marked complete (the first pet animates on the device from its YAML). PR #3 open. Phase 1 still needs the button presses seen in the serial log; Phase 3 still needs 3.7 | Owner: run a full tea session and a power cycle (3.7, TODO.md), which completes Phase 3; then Phase 4 from 4.1 (pure pet state mapper) |
