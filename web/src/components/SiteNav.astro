@@ -1,0 +1,23 @@
+---
+/* Classes: site-nav */
+import { site } from "../content/site";
+import { withBase } from "../lib/project";
+const here = Astro.url.pathname.replace(/\/+$/, "");
+---
+
+<nav class="site-nav" aria-label="Pages">
+  <ul>
+    {
+      site.nav.map((item) => {
+        const href = withBase(item.path);
+        return (
+          <li>
+            <a href={href} aria-current={here === href.replace(/\/+$/, "") ? "page" : undefined}>
+              {item.label}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

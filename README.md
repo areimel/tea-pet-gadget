@@ -118,7 +118,7 @@ lib/ui                   theme data layouts and layout logic (pure)
 lib/timer                tea session state machine and text formats (pure)
 scripts/                 config generator, packaging, checks and their tests
 test/                    native C++ tests
-web/                     Astro site with the browser installer
+web/                     Astro site: home, browser installer and makers pages
 docs/                    reference docs; docs/archive/ is history only
 assets/                  local art packs, gitignored, never committed
 PRD.md, PROJECT_PLAN.md  requirements and task list

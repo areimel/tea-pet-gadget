@@ -1,0 +1,49 @@
+---
+/* Classes: device, screen, screen-text. The firmware's steeping screen, laid
+   out as ui/themes/sprout/theme.yaml lays it out, counting down a tea's steeps
+   in a loop. */
+import { formatSteep, steepLabel, type Tea } from "../lib/device";
+import { withBase } from "../lib/project";
+import PetSprite from "./PetSprite.astro";
+interface Props {
+  tea: Tea;
+}
+const { tea } = Astro.props;
+const label = `The device's round screen during a steep of ${tea.name} tea: a countdown above Sprout, the pixel pet, on a grass background.`;
+---
+
+<figure class="device" role="img" aria-label={label}>
+  <div
+    class="screen"
+    style={{ "background-image": `url(${withBase("device/background.png")})` }}
+    data-steeps={tea.steeps.join(",")}
+    aria-hidden="true"
+  >
+    <p class="screen-text" style="--y: 30" data-steep>{steepLabel(0, tea.steeps.length)}</p>
+    <p class="screen-text" style="--y: 50; --scale: 3" data-time>{formatSteep(tea.steeps[0])}</p>
+    <p class="screen-text" style="--y: 98">A pause 2x skip</p>
+    <PetSprite at={[117, 196]} />
+  </div>
+</figure>
+
+<script>
+  import { formatSteep, steepLabel } from "../lib/deviceText";
+
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const screen of document.querySelectorAll<HTMLElement>("[data-steeps]")) {
+    const steeps = screen.dataset.steeps!.split(",").map(Number);
+    const steep = screen.querySelector("[data-steep]")!;
+    const time = screen.querySelector("[data-time]")!;
+    let index = 0;
+    let left = steeps[0];
+    setInterval(() => {
+      if (still.matches) return;
+      if (--left < 0) {
+        index = (index + 1) % steeps.length;
+        left = steeps[index];
+        steep.textContent = steepLabel(index, steeps.length);
+      }
+      time.textContent = formatSteep(left);
+    }, 1000);
+  }
+</script>

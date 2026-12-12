@@ -53,8 +53,8 @@ After an erase, WiFi must be provisioned again.
 
 ## Browser installer
 
-The site in `web/` embeds `esp-web-tools` and installs from the packaged
-firmware. It needs a browser with Web Serial (Chrome, Edge, Opera on desktop).
+The install page (`/install/`) of the site in `web/` embeds `esp-web-tools` and
+installs from the packaged firmware. It needs a browser with Web Serial (Chrome, Edge, Opera on desktop).
 
 What it writes (`<board>/manifest.json`):
 
@@ -101,7 +101,7 @@ a copy of the parsed `config.yaml`, so it must contain no secrets. Output: `inde
 per board (`stopwatch/`) holding the four `.bin` files and `manifest.json`.
 
 If `web/public/firmware/` is absent, `npm run build` still succeeds and the
-site shows a "No release published yet" state. If it is present, the build
+install page shows a "No release has been published yet" message. If it is present, the build
 verifies every part's size and SHA-256 and refuses to build on a mismatch.
 
 ### Site environment variables
@@ -112,8 +112,10 @@ verifies every part's size and SHA-256 and refuses to build on a mismatch.
 | `SITE_URL` | Astro `site`; default `http://localhost:4321` |
 | `REPO_URL` | "Source" link on the page; falls back to `GITHUB_REPOSITORY`, else no link |
 
-Page copy is in `web/src/content/site.ts`; project name, tagline and
-description come from `index.json` when a release is packaged.
+Shared page copy is in `web/src/content/site.ts`; each page's copy is in
+`home.ts`, `install.ts` or `makers.ts` beside it. Project name, tagline and
+description come from `index.json` when a release is packaged. The teas and the
+site pet are read from `teas.yaml` and `pets/sprout/` at build time.
 
 ## OTA (development only)
 

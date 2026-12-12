@@ -1,63 +1,34 @@
-const otaNote =
-  "Release builds have OTA disabled. OTA is for local development builds, enabled by an ota_password in your own secrets.yaml.";
+/** Copy shared by every page. Each page's own copy is in the file named after it. */
+const repository =
+  process.env.REPO_URL ||
+  (process.env.GITHUB_REPOSITORY
+    ? `https://github.com/${process.env.GITHUB_REPOSITORY}`
+    : undefined);
 
-/** Site copy. Project identity from firmware/index.json overrides `project`. */
 export const site = {
+  /** Used when there is no packaged release; firmware/index.json overrides it. */
   project: {
     name: "Tea Pet Gadget",
-    tagline: "Firmware in development.",
-    description: "Firmware for the M5Stack Stopwatch. The timer and the pet are not built yet.",
+    tagline: "A tea timer with a pixel pet",
+    description: "A steeping timer with a pixel pet companion for the M5Stack Stopwatch.",
   },
   /** Source link for forks: REPO_URL, else GitHub Actions' repository, else none. */
-  repository:
-    process.env.REPO_URL ||
-    (process.env.GITHUB_REPOSITORY
-      ? `https://github.com/${process.env.GITHUB_REPOSITORY}`
-      : undefined),
-  noRelease:
-    "No release published yet. Build locally with pio run, or publish a release to enable browser install.",
-  otaNote,
-  /** Update this when more behaviors have been observed on hardware. */
-  hardwareNote:
-    "Development status: the firmware currently draws the first pet idling. The tea timer and pet reactions are not built yet, and nothing has been installed through this page on hardware.",
-  settingsNote:
-    "The installer never writes the NVS settings partition, so the layout is meant to keep stored settings across a reflash unless you choose to erase. This has not been observed.",
-  features: [
-    {
-      title: "Target",
-      body: "The M5Stack Stopwatch (ESP32-S3, 16 MB flash). No other board is supported.",
-    },
-    {
-      title: "Planned",
-      body: "A multi-steep tea timer with a virtual pixel pet. None of it works yet.",
-    },
-    {
-      title: "Safe browser flashing",
-      body: "The installer writes four images: bootloader, partition table, boot_app0 and firmware. It never writes the settings partition.",
-    },
+  repository,
+  /** Paths are site-relative; pass them through withBase. */
+  nav: [
+    { label: "Home", path: "" },
+    { label: "Install", path: "install/" },
+    { label: "Make your own", path: "makers/" },
   ],
-  steps: [
-    "Connect the Stopwatch over USB with a data cable.",
-    "Press Install.",
-    "Pick the serial port in the browser prompt and confirm.",
-    "Wait for the flash to finish.",
-  ],
-  faq: [
-    {
-      q: "Which browsers work?",
-      a: "Chromium-based browsers that provide Web Serial, such as Chrome, Edge and Opera. Safari and Firefox cannot flash.",
-    },
-    {
-      q: "The port does not appear.",
-      a: "Use a USB data cable and close any serial monitor. If the device still does not show up, put it into download mode as described in M5Stack's documentation.",
-    },
-    {
-      q: "Does the released firmware support OTA updates?",
-      a: `No. ${otaNote}`,
-    },
-    {
-      q: "How do I recover a bad flash?",
-      a: "Reflash from this page and choose to erase the device (the erase option has not been tried on hardware), or run pio run -t erase followed by pio run -t upload.",
-    },
-  ],
+  /** The credit the art's licence asks for. Terms are in CREDITS.md. */
+  artCredit: {
+    text: "Sprout and the meadow are from Sprout Lands by",
+    link: "Cup Nooble",
+    href: "https://cupnooble.itch.io/sprout-lands-asset-pack",
+  },
 };
+
+/** Link to a file in the repository, or undefined when the source is not known. */
+export function repoFile(path: string): string | undefined {
+  return repository && `${repository}/blob/main/${path}`;
+}

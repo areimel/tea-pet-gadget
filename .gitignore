@@ -32,6 +32,7 @@ web/node_modules/
 web/.astro/
 web/dist/
 web/public/firmware/
+web/public/device/
 
 # Local secrets and overrides (never commit)
 secrets.yaml

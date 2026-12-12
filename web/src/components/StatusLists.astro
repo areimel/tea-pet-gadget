@@ -1,0 +1,27 @@
+---
+/* Classes: status, sign, status-list, status-built, status-planned */
+interface Props {
+  title?: string;
+  observed?: string;
+  builtTitle: string;
+  built: string[];
+  plannedTitle: string;
+  planned: string[];
+}
+const { builtTitle, built, plannedTitle, planned } = Astro.props;
+---
+
+<div class="status">
+  <div class="sign">
+    <h3>{builtTitle}</h3>
+    <ul class="status-list status-built">
+      {built.map((item) => <li>{item}</li>)}
+    </ul>
+  </div>
+  <div class="sign">
+    <h3>{plannedTitle}</h3>
+    <ul class="status-list status-planned">
+      {planned.map((item) => <li>{item}</li>)}
+    </ul>
+  </div>
+</div>

@@ -6,15 +6,19 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "tsx scripts/check-firmware.ts && astro build",
+    "assets": "tsx scripts/sync-device-assets.ts",
+    "dev": "npm run assets && astro dev",
+    "build": "npm run assets && tsx scripts/check-firmware.ts && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource/jersey-15": "5.3.1",
     "astro": "7.3.8",
-    "esp-web-tools": "10.5.2"
+    "esp-web-tools": "10.5.2",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",
