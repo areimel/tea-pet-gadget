@@ -15,7 +15,7 @@
 #             provision credentials over Improv Serial
 #   ota       enabled (default false); needs wifi.enabled: true and ota_password
 #             in secrets.yaml, otherwise it is left out of the build with a warning
-#   display   enabled (default false), brightness (default 64, integer 1-255)
+#   display   enabled (default false), brightness (default 160, integer 1-255)
 #   gestures  button timing in ms: debounce_ms (1-100, default 25),
 #             double_click_ms (50-1000, default 250), long_press_ms
 #             (100-10000, default 650); must satisfy
@@ -54,7 +54,7 @@ ota:
 
 display:
   enabled: true
-  brightness: 64
+  brightness: 160
 
 gestures:
   debounce_ms: 25

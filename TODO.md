@@ -85,6 +85,15 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   boot. No button was pressed, so no `pet:`, `alert:` or `mute:` line beyond
   boot was seen, and nothing on the screen, speaker or motor was observed.
 
+- 2026-12-12, same device, build `e9e8a39`, observed by the owner: the screen
+  is mostly black; it flashes for a moment when a button is pressed, then goes
+  dark again; the normal brightness (64) is too dark. Cause found on the host
+  (a wake stamped later than the loop's clock made the idle timer dim again at
+  once) and fixed in `0afb429`; the default brightness is 160 from `93cda28`.
+- 2026-12-12, same device, build `93cda28`, observed by Claude over USB
+  serial: boots to `page: menu`. Whether the screen now stays lit after a
+  press, and whether 160 is bright enough, is pending the owner.
+
 ## Pending
 
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
@@ -133,6 +142,8 @@ Pet reactions and alerts (build `e9e8a39` or later, PROJECT_PLAN 4.8):
   (`mute: on`); the next alert vibrates without sound
   (`alert: play 1/3 (muted)`); `MUTED` is still shown after a power cycle;
   double B again turns sound back on.
+- [ ] After a press wakes the dimmed screen it stays bright for another 60 s
+  (the fix in `0afb429`), and brightness 160 is comfortable.
 - [ ] Idle: 60 s after the last press, on Timer home, the screen dims and
   Sprout sleeps (`idle: dim`, `pet: sleeping`); a press brightens it and wakes
   Sprout without doing anything else (`idle: wake`); a running or paused steep

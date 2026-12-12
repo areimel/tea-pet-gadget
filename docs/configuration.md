@@ -31,7 +31,7 @@ Each section is its own module in `scripts/config/sections/`.
 | `wifi.hostname` | no | `esp32-device` | RFC 1123 label, 1-32 letters, digits or hyphens | `AppConfig::WIFI_HOSTNAME`; also the OTA hostname |
 | `ota.enabled` | no | `false` | boolean | Requests `FEATURE_OTA`; see [OTA gating](#ota-gating) |
 | `display.enabled` | no | `false` | boolean | `FEATURE_DISPLAY`, only on boards with a display |
-| `display.brightness` | no | `64` | integer 1-255 | `AppConfig::DISPLAY_BRIGHTNESS` |
+| `display.brightness` | no | `160` | integer 1-255 | `AppConfig::DISPLAY_BRIGHTNESS` |
 | `gestures.debounce_ms` | no | `25` | integer 1-100 | Button debounce |
 | `gestures.double_click_ms` | no | `250` | integer 50-1000 | Window for a second press |
 | `gestures.long_press_ms` | no | `650` | integer 100-10000 | Hold time for a long press |
