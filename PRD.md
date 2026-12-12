@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | 2026-12-11 |
 | Status | Approved for build |
 | Plan | [PROJECT_PLAN.md](PROJECT_PLAN.md) |
@@ -18,7 +18,8 @@ Tea Pet Gadget is firmware for the M5Stack Stopwatch that turns it into a multi-
 tea timer with a virtual pet for company. The pet has no needs of its own: it idles,
 watches each infusion, celebrates when the tea is ready and dozes off when ignored. It
 looks and sounds like a lo-fi Game Boy-era game, and each pet is a folder of data and
-sprites, so adding a pet needs no firmware code.
+sprites, so adding a pet needs no firmware code. The first pet is Sprout, the Sprout
+Lands mascot.
 
 ## 2. Problem & motivation
 
@@ -127,7 +128,7 @@ Home and timer screens (round display, content inside the centred safe square):
 | FR-13 | A state is an animation plus an optional emote bubble and an optional motion (`hop`, `pace`) **(assumption)** | MVP |
 | FR-14 | A state the pet does not define falls back to `idle` | MVP |
 | FR-15 | The pet picker lists every compiled-in pet, animated, with its name | MVP |
-| FR-16 | Two pets ship in v1 (chicken and cow) **(assumption)** | MVP |
+| FR-16 | The first pet is Sprout, the Sprout Lands mascot (`pets/sprout`), whose sheet has expressive animations (idle, blink, ear twitch, heart, cheer, surprised, sleep). A second pet (chicken or cow) is added later with files only | MVP |
 | FR-17 | Per-pet jingle | Later |
 | **Pet profiles** | | |
 | FR-20 | A pet is a folder `pets/<id>/` holding `pet.yaml`, a sprite sheet PNG, a background PNG and a credit note | MVP |
@@ -149,21 +150,26 @@ Home and timer screens (round display, content inside the centred safe square):
 | FR-50 | The selected pet, selected tea and mute state are saved when they change and restored at boot | MVP |
 | FR-51 | A session interrupted by power-off is not resumed | MVP |
 
-Example `pets/chicken/pet.yaml` (shape, not final keys):
+Example `pets/sprout/pet.yaml` (the `states` block is the planned shape, not final keys):
 
 ```yaml
-name: Clucky
-sprite: { sheet: sprites.png, frame: [16, 16], scale: 8 }
+name: Sprout
+sprite: { sheet: sprites.png, frame: [32, 32], scale: 3 }
 background: background.png
 animations:
-  idle: { frames: [0, 1], fps: 2, loop: true }
-  walk: { frames: [4, 5, 6, 7], fps: 6, loop: true }
+  idle:  { frames: [5, 6], fps: 2, loop: true }
+  blink: { frames: [15, 16, 17, 18], fps: 8 }
+  alert: { frames: [55, 56], fps: 4, loop: true }
+  cheer: { frames: [30, 31], fps: 4, loop: true }
+  heart: { frames: [20, 21], fps: 3, loop: true }
+  sleep: { frames: [65, 66], fps: 1, loop: true }
 states:
   idle:         { animation: idle }
-  brewing:      { animation: walk, motion: pace }
-  almost_ready: { animation: idle, emote: alert }
-  tea_ready:    { animation: walk, motion: hop, emote: heart }
-  sleeping:     { animation: idle, emote: sleep }
+  brewing:      { animation: blink }
+  almost_ready: { animation: alert }
+  tea_ready:    { animation: cheer, motion: hop }
+  session_done: { animation: heart }
+  sleeping:     { animation: sleep }
 ```
 
 ## 9. Non-functional requirements
@@ -237,7 +243,9 @@ RGB565 or palette-indexed; both are settled by the asset pipeline spike.
 - **Secrets:** OTA password and dev WiFi credentials stay in the gitignored
   `secrets.yaml`, as in the template. Release builds ship with OTA off.
 - **Art:** Sprout Lands "Sprites - Basic pack" and "UI Pack - Basic pack" by Cup Nooble,
-  downloaded by the owner to `assets/` (zips, not committed). Licence: modification
+  downloaded by the owner to `assets/` (zips, not committed). The first pet's sprite
+  sheet (the mascot's emote animations) and the pixel font come from the UI pack; its
+  background is composed from Sprites pack tiles. Licence: modification
   allowed, non-commercial use only, credit required, no NFT or AI-training use, the pack
   itself may not be redistributed. The Sprites pack readme allows open-source projects
   that carry a credit note and the licence terms.
@@ -266,7 +274,7 @@ Checked by the owner on the device at the end of the build:
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Hardware facts come from a third-party repo and are unverified | Bring-up surprises (pins, memory, partitions) | Device bring-up is the first phase; record observations in `TODO.md` |
-| The free sprite sheets have only idle and walk frames | Reactions may look thin | Compose states from animation + emote + motion; premium frames or other packs can be added later as data |
+| The mascot sheet is a head-and-shoulders portrait with no walking frames; the free chicken and cow sheets have only idle and walk frames | Motions such as `pace` may not suit the mascot; later pets' reactions may look thin | The mascot's own expressions carry its reactions; other pets compose states from animation + emote + motion; more frames can be added later as data |
 | Pixel art on a round 466 px screen | Cropped corners, awkward layout | Rendering spike early; safe-area rule (FR-43) |
 | Full-screen redraws over QSPI may be slow | Choppy animation | Measure in the spike; redraw only changed regions if needed |
 | UI pack licence forbids redistribution "even if modified" | Cannot publish the repo with those sprites | Open question below; keep zips out of git |
@@ -276,7 +284,7 @@ Checked by the owner on the device at the end of the build:
 Assumptions made during planning, to confirm:
 
 - Teas live in a separate `teas.yaml`, with about six defaults.
-- Two pets in v1: chicken and cow from the Sprites pack.
+- The first pet is the Sprout Lands mascot (decided by the owner, 2026-12-11); chicken and cow from the Sprites pack come later.
 - Pet states are composed from animation, emote and motion, with fallback to `idle`.
 - The button mapping in section 7.
 - The alert repeats until dismissed, up to a limit.
@@ -288,7 +296,7 @@ Assumptions made during planning, to confirm:
 
 | Question | Owner | Needed by |
 |---|---|---|
-| Does the UI pack licence allow its sprites in a public open-source repo? Ask Cup Nooble or swap the UI art | Owner | Before the repo goes public |
+| Does the UI pack licence allow its sprites in a public open-source repo? The owner chose to commit the mascot sheet and font meanwhile (2026-12-11). Ask Cup Nooble or swap the art | Owner | Before a release |
 | Which default teas, temperatures and steep times? | Owner | Tea timer phase |
 | Logical canvas size and scale; RGB565 or indexed sprites? | Builder | End of the asset pipeline spike |
 | Which backgrounds, and are they built from the pack's tilesets? | Owner + builder | Asset pipeline spike |
@@ -312,3 +320,4 @@ Assumptions made during planning, to confirm:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-11 | Initial PRD |
+| 1.1 | 2026-12-11 | The first pet is the Sprout Lands mascot (`pets/sprout`) instead of the chicken; chicken and cow come later. Updated FR-16, the example `pet.yaml`, the art note, one risk, one assumption and the UI pack licence question |

@@ -3,8 +3,8 @@
 Firmware for the M5Stack Stopwatch: a multi-steep tea timer with a virtual pixel
 pet. It began as an ESP32 starter template (see `docs/archive/`); its
 keyboard feature, example app and other boards were removed. What is built today is
-the first pet idling on screen from `pets/sprout/` data, button and touch
-logging, a hardware self-test, WiFi provisioning over Improv Serial and
+the first pet, Sprout (the Sprout Lands mascot), idling on screen from
+`pets/sprout/` data, button and touch logging, a hardware self-test, WiFi provisioning over Improv Serial and
 development OTA. Everything else is
 planned: see `PROJECT_PLAN.md`.
 
@@ -67,8 +67,11 @@ planned: see `PROJECT_PLAN.md`.
   component.
 - **Art licensing:** the Sprout Lands packs are free for non-commercial use and
   may not be redistributed as packs. The pack zips live in `assets/`, which is
-  gitignored and never committed; only the frames the project uses are
-  extracted. `CREDITS.md` holds the credit and the licence terms; keep it
+  gitignored and never committed; only the files the project uses are
+  extracted (today: the mascot sheet and font from the UI pack, a background
+  composed from Sprites pack tiles). Whether UI pack art may sit in a public
+  repo is an open question in `PRD.md` section 15; the owner chose to commit
+  it meanwhile. `CREDITS.md` holds the credit and the licence terms; keep it
   current with every asset added. The project is non-commercial.
 - **Hardware claims:** report hardware behavior as pending unless observed. A
   compile or a passing host test is not an observation. Make no battery life
@@ -123,9 +126,9 @@ Built today:
   `index.json` and `src/content/site.ts`; it does not duplicate `config.yaml`.
 
 Planned, not yet existing (see `PROJECT_PLAN.md` for order and "done when"):
-`lib/timer` (pure session state machine), pet state mapping, `pets/<id>/`
-folders with `pet.yaml` and PNGs, `teas.yaml`, the sprite pipeline
-(`scripts/config/sections/pets.py`, a PNG converter) and `docs/rendering.md`.
+`lib/timer` (pure session state machine), pet state mapping (the `states`
+block in `pet.yaml`), `teas.yaml`, the tea and pet pickers, alerts, and a
+second pet (chicken or cow).
 Do not describe these as existing until they are built.
 
 ## Build and validation

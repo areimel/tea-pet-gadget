@@ -2,22 +2,25 @@
 
 Firmware for the M5Stack Stopwatch that is meant to become a multi-steep tea
 timer with a virtual pixel pet for company. The pet idles, watches each
-infusion and reacts when the tea is ready.
+infusion and reacts when the tea is ready. The first pet is Sprout, the
+mascot of the Sprout Lands art packs.
 
 ## Status
 
-Early. Only the base exists. The app boots to a screen showing the project
-name, version and live A and B button indicators, logs button gestures and
-touch over serial, runs a small hardware self-test (beep, brightness, vibration),
-provisions WiFi over Improv Serial and accepts OTA updates in development
-builds. There is no timer, no pet and no tea list yet.
+Early. The app draws Sprout idling over a grass background with its name
+below, built entirely from the data in `pets/sprout/` and `ui/`. It also logs
+button gestures and touch over serial, shows the last one as a status line,
+runs a small hardware self-test (beep, brightness, vibration), provisions WiFi
+over Improv Serial and accepts OTA updates in development builds. There is no
+timer, no tea list and no pet reaction to anything yet.
 
 What is planned, and in what order, is in [PROJECT_PLAN.md](PROJECT_PLAN.md);
 the requirements are in [PRD.md](PRD.md).
 
-Hardware behavior is almost entirely unverified. One boot of an earlier build
-has been observed over USB serial; everything else is pending. Both are
-recorded in [TODO.md](TODO.md).
+Hardware behavior is mostly unverified. Booting, board detection, pet loading
+and redraw timing have been observed over USB serial; what the screen shows,
+and the buttons, touch, sound and vibration, are pending. Both lists are in
+[TODO.md](TODO.md).
 
 ## Hardware
 
@@ -97,7 +100,11 @@ TODO.md                  physical checks, observed and pending
 AGENTS.md                working rules for people and agents
 ```
 
-Planned folders (`pets/`, `lib/timer`) do not exist yet.
+A pet is a folder: `pets/<id>/pet.yaml` names the sprite sheet, frame size,
+scale, background and animations, and the build converts it into firmware
+data (see [docs/rendering.md](docs/rendering.md)). A wrong `pet.yaml` fails
+the build with the path of the bad key. The planned `lib/timer` and
+`teas.yaml` do not exist yet.
 
 ## Docs
 
@@ -106,13 +113,16 @@ Planned folders (`pets/`, `lib/timer`) do not exist yet.
 - [Flashing, OTA and releases](docs/flashing-and-ota.md)
 - [Modules](docs/modules.md)
 - [Board](docs/boards.md)
+- [Rendering](docs/rendering.md)
 - [Testing](docs/testing.md)
 - [docs/archive/](docs/archive/README.md): the starter template this project began from
 
 ## Credits
 
-Planned art comes from the Sprout Lands packs by Cup Nooble, used under their
-free non-commercial licence. The packs are not in this repository. See
+The art comes from the Sprout Lands packs by Cup Nooble, used under their
+free non-commercial licence: the mascot and the pixel font from the UI pack,
+the background tiles from the Sprites pack. Only the files in use are in this
+repository, not the packs. See
 [CREDITS.md](CREDITS.md) for the terms; the code licence does not cover the art.
 
 ## Licence
