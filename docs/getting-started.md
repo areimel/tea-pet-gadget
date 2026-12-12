@@ -64,15 +64,19 @@ changes, timer events and, once a minute, a `health:` line (memory and uptime).
 | Timer | A | Start the first steep; during a steep, pause or resume; when a steep ends, dismiss it and (between steeps) start the next |
 | Timer | double A | Skip to the end of the current steep |
 | Timer | B (no session) | Open the tea picker |
+| Timer | double B (no session) | Mute or unmute the sound (remembered; shows MUTED) |
 | Timer | long B | End a running session; with none, back to the menu |
 | Tea picker | B / A / long B | Next tea / select it (remembered) / back without changing |
 | Demo | A / B | Next / previous animation of the pet |
 | About | A, long A, B | Beep, toggle brightness (configured level and full 255), vibrate 150 ms; the last gesture shows as a status line |
 
 The teas come from `teas.yaml` ([configuration.md](configuration.md#teasyaml)).
-At the end of a steep the device plays one beep. The pages exist in code; their
-on-screen look, touch, the beep, the vibration and a full timer session are
-pending checks (see [../TODO.md](../TODO.md)).
+At the end of a steep the device plays a jingle and vibrates. They repeat until
+A dismisses them (the repeat gap and count are in `config.yaml`, `alert`). After
+a while without input the screen dims and the pet on the timer pages sleeps
+(`idle` in `config.yaml`). The pages exist in code; their on-screen look, touch,
+the jingle, the vibration, mute, idle dimming, the pet's reactions and a full
+timer session are pending checks (see [../TODO.md](../TODO.md)).
 
 ## 5. Join WiFi
 

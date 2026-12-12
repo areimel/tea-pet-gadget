@@ -30,6 +30,21 @@ struct AnimationDef {
   bool loop;              // false: hold the last frame when finished
 };
 
+// What the pet is doing. The order is the index into PetDef::states and must match
+// STATES in scripts/config/pet_states.py (the generated header static_asserts it).
+enum class PetState : uint8_t { Idle, Brewing, AlmostReady, TeaReady, SessionDone, Sleeping, Poked, Count };
+constexpr uint8_t PET_STATE_COUNT = uint8_t(PetState::Count);
+constexpr uint8_t PET_ANIM_NONE = 255;  // PetStateDef::animation: the pet does not define this state
+
+// A movement of the whole pet on top of its animation (lib/pet/src/PetMotion.h).
+enum class PetMotion : uint8_t { None, Hop, Pace, Count };
+
+// How a pet shows one PetState, from the `states` block of pet.yaml.
+struct PetStateDef {
+  uint8_t animation;  // index into PetDef::animations, or PET_ANIM_NONE
+  PetMotion motion;
+};
+
 struct PetDef {
   const char* id;    // folder name under pets/
   const char* name;  // shown to the user
@@ -39,6 +54,7 @@ struct PetDef {
   const AnimationDef* animations;
   uint8_t animationCount;
   uint8_t idle;  // index into animations; every pet defines `idle`
+  const PetStateDef* states;  // PET_STATE_COUNT entries indexed by PetState; never nullptr in generated data
 };
 
 // Fixed-cell bitmap font. Glyph i draws the character chars[i].

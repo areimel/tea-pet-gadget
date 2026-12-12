@@ -35,6 +35,10 @@ Each section is its own module in `scripts/config/sections/`.
 | `gestures.debounce_ms` | no | `25` | integer 1-100 | Button debounce |
 | `gestures.double_click_ms` | no | `250` | integer 50-1000 | Window for a second press |
 | `gestures.long_press_ms` | no | `650` | integer 100-10000 | Hold time for a long press |
+| `alert.repeat_s` | no | `15` | integer 5-600 | `AppConfig::ALERT_REPEAT_MS` (seconds × 1000): gap between repeats of the tea-ready alert while not dismissed |
+| `alert.plays` | no | `3` | integer 1-20 | `AppConfig::ALERT_PLAYS`: how many times the alert plays in total, including the first |
+| `idle.timeout_s` | no | `60` | integer 10-3600 | `AppConfig::IDLE_TIMEOUT_MS` (seconds × 1000): input-free time, with no steep running or paused and no alert ringing, before the screen dims and the pet sleeps |
+| `idle.dim_brightness` | no | `8` | integer 1-255 | `AppConfig::IDLE_DIM_BRIGHTNESS`: screen brightness while dimmed |
 | `ui.theme` | no | the first folder under `ui/themes/` | a theme folder name: lowercase letters, digits and `_`; checked against the folders at build time | Selects the theme for every screen; see [ui.md](ui.md) |
 | `schema` | no | none | path to a `.py` file relative to the config | Adds sections |
 
@@ -51,7 +55,7 @@ validated on every build with errors that name the file and key path:
 
 | Data | Where | Reference |
 |---|---|---|
-| Pets | `pets/<id>/pet.yaml`, the sprite sheet and the background | [rendering.md](rendering.md) |
+| Pets | `pets/<id>/pet.yaml`, the sprite sheet and the background, and the pet's `states` | [below](#petyaml), [rendering.md](rendering.md) |
 | UI themes: colours, styles, sprites, font, the layout of every screen | `ui/themes/<id>/theme.yaml`, `font.yaml` and PNGs | [ui.md](ui.md) |
 | Teas | `teas.yaml` at the repo root | [below](#teasyaml) |
 
@@ -73,7 +77,46 @@ Rules are in `scripts/config/teas.py`; the file's own comments say the same.
 Unknown keys are errors, for example `teas.yaml: teas[2].steeps[0]: ...`. The
 build writes `generated_teas.h` (`Teas::TEAS`, `Teas::TEA_COUNT`). The selected
 tea's index is stored in NVS (namespace `teapet`, key `tea`); if the list
-shrinks so the stored index is out of range, the first tea is used.
+shrinks so the stored index is out of range, the first tea is used. The mute
+flag is stored in the same namespace (key `mute`).
+
+## pet.yaml
+
+`pets/<id>/pet.yaml` names the sprite sheet, the frame size, the scale, the
+background and the animations (see the comments in `pets/sprout/pet.yaml`). An
+optional `states` block says which animation and motion show each pet state.
+`scripts/config/pet_states.py` checks it on every build.
+
+| State | When |
+|---|---|
+| `idle` | Home, paused, or between steeps with the screen awake. Also the fallback for any state left out |
+| `brewing` | A steep is counting down |
+| `almost_ready` | The last part of a steep (the session's almost-ready flag) |
+| `tea_ready` | A steep has ended (the alert is due) |
+| `session_done` | The last steep has ended |
+| `sleeping` | Home or between steeps with the screen dimmed by idle |
+| `poked` | Defined, but nothing triggers it yet (touch on the pet is planned) |
+
+Each entry is `{ animation: <name>, motion: <name> }`:
+
+- `animation` is required and must be one of the pet's `animations`.
+- `motion` is optional: `none` (the default), `hop` or `pace`.
+
+Example from `pets/sprout/pet.yaml`:
+
+```yaml
+states:
+  brewing:      { animation: watch }
+  tea_ready:    { animation: cheer, motion: hop }
+  sleeping:     { animation: sleep }
+```
+
+Unknown state names, unknown animations and unknown motions are errors, reported
+with the file and path, for example `pets/sprout/pet.yaml: states.tea_ready.motion:
+must be one of none, hop, pace`. A pet with no `states` block shows its `idle` animation in
+every state. The state names and motion names must match the firmware's enums
+(`PetState`, `PetMotion` in `lib/sprite/src/SpriteTypes.h`); the build checks
+that they agree.
 
 ## OTA gating
 

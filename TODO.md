@@ -67,6 +67,24 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   not mention the timer pages, a full session, the saved tea, the About page's
   text, touch taps or the serial log of button presses, so those stay pending.
 
+- 2026-12-12, same device, build `fca3831` or later (the owner did not name
+  the build), observed by the owner, reported as: "Already done it - tests
+  pass, looks good at this stage." in answer to whether a full tea session
+  and a power cycle had been run (PROJECT_PLAN 3.7). Recorded as: a full
+  session with buttons only works and the selected tea survives a power cycle.
+  The report gave no detail on the timer screens' layout, pause, skip or
+  ending a session early, so the layout item stays pending.
+
+- 2026-12-12, same device (identified by `flash-id`: ESP32-S3 rev v0.2, 16 MB,
+  MAC `cc:68:c7:8b:ea:34`), env `stopwatch`, build `e9e8a39` (Phase 4: pet
+  reactions, alert, mute, idle dimming), observed by Claude over USB serial:
+  boots and prints `timer: tea Black (4/6)`, `mute: off`, `page: menu` and
+  `pet Sprout (sprout): 8 animations, 19 frames`; with no input `idle: dim` is
+  logged 60 s after boot; the `health:` line at 60 s reads
+  `heap free 248056 min 246420 largest 204788 psram 7821796`, unchanged from
+  boot. No button was pressed, so no `pet:`, `alert:` or `mute:` line beyond
+  boot was seen, and nothing on the screen, speaker or motor was observed.
+
 ## Pending
 
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
@@ -90,16 +108,35 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [ ] Timer home: Sprout, the tea name and the hint line. B opens the tea
   picker; B steps through the six teas, A selects one
   (`timer: tea Oolong (3/6)`), long B leaves without changing it.
-- [ ] The selected tea is still selected after a power cycle.
-- [ ] A full session with buttons only (PROJECT_PLAN 3.7): A starts steep 1
+- [x] The selected tea is still selected after a power cycle. Done 2026-12-12, observed by the owner.
+- [x] A full session with buttons only (PROJECT_PLAN 3.7): A starts steep 1
   (`timer: steep 1/6 started 15s`), the countdown is large and readable and
   counts in real seconds, A pauses and resumes, double A skips, one beep at the
   end of each steep, A dismisses and starts the next, the last steep ends in
-  the session-done screen, long B ends a session early.
+  the session-done screen, long B ends a session early. Done 2026-12-12, observed by the owner (reported as a whole, not step by step).
 - [ ] Layout of every timer screen: nothing overlaps the pet, nothing is cut
   off by the round edge.
 - [ ] A soak with the Demo page open (an animation running) for 30 minutes or
   more shows steady `health:` numbers.
+
+Pet reactions and alerts (build `e9e8a39` or later, PROJECT_PLAN 4.8):
+
+- [ ] Timer, steep running: Sprout changes from idling to watching (a blink
+  and an ear twitch now and then; `pet: brewing`), and to the alert face for
+  the last 10 s of a steep longer than 10 s (`pet: almost_ready`).
+- [ ] End of a steep: Sprout cheers and hops (`pet: tea_ready`) with no
+  leftover pixels or flicker around it; the jingle plays and the motor buzzes
+  three pulses (`alert: play 1/3`), again 15 s and 30 s later, then stops; A
+  stops it at once. The jingle is loud enough to notice.
+- [ ] After the last steep Sprout shows hearts (`pet: session_done`).
+- [ ] Mute: double B on Timer home shows `MUTED` under the tea name
+  (`mute: on`); the next alert vibrates without sound
+  (`alert: play 1/3 (muted)`); `MUTED` is still shown after a power cycle;
+  double B again turns sound back on.
+- [ ] Idle: 60 s after the last press, on Timer home, the screen dims and
+  Sprout sleeps (`idle: dim`, `pet: sleeping`); a press brightens it and wakes
+  Sprout without doing anything else (`idle: wake`); a running or paused steep
+  never dims; the dimmed screen is still readable enough to find the device.
 
 Connectivity and install:
 

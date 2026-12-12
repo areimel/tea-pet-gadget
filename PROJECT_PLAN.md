@@ -59,7 +59,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 2.6 Add pixel-font text drawing from the UI pack font sheet to `lib/display` (parallel-safe) — [tea-pet-project-build] pixeltext layout (pure, host-tested) and pixelfont drawing with shadow and outline variants
 - [x] 2.7 Show the chicken idling over its background on the device from generated data only; record in `TODO.md` — [tea-pet-project-build] Sprout idles from generated data; 8.3 ms per redraw logged on device; what the screen shows is pending the owner
 
-## Phase 3: Tea timer
+## Phase 3: Tea timer ✅ 2026-12-12
 **Goal:** Make the device useful: a full multi-steep session driven by two buttons.
 **Done when:**
 - `pio test -e native` passes tests for the session state machine covering start, pause, resume, skip, end early, last steep and time accuracy independent of tick rate.
@@ -79,7 +79,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 3.4 Build the home screen and the tea picker screen (name, temperature, steep count) — [tea-pet-phase-3-ui] timer_home and tea_picker screens in the theme; TeaPickerPage shows one tea per view; device check pending
 - [x] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time) — [tea-pet-phase-3-ui] steeping, steep_done, between and session_done screens; one beep at steep done until 4.4; device check pending
 - [x] 3.6 Persist the selected tea with `lib/store` `Settings`, saved on change — [tea-pet-phase-3-ui] Settings("teapet") key tea, written only when the picker changes the selection; out-of-range falls back to 0
-- [ ] 3.7 Run a full session on the device and record the result in `TODO.md`
+- [x] 3.7 Run a full session on the device and record the result in `TODO.md` — [tea-pet-phase-4-reactions] owner reports the session and power cycle done, 2026-12-12 (TODO.md)
   - 2026-12-11 [tea-pet-phase-3-ui]: build `fca3831` is flashed and boots to the Start Menu (serial). The session itself needs button presses, so it is on the owner's checklist in `TODO.md`; tick this when that is done.
 
 ## Phase 4: Pet reactions and alerts
@@ -89,15 +89,18 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - On the device: starting, nearly finishing and finishing a steep each change the pet visibly; the end of a steep plays the jingle, vibrates and repeats until dismissed; mute silences only the speaker and survives a power cycle (observed, in `TODO.md`).
 - With no input the screen dims and the pet sleeps; a button press wakes both.
 
-- [ ] 4.1 Write the pure pet state mapper (timer events and idle time in, pet state out) with host tests
-- [ ] 4.2 Extend the `pet.yaml` schema and generator with `states` (animation, emote, motion) and the fallback rule; update tests (parallel-safe)
-- [ ] 4.3 Draw emote bubbles and the `hop` and `pace` motions in the pet scene
-- [ ] 4.4 Play a chiptune jingle from note data through the board speaker without blocking the loop (parallel-safe)
-- [ ] 4.5 Add vibration patterns and the repeating alert with its dismiss and limit
-- [ ] 4.6 Add the mute toggle, its icon and persistence
-- [ ] 4.7 Add idle dimming and pet sleep, never dimming an active countdown below readable
+- [x] 4.1 Write the pure pet state mapper (timer events and idle time in, pet state out) with host tests — [tea-pet-phase-4-reactions] petstate::of and resolve in lib/pet/src/PetState.h (stateless, from the session state); host tests drive a real Session; also the motion, step-player, alert-schedule and idle-timer logic used by 4.3-4.7
+- [x] 4.2 Extend the `pet.yaml` schema and generator with `states` (animation, emote, motion) and the fallback rule; update tests (parallel-safe) — [tea-pet-phase-4-reactions] optional `states` block (animation, motion) validated in scripts/config/pet_states.py and emitted as PetDef::states; static_asserts tie the state order to the C++ enum; Sprout's states added; emote is 4.3a
+- [x] 4.3 Draw emote bubbles and the `hop` and `pace` motions in the pet scene — [tea-pet-phase-4-reactions] TimerPage plays each pet state's animation and applies its hop or pace through UiRenderer::setPetOffset; emote bubbles moved to 4.3a; device check pending
+- [ ] 4.3a Add the `emote` key to `pet.yaml` states and draw emote bubbles (extract the bubble art from the UI pack) when a pet needs them; Sprout uses its own expressions
+  - 2026-12-12 [tea-pet-phase-4-reactions]: split out of 4.3 and deferred to Phase 5 (the cow has only idle and walk frames). 4.3 covers animations and the `hop` and `pace` motions.
+- [x] 4.4 Play a chiptune jingle from note data through the board speaker without blocking the loop (parallel-safe) — [tea-pet-phase-4-reactions] jingles::TEA_READY note data played by StepPlayer through AlertOutput (src/AlertOutput.cpp), non-blocking; device check pending
+- [x] 4.5 Add vibration patterns and the repeating alert with its dismiss and limit — [tea-pet-phase-4-reactions] jingles::BUZZ pattern and AlertSchedule: plays at the end of a steep and every alert.repeat_s until dismissed, alert.plays in total (owner: 15 s, 3); device check pending
+- [x] 4.6 Add the mute toggle, its icon and persistence — [tea-pet-phase-4-reactions] double B on Timer home toggles mute (speaker only), saved as Settings("teapet") key mute; shown as the text MUTED (the UI pack has no speaker icon); device check pending
+- [x] 4.7 Add idle dimming and pet sleep, never dimming an active countdown below readable — [tea-pet-phase-4-reactions] App owns an IdleTimer: after idle.timeout_s with no input and no busy page the screen dims to idle.dim_brightness and the pet on the timer pages sleeps; the waking press is consumed; a running or paused steep and a sounding alert never dim; device check pending
   - Health review 2026-12-11: until this exists a static picture stays lit on the AMOLED panel indefinitely (burn-in risk on long runs).
 - [ ] 4.8 Run a session on the device checking every reaction and alert; record in `TODO.md`
+  - 2026-12-12 [tea-pet-phase-4-reactions]: build `e9e8a39` is flashed; boot, the saved mute state and `idle: dim` after 60 s are observed over serial (TODO.md). The reactions, jingle, vibration, mute and wake need eyes, ears and button presses: they are on the owner's checklist in `TODO.md`; tick this and the phase when that is done.
 
 ## Phase 5: Second pet and picker
 **Goal:** Prove the "pets as data" promise by adding a pet with files only, and let the user choose.
@@ -136,3 +139,4 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 | 2026-12-11 | tea-pet-project-build | Phase 1 items 1.1-1.9 and Phase 2 items 2.1-2.7 built and flashed; serial evidence in TODO.md. First pet changed to the Sprout mascot (owner decision). Neither phase is marked complete: the on-device checks by eye, ear and hand are pending the owner (TODO.md, Pending) | Owner's device checklist, then PRD revision for FR-16, then 3.1 |
 | 2026-12-11 | tea-pet-phase-3-ui | PRD 1.2 (Start Menu, UI themes). Items 3.0a-3.0f and 3.1-3.6 built: health fixes, theme pipeline and generic renderer, page manager with Start Menu, Demo and About, teas.yaml, Session, timer pages, saved tea. Flashed `fca3831`; boot and a 35-minute idle soak observed over serial (steady heap) | Owner's checklist in TODO.md (pages, taps, beep, buzz, a full session = 3.7), then mark Phases 1-3 and start 4.1 |
 | 2026-12-12 | tea-pet-phase-3-ui | Owner checked build `fca3831`: Start Menu and Demo look right, the beep, buzz and brightness self-test passes (TODO.md). Phase 2 marked complete (the first pet animates on the device from its YAML). PR #3 open. Phase 1 still needs the button presses seen in the serial log; Phase 3 still needs 3.7 | Owner: run a full tea session and a power cycle (3.7, TODO.md), which completes Phase 3; then Phase 4 from 4.1 (pure pet state mapper) |
+| 2026-12-12 | tea-pet-phase-4-reactions | Owner reported 3.7 done: Phase 3 marked complete. Items 4.1-4.7 built: pet state mapper and `states` in pet.yaml, hop and pace motions, jingle and vibration with the repeating alert (owner: every 15 s, 3 plays), mute (double B, saved), idle dimming and pet sleep; new `alert` and `idle` config sections; 4.3a added (emote bubbles, deferred). Flashed `e9e8a39`; boot and `idle: dim` observed over serial. PRD not edited: FR-31's repeat rule and the jingle-as-note-data question are now answered and want a deliberate revision | Owner: the Phase 4 checklist in TODO.md (4.8), which completes Phase 4; then Phase 5 from 5.1 (the cow, files only) with 4.3a |

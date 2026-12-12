@@ -39,6 +39,9 @@ class UiRenderer {
   // Plays animation `animationIndex` of the active pet from its start. Out of range is ignored.
   void playAnimation(uint8_t animationIndex, uint32_t nowMs);
   uint8_t animation() const { return anim_; }
+  // Moves every Pet element by (dx, dy) canvas pixels from its theme position (a motion such
+  // as a hop); drawn on the next update(). (0, 0) is the theme position.
+  void setPetOffset(int dx, int dy);
   // Element index of the focused Button, or -1; the change is drawn on the next update().
   void setFocus(int elementIndex);
   int focus() const { return focus_; }
@@ -49,7 +52,8 @@ class UiRenderer {
  private:
   bool ready() const { return display_ && display_->ok() && theme_ && pet_ && screen_; }
   int count() const;
-  UiRect rectOf(int i) const;
+  UiRect rectOf(int i) const;         // where element i is now (a Pet includes the offset)
+  UiRect drawnRectOf(int i) const;    // where element i was last drawn
   void fetch(UiSlotSource& src, uint32_t nowMs);
   bool changed(int i) const;
   void record(int i);
@@ -70,6 +74,9 @@ class UiRenderer {
   int focus_ = -1;
   bool needFull_ = false;
   uint8_t curFrame_ = 0;
+  int8_t petDx_ = 0, petDy_ = 0;             // Pet: offset wanted now
+  int8_t drawnDx_[MAX_ELEMENTS] = {};        // Pet: offset last drawn with
+  int8_t drawnDy_[MAX_ELEMENTS] = {};
   char cur_[MAX_ELEMENTS][TEXT_LEN] = {};    // text each element should show now
   char drawn_[MAX_ELEMENTS][TEXT_LEN] = {};  // text each element was last drawn with
   uint8_t drawnFrame_[MAX_ELEMENTS] = {};    // Pet: frame last drawn

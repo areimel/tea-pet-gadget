@@ -22,6 +22,8 @@ class Session {
   }
   const TeaDef* tea() const { return tea_; }
   SessionState state() const { return state_; }
+  // True from the AlmostReady event until the next steep starts (stays set after SteepDone).
+  bool almostReady() const { return almost_; }
   // 0-based: the steep running, just finished, or next to start.
   uint8_t steep() const { return steep_; }
   uint8_t steepCount() const { return tea_ ? tea_->steepCount : 0; }

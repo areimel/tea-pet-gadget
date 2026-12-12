@@ -18,7 +18,37 @@ int UiRenderer::count() const {
   return screen_->count < MAX_ELEMENTS ? screen_->count : MAX_ELEMENTS;
 }
 
-UiRect UiRenderer::rectOf(int i) const { return rect(screen_->elements[i], pet_); }
+namespace {
+UiRect moved(UiRect r, int dx, int dy) {
+  r.x = int16_t(r.x + dx);
+  r.y = int16_t(r.y + dy);
+  return r;
+}
+// The smallest rectangle covering both.
+UiRect cover(const UiRect& a, const UiRect& b) {
+  const int x0 = a.x < b.x ? a.x : b.x, y0 = a.y < b.y ? a.y : b.y;
+  const int ax1 = a.x + a.w, bx1 = b.x + b.w, ay1 = a.y + a.h, by1 = b.y + b.h;
+  const int x1 = ax1 > bx1 ? ax1 : bx1, y1 = ay1 > by1 ? ay1 : by1;
+  return UiRect{int16_t(x0), int16_t(y0), int16_t(x1 - x0), int16_t(y1 - y0)};
+}
+}  // namespace
+
+UiRect UiRenderer::rectOf(int i) const {
+  const UiElement& e = screen_->elements[i];
+  const UiRect r = rect(e, pet_);
+  return e.type == UiElementType::Pet ? moved(r, petDx_, petDy_) : r;
+}
+
+UiRect UiRenderer::drawnRectOf(int i) const {
+  const UiElement& e = screen_->elements[i];
+  const UiRect r = rect(e, pet_);
+  return e.type == UiElementType::Pet ? moved(r, drawnDx_[i], drawnDy_[i]) : r;
+}
+
+void UiRenderer::setPetOffset(int dx, int dy) {
+  petDx_ = int8_t(dx < -100 ? -100 : dx > 100 ? 100 : dx);
+  petDy_ = int8_t(dy < -100 ? -100 : dy > 100 ? 100 : dy);
+}
 
 void UiRenderer::begin(Display& display, const UiTheme& theme, const PetDef& pet, uint32_t nowMs) {
   display_ = &display;
@@ -62,7 +92,8 @@ bool UiRenderer::changed(int i) const {
   const UiElement& e = screen_->elements[i];
   switch (e.type) {
     case UiElementType::Text: return strcmp(cur_[i], drawn_[i]) != 0;
-    case UiElementType::Pet: return curFrame_ != drawnFrame_[i];
+    case UiElementType::Pet:
+      return curFrame_ != drawnFrame_[i] || petDx_ != drawnDx_[i] || petDy_ != drawnDy_[i];
     case UiElementType::Button:
       return strcmp(cur_[i], drawn_[i]) != 0 || (i == focus_) != drawnFocus_[i];
     default: return false;
@@ -72,6 +103,8 @@ bool UiRenderer::changed(int i) const {
 void UiRenderer::record(int i) {
   memcpy(drawn_[i], cur_[i], TEXT_LEN);
   drawnFrame_[i] = curFrame_;
+  drawnDx_[i] = petDx_;
+  drawnDy_[i] = petDy_;
   drawnFocus_[i] = (i == focus_);
 }
 
@@ -110,7 +143,7 @@ void UiRenderer::update(UiSlotSource& src, uint32_t nowMs) {
     if (!changed(i)) continue;  // checked at its turn: an earlier redraw may not cover it
     if (!drew) t0 = micros();
     drew = true;
-    redraw(rectOf(i), i);
+    redraw(cover(rectOf(i), drawnRectOf(i)), i);  // a moved pet also clears where it was
   }
   if (!drew) return;
   const uint32_t us = micros() - t0;

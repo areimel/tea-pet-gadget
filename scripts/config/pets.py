@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from config.core import ConfigError, cstr, fields, integer, is_printable
+from config.pet_states import emit_states, load_states, state_asserts
 from config.sprites import (CANVAS, IDENT, asset_path, c_array, discover_ids, in_file, int_list, open_png,
                             pixels_of, read_yaml, require_pillow, to_palette)
 from config.ui_emit import render_ui
@@ -73,12 +74,13 @@ def load_pet(base, pet_id):
     display, folder = f"pets/{pet_id}/pet.yaml", Path(base) / "pets" / pet_id
     data = read_yaml(base, display)
     with in_file(display):
-        data = fields(data, ["name", "sprite", "background", "animations"], "")
+        data = fields(data, ["name", "sprite", "background", "animations"], "", ["states"])
         name = data["name"]
         if not isinstance(name, str) or not 1 <= len(name) <= 16 or not is_printable(name):
             raise ConfigError("name", "must be 1 to 16 printable ASCII characters")
         sheet, frame_of = load_sheet(folder, data["sprite"])
         anims, used = load_animations(data["animations"], sheet, frame_of)
+        states = load_states(data.get("states"), [a["name"] for a in anims])
         sheet_px = [px for index in used for px in frame_of(index)]
         pixels, palette = to_palette(sheet_px, 256, "sprite.sheet", transparent=True)
         bg_w, bg_h, rgb = open_png(asset_path(folder, data["background"], "background"), "background", "RGB")
@@ -86,7 +88,7 @@ def load_pet(base, pet_id):
             raise ConfigError("background", f"is {bg_w}x{bg_h}; it must be exactly {CANVAS}x{CANVAS}")
         bg_pixels, bg_palette = to_palette(pixels_of(rgb, 3, bg_w, 0, 0, bg_w, bg_h), 256, "background")
     return {"id": pet_id, "name": name, "sheet": sheet, "scale": sheet["scale"], "pixels": pixels,
-            "palette": palette, "frames": len(used), "anims": anims, "bg": bg_pixels,
+            "palette": palette, "frames": len(used), "anims": anims, "states": states, "bg": bg_pixels,
             "bg_palette": bg_palette, "bg_size": (bg_w, bg_h)}
 
 
@@ -102,7 +104,7 @@ def emit_pet(p):
     lines += [f"    {{{cstr(a['name'])}, {n}_anim_{a['name']}, {len(a['frames'])}, {a['fps']}, {str(a['loop']).lower()}}},"
               for a in p["anims"]]
     lines.append("};")
-    return lines
+    return lines + emit_states(n, p["states"])
 
 
 def pet_entry(p):
@@ -112,7 +114,7 @@ def pet_entry(p):
             f"     {{{n}_pixels, {n}_palette, {p['sheet']['w']}, {p['sheet']['h']}, {p['frames']}, {len(p['palette'])}}},\n"
             f"     {p['scale']},\n"
             f"     {{{n}_bg_pixels, {n}_bg_palette, {bw}, {bh}, {len(p['bg_palette'])}}},\n"
-            f"     {n}_animations, {len(p['anims'])}, {idle}}},")
+            f"     {n}_animations, {len(p['anims'])}, {idle}, {n}_states}},")
 
 
 def render_assets(base, theme=None):
@@ -124,7 +126,7 @@ def render_assets(base, theme=None):
         raise ConfigError("pets", "at most 255 pets")
     lines = [HEADER, "#pragma once", '#include "SpriteTypes.h"', '#include "UiTypes.h"', ""]
     ui_head, ui_body = render_ui(base, theme, pets)
-    lines += [*ui_head, "namespace Assets {"]
+    lines += [*ui_head, *state_asserts(), "namespace Assets {"]
     for p in pets:
         lines += emit_pet(p)
     lines += ["inline constexpr PetDef PETS[] = {", *[pet_entry(p) for p in pets], "};",

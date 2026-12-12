@@ -117,7 +117,7 @@ void setup() {
   LOG_I("%s %s on %s (%u buttons)", AppConfig::PROJECT_NAME, FIRMWARE_VERSION, BOARD_LABEL, board::buttonCount());
 #if FEATURE_DISPLAY
   display.begin(board::display(), AppConfig::DISPLAY_BRIGHTNESS);
-  app.begin(display, Assets::THEMES[Assets::ACTIVE_THEME], Assets::PETS[0], millis());
+  app.begin(display, Assets::THEMES[Assets::ACTIVE_THEME], Assets::PETS[0], AppConfig::DISPLAY_BRIGHTNESS, millis());
   LOG_I("pet %s (%s): %u animations, %u frames", Assets::PETS[0].name, Assets::PETS[0].id,
         unsigned(Assets::PETS[0].animationCount), unsigned(Assets::PETS[0].sheet.frameCount));
 #endif

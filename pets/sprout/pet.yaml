@@ -16,3 +16,16 @@ animations:
   heart:  { frames: [20, 21], fps: 3, loop: true }
   alert:  { frames: [55, 56], fps: 4, loop: true }
   sleep:  { frames: [65, 66], fps: 1, loop: true }
+  # idle with a blink and an ear twitch now and then: what Sprout does while tea steeps
+  watch:  { frames: [5, 5, 5, 6, 6, 6, 5, 5, 5, 6, 6, 6, 15, 16, 17, 18, 5, 5, 5, 6, 6, 6, 10, 11, 12, 13, 14], fps: 6, loop: true }
+# Optional. Maps a pet state to one of the animations above. State names: idle,
+# brewing, almost_ready, tea_ready, session_done, sleeping, poked. `animation`
+# is required; `motion: hop | pace` is optional (default none). A state left out
+# falls back to idle.
+states:
+  idle:         { animation: idle }
+  brewing:      { animation: watch }
+  almost_ready: { animation: alert }
+  tea_ready:    { animation: cheer, motion: hop }
+  session_done: { animation: heart }
+  sleeping:     { animation: sleep }
