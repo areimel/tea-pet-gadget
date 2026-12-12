@@ -67,6 +67,14 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   not mention the timer pages, a full session, the saved tea, the About page's
   text, touch taps or the serial log of button presses, so those stay pending.
 
+- 2026-12-12, same device, build `fca3831` or later (the owner did not name
+  the build), observed by the owner, reported as: "Already done it - tests
+  pass, looks good at this stage." in answer to whether a full tea session
+  and a power cycle had been run (PROJECT_PLAN 3.7). Recorded as: a full
+  session with buttons only works and the selected tea survives a power cycle.
+  The report gave no detail on the timer screens' layout, pause, skip or
+  ending a session early, so the layout item stays pending.
+
 ## Pending
 
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
@@ -90,12 +98,12 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [ ] Timer home: Sprout, the tea name and the hint line. B opens the tea
   picker; B steps through the six teas, A selects one
   (`timer: tea Oolong (3/6)`), long B leaves without changing it.
-- [ ] The selected tea is still selected after a power cycle.
-- [ ] A full session with buttons only (PROJECT_PLAN 3.7): A starts steep 1
+- [x] The selected tea is still selected after a power cycle. Done 2026-12-12, observed by the owner.
+- [x] A full session with buttons only (PROJECT_PLAN 3.7): A starts steep 1
   (`timer: steep 1/6 started 15s`), the countdown is large and readable and
   counts in real seconds, A pauses and resumes, double A skips, one beep at the
   end of each steep, A dismisses and starts the next, the last steep ends in
-  the session-done screen, long B ends a session early.
+  the session-done screen, long B ends a session early. Done 2026-12-12, observed by the owner (reported as a whole, not step by step).
 - [ ] Layout of every timer screen: nothing overlaps the pet, nothing is cut
   off by the round edge.
 - [ ] A soak with the Demo page open (an animation running) for 30 minutes or

@@ -59,7 +59,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 2.6 Add pixel-font text drawing from the UI pack font sheet to `lib/display` (parallel-safe) — [tea-pet-project-build] pixeltext layout (pure, host-tested) and pixelfont drawing with shadow and outline variants
 - [x] 2.7 Show the chicken idling over its background on the device from generated data only; record in `TODO.md` — [tea-pet-project-build] Sprout idles from generated data; 8.3 ms per redraw logged on device; what the screen shows is pending the owner
 
-## Phase 3: Tea timer
+## Phase 3: Tea timer ✅ 2026-12-12
 **Goal:** Make the device useful: a full multi-steep session driven by two buttons.
 **Done when:**
 - `pio test -e native` passes tests for the session state machine covering start, pause, resume, skip, end early, last steep and time accuracy independent of tick rate.
@@ -79,7 +79,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 3.4 Build the home screen and the tea picker screen (name, temperature, steep count) — [tea-pet-phase-3-ui] timer_home and tea_picker screens in the theme; TeaPickerPage shows one tea per view; device check pending
 - [x] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time) — [tea-pet-phase-3-ui] steeping, steep_done, between and session_done screens; one beep at steep done until 4.4; device check pending
 - [x] 3.6 Persist the selected tea with `lib/store` `Settings`, saved on change — [tea-pet-phase-3-ui] Settings("teapet") key tea, written only when the picker changes the selection; out-of-range falls back to 0
-- [ ] 3.7 Run a full session on the device and record the result in `TODO.md`
+- [x] 3.7 Run a full session on the device and record the result in `TODO.md` — [tea-pet-phase-4-reactions] owner reports the session and power cycle done, 2026-12-12 (TODO.md)
   - 2026-12-11 [tea-pet-phase-3-ui]: build `fca3831` is flashed and boots to the Start Menu (serial). The session itself needs button presses, so it is on the owner's checklist in `TODO.md`; tick this when that is done.
 
 ## Phase 4: Pet reactions and alerts
