@@ -37,10 +37,10 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 1.3 Remove the BLE HID module, its config sections (`ble`, `buttons`, `keys`), stubs and tests; reduce `src/main.cpp` and `StatusView` to a boot screen plus button logging — [tea-pet-project-build] BLE removed; boot screen and button logging build, device check pending
 - [x] 1.4 Remove `examples/macro-clicker`, its env, schema and tests (parallel-safe) — [tea-pet-project-build] examples/ and macro tests deleted
 - [x] 1.5 Remove the `sticks3`, `esp32s3`, `esp32c3` and `esp32` envs and board rows, and the GPIO board driver if nothing uses it; update `scripts/list_envs.py`, its test and the CI workflows — [tea-pet-project-build] only stopwatch and native remain; GPIO driver and BootHold removed
-- [ ] 1.6 Rewrite `AGENTS.md`, `README.md`, `docs/` and `config.yaml` (project name, comments) for the Tea Pet Gadget; reset `TODO.md` to Stopwatch checks only
-- [ ] 1.7 Update the web installer copy and fixtures (`web/src/content/site.ts`, `web/tests/fixtures/index.json`) and confirm packaging works for the 16 MB layout without writing inside NVS (parallel-safe)
+- [~] 1.6 Rewrite `AGENTS.md`, `README.md`, `docs/` and `config.yaml` (project name, comments) for the Tea Pet Gadget; reset `TODO.md` to Stopwatch checks only — [tea-pet-project-build] started 2026-12-11
+- [~] 1.7 Update the web installer copy and fixtures (`web/src/content/site.ts`, `web/tests/fixtures/index.json`) and confirm packaging works for the 16 MB layout without writing inside NVS (parallel-safe) — [tea-pet-project-build] started 2026-12-11
 - [x] 1.8 Add `assets/` to `.gitignore` and add `CREDITS.md` with the Sprout Lands credit and licence terms (parallel-safe) — [tea-pet-project-build] CREDITS.md added; assets/ already ignored
-- [ ] 1.9 Extend `lib/board` for the Stopwatch: touch read, speaker tone, vibration on/off, brightness; flash and record each as observed or pending in `TODO.md`
+- [~] 1.9 Extend `lib/board` for the Stopwatch: touch read, speaker tone, vibration on/off, brightness; flash and record each as observed or pending in `TODO.md` — [tea-pet-project-build] started 2026-12-11
 
 ## Phase 2: Asset pipeline spike
 **Goal:** Resolve the riskiest unknown first: get one pet from `pet.yaml` and PNGs onto the round screen, and settle the canvas, scale and sprite format.
