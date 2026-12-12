@@ -33,7 +33,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - On the device: a test screen is visible, and presses of A and B are logged over serial. Recorded in `TODO.md`.
 
 - [x] 1.1 Add a `stopwatch` env to `platformio.ini` (16 MB flash, `qio_opi`, a 16 MB partition table) and a `stopwatch` row to `boards/boards.yaml`; build it alongside the existing envs — [tea-pet-project-build] env builds; all six envs and check.sh pass
-- [ ] 1.2 Flash the unmodified default app to the Stopwatch (after identifying the device per `AGENTS.md`) and record what is observed in `TODO.md`: boot log, detected board, display, buttons
+- [x] 1.2 Flash the unmodified default app to the Stopwatch (after identifying the device per `AGENTS.md`) and record what is observed in `TODO.md`: boot log, detected board, display, buttons — [tea-pet-project-build] boots, detects board id 30 (StopWatch); display and buttons pending
 - [ ] 1.3 Remove the BLE HID module, its config sections (`ble`, `buttons`, `keys`), stubs and tests; reduce `src/main.cpp` and `StatusView` to a boot screen plus button logging
 - [ ] 1.4 Remove `examples/macro-clicker`, its env, schema and tests (parallel-safe)
 - [ ] 1.5 Remove the `sticks3`, `esp32s3`, `esp32c3` and `esp32` envs and board rows, and the GPIO board driver if nothing uses it; update `scripts/list_envs.py`, its test and the CI workflows

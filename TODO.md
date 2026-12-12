@@ -33,6 +33,22 @@ size match the env, and close serial monitors. Port names are examples.
   `BLE advertising: Stick-S3 Macro`, `Active profile 1: CLAUDE` and a battery
   reading.
 
+- 2026-12-11, M5Stack Stopwatch (ESP32-S3 rev v0.2, 16 MB flash, 8 MB embedded
+  PSRAM per esptool `flash-id`; USB `303a:1001`), env `stopwatch`, build
+  `73e8085`, unmodified default app, observed by Claude over USB serial: the
+  app boots from flash, M5GFX autodetect reports board id 30
+  (`board_M5StopWatch`) on four consecutive boots (the template's Stick-S3
+  check restarts three times, as expected, then continues), then prints
+  `ESP32 Starter 73e8085 on M5Stack Stopwatch (2 buttons)`,
+  `BLE advertising: ESP32 Starter`, `wifi: no credentials`, an Improv frame and
+  `battery 100% charging=1`. Display and buttons were not observed.
+- 2026-12-11, same device, observed by Claude: after a `pio run -t upload` (or
+  any esptool run ending in "Hard resetting via RTS pin") the board sits in ROM
+  download mode (`boot:0x3 ... waiting for download`). Running
+  `esptool --after watchdog-reset chip-id` returns it to the app; the port then
+  re-enumerates and its name can change (`/dev/ttyACM0` became `/dev/ttyACM1`),
+  so use the `/dev/serial/by-id/` path.
+
 Display, pairing, typing, buttons, gestures, the picker, bond reset, Improv
 provisioning, OTA and all other boards remain pending.
 
