@@ -66,8 +66,14 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - An invalid `teas.yaml` (empty steeps, zero or negative time, missing name) fails the build with the key path.
 - On the device: a tea can be picked and a full session run with buttons only; the selected tea survives a power cycle (observed, in `TODO.md`).
 
-- [ ] 3.1 Write `teas.yaml` with the default teas (ask the user for teas, temperatures and steep times) and `scripts/config/sections/teas.py` with validation and tests
-- [ ] 3.2 Write `lib/timer` `Session`: a pure state machine (home, steeping, paused, steep done, between steeps, session done) fed with elapsed milliseconds and button events, emitting timer events; host tests (parallel-safe)
+- [~] 3.0a Review the firmware for leaks, long-run faults and common embedded pitfalls; fix what is found (OTA leaves the motor on, loop pacing, memory log line, canvas allocation guard, animation wrap) and list what is deferred — [tea-pet-phase-3-ui] started 2026-12-11
+- [~] 3.0b Define the UI theme format (`ui/themes/<id>/theme.yaml`: colours, text styles, sprites, screens of elements) and its build step: validation with key paths, `Assets::THEMES`, the `ui.theme` config key, tests; move the font into the theme folder — [tea-pet-phase-3-ui] started 2026-12-11
+- [~] 3.0c Add `lib/ui` (pure layout, hit-test and focus, host-tested) and a generic `UiRenderer` in `lib/display` that draws any theme screen with dirty-rectangle redraw — [tea-pet-phase-3-ui] started 2026-12-11
+- [ ] 3.0d Add the page manager (`src/App`) and the Start Menu (Timer, Demo, About): B moves, A opens, a tap opens, long B returns to the menu; replace `PetScene`
+- [ ] 3.0e Add the Demo page: A and B step through the active pet's animations, showing the name and position
+- [ ] 3.0f Add the About page: project, version, art credit, battery, WiFi, and the hardware self-test (beep, buzz, brightness, touch)
+- [~] 3.1 Write `teas.yaml` with the default teas (ask the user for teas, temperatures and steep times) and `scripts/config/sections/teas.py` with validation and tests — [tea-pet-phase-3-ui] started 2026-12-11
+- [~] 3.2 Write `lib/timer` `Session`: a pure state machine (home, steeping, paused, steep done, between steeps, session done) fed with elapsed milliseconds and button events, emitting timer events; host tests (parallel-safe) — [tea-pet-phase-3-ui] started 2026-12-11
 - [ ] 3.3 Map A and B single, double and long presses to session actions through `lib/input/src/Gesture.h`; update the `gestures` config section if needed
 - [ ] 3.4 Build the home screen and the tea picker screen (name, temperature, steep count)
 - [ ] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time)
@@ -88,6 +94,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [ ] 4.5 Add vibration patterns and the repeating alert with its dismiss and limit
 - [ ] 4.6 Add the mute toggle, its icon and persistence
 - [ ] 4.7 Add idle dimming and pet sleep, never dimming an active countdown below readable
+  - Health review 2026-12-11: until this exists a static picture stays lit on the AMOLED panel indefinitely (burn-in risk on long runs).
 - [ ] 4.8 Run a session on the device checking every reaction and alert; record in `TODO.md`
 
 ## Phase 5: Second pet and picker
