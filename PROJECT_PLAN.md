@@ -32,7 +32,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - No BLE HID, macro-clicker or other-board code, config or docs remain (`grep -ri "macro\|ble_hid\|sticks3"` finds nothing outside archived docs).
 - On the device: a test screen is visible, and presses of A and B are logged over serial. Recorded in `TODO.md`.
 
-- [~] 1.1 Add a `stopwatch` env to `platformio.ini` (16 MB flash, `qio_opi`, a 16 MB partition table) and a `stopwatch` row to `boards/boards.yaml`; build it alongside the existing envs — [tea-pet-project-build] started 2026-12-11
+- [x] 1.1 Add a `stopwatch` env to `platformio.ini` (16 MB flash, `qio_opi`, a 16 MB partition table) and a `stopwatch` row to `boards/boards.yaml`; build it alongside the existing envs — [tea-pet-project-build] env builds; all six envs and check.sh pass
 - [ ] 1.2 Flash the unmodified default app to the Stopwatch (after identifying the device per `AGENTS.md`) and record what is observed in `TODO.md`: boot log, detected board, display, buttons
 - [ ] 1.3 Remove the BLE HID module, its config sections (`ble`, `buttons`, `keys`), stubs and tests; reduce `src/main.cpp` and `StatusView` to a boot screen plus button logging
 - [ ] 1.4 Remove `examples/macro-clicker`, its env, schema and tests (parallel-safe)
