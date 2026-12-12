@@ -1,9 +1,52 @@
 ---
+/* Classes: hero, hero-text, page-intro, lede, hero-action, btn, btn-primary,
+   muted, steps, note, section */
+import "../styles/home.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import DeviceScreen from "../components/DeviceScreen.astro";
+import Section from "../components/Section.astro";
+import TeaList from "../components/TeaList.astro";
+import StatusLists from "../components/StatusLists.astro";
+import { home } from "../content/home";
+import { site } from "../content/site";
 import { readTeas } from "../lib/device";
+import { readIndex, withBase } from "../lib/project";
+
+const index = readIndex();
+const project = index?.project ?? site.project;
+const teas = readTeas();
 ---
 
 <SiteLayout>
-  <DeviceScreen tea={readTeas()[0]} />
+  <div class="hero">
+    <DeviceScreen tea={teas[0]} />
+    <div class="hero-text page-intro">
+      <h1>{project.tagline}</h1>
+      <p class="lede">{home.hero.lede}</p>
+      <p>{home.hero.detail}</p>
+      <p class="hero-action">
+        <a class="btn btn-primary" href={withBase("install/")}>{home.hero.install}</a>
+        {index && <span class="muted">Version {index.version}</span>}
+      </p>
+    </div>
+  </div>
+
+  <Section id="session" title={home.session.title}>
+    <ol class="steps">
+      {home.session.steps.map((step) => <li>{step}</li>)}
+    </ol>
+  </Section>
+
+  <Section id="teas" title={home.teas.title}>
+    <p>{home.teas.intro}</p>
+    <TeaList teas={teas} />
+    <p class="muted">
+      {home.teas.sourceBefore} <a href={withBase("makers/")}>{home.teas.sourceLink}</a> {home.teas.sourceAfter}
+    </p>
+  </Section>
+
+  <Section id="status" title={home.status.title}>
+    <StatusLists {...home.status} />
+    <p class="note">{home.status.observed}</p>
+  </Section>
 </SiteLayout>

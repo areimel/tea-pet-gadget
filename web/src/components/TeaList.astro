@@ -1,0 +1,30 @@
+---
+/* Classes: sign, tea-list, tea, tea-head, tea-name, muted, steep-row, steep.
+   One sign, a row per tea; its steeps are bars that grow with the time. */
+import { formatSteep, type Tea } from "../lib/device";
+interface Props {
+  teas: Tea[];
+}
+const { teas } = Astro.props;
+const longest = Math.max(...teas.flatMap((t) => t.steeps));
+---
+
+<ul class="sign tea-list" style={{ "--longest": longest }}>
+  {
+    teas.map((tea) => (
+      <li class="tea">
+        <div class="tea-head">
+          <h3 class="tea-name">{tea.name}</h3>
+          <p class="muted">{tea.tempC} °C</p>
+        </div>
+        <ol class="steep-row" aria-label={`Steep times for ${tea.name}`}>
+          {tea.steeps.map((s) => (
+            <li class="steep" style={{ "--secs": s }}>
+              {formatSteep(s)}
+            </li>
+          ))}
+        </ol>
+      </li>
+    ))
+  }
+</ul>
