@@ -47,23 +47,53 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   `aab3d9c`), observed by the owner: Sprout is on the grass background and the
   screen looks right. Flicker, the status line, touch, sound and vibration were
   not reported.
+- 2026-12-11, same device, env `stopwatch`, build `310a397` (Start Menu, Demo,
+  About; Timer still a placeholder), observed by Claude over USB serial: boots,
+  prints `page: menu` and `pet Sprout (sprout): 7 animations, 19 frames`. A
+  35-minute idle soak on the Start Menu (no button presses, WiFi not
+  provisioned) logged 35 `health:` lines, all identical:
+  `heap free 248356 min 246720 largest 204788 psram 7821796 stack free 5676`.
+  No button, touch or page-change line appeared, so the pages were not
+  exercised. Opening the serial port restarts the board
+  (`rst:0x15 (USB_UART_CHIP_RESET)`).
+- 2026-12-11, same device, build `fca3831` (timer pages added), observed by
+  Claude over USB serial: boots, prints `timer: tea Green (1/6)` and
+  `page: menu`; two `health:` lines a minute apart are identical
+  (`heap free 248196 min 246560`). Nothing on the screen was observed.
 
 ## Pending
 
-Pet scene and self-test (build `b123009` plus the pet scene, or later):
+Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 
-- [ ] The screen shows a grass background filling the round screen, the
-  mascot in the middle bobbing about twice a second, and `SPROUT` below it,
-  with no flicker, tearing or misplaced pixels (PROJECT_PLAN Phase 2).
-- [ ] Pressing A or B changes the status line under the name (`A SINGLE`,
-  `B DOUBLE`, `A LONG`), the text stays inside the round screen, and serial
-  logs down, up, single, double and long for each button (Phase 1).
-- [ ] Touching the screen shows `TOUCH` on the status line and logs
-  `touch x=.. y=..` and `touch up` over serial.
-- [ ] A single press beeps.
-- [ ] B single press vibrates briefly.
-- [ ] A long press toggles brightness between the configured level and full.
+- [ ] Start Menu: grass background, `TEA PET` title and three buttons (TIMER,
+  DEMO, ABOUT) inside the round screen; one button looks selected. B moves the
+  selection, A opens it (`page: demo` and so on), a tap on a button opens it,
+  and a long press of B returns to the menu from every page (`page: menu`).
+- [ ] Demo: A shows the next animation and B the previous one, through all
+  seven, with the name and position under the pet (`demo: cheer 4/7`); no
+  flicker, tearing or leftover pixels when the text changes.
+- [ ] About: project name, version, `ART: CUP NOOBLE`, battery and WiFi lines
+  are readable and inside the round screen; the status line shows the last
+  press (`A single`, `B double`, `A long`) and `TOUCH` on touch.
+- [ ] About, A single press beeps.
+- [ ] About, B single press vibrates briefly.
+- [ ] About, A long press toggles brightness between the configured level and full.
+- [ ] Serial logs down, up, single, double and long for each button, and
+  `touch x=.. y=..` / `touch up` (Phase 1 done-when).
 - [ ] Battery percentage and charging indicator are plausible.
+- [ ] Timer home: Sprout, the tea name and the hint line. B opens the tea
+  picker; B steps through the six teas, A selects one
+  (`timer: tea Oolong (3/6)`), long B leaves without changing it.
+- [ ] The selected tea is still selected after a power cycle.
+- [ ] A full session with buttons only (PROJECT_PLAN 3.7): A starts steep 1
+  (`timer: steep 1/6 started 15s`), the countdown is large and readable and
+  counts in real seconds, A pauses and resumes, double A skips, one beep at the
+  end of each steep, A dismisses and starts the next, the last steep ends in
+  the session-done screen, long B ends a session early.
+- [ ] Layout of every timer screen: nothing overlaps the pet, nothing is cut
+  off by the round edge.
+- [ ] A soak with the Demo page open (an animation running) for 30 minutes or
+  more shows steady `health:` numbers.
 
 Connectivity and install:
 
@@ -73,8 +103,10 @@ Connectivity and install:
 - [ ] Dev WiFi credentials from `secrets.yaml` are used only when none are
   stored, and never overwrite Improv-provisioned credentials.
 - [ ] OTA (development build with `ota_password`): upload over `espota` works,
-  a wrong password is rejected, `UPDATING` shows on the display and the device
-  resumes normal input after a failed transfer.
+  a wrong password is rejected, the updating screen shows on the display, the
+  motor and tone stop, and the device resumes the previous page after a failed
+  transfer. The OTA code path has not been compiled since the page manager was
+  added (no `ota_password` on the build machine).
 - [ ] Release build confirmed to have OTA off.
 - [ ] USB upload with `pio run -e stopwatch -t upload` keeps stored WiFi
   credentials.

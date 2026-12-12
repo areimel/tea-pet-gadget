@@ -80,6 +80,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time) — [tea-pet-phase-3-ui] steeping, steep_done, between and session_done screens; one beep at steep done until 4.4; device check pending
 - [x] 3.6 Persist the selected tea with `lib/store` `Settings`, saved on change — [tea-pet-phase-3-ui] Settings("teapet") key tea, written only when the picker changes the selection; out-of-range falls back to 0
 - [ ] 3.7 Run a full session on the device and record the result in `TODO.md`
+  - 2026-12-11 [tea-pet-phase-3-ui]: build `fca3831` is flashed and boots to the Start Menu (serial). The session itself needs button presses, so it is on the owner's checklist in `TODO.md`; tick this when that is done.
 
 ## Phase 4: Pet reactions and alerts
 **Goal:** Make it a companion: the pet responds to everything the timer does, and "tea's ready" cannot be missed.
@@ -133,3 +134,4 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 |---|---|---|---|
 | 2026-12-11 | tea-pet-gadget-planning | Plan created | 1.1 |
 | 2026-12-11 | tea-pet-project-build | Phase 1 items 1.1-1.9 and Phase 2 items 2.1-2.7 built and flashed; serial evidence in TODO.md. First pet changed to the Sprout mascot (owner decision). Neither phase is marked complete: the on-device checks by eye, ear and hand are pending the owner (TODO.md, Pending) | Owner's device checklist, then PRD revision for FR-16, then 3.1 |
+| 2026-12-11 | tea-pet-phase-3-ui | PRD 1.2 (Start Menu, UI themes). Items 3.0a-3.0f and 3.1-3.6 built: health fixes, theme pipeline and generic renderer, page manager with Start Menu, Demo and About, teas.yaml, Session, timer pages, saved tea. Flashed `fca3831`; boot and a 35-minute idle soak observed over serial (steady heap) | Owner's checklist in TODO.md (pages, taps, beep, buzz, a full session = 3.7), then mark Phases 1-3 and start 4.1 |
