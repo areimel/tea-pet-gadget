@@ -74,7 +74,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [ ] 3.0e Add the Demo page: A and B step through the active pet's animations, showing the name and position
 - [ ] 3.0f Add the About page: project, version, art credit, battery, WiFi, and the hardware self-test (beep, buzz, brightness, touch)
 - [~] 3.1 Write `teas.yaml` with the default teas (ask the user for teas, temperatures and steep times) and `scripts/config/sections/teas.py` with validation and tests — [tea-pet-phase-3-ui] started 2026-12-11
-- [~] 3.2 Write `lib/timer` `Session`: a pure state machine (home, steeping, paused, steep done, between steeps, session done) fed with elapsed milliseconds and button events, emitting timer events; host tests (parallel-safe) — [tea-pet-phase-3-ui] started 2026-12-11
+- [x] 3.2 Write `lib/timer` `Session`: a pure state machine (home, steeping, paused, steep done, between steeps, session done) fed with elapsed milliseconds and button events, emitting timer events; host tests (parallel-safe) — [tea-pet-phase-3-ui] Session.h takes actions (start, togglePause, skip, dismiss, end) and time; 19 host tests; button mapping is 3.3
 - [ ] 3.3 Map A and B single, double and long presses to session actions through `lib/input/src/Gesture.h`; update the `gestures` config section if needed
 - [ ] 3.4 Build the home screen and the tea picker screen (name, temperature, steep count)
 - [ ] 3.5 Build the timer and between-steeps screens (remaining time, steep N of M, next steep time)
