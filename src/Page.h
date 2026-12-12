@@ -26,6 +26,7 @@ struct PageContext {
   PageHost& host;
   const PetDef* pet = nullptr;
   uint8_t tea = 0;  // index of the selected tea in Teas::TEAS; shared by the timer pages
+  bool asleep = false;  // no input for a while: the screen is dimmed and the pet should sleep
 };
 
 // True when `slot` (as the renderer passes it) is `which`.

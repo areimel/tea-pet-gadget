@@ -2,6 +2,8 @@
 #if FEATURE_DISPLAY
 #include "Board.h"
 #include "Log.h"
+#include "PetMotion.h"
+#include "PetState.h"
 #include "TimerText.h"
 #include "generated_teas.h"
 
@@ -25,6 +27,26 @@ void TimerPage::enter(uint32_t now) {
   now_ = now;
   if (session_.state() == SessionState::Idle)
     session_.setTea(Teas::TEAS[ctx_.tea < Teas::TEA_COUNT ? ctx_.tea : 0]);
+  petState_ = PetState::Count;
+  showPet(now);
+}
+
+void TimerPage::leave(uint32_t now) {
+  ctx_.renderer.playAnimation(ctx_.pet->idle, now);  // other pages show the pet idling in place
+  ctx_.renderer.setPetOffset(0, 0);
+}
+
+void TimerPage::showPet(uint32_t now) {
+  const PetState state = petstate::of(session_.state(), session_.almostReady(), ctx_.asleep);
+  if (state != petState_) {
+    petState_ = state;
+    petLook_ = petstate::resolve(*ctx_.pet, state);
+    motionStart_ = now;
+    ctx_.renderer.playAnimation(petLook_.animation, now);
+    LOG_I("pet: %s", petstate::name(state));
+  }
+  const petmotion::Offset o = petmotion::offset(petLook_.motion, uint32_t(now - motionStart_));
+  ctx_.renderer.setPetOffset(o.dx, o.dy);
 }
 
 void TimerPage::handle(SessionEvent event, uint32_t now) {
@@ -88,6 +110,7 @@ bool TimerPage::onBack(uint32_t now) {
 void TimerPage::update(uint32_t now) {
   now_ = now;
   handle(session_.update(now), now);
+  showPet(now);
 }
 
 const char* TimerPage::slotText(uint8_t slot) {
