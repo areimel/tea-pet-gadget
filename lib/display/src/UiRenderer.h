@@ -1,0 +1,79 @@
+#pragma once
+#if FEATURE_DISPLAY
+#include <stdint.h>
+
+#include "Animation.h"
+#include "Display.h"
+#include "UiLayout.h"
+#include "UiTypes.h"
+
+// Supplies the current text of a value slot (Ui::Slot). May return nullptr (drawn as "").
+// The pointer only has to stay valid until the call returns; the renderer copies it.
+struct UiSlotSource {
+  virtual const char* slotText(uint8_t slot) = 0;
+};
+
+// Draws any UiScreen of a UiTheme onto the Display canvas. Drawing only: no input logic,
+// no layout of its own (positions, colours and text all come from the data), no heap
+// allocation after begin(). Safe to call before begin() or with no screen shown.
+// Dirty-rectangle redraw: see UiRenderer.cpp. Everything here is compiled but its
+// on-screen result is not yet observed on hardware.
+class UiRenderer {
+ public:
+  static constexpr int MAX_ELEMENTS = 16;  // elements per screen; extras are ignored
+  static constexpr int TEXT_LEN = 24;      // bytes per remembered text, including the NUL
+
+  struct Stats {
+    uint32_t frames, avgUs, maxUs;
+  };
+
+  // Selects the theme and active pet and starts the pet's idle animation.
+  void begin(Display& display, const UiTheme& theme, const PetDef& pet, uint32_t nowMs);
+  // Changes the active pet (plays its idle animation); the next update() redraws everything.
+  void setPet(const PetDef& pet, uint32_t nowMs);
+  // Draws `screen` completely and pushes the whole canvas once. Focus = first Button.
+  void show(const UiScreen& screen, UiSlotSource& src, uint32_t nowMs);
+  // Redraws and pushes only the rectangles of elements whose content changed.
+  void update(UiSlotSource& src, uint32_t nowMs);
+
+  // Plays animation `animationIndex` of the active pet from its start. Out of range is ignored.
+  void playAnimation(uint8_t animationIndex, uint32_t nowMs);
+  uint8_t animation() const { return anim_; }
+  // Element index of the focused Button, or -1; the change is drawn on the next update().
+  void setFocus(int elementIndex);
+  int focus() const { return focus_; }
+  const UiScreen* screen() const { return screen_; }
+
+  Stats takeStats();  // update() calls that drew something since the last call, then reset
+
+ private:
+  bool ready() const { return display_ && display_->ok() && theme_ && pet_ && screen_; }
+  int count() const;
+  UiRect rectOf(int i) const;
+  void fetch(UiSlotSource& src, uint32_t nowMs);
+  bool changed(int i) const;
+  void record(int i);
+  void drawAll();
+  void redraw(const UiRect& r, int subject);
+  void restoreBackground(const UiRect& r);
+  void drawElement(int i);
+  void drawText(const UiElement& e, int i);
+  void drawButton(const UiElement& e, int i);
+  void drawSprite(const UiSprite& sp, const UiRect& target, int scale);
+
+  Display* display_ = nullptr;
+  const UiTheme* theme_ = nullptr;
+  const PetDef* pet_ = nullptr;
+  const UiScreen* screen_ = nullptr;
+  AnimationPlayer player_;
+  uint8_t anim_ = 0;
+  int focus_ = -1;
+  bool needFull_ = false;
+  uint8_t curFrame_ = 0;
+  char cur_[MAX_ELEMENTS][TEXT_LEN] = {};    // text each element should show now
+  char drawn_[MAX_ELEMENTS][TEXT_LEN] = {};  // text each element was last drawn with
+  uint8_t drawnFrame_[MAX_ELEMENTS] = {};    // Pet: frame last drawn
+  bool drawnFocus_[MAX_ELEMENTS] = {};       // Button: focus state last drawn
+  uint32_t frames_ = 0, totalUs_ = 0, maxUs_ = 0;
+};
+#endif  // FEATURE_DISPLAY
