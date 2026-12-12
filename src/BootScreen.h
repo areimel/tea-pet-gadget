@@ -22,6 +22,7 @@ struct BootModel {
   bool operator!=(const BootModel& o) const { return !(*this == o); }
 };
 
-// Full redraw inside the centred safe square, then push to the panel.
+// Full redraw inside the centred 164x164 safe square of the 234x234 canvas, then push.
+// BootModel touch coordinates stay in panel pixels; drawBoot halves them.
 void drawBoot(Display& display, const BootModel& m);
 #endif  // FEATURE_DISPLAY

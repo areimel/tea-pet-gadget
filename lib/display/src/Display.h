@@ -3,20 +3,27 @@
 #include <M5GFX.h>
 #include <stdint.h>
 
-// Full-screen off-screen canvas for the panel. Drawing only: an app composes its
-// screens on canvas() and calls push() to show them. Colors come from Theme.h.
-// The size comes from the M5GFX handle; no panel size is hard-coded.
+// Logical off-screen canvas for the panel (docs/rendering.md). The canvas is
+// half the panel size in each direction (234x234 on the 468x468 Stopwatch) and
+// is pushed at 2x zoom, so one canvas pixel is 2x2 panel pixels. Drawing only: an
+// app composes on canvas() and calls push() to show it. Colors: Theme.h.
 class Display {
  public:
-  // Creates a canvas the size of the panel (PSRAM first) and clears the panel.
+  static constexpr int ZOOM = 2;
+
+  // Creates the canvas (PSRAM first, panel size / ZOOM) and clears the panel.
   // Does not change rotation: the panel default is used.
   void begin(M5GFX& gfx, uint8_t brightness);
   M5Canvas& canvas() { return canvas_; }
-  int width() const { return canvas_.width(); }
-  int height() const { return canvas_.height(); }
-  void push();  // copy the canvas to the panel
+  int width() const { return canvas_.width(); }    // canvas pixels
+  int height() const { return canvas_.height(); }  // canvas pixels
+  void push();  // whole canvas to the panel (~31 ms; use for screen changes)
+  // Only the canvas rectangle (x, y, w, h), clamped to the canvas. Cost scales
+  // with the area (about 6 ms for 96x96 canvas pixels).
+  void push(int x, int y, int w, int h);
 
  private:
+  void pushZoomed();
   M5GFX* gfx_ = nullptr;
   M5Canvas canvas_;
 };

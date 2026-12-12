@@ -55,7 +55,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 2.2 Spike on the device: draw a scaled sprite sheet frame and a background with M5GFX, try 2x and 3x canvases, measure full and partial redraw time; write findings to `docs/rendering.md` — [tea-pet-project-build] spike measured on device; 234x234 canvas at 2x, indexed sprites, dirty-rect redraw (docs/rendering.md)
 - [x] 2.3 Define the `pet.yaml` schema (PRD FR-20 to FR-22) and write `scripts/config/sections/pets.py` with validation and unit tests in `scripts/tests/` — [tea-pet-project-build] pet.yaml schema and validation in scripts/config/pets.py (not sections/: pets are not a config.yaml key), one test per rule
 - [x] 2.4 Write the PNG converter (PNG to generated header, transparency handled) and hook it into `scripts/generate_config.py`; add Pillow to `requirements.txt` (parallel-safe) — [tea-pet-project-build] sprites.py and font.py write generated_assets.h; Pillow pinned
-- [~] 2.5 Add sprite and animation drawing to `lib/display` (`Sprite`, `Animation` with frames, fps, loop), with the frame-stepping logic pure and host-tested — [tea-pet-project-build] started 2026-12-11
+- [x] 2.5 Add sprite and animation drawing to `lib/display` (`Sprite`, `Animation` with frames, fps, loop), with the frame-stepping logic pure and host-tested — [tea-pet-project-build] AnimationPlayer (pure, host-tested), SpriteDraw, 234x234 canvas with 2x and dirty-rect push
 - [~] 2.6 Add pixel-font text drawing from the UI pack font sheet to `lib/display` (parallel-safe) — [tea-pet-project-build] started 2026-12-11
 - [ ] 2.7 Show the chicken idling over its background on the device from generated data only; record in `TODO.md`
 
