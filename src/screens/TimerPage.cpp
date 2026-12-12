@@ -1,16 +1,10 @@
 #include "TimerPage.h"
 #if FEATURE_DISPLAY
-#include "Board.h"
 #include "Log.h"
 #include "PetMotion.h"
 #include "PetState.h"
 #include "TimerText.h"
 #include "generated_teas.h"
-
-namespace {
-constexpr uint16_t kBeepHz = 880;  // stand-in for the Phase 4 jingle
-constexpr uint16_t kBeepMs = 300;
-}  // namespace
 
 Ui::Screen TimerPage::screen() const {
   switch (session_.state()) {
@@ -34,6 +28,7 @@ void TimerPage::enter(uint32_t now) {
 void TimerPage::leave(uint32_t now) {
   ctx_.renderer.playAnimation(ctx_.pet->idle, now);  // other pages show the pet idling in place
   ctx_.renderer.setPetOffset(0, 0);
+  alert_.dismiss();
 }
 
 void TimerPage::showPet(uint32_t now) {
@@ -64,10 +59,13 @@ void TimerPage::handle(SessionEvent event, uint32_t now) {
     case SessionEvent::Resumed: LOG_I("timer: resumed"); break;
     case SessionEvent::SteepFinished:
       LOG_I("timer: steep %u/%u done", unsigned(session_.steep()) + 1, unsigned(session_.steepCount()));
-      board::tone(kBeepHz, kBeepMs);
+      alert_.start(now);
       break;
     case SessionEvent::SessionFinished: LOG_I("timer: session done"); break;
-    case SessionEvent::Ended: LOG_I("timer: session ended"); break;
+    case SessionEvent::Ended:
+      LOG_I("timer: session ended");
+      alert_.dismiss();
+      break;
     default: break;  // None; AlmostReady is ignored for now
   }
 }
@@ -90,7 +88,10 @@ bool TimerPage::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
       case SessionState::Steeping:
       case SessionState::Paused: handle(session_.togglePause(now), now); return true;
       case SessionState::SteepDone:
-      case SessionState::Done: handle(session_.dismiss(now), now); return true;
+      case SessionState::Done:
+        alert_.dismiss();
+        handle(session_.dismiss(now), now);
+        return true;
     }
   } else if (event == GestureEvent::DOUBLE &&
              (state == SessionState::Steeping || state == SessionState::Paused)) {
@@ -110,6 +111,7 @@ bool TimerPage::onBack(uint32_t now) {
 void TimerPage::update(uint32_t now) {
   now_ = now;
   handle(session_.update(now), now);
+  alert_.update(now);
   showPet(now);
 }
 

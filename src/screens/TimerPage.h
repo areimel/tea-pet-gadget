@@ -1,5 +1,6 @@
 #pragma once
 #if FEATURE_DISPLAY
+#include "AlertOutput.h"
 #include "Page.h"
 #include "Session.h"
 #include "SpriteTypes.h"
@@ -12,6 +13,9 @@
 // the steep; B single on the home screen opens the tea picker; long B ends the session
 // (page-handled) or, when idle, leaves for the Start Menu (app).
 //
+// The end of a steep starts the alert (AlertOutput: jingle and vibration, repeated until A
+// dismisses it or the limit in config.yaml `alert` is reached).
+//
 // The pet follows the session: its state comes from petstate::of() and how it looks (animation,
 // motion) from the active pet's `states` in pet.yaml.
 class TimerPage : public Page {
@@ -23,6 +27,7 @@ class TimerPage : public Page {
   bool onGesture(uint8_t button, GestureEvent event, uint32_t now) override;
   bool onBack(uint32_t now) override;
   void update(uint32_t now) override;
+  void silence() override { alert_.dismiss(); }
   const char* slotText(uint8_t slot) override;
 
  private:
@@ -31,6 +36,7 @@ class TimerPage : public Page {
 
   PageContext& ctx_;
   Session session_;
+  AlertOutput alert_;
   uint32_t now_ = 0;  // last time seen, for the countdown text
   PetState petState_ = PetState::Count;  // Count: nothing shown yet, so the next showPet() plays
   PetStateDef petLook_{0, PetMotion::None};
