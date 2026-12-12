@@ -32,11 +32,19 @@ Some or all art assets in this project are made by Cup Nooble (Sprout Lands), us
 - The downloaded zip files live in `assets/`, which is gitignored and never committed.
 - Only the individual frames the firmware uses are stored in the repo. Each folder carrying them has its own credit note.
 - Carried today: the mascot sheet and a composed background (`pets/sprout/`), and the font sheet and two button images (`ui/themes/sprout/`). Each file's source and any modification is in that folder's `CREDITS.md`.
+- The website in `web/` publishes the mascot sheet and the composed background. At build time `web/scripts/sync-device-assets.ts` copies them from `pets/sprout/` into `web/public/device/`, which is gitignored. The site footer carries the credit line. The site does not use the UI pack's font or button images.
 - This project is non-commercial.
+
+## Website fonts
+
+- Jersey 15: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey). Source: the `@fontsource/jersey-15` npm package, version 5.3.1.
+- Nunito: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). Source: the `@fontsource-variable/nunito` npm package, version 5.3.1.
+- Both are licensed under the SIL Open Font License, Version 1.1. The licence text is in each package's `LICENSE` file.
+- The website is the only user of these fonts. They are self-hosted in the built site and are not in the firmware.
 
 ## Open question
 
-The UI pack readme says its assets may not be redistributed, "even if modified," and, unlike the Sprites pack readme, does not mention open-source projects. Whether its sprites may be committed to a public repository is unresolved and is tracked in PRD.md section 15.
+The UI pack readme says its assets may not be redistributed, "even if modified," and, unlike the Sprites pack readme, does not mention open-source projects. Whether its sprites may be committed to a public repository is unresolved and is tracked in PRD.md section 15. The question also covers the mascot sheet that the public website shows.
 
 ## Credit line
 

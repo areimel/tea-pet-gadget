@@ -152,8 +152,11 @@ Built today:
 - `scripts/package_firmware.py` and `scripts/firmware_images.py`: read build
   outputs, validate images and the NVS-overlap guard, write ESP Web Tools
   manifests and `index.json`.
-- `web/` is the independent Astro site. It reads everything from the packaged
-  `index.json` and `src/content/site.ts`; it does not duplicate `config.yaml`.
+- `web/` is the independent Astro site with three pages: home, install and
+  makers. It reads the packaged `index.json` and its own `src/content/*.ts`
+  copy. At build time, through `src/lib/device.ts`, it also reads `teas.yaml`
+  and the site pet's `pet.yaml` and art. It does not duplicate `config.yaml`,
+  teas or pet data.
 
 Planned, not yet existing (see `PROJECT_PLAN.md` for order and "done when"):
 pet state mapping (the `states` block in `pet.yaml`), the pet picker, alerts
