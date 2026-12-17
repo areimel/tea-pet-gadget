@@ -8,9 +8,11 @@ interface Props {
   /** The page's own title; the home page leaves it out. */
   title?: string;
   description?: string;
+  /** Asks search engines to skip the page (workbench pages). */
+  noindex?: boolean;
 }
 const project = readIndex()?.project ?? site.project;
-const { title, description = project.description } = Astro.props;
+const { title, description = project.description, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,6 +24,7 @@ const { title, description = project.description } = Astro.props;
     <!-- Literals: CSS variables cannot be used in meta tags; keep in step with --ground in tokens.css. -->
     <meta name="theme-color" content="#c0d470" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#213329" media="(prefers-color-scheme: dark)" />
+    {noindex && <meta name="robots" content="noindex" />}
     <title>{title ? `${title} | ${project.name}` : project.name}</title>
     <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
   </head>

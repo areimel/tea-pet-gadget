@@ -1,0 +1,69 @@
+---
+/* Classes: page-intro, lede, section, sign, note, muted, code (plus those of the components it composes) */
+import "../styles/three-test.css";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Section from "../components/Section.astro";
+import Device3D from "../components/Device3D.astro";
+import ViewerLab from "../components/three-test/ViewerLab.astro";
+import FlatScreen from "../components/three-test/FlatScreen.astro";
+import MaterialSwatches from "../components/three-test/MaterialSwatches.astro";
+import LightingRig from "../components/three-test/LightingRig.astro";
+import ModelFacts from "../components/three-test/ModelFacts.astro";
+import { readTeas } from "../lib/device";
+
+const teas = readTeas();
+const usage = `---
+import Device3D from "../components/Device3D.astro";
+---
+
+<!-- The big one: three-quarter view, about 520 px -->
+<Device3D tea={tea} />
+
+<!-- The small one: about 240 px, nearly front-on -->
+<Device3D tea={tea} view="small" size="small" />`;
+---
+
+<SiteLayout title="3D device test" noindex>
+  <header class="page-intro">
+    <h1>3D device test</h1>
+    <p class="lede">
+      A workbench for the 3D StopWatch: the live viewer, the screen texture, the materials and lights, and how to use
+      it. This page is not linked from the menu.
+    </p>
+  </header>
+
+  <Section id="viewer" title="The viewer">
+    <ViewerLab teas={teas} />
+  </Section>
+
+  <Section id="screen" title="The screen, flat">
+    <FlatScreen />
+  </Section>
+
+  <Section id="materials" title="Materials">
+    <p>One material per part of the model, taken from <code>web/src/lib/device3d/look.ts</code>.</p>
+    <MaterialSwatches />
+    <p class="note">
+      There are no per-viewpoint thumbnails here: each would need its own WebGL context. Use the buttons above to
+      check a viewpoint.
+    </p>
+  </Section>
+
+  <Section id="lighting" title="Lighting and camera">
+    <LightingRig />
+  </Section>
+
+  <Section id="model" title="The model">
+    <ModelFacts />
+  </Section>
+
+  <Section id="usage" title="Using it">
+    <p>
+      Put the component anywhere a page shows the device. Until the 3D scene has drawn its first frame, and always
+      when JavaScript or WebGL is missing, visitors see the flat 2D device instead.
+    </p>
+    <pre class="code" tabindex="0"><code>{usage}</code></pre>
+    <p>The small one:</p>
+    <Device3D tea={teas[0]} view="small" size="small" />
+  </Section>
+</SiteLayout>

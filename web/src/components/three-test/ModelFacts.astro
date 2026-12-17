@@ -1,0 +1,29 @@
+---
+/* Classes: kv, note, code */
+import { readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+import { parse } from "yaml";
+
+const dir = "models/stopwatch";
+const model = parse(readFileSync(resolve(process.cwd(), dir, "model.yaml"), "utf8")) as any;
+const bytes = statSync(resolve(process.cwd(), "public/models/stopwatch.glb")).size;
+const parts: string[] = [...model.parts.map((p: any) => p.name), "glass", "screen"];
+const kb = (bytes / 1024).toFixed(0);
+---
+
+<dl class="kv">
+  <dt class="kv-label">Device</dt>
+  <dd class="kv-value">{model.name}</dd>
+  <dt class="kv-label">Parts</dt>
+  <dd class="kv-value">{parts.map((p) => <code>{p}</code>).reduce((a: any[], b: any) => (a.length ? [...a, ", ", b] : [b]), [])}</dd>
+  <dt class="kv-label">Source</dt>
+  <dd class="kv-value"><a href={model.source.page}>{model.source.author}'s hardware repository</a> (STL file)</dd>
+  <dt class="kv-label">Licence</dt>
+  <dd class="kv-value">{model.source.licence}</dd>
+  <dt class="kv-label">File size</dt>
+  <dd class="kv-value">{kb} KB ({bytes.toLocaleString("en-US")} bytes)</dd>
+</dl>
+<p>
+  Rebuild the model with <code>npm run models</code> from <code>web/</code>. To add another M5Stack device, follow{" "}
+  <code>web/models/README.md</code>: a new <code>model.yaml</code> and no code change.
+</p>

@@ -1,0 +1,45 @@
+---
+/* Classes: swatches, swatch, swatch-chip, kv */
+import { camera, lighting, motion, views, VIEW_NAMES } from "../../lib/device3d/look";
+const lights = [lighting.key, lighting.rim];
+---
+
+<ul class="swatches">
+  {
+    lights.map((light) => (
+      <li class="swatch">
+        <span class="swatch-chip" style={`background: ${light.color}`} aria-hidden="true" />
+        <div>
+          <p>{light.note}</p>
+          <dl class="kv">
+            <dt class="kv-label">Colour</dt>
+            <dd class="kv-value"><code>{light.color}</code></dd>
+            <dt class="kv-label">Intensity</dt>
+            <dd class="kv-value">{light.intensity}</dd>
+            <dt class="kv-label">Position</dt>
+            <dd class="kv-value">{light.position.map((v) => `${v * 1000} mm`).join(", ")}</dd>
+          </dl>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+<dl class="kv">
+  <dt class="kv-label">Reflections</dt>
+  <dd class="kv-value">{lighting.environment.source}, intensity {lighting.environment.intensity}</dd>
+  <dt class="kv-label">Tone mapping</dt>
+  <dd class="kv-value">{lighting.toneMapping}, exposure {lighting.exposure}</dd>
+  <dt class="kv-label">Contact shadow</dt>
+  <dd class="kv-value">A soft pool {lighting.shadow.size * 1000} mm wide at {lighting.shadow.opacity} opacity</dd>
+  <dt class="kv-label">Camera</dt>
+  <dd class="kv-value">{camera.fov}° field of view</dd>
+  <dt class="kv-label">Viewpoints</dt>
+  <dd class="kv-value">
+    {VIEW_NAMES.map((name) => `${name} (yaw ${views[name].yaw}°, pitch ${views[name].pitch}°)`).join("; ")}
+  </dd>
+  <dt class="kv-label">Motion</dt>
+  <dd class="kv-value">
+    Entrance from {motion.entrance.fromYaw}° over {motion.entrance.ms} ms; sway ±{motion.sway.yaw}° every
+    {motion.sway.periodS} s; drag limits ±{motion.drag.maxYaw}° yaw, ±{motion.drag.maxPitch}° pitch.
+  </dd>
+</dl>
