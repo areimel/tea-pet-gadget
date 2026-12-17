@@ -193,6 +193,7 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-(Documented, not run: the release workflow has not been executed.) CI (`.github/workflows/ci.yml`) runs on pull requests and pushes to
+The workflow first ran for `v0.1.0` on 2026-12-17 and deployed the site.
+CI (`.github/workflows/ci.yml`) runs on pull requests and pushes to
 `main`: one build job per env, the host and packaging checks, and the site
 checks. Its jobs and local equivalents are in [testing.md](testing.md).
