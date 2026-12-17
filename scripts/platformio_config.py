@@ -1,12 +1,33 @@
 """PlatformIO pre-script: validate config.yaml in PlatformIO's own Python process
 and expose the board table, feature flags and generated header to the build."""
+import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 
 Import("env")  # noqa: F821 -- provided by PlatformIO/SCons
 
+
+def ensure_generator_deps(requirements):
+    """Install the pinned PyYAML and Pillow into PlatformIO's own Python when missing.
+    The pioarduino platform builds in its own environment (~/.platformio/penv), which a
+    fresh machine or CI runner creates without them."""
+    wanted = {"pyyaml": "yaml", "pillow": "PIL"}
+    pins = [line.strip() for line in requirements.read_text().splitlines()
+            if line.split("==")[0].strip().lower() in wanted]
+    missing = [pin for pin in pins if importlib.util.find_spec(wanted[pin.split("==")[0].lower()]) is None]
+    if missing:
+        print(f"Installing {' '.join(missing)} into {sys.executable}")
+        # The platform makes the penv with uv, which leaves pip out; its uv sits beside python.
+        uv = Path(sys.executable).with_name("uv.exe" if sys.platform == "win32" else "uv")
+        cmd = ([str(uv), "pip", "install", f"--python={sys.executable}"] if uv.is_file()
+               else [sys.executable, "-m", "pip", "install"])
+        subprocess.check_call([*cmd, "--quiet", *missing])
+
+
 if env["PIOPLATFORM"] != "native":  # noqa: F821
     project_dir = Path(env.subst("$PROJECT_DIR"))  # noqa: F821
+    ensure_generator_deps(project_dir / "requirements.txt")
     sys.path.insert(0, str(project_dir / "scripts"))
     from config.boards import board_defines, firmware_version, load_boards, select_board
     from config.core import ConfigError, Context, load_secrets
