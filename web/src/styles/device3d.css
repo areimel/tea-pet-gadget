@@ -24,7 +24,7 @@
 }
 /* Size the 2D device to the box: it is 262 canvas pixels wide at --s: 1. */
 .device3d .device {
-  --s: calc(88cqw / 262);
+  --s: calc(68cqw / 262);
 }
 .device3d[data-state="ready"] .device3d-fallback {
   opacity: 0;
@@ -61,5 +61,32 @@
   .device3d-fallback,
   .device3d-host {
     transition: none;
+  }
+}
+
+/* The install page's opening: the intro, with a small viewer beside it on wide
+   screens and above it on narrow ones. */
+.install-head {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+}
+.install-device {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  order: -1;
+  text-align: center;
+}
+.install-device .device3d {
+  width: min(100%, 15rem);
+}
+@media (min-width: 52rem) {
+  .install-head {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: var(--space-6);
+  }
+  .install-device {
+    order: 0;
   }
 }

@@ -5,7 +5,7 @@
  * plastic's, not the site's palette. Lengths are metres, angles degrees.
  */
 
-export const SLOTS = ["body", "key-a", "key-b", "power", "glass", "screen"] as const;
+export const SLOTS = ["body", "key-a", "key-b", "power", "glass", "screen", "mask", "interior"] as const;
 export type Slot = (typeof SLOTS)[number];
 
 export interface MaterialLook {
@@ -19,21 +19,26 @@ export interface MaterialLook {
   opacity: number;
   /** How strongly the environment lights this part. */
   envMapIntensity: number;
-  /** Strength of the generated roughness and bump noise (body only; 0 = off). */
+  /** Strength of the generated bump texture (body only; 0 = off). */
   grain?: number;
+  /** Index of refraction; sets the base reflectance (three's default is 1.5). */
+  /** Added to what is behind it instead of covering it: a pure reflection layer. */
+  additive?: boolean;
+  ior?: number;
+  specularIntensity?: number;
 }
 
 export const materials: Record<Slot, MaterialLook> = {
   body: {
-    note: "Matte black plastic with a faint satin texture.",
+    note: "Matte bead-blasted black plastic: a very fine satin bump, no sparkle.",
     color: "#1c1c1f",
-    roughness: 0.6,
+    roughness: 0.62,
     metalness: 0,
     clearcoat: 0,
     clearcoatRoughness: 0,
     opacity: 1,
     envMapIntensity: 1,
-    grain: 0.12,
+    grain: 0.012,
   },
   "key-a": {
     note: "Key A: yellow-orange injection-moulded plastic.",
@@ -66,14 +71,37 @@ export const materials: Record<Slot, MaterialLook> = {
     envMapIntensity: 0.7,
   },
   glass: {
-    note: "Glossy black cover glass, flush with the rim. See-through so the screen shows, reflective so the room does.",
-    color: "#050507",
+    note: "Glossy cover glass, flush with the rim. Added over the screen, so it only ever adds reflections of the room and never dims the pixels.",
+    color: "#000000",
     roughness: 0.04,
     metalness: 0,
     clearcoat: 1,
     clearcoatRoughness: 0.03,
-    opacity: 0.3,
-    envMapIntensity: 2.5,
+    opacity: 1,
+    additive: true,
+    envMapIntensity: 0.9,
+    ior: 1.6,
+    specularIntensity: 1,
+  },
+  mask: {
+    note: "The black border under the glass: an opaque matte disc just behind the screen.",
+    color: "#030304",
+    roughness: 0.9,
+    metalness: 0,
+    clearcoat: 0,
+    clearcoatRoughness: 0,
+    opacity: 1,
+    envMapIntensity: 0.1,
+  },
+  interior: {
+    note: "The dark inside seen through the back holes: matte grey with a faint green PCB tint, no highlights.",
+    color: "#1a211d",
+    roughness: 1,
+    metalness: 0,
+    clearcoat: 0,
+    clearcoatRoughness: 0,
+    opacity: 1,
+    envMapIntensity: 0,
   },
   screen: {
     note: "The firmware canvas as an unlit texture: exact pixel colours, nearest filtering, no tone mapping.",
@@ -97,7 +125,13 @@ export interface LightLook {
 
 export const lighting = {
   /** PMREM of three's RoomEnvironment, for reflections and soft fill. */
-  environment: { source: "RoomEnvironment", intensity: 0.55, blur: 0.02 },
+  environment: {
+    source: "RoomEnvironment",
+    intensity: 0.7,
+    blur: 0.02,
+    /** One soft rectangular light added to the environment, so the glass shows a window. */
+    softbox: { color: "#ffffff", strength: 0.9, size: [2.5, 1.5] as [number, number], position: [4, 2, 3] as [number, number, number] },
+  },
   key: {
     note: "Warm key light from the upper left.",
     color: "#ffe3bd",
@@ -112,8 +146,9 @@ export const lighting = {
   } satisfies LightLook,
   /** A soft pool of shadow under the device: a radial gradient on a plane. */
   shadow: { y: -0.031, size: 0.065, opacity: 0.35, color: "#000000" },
-  toneMapping: "AgX" as const,
-  exposure: 0.95,
+  /** Neutral keeps the keys' saturation; AgX washed them out. */
+  toneMapping: "Neutral" as const,
+  exposure: 1,
 };
 
 export interface CameraPreset {
@@ -129,11 +164,11 @@ export type ViewName = "hero" | "front" | "side" | "back" | "small";
 export const camera = { fov: 28, near: 0.02, far: 1 };
 
 export const views: Record<ViewName, CameraPreset> = {
-  hero: { note: "Three-quarter view from the left, a little from above.", yaw: -20, pitch: 8, distance: 0.15 },
+  hero: { note: "Three-quarter view that turns the left edge toward the camera (keys A and power), a little from above.", yaw: 26, pitch: 9, distance: 0.15 },
   front: { note: "Straight on, for reading the screen.", yaw: 0, pitch: 0, distance: 0.14 },
   side: { note: "From the right, to see the keys on the edge.", yaw: 72, pitch: 6, distance: 0.15 },
   back: { note: "From behind.", yaw: 180, pitch: 6, distance: 0.15 },
-  small: { note: "Close and nearly front-on, for the small viewer.", yaw: -14, pitch: 6, distance: 0.138 },
+  small: { note: "Close and nearly front-on, for the small viewer.", yaw: -14, pitch: 6, distance: 0.15 },
 };
 
 export const VIEW_NAMES = Object.keys(views) as ViewName[];

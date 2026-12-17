@@ -1,6 +1,8 @@
 import {
   AgXToneMapping,
   ACESFilmicToneMapping,
+  Color,
+  NeutralToneMapping,
   CanvasTexture,
   DirectionalLight,
   Mesh,
@@ -15,7 +17,7 @@ import {
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { camera, lighting, type LightLook } from "./look";
 
-export const toneMappings = { AgX: AgXToneMapping, ACES: ACESFilmicToneMapping };
+export const toneMappings = { AgX: AgXToneMapping, ACES: ACESFilmicToneMapping, Neutral: NeutralToneMapping };
 
 /** Sets the renderer's tone mapping from look.ts. */
 export function configureRenderer(renderer: WebGLRenderer): void {
@@ -32,6 +34,16 @@ function directional(look: LightLook): DirectionalLight {
   const light = new DirectionalLight(look.color, look.intensity);
   light.position.set(...look.position);
   return light;
+}
+
+/** The one soft rectangular light of the environment, facing the origin. */
+function softbox(): Mesh {
+  const { color, strength, size, position } = lighting.environment.softbox;
+  const material = new MeshBasicMaterial({ color: new Color(color).multiplyScalar(strength), toneMapped: false });
+  const box = new Mesh(new PlaneGeometry(size[0], size[1]), material);
+  box.position.set(...position);
+  box.lookAt(0, 0, 0);
+  return box;
 }
 
 /** A soft elliptical pool: white-to-clear radial gradient, tinted by the material. */
@@ -60,7 +72,9 @@ export interface Stage {
 export function createStage(renderer: WebGLRenderer): Stage {
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  const env = pmrem.fromScene(new RoomEnvironment(), lighting.environment.blur);
+  const room = new RoomEnvironment();
+  room.add(softbox());
+  const env = pmrem.fromScene(room, lighting.environment.blur);
   scene.environment = env.texture;
   scene.environmentIntensity = lighting.environment.intensity;
   pmrem.dispose();

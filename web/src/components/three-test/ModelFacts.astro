@@ -3,11 +3,12 @@
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
+import { SLOTS } from "../../lib/device3d/look";
 
 const dir = "models/stopwatch";
 const model = parse(readFileSync(resolve(process.cwd(), dir, "model.yaml"), "utf8")) as any;
 const bytes = statSync(resolve(process.cwd(), "public/models/stopwatch.glb")).size;
-const parts: string[] = [...model.parts.map((p: any) => p.name), "glass", "screen"];
+const parts: string[] = [...SLOTS]; // one node and one material per slot
 const kb = (bytes / 1024).toFixed(0);
 ---
 

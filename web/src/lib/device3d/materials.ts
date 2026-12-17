@@ -1,5 +1,7 @@
 import {
+  AdditiveBlending,
   CanvasTexture,
+  NormalBlending,
   DataTexture,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -13,21 +15,36 @@ import {
 } from "three";
 import { materials, type MaterialLook, type Slot } from "./look";
 
-/** A small tiling noise for the body's roughness and bump. Cheap: 128 x 128 bytes. */
+/**
+ * A small tiling noise for the body's bump: random bytes blurred once over a
+ * wrapping 3 x 3 neighbourhood, so it reads as a fine satin tooth, not static.
+ */
 export function grainTexture(size = 128): DataTexture {
-  const data = new Uint8Array(size * size * 4);
+  const noise = new Float32Array(size * size);
   let seed = 12345;
-  for (let i = 0; i < size * size; i++) {
+  for (let i = 0; i < noise.length; i++) {
     seed = (seed * 1664525 + 1013904223) >>> 0;
-    const v = 128 + ((seed >>> 24) - 128) * 0.9;
-    data.set([v, v, v, 255], i * 4);
+    noise[i] = seed >>> 24;
+  }
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let sum = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          sum += noise[((y + dy + size) % size) * size + ((x + dx + size) % size)];
+        }
+      }
+      const v = sum / 9;
+      data.set([v, v, v, 255], (y * size + x) * 4);
+    }
   }
   const tex = new DataTexture(data, size, size, RGBAFormat);
   tex.wrapS = tex.wrapT = RepeatWrapping;
   tex.magFilter = LinearFilter;
   tex.minFilter = LinearMipmapLinearFilter;
   tex.generateMipmaps = true;
-  tex.repeat.set(5, 5);
+  tex.repeat.set(8, 8);
   tex.needsUpdate = true;
   return tex;
 }
@@ -50,14 +67,16 @@ function physical(look: MaterialLook, grain: DataTexture | null): MeshPhysicalMa
     clearcoat: look.clearcoat,
     clearcoatRoughness: look.clearcoatRoughness,
     envMapIntensity: look.envMapIntensity,
-    transparent: look.opacity < 1,
+    transparent: look.opacity < 1 || !!look.additive,
+    blending: look.additive ? AdditiveBlending : NormalBlending,
     opacity: look.opacity,
   });
   if (look.grain && grain) {
-    m.roughnessMap = grain;
     m.bumpMap = grain;
-    m.bumpScale = look.grain * 0.08;
+    m.bumpScale = look.grain;
   }
+  if (look.ior !== undefined) m.ior = look.ior;
+  if (look.specularIntensity !== undefined) m.specularIntensity = look.specularIntensity;
   return m;
 }
 

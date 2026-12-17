@@ -6,6 +6,9 @@
   align-items: center;
   justify-items: center;
 }
+.hero > .device3d {
+  width: 100%;
+}
 .hero-text {
   justify-self: stretch;
 }
@@ -18,7 +21,7 @@
 }
 @media (min-width: 52rem) {
   .hero {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
     gap: var(--space-6);
   }
 }

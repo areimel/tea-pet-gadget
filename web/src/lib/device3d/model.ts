@@ -26,23 +26,10 @@ export function loadModel(url: string): Promise<Group> {
 export const cloneModel = (source: Group): Group => source.clone(true);
 
 /**
- * The GLB carries no UVs (the pipeline is meant to give `screen` some, but today
- * it does not), so they are made here from the positions. A disc's local
- * positions already span -1..1, so planar u, v = (x, y) / 2 + 0.5 maps it to the
- * unit square with u left to right and v bottom to top, seen from the front.
- * The body gets box-projected UVs (by dominant normal axis) so its noise tiles.
- * A mesh that already has UVs is left alone.
+ * `screen` and `glass` come with UVs from the pipeline; the body has none, and
+ * its fine bump texture needs some, so they are made here: box-projected (by
+ * dominant normal axis) from the positions, which span -1..1 locally.
  */
-function planarUv(geometry: BufferGeometry): Float32BufferAttribute {
-  const p = geometry.getAttribute("position") as BufferAttribute;
-  const uv = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) {
-    uv[i * 2] = p.getX(i) / 2 + 0.5;
-    uv[i * 2 + 1] = p.getY(i) / 2 + 0.5;
-  }
-  return new Float32BufferAttribute(uv, 2);
-}
-
 function boxUv(geometry: BufferGeometry): Float32BufferAttribute {
   const p = geometry.getAttribute("position") as BufferAttribute;
   const n = geometry.getAttribute("normal") as BufferAttribute;
@@ -71,10 +58,10 @@ export function assignMaterials(
     const mesh = node as Mesh;
     if (!mesh.isMesh) return;
     const slot = (mesh.material as Material).name as Slot;
-    if (!mesh.geometry.getAttribute("uv")) {
-      // Clone first: the geometry is shared and glass and screen share one.
+    if (slot === "body" && !mesh.geometry.getAttribute("uv")) {
+      // Clone first: the geometry is shared between clones of the model.
       mesh.geometry = mesh.geometry.clone();
-      mesh.geometry.setAttribute("uv", slot === "body" ? boxUv(mesh.geometry) : planarUv(mesh.geometry));
+      mesh.geometry.setAttribute("uv", boxUv(mesh.geometry));
     }
     mesh.material = make(slot);
     meshes.set(slot, mesh);
