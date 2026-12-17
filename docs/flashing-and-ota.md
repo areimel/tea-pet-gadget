@@ -178,8 +178,15 @@ manually with an existing tag). The workflow:
 6. Creates the GitHub Release with `index.json` and one `<board>.zip` per
    packaged board, then deploys the site to Pages.
 
-Prerequisite: in the repository settings, set Pages to deploy from GitHub
-Actions. To cut a release, from a clean `main`, choose an unused version:
+Prerequisites, once per repository (done for this one on 2026-12-17):
+
+- Settings > Pages: Source "GitHub Actions"
+  (`gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`).
+- Settings > Environments > `github-pages`: add a deployment tag rule `v*`.
+  The environment only allows the default branch at first, so a release from
+  a tag would otherwise be refused.
+
+The site is published at `https://<owner>.github.io/<repo>/`. To cut a release, from a clean `main`, choose an unused version:
 
 ```sh
 git tag vX.Y.Z

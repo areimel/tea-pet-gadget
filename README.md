@@ -138,7 +138,8 @@ fails the build with the file and the path of the bad key.
 
 ## Website
 
-`web/` is the Astro site. The home and install pages show the device in 3D
+Live at <https://areimel.github.io/tea-pet-gadget/>, with the browser installer
+for the latest release. `web/` is the Astro site. The home and install pages show the device in 3D
 (three.js), with the pet running on its screen and the 2D device as the
 fallback. `/three-js-test/` is an unlisted reference page for the 3D device.
 The 3D model is made from M5Stack's STL by `npm run models` (from `web/`),
