@@ -5,6 +5,7 @@ import { splitComponents } from "../scripts/models/components.ts";
 import { parseModelConfig } from "../scripts/models/config.ts";
 import { assignParts, keepComponents } from "../scripts/models/select.ts";
 import { isBinaryStl, parseStl } from "../scripts/models/stl.ts";
+import { disc } from "../scripts/models/geometry.ts";
 import { makeTransform } from "../scripts/models/transform.ts";
 
 const TRI = [0, 0, 0, 1, 0, 0, 0, 1, 0];
@@ -66,7 +67,9 @@ const good = readFileSync(new URL("../models/stopwatch/model.yaml", import.meta.
 test("the stopwatch config validates", () => {
   const cfg = parseModelConfig(good);
   assert.equal(cfg.parts.length, 4);
-  assert.equal(cfg.screen.segments, 64);
+  assert.deepEqual(cfg.discs.map((d) => d.name), ["screen", "mask", "glass", "interior"]);
+  assert.equal(cfg.discs[0].segments, 64);
+  assert.equal(cfg.discs[3].facing, "back");
 });
 
 test("config errors name the key path", () => {
@@ -75,6 +78,30 @@ test("config errors name the key path", () => {
   assert.throws(() => parseModelConfig(good.replace(/^  front: \+x$/m, "  front: +w")), /model\.orient\.front/);
   assert.throws(() => parseModelConfig(good.replace(/^  up: \+y$/m, "  up: -x")), /different axes/);
   assert.throws(() => parseModelConfig(good.replace(/^smooth:.*$/m, "")), /model\.smooth: missing/);
-  assert.throws(() => parseModelConfig(good.replace("radius: 22", "radius: big")), /model\.screen\.radius/);
+  assert.throws(() => parseModelConfig(good.replace("radius: 22", "radius: big")), /model\.discs\[0\]\.radius/);
   assert.throws(() => parseModelConfig(good.replace("sha256: 48b2", "sha256: zz")), /sha256/);
+});
+
+test("disc config errors name the key path", () => {
+  assert.throws(() => parseModelConfig(good.replace("facing: back", "facing: up")), /model\.discs\[3\]\.facing/);
+  assert.throws(() => parseModelConfig(good.replace("uv: false }\n  - { name: glass", "uv: yes }\n  - { name: glass")), /model\.discs\[1\]\.uv/);
+  assert.throws(() => parseModelConfig(good.replace("name: mask", "name: glass")), /duplicate node name "glass"/);
+  assert.throws(() => parseModelConfig(good.replace("name: mask", "name: body")), /duplicate node name "body"/);
+  assert.throws(() => parseModelConfig(good.replace("name: mask,", "nom: mask,")), /model\.discs\[1\]\.nom: unknown key/);
+  assert.throws(() => parseModelConfig(good.replace(/^discs:/m, "glass: {}\ndiscs:")), /model\.glass: unknown key/);
+});
+
+test("front discs face +Z with UVs left to right, back discs face -Z and mirror u", () => {
+  const front = disc(0, 0, 0, 1, 8, "front", true);
+  assert.deepEqual([...front.normals.slice(0, 3)], [0, 0, 1]);
+  assert.deepEqual([...front.uvs!.slice(2, 4)], [1, 0.5]); // +X vertex is the right edge, v centred
+  const back = disc(0, 0, 0, 1, 8, "back", false);
+  assert.deepEqual([...back.normals.slice(0, 3)], [0, 0, -1]);
+  assert.equal(back.uvs, undefined);
+  // winding: front fan is counter-clockwise seen from +Z, back is clockwise
+  const area = (d: ReturnType<typeof disc>) => {
+    const [a, b, c] = [d.indices[0], d.indices[1], d.indices[2]].map((i) => [d.positions[i * 3], d.positions[i * 3 + 1]]);
+    return (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+  };
+  assert.ok(area(front) > 0 && area(back) < 0);
 });

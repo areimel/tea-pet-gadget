@@ -29,10 +29,9 @@ export async function buildModel(id: string, root = WEB): Promise<{ glb: Uint8Ar
   const meshes: OutMesh[] = named.map(({ part, component }) => ({
     name: part.name, material: part.material, ...creasedMesh(applyToSoup(component.soup, t), cfg.smooth),
   }));
-  for (const slot of ["glass", "screen"] as const) {
-    const d = cfg[slot];
+  for (const d of cfg.discs) {
     const c = t.point(d.center);
-    meshes.push({ name: slot, material: slot, ...disc(c[0], c[1], c[2], d.radius * cfg.units, d.segments) });
+    meshes.push({ name: d.name, material: d.material, ...disc(c[0], c[1], c[2], d.radius * cfg.units, d.segments, d.facing, d.uv) });
   }
   const glb = await buildGlb(meshes);
   const report = [`${id}: ${cfg.name}`, `  components in file: ${all.length}, kept: ${named.length}`];

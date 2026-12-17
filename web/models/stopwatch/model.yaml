@@ -45,19 +45,26 @@ parts:
   - { name: key-a, material: key-a, pick: { near: { y: 17.7, z: 17.7 } } }
   - { name: key-b, material: key-b, pick: { near: { y: 17.8, z: -17.8 } } }
 
-# Generated flat discs, named "glass" and "screen" (material slots of the same name).
-# center is a source point on the device axis; radius is in source units.
-# glass: the front cover, flush with the front rim (the rim lip is at x=15, the opening
-#   ledge at x=14.3, radius 23.7 to 24.5 measured from the mesh).
-# screen: the display, just behind the glass. A square canvas texture fills the disc
-#   with the circle inscribed (u left to right, v bottom to top as seen from the front).
-glass:
-  center: [14.9, 0, 0]
-  radius: 24.4
-screen:
-  center: [14.2, 0, 0]
-  radius: 22
-  segments: 64
+# Generated flat discs (a list; each is one node and one material slot). Fields:
+#   name, material  node name and material slot (all node names must be unique)
+#   center          a source point on the device axis; radius is in source units
+#   facing          front: faces the display side; back: faces the other way
+#   uv              true: UVs map the disc's bounding square to the unit square, as
+#                   seen from the side it faces (u left to right, v bottom to top),
+#                   so a square canvas texture shows its inscribed circle
+#   segments        optional, 64 by default
+# Front-to-back at the display: glass (flush with the front rim; the rim lip is at x=15,
+# the opening ledge at x=14.3, radius 23.7 to 24.5 measured from the mesh), screen (the
+# display), mask (opaque black filling the ring between the screen and the glass, like
+# the printed border under the real glass; 0.2 behind the screen), then the hollow body.
+# interior closes the back: the body's back face is at x=0 with a hole inside radius 8
+# plus slots, and its inner face at x=0.8; the disc sits at x=1.0 just inside it
+# (nothing else lies between it and the openings), so they show dark, not the page.
+discs:
+  - { name: screen, material: screen, center: [14.2, 0, 0], radius: 22, facing: front, uv: true, segments: 64 }
+  - { name: mask, material: mask, center: [14.0, 0, 0], radius: 24.4, facing: front, uv: false }
+  - { name: glass, material: glass, center: [14.9, 0, 0], radius: 24.4, facing: front, uv: true }
+  - { name: interior, material: interior, center: [1.0, 0, 0], radius: 24, facing: back, uv: false }
 
 # Normals: edges sharper than this angle (degrees) stay hard, flatter ones are smoothed.
 smooth: 35

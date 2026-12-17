@@ -6,7 +6,7 @@ export type Axis = "+x" | "-x" | "+y" | "-y" | "+z" | "-z";
 export type Range = [number, number];
 export type Pick = "largest" | { near: Partial<Record<"x" | "y" | "z", number>> };
 export interface Part { name: string; material: string; pick: Pick }
-export interface Disc { center: Vec3; radius: number; segments: number }
+export interface Disc { name: string; material: string; center: Vec3; radius: number; facing: "front" | "back"; uv: boolean; segments: number }
 export interface ModelConfig {
   name: string;
   source: { url: string; sha256: string; licence: string; author: string; page: string };
@@ -14,8 +14,7 @@ export interface ModelConfig {
   orient: { front: Axis; up: Axis };
   keep: Partial<Record<"x" | "y" | "z", Range>>;
   parts: Part[];
-  glass: Disc;
-  screen: Disc;
+  discs: Disc[];
   smooth: number;
 }
 
@@ -58,11 +57,18 @@ const range = (v: unknown, p: string): Range => {
   return r;
 };
 
-function disc(v: unknown, p: string, segments: boolean): Disc {
-  const o = obj(v, p, segments ? ["center", "radius", "segments"] : ["center", "radius"]);
+function disc(v: unknown, p: string): Disc {
+  const o = obj(v, p, ["name", "material", "center", "radius", "facing", "uv", "segments"]);
   const seg = o.segments === undefined ? 64 : num(o.segments, `${p}.segments`);
-  if (!Number.isInteger(seg) || seg < 8) throw new Error(`${p}.segments: expected an integer of 8 or more`);
-  return { center: need(o, "center", p, vec3), radius: need(o, "radius", p, pos), segments: seg };
+  if (!Number.isInteger(seg) || seg < 8 || seg > 1000) throw new Error(`${p}.segments: expected an integer from 8 to 1000`);
+  const facing = need(o, "facing", p, str);
+  if (facing !== "front" && facing !== "back") throw new Error(`${p}.facing: expected front or back`);
+  const uv = need(o, "uv", p, (x, q) => {
+    if (typeof x !== "boolean") throw new Error(`${q}: expected true or false`);
+    return x;
+  });
+  return { name: need(o, "name", p, str), material: need(o, "material", p, str), center: need(o, "center", p, vec3),
+    radius: need(o, "radius", p, pos), facing, uv, segments: seg };
 }
 
 function pick(v: unknown, p: string): Pick {
@@ -76,7 +82,7 @@ function pick(v: unknown, p: string): Pick {
 }
 
 export function parseModelConfig(text: string): ModelConfig {
-  const o = obj(parse(text), "model", ["name", "source", "units", "orient", "keep", "parts", "glass", "screen", "smooth"]);
+  const o = obj(parse(text), "model", ["name", "source", "units", "orient", "keep", "parts", "discs", "smooth"]);
   const source = need(o, "source", "model", (v, p) => {
     const s = obj(v, p, ["url", "sha256", "licence", "author", "page"]);
     const sha256 = need(s, "sha256", p, str);
@@ -104,13 +110,16 @@ export function parseModelConfig(text: string): ModelConfig {
       return { name: need(e, "name", q, str), material: need(e, "material", q, str), pick: need(e, "pick", q, pick) };
     });
   });
-  const names = parts.map((x) => x.name);
-  for (const n of [...names, "glass", "screen"]) {
-    if (names.concat("glass", "screen").filter((m) => m === n).length > 1) throw new Error(`model.parts: duplicate node name "${n}"`);
+  const discs = need(o, "discs", "model", (v, p) => {
+    if (!Array.isArray(v)) throw new Error(`${p}: expected a list`);
+    return v.map((item, i) => disc(item, `${p}[${i}]`));
+  });
+  const seen = new Set<string>();
+  for (const n of [...parts.map((x) => x.name), ...discs.map((d) => d.name)]) {
+    if (seen.has(n)) throw new Error(`model: duplicate node name "${n}"`);
+    seen.add(n);
   }
   const smooth = need(o, "smooth", "model", num);
   if (smooth < 0 || smooth > 180) throw new Error("model.smooth: expected degrees from 0 to 180");
-  return { name: need(o, "name", "model", str), source, units: need(o, "units", "model", pos), orient, keep, parts,
-    glass: need(o, "glass", "model", (v, p) => disc(v, p, false)),
-    screen: need(o, "screen", "model", (v, p) => disc(v, p, true)), smooth };
+  return { name: need(o, "name", "model", str), source, units: need(o, "units", "model", pos), orient, keep, parts, discs, smooth };
 }

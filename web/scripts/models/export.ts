@@ -6,14 +6,14 @@ import { dedup, prune, quantize, weld } from "@gltf-transform/functions";
 export interface OutMesh {
   name: string;
   material: string;
-  positions: Float32Array;
-  normals: Float32Array;
-  uvs?: Float32Array;
-  indices?: Uint16Array;
+  positions: Float32Array<ArrayBuffer>;
+  normals: Float32Array<ArrayBuffer>;
+  uvs?: Float32Array<ArrayBuffer>;
+  indices?: Uint16Array<ArrayBuffer>;
 }
 
 const BASE: Record<string, [number, number, number, number]> = {
-  glass: [0.02, 0.02, 0.03, 1], screen: [0, 0, 0, 1],
+  glass: [0.02, 0.02, 0.03, 1], screen: [0, 0, 0, 1], mask: [0, 0, 0, 1], interior: [0.01, 0.01, 0.01, 1],
   "key-a": [0.9, 0.75, 0.1, 1], "key-b": [0.1, 0.35, 0.85, 1], power: [0.85, 0.12, 0.1, 1],
 };
 
@@ -26,7 +26,7 @@ export async function buildGlb(meshes: OutMesh[]): Promise<Uint8Array> {
     if (!materials.has(m.material)) {
       materials.set(m.material, doc.createMaterial(m.material).setBaseColorFactor(BASE[m.material] ?? [0.8, 0.8, 0.8, 1]));
     }
-    const acc = (type: "VEC3" | "VEC2", array: Float32Array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
+    const acc = (type: "VEC3" | "VEC2", array: Float32Array<ArrayBuffer>) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
     const prim = doc.createPrimitive()
       .setAttribute("POSITION", acc("VEC3", m.positions))
       .setAttribute("NORMAL", acc("VEC3", m.normals))
@@ -36,6 +36,6 @@ export async function buildGlb(meshes: OutMesh[]): Promise<Uint8Array> {
     const mesh = doc.createMesh(m.name).addPrimitive(prim);
     scene.addChild(doc.createNode(m.name).setMesh(mesh));
   }
-  await doc.transform(weld(), dedup({ keepUniqueNames: true }), prune(), quantize());
+  await doc.transform(weld(), dedup({ keepUniqueNames: true }), prune({ keepAttributes: true }), quantize());
   return new NodeIO().registerExtensions([KHRMeshQuantization]).writeBinary(doc);
 }

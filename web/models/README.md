@@ -18,6 +18,11 @@ Add another M5Stack device (no code change):
    orientation is right in the site's `/three-js-test` page.
 5. Add a credit line for the STL to `CREDITS.md`.
 
-The GLB has nodes `glass` and `screen` plus one per `parts` entry; each mesh's
-material is named after its slot so the client can assign real materials.
-`screen` has UVs 0..1, so a square canvas texture fills it.
+The GLB has one node per `parts` entry and one per `discs` entry; each mesh's
+material is named after its slot so the client can assign real materials. A disc
+has `facing` (front or back), `uv` (true gives UVs 0..1 over its bounding square
+as seen from its side, so a square canvas fills it) and an optional `segments`;
+`model.yaml` explains the rest. For the Stopwatch the nodes are `body`, `key-a`,
+`key-b`, `power`, `screen`, `mask` (opaque black under the glass), `glass` and
+`interior` (a dark back wall behind the openings). The export keeps UVs even
+though no material has a texture.
