@@ -49,15 +49,14 @@
   font-family: var(--pixel);
   text-align: center;
 }
-/* Screen text: canvas y of the top of the letters in --y, the theme's text
+/* Screen text: canvas x (left edge, centre or right edge by alignment) in --x, canvas y of the top of the letters in --y, the theme's text
    scale in --scale, and the theme's one-pixel cream outline. */
 .screen-text {
   --scale: 1;
   --o: calc(var(--scale) * var(--s));
   position: absolute;
   top: calc(var(--y) * var(--s));
-  left: 0;
-  right: 0;
+  left: calc(var(--x) * var(--s));
   max-width: none;
   font-size: calc(15 * var(--scale) * var(--s));
   line-height: calc(14 * var(--scale) * var(--s));
@@ -72,6 +71,13 @@
     calc(-1 * var(--o)) var(--o) var(--screen-cream),
     var(--o) calc(-1 * var(--o)) var(--screen-cream),
     calc(-1 * var(--o)) calc(-1 * var(--o)) var(--screen-cream);
+}
+
+.align-center {
+  transform: translateX(-50%);
+}
+.align-right {
+  transform: translateX(-100%);
 }
 
 /* One frame of a sprite sheet. --w and --h are the frame in sprite pixels,

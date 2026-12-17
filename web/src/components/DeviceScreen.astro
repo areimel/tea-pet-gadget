@@ -2,13 +2,18 @@
 /* Classes: device, screen, screen-text. The firmware's steeping screen, laid
    out as ui/themes/sprout/theme.yaml lays it out, counting down a tea's steeps
    in a loop, with the pet in the animation pet.yaml gives the brewing state. */
-import { formatSteep, readPet, SITE_PET, steepLabel, type Tea } from "../lib/device";
+import { readPet, SITE_PET, type Tea } from "../lib/device";
 import { withBase } from "../lib/project";
+import { steepSlots } from "../lib/screen/steep";
+import { readScreen } from "../lib/theme";
 import PetSprite from "./PetSprite.astro";
 interface Props {
   tea: Tea;
 }
 const { tea } = Astro.props;
+const screen = readScreen("steeping");
+const slots = steepSlots(tea.steeps, 0);
+const brewing = readPet(SITE_PET).states.brewing;
 const label = `The device's round screen during a steep of ${tea.name} tea: a countdown above Sprout, the pixel pet, on a grass background.`;
 ---
 
@@ -19,31 +24,36 @@ const label = `The device's round screen during a steep of ${tea.name} tea: a co
     data-steeps={tea.steeps.join(",")}
     aria-hidden="true"
   >
-    <p class="screen-text" style="--y: 30" data-steep>{steepLabel(0, tea.steeps.length)}</p>
-    <p class="screen-text" style="--y: 50; --scale: 3" data-time>{formatSteep(tea.steeps[0])}</p>
-    <p class="screen-text" style="--y: 98">A pause 2x skip</p>
-    <PetSprite at={[117, 196]} animation={readPet(SITE_PET).states.brewing} />
+    {
+      screen.elements.map((el) =>
+        el.type === "pet" ? (
+          <PetSprite at={el.at} scale={el.scale} animation={brewing} />
+        ) : (
+          <p
+            class:list={["screen-text", `align-${el.align}`]}
+            style={`--x: ${el.at[0]}; --y: ${el.at[1]}; --scale: ${el.style.scale}`}
+            data-bind={el.bind}
+          >
+            {el.text ?? slots[el.bind!]}
+          </p>
+        )
+      )
+    }
   </div>
 </figure>
 
 <script>
-  import { formatSteep, steepLabel } from "../lib/deviceText";
+  import { steepSlots } from "../lib/screen/steep";
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   for (const screen of document.querySelectorAll<HTMLElement>("[data-steeps]")) {
     const steeps = screen.dataset.steeps!.split(",").map(Number);
-    const steep = screen.querySelector("[data-steep]")!;
-    const time = screen.querySelector("[data-time]")!;
-    let index = 0;
-    let left = steeps[0];
+    const bound = screen.querySelectorAll<HTMLElement>("[data-bind]");
+    let ticks = 0;
     setInterval(() => {
       if (still.matches) return;
-      if (--left < 0) {
-        index = (index + 1) % steeps.length;
-        left = steeps[index];
-        steep.textContent = steepLabel(index, steeps.length);
-      }
-      time.textContent = formatSteep(left);
+      const slots = steepSlots(steeps, ++ticks);
+      for (const el of bound) el.textContent = slots[el.dataset.bind!];
     }, 1000);
   }
 </script>

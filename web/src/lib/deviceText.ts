@@ -9,3 +9,6 @@ export function formatSteep(seconds: number): string {
 export function steepLabel(index: number, count: number): string {
   return `STEEP ${index + 1}/${count}`;
 }
+
+/** The button hint the steeping screen shows in its `status` slot. */
+export const STEEPING_STATUS = "A pause 2x skip";
