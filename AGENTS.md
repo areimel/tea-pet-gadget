@@ -9,7 +9,8 @@ a tea-ready alert (a jingle and vibration, repeated until dismissed) with a mute
 toggle, the first pet, Sprout (the Sprout Lands mascot), reacting to the timer
 from `pets/sprout/` data, dimming and sleeping when idle, button and touch
 logging, a hardware self-test on the About page, WiFi provisioning over Improv
-Serial and development OTA. Everything else is planned: see `PROJECT_PLAN.md`.
+Serial and development OTA. The website also shows a 3D preview of the device
+with the pet running on its screen. Everything else is planned: see `PROJECT_PLAN.md`.
 The alert, mute, idle and pet reactions are built and host-tested but not yet
 observed on the device.
 
@@ -54,6 +55,8 @@ observed on the device.
 | Teas: names, temperatures, steep times | `teas.yaml` | firmware, docs copies |
 | Pet looks and reactions: animation and motion per pet state | `pets/<id>/pet.yaml` (`states`) | firmware, docs copies |
 | Physical observations | `TODO.md` | README, docs |
+| 3D device look (materials, lights, camera presets) | `web/src/lib/device3d/look.ts` | scene modules, docs copies |
+| Device 3D models (STL source, parts, discs) | `web/models/<id>/model.yaml` | `web/public/models/*.glb` (generated), code |
 | Art credits and licence terms | `CREDITS.md` | elsewhere |
 
 ## Global constraints
@@ -195,6 +198,24 @@ Built today:
   copy. At build time, through `src/lib/device.ts`, it also reads `teas.yaml`
   and the site pet's `pet.yaml` and art. It does not duplicate `config.yaml`,
   teas or pet data.
+- `web/src/lib/theme.ts` and `web/src/lib/screen/`: read the active theme from
+  `ui/themes/<id>/` and draw the steeping screen on a canvas (the same layout
+  and font as the firmware). `web/src/components/DeviceScreen.astro` takes its
+  layout from the same reader.
+- `web/src/lib/device3d/`: the three.js viewer. `look.ts` holds the scene's
+  materials, lights, tone mapping and camera presets; `viewer.ts` builds the
+  renderer and scene, `model.ts` loads the GLB, `screenFeed.ts` draws the screen
+  texture, and `registry.ts` and `input.ts` are its API and gestures.
+  `web/src/components/Device3D.astro` shows it on the home hero and on the
+  install page, with the 2D device as the fallback (no WebGL, an error, or
+  before the first frame). `/three-js-test/` is an unlisted reference page for it.
+- `web/scripts/models/` and `web/models/<id>/model.yaml`: a reusable STL-to-GLB
+  pipeline for M5Stack devices. `model.yaml` gives the source URL and sha256,
+  the orientation, the STL parts to keep and the generated discs (screen, mask,
+  glass, interior); `build-model.ts` validates it, downloads the STL to the
+  gitignored `web/models/.cache/` and writes the committed
+  `web/public/models/<id>.glb`. Adding a device needs no code change; the steps
+  are in `web/models/README.md`.
 
 Planned, not yet existing (see `PROJECT_PLAN.md` for order and "done when"):
 emote bubbles (plan 4.3a), the pet picker, remembering the pet, touch shortcuts
@@ -217,6 +238,9 @@ environment must contain PyYAML and Pillow for the pre-build generator (on this 
 - Build every env you could have affected (`python scripts/list_envs.py` lists
   them) and verify a build after integration.
 - Web changes: `npm ci`, `npm run check`, `npm test` and `npm run build` in `web/`.
+- Web model changes: after editing `web/models/<id>/model.yaml` or the pipeline,
+  run `npm run models` in `web/` (or `npx tsx scripts/models/build-model.ts <id>`)
+  and commit the regenerated `web/public/models/<id>.glb` with the change.
 - Windows has no native compiler by default: use WSL or
   `docker run --rm -v "${PWD}:/src" -w /src gcc:14 sh -c "..."`.
 - Keep the README, `docs/`, `config.yaml` comments and the validation limits in

@@ -3,7 +3,7 @@
    muted, steps, note, section */
 import "../styles/home.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import DeviceScreen from "../components/DeviceScreen.astro";
+import Device3D from "../components/Device3D.astro";
 import Section from "../components/Section.astro";
 import TeaList from "../components/TeaList.astro";
 import StatusLists from "../components/StatusLists.astro";
@@ -19,7 +19,7 @@ const teas = readTeas();
 
 <SiteLayout>
   <div class="hero">
-    <DeviceScreen tea={teas[0]} />
+    <Device3D tea={teas[0]} view="hero" size="hero" />
     <div class="hero-text page-intro">
       <h1>{project.tagline}</h1>
       <p class="lede">{home.hero.lede}</p>

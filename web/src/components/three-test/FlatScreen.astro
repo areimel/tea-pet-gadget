@@ -1,0 +1,29 @@
+---
+/* Classes: flat-screen, note, muted */
+---
+
+<div class="flat-screen">
+  <canvas id="flat-screen" width="468" height="468" aria-label="The screen texture, flat: the firmware canvas the 3D screen shows."></canvas>
+  <div class="grid-note">
+    <p>
+      This is the same canvas the 3D screen shows, copied here at two screen pixels per firmware pixel. It is drawn by
+      the site's own copy of the firmware's renderer from <code>ui/themes/sprout/theme.yaml</code> and the firmware's
+      font sheet, so the text, colours and positions are the device's.
+    </p>
+    <p class="note">The round device only shows the circle inside this square.</p>
+  </div>
+</div>
+
+<script>
+  import { viewerFor } from "../../lib/device3d/registry";
+
+  const canvas = document.getElementById("flat-screen") as HTMLCanvasElement;
+  const ctx = canvas.getContext("2d")!;
+  const host = document.querySelector<HTMLElement>("#lab [data-device3d-host]")!;
+  viewerFor(host)
+    .then((viewer) => {
+      ctx.imageSmoothingEnabled = false;
+      viewer.onScreen((source) => ctx.drawImage(source, 0, 0));
+    })
+    .catch(() => {});
+</script>

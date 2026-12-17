@@ -1,20 +1,29 @@
 ---
-/* Classes: page-intro, lede, sign, note, muted (plus those of the components it composes) */
+/* Classes: install-head, install-device, page-intro, lede, sign, note, muted (plus those of the components it composes) */
 import SiteLayout from "../layouts/SiteLayout.astro";
+import Device3D from "../components/Device3D.astro";
 import InstallCard from "../components/InstallCard.astro";
 import Steps from "../components/Steps.astro";
 import Downloads from "../components/Downloads.astro";
 import Troubleshooting from "../components/Troubleshooting.astro";
 import { install } from "../content/install";
+import { readTeas } from "../lib/device";
 import { readIndex } from "../lib/project";
 
 const index = readIndex();
+const tea = readTeas()[0];
 ---
 
 <SiteLayout title="Install">
-  <header class="page-intro">
-    <h1>Install the firmware</h1>
-    <p class="lede">{install.intro}</p>
+  <header class="install-head">
+    <div class="page-intro">
+      <h1>Install the firmware</h1>
+      <p class="lede">{install.intro}</p>
+    </div>
+    <figure class="install-device">
+      <Device3D tea={tea} view="small" size="small" />
+      <figcaption class="muted">{install.deviceCaption}</figcaption>
+    </figure>
   </header>
   {
     index ? (

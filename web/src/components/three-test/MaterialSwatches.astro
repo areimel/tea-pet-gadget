@@ -1,0 +1,33 @@
+---
+/* Classes: swatches, swatch, swatch-chip, kv, muted */
+import { materials, SLOTS } from "../../lib/device3d/look";
+---
+
+<ul class="swatches">
+  {
+    SLOTS.map((slot) => {
+      const m = materials[slot];
+      return (
+        <li class="swatch">
+          <span class="swatch-chip" style={`background: ${m.color}`} aria-hidden="true" />
+          <div>
+            <h3 class="swatch-name">{slot}</h3>
+            <p class="muted">{m.note}</p>
+            <dl class="kv">
+              <dt class="kv-label">Colour</dt>
+              <dd class="kv-value"><code>{m.color}</code></dd>
+              <dt class="kv-label">Roughness</dt>
+              <dd class="kv-value">{m.roughness}</dd>
+              <dt class="kv-label">Metalness</dt>
+              <dd class="kv-value">{m.metalness}</dd>
+              <dt class="kv-label">Clearcoat</dt>
+              <dd class="kv-value">{m.clearcoat}</dd>
+              <dt class="kv-label">Opacity</dt>
+              <dd class="kv-value">{m.opacity}</dd>
+            </dl>
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>

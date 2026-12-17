@@ -5,6 +5,7 @@ const otaNote =
 export const install = {
   intro:
     "You need an M5Stack Stopwatch, a USB data cable and a Chromium-based browser such as Chrome, Edge or Opera.",
+  deviceCaption: "This is the M5Stack Stopwatch the firmware runs on. Drag to turn it.",
   noRelease:
     "No release has been published yet, so there is nothing to install from this page. To build the firmware yourself, run pio run -e stopwatch from the repository.",
   otaNote,

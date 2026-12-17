@@ -1,0 +1,58 @@
+---
+/* Classes: lab, lab-controls, lab-group, btn, device3d (via Device3D) */
+import Device3D from "../Device3D.astro";
+import { VIEW_NAMES, views } from "../../lib/device3d/look";
+import type { Tea } from "../../lib/device";
+interface Props {
+  teas: Tea[];
+}
+const { teas } = Astro.props;
+---
+
+<div class="lab" id="lab">
+  <Device3D tea={teas[0]} view="hero" size="hero" />
+  <div class="lab-controls">
+    <div class="lab-group" role="group" aria-label="Viewpoint">
+      {
+        VIEW_NAMES.map((name) => (
+          <button type="button" class="btn" data-lab-view={name} aria-pressed={name === "hero"} title={views[name].note}>
+            {name}
+          </button>
+        ))
+      }
+    </div>
+    <div class="lab-group">
+      <label class="lab-check">
+        <input type="checkbox" data-lab-idle checked />
+        Gentle idle sway
+      </label>
+      <label class="lab-check">
+        Tea
+        <select data-lab-tea>
+          {teas.map((tea) => <option value={JSON.stringify(tea.steeps)}>{tea.name}</option>)}
+        </select>
+      </label>
+    </div>
+    <p class="muted">Drag the device to turn it, or focus it and use the arrow keys. It springs back when you let go.</p>
+  </div>
+</div>
+
+<script>
+  import { viewerFor } from "../../lib/device3d/registry";
+
+  const lab = document.getElementById("lab")!;
+  const viewer = viewerFor(lab.querySelector<HTMLElement>("[data-device3d-host]")!);
+  const buttons = lab.querySelectorAll<HTMLButtonElement>("[data-lab-view]");
+  for (const button of buttons) {
+    button.addEventListener("click", async () => {
+      (await viewer).setView(button.dataset.labView as any);
+      for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+    });
+  }
+  lab.querySelector<HTMLInputElement>("[data-lab-idle]")!.addEventListener("change", async (e) => {
+    (await viewer).setIdle((e.target as HTMLInputElement).checked);
+  });
+  lab.querySelector<HTMLSelectElement>("[data-lab-tea]")!.addEventListener("change", async (e) => {
+    (await viewer).setSteeps(JSON.parse((e.target as HTMLSelectElement).value));
+  });
+</script>

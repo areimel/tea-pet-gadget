@@ -47,3 +47,6 @@ platformio_override.ini
 
 # Downloaded asset packs (licence forbids redistributing the packs themselves)
 assets/
+
+# STL downloads for the 3D model pipeline (web/models/README.md)
+web/models/.cache/

@@ -136,6 +136,15 @@ every screen, and `ui.theme` in `config.yaml` picks it ([docs/ui.md](docs/ui.md)
 `teas.yaml` lists the teas and their steep times. A mistake in any of them
 fails the build with the file and the path of the bad key.
 
+## Website
+
+`web/` is the Astro site. The home and install pages show the device in 3D
+(three.js), with the pet running on its screen and the 2D device as the
+fallback. `/three-js-test/` is an unlisted reference page for the 3D device.
+The 3D model is made from M5Stack's STL by `npm run models` (from `web/`),
+which writes the committed `web/public/models/<id>.glb`; see
+[web/models/README.md](web/models/README.md).
+
 ## Docs
 
 - [Getting started](docs/getting-started.md)

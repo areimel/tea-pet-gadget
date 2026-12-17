@@ -1,0 +1,44 @@
+---
+/* Classes: device3d (and -hero, -small), device3d-fallback, device3d-host, device3d-canvas.
+   The device as a 3D model with the tea pet running on its screen. The 2D
+   DeviceScreen sits inside as the fallback (no JS, no WebGL, a load error) and
+   fades out once the first 3D frame has drawn. Data attributes on the root:
+   data-device3d, data-view, data-glb, data-spec (ScreenSpec JSON, art as final
+   URLs), data-tea-steeps (JSON seconds), data-label, data-state
+   (loading | ready | fallback). The viewer's API: lib/device3d/registry.ts. */
+import "../styles/device3d.css";
+import type { ViewName } from "../lib/device3d/look";
+import type { Tea } from "../lib/device";
+import { withBase } from "../lib/project";
+import { readScreen } from "../lib/theme";
+import DeviceScreen from "./DeviceScreen.astro";
+
+interface Props {
+  tea: Tea;
+  view?: ViewName;
+  size?: "hero" | "small";
+}
+const { tea, view = "hero", size = "hero" } = Astro.props;
+const spec = readScreen("steeping");
+const art = Object.fromEntries(Object.entries(spec.art).map(([k, v]) => [k, withBase(v)]));
+const label = `3D model of the M5Stack StopWatch, a round black device with three coloured side buttons, showing a steep of ${tea.name} tea on its screen with Sprout, the pixel pet. Drag or use the arrow keys to turn it.`;
+---
+
+<div
+  class:list={["device3d", `device3d-${size}`]}
+  data-device3d
+  data-state="loading"
+  data-view={view}
+  data-glb={withBase("models/stopwatch.glb")}
+  data-spec={JSON.stringify({ ...spec, art })}
+  data-tea-steeps={JSON.stringify(tea.steeps)}
+  data-label={label}
+>
+  <div class="device3d-fallback"><DeviceScreen tea={tea} /></div>
+  <div class="device3d-host" data-device3d-host></div>
+</div>
+
+<script>
+  import { mountDevices } from "../lib/device3d/mount";
+  mountDevices();
+</script>

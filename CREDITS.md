@@ -42,6 +42,11 @@ Some or all art assets in this project are made by Cup Nooble (Sprout Lands), us
 - Both are licensed under the SIL Open Font License, Version 1.1. The licence text is in each package's `LICENSE` file.
 - The website is the only user of these fonts. They are self-hosted in the built site and are not in the firmware.
 
+## Device 3D model
+
+- M5Stack StopWatch (C152) enclosure: `StopWatch.stl` from M5Stack's M5_Hardware repository (https://github.com/m5stack/M5_Hardware, `Products/C152_StopWatch/Structures`), Copyright M5Stack, MIT License.
+- The website builds `web/public/models/stopwatch.glb` from it with `web/scripts/models/` (see `web/models/README.md`); the glass and display discs, materials and colours are ours. The STL itself is downloaded at build time and not committed.
+
 ## Open question
 
 The UI pack readme says its assets may not be redistributed, "even if modified," and, unlike the Sprites pack readme, does not mention open-source projects. Whether its sprites may be committed to a public repository is unresolved and is tracked in PRD.md section 15. The question also covers the mascot sheet that the public website shows.
