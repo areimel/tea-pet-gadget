@@ -1,0 +1,63 @@
+# Model config for the M5Stack StopWatch (C152). Read by scripts/models/build-model.ts,
+# which writes public/models/<folder name>.glb. Every key is validated; an unknown key
+# is an error reported with its path. Lengths are in the units of the source file
+# ("units" scales them to metres). Coordinates marked "source" are in the STL's own axes.
+
+# Display name, for reports only.
+name: M5Stack StopWatch (C152)
+
+# Where the STL comes from. The script downloads it into models/.cache/ when missing
+# and refuses a file whose sha256 differs. Credit goes in CREDITS.md.
+source:
+  url: https://raw.githubusercontent.com/m5stack/M5_Hardware/master/Products/C152_StopWatch/Structures/StopWatch.stl
+  sha256: 48b292c76f929acb75868cba47ccda86800fbff7cfff172161df64ff87f220d5
+  licence: MIT
+  author: M5Stack
+  page: https://github.com/m5stack/M5_Hardware/tree/master/Products/C152_StopWatch
+
+# Metres per source unit (the STL is in millimetres).
+units: 0.001
+
+# Which source axis is the device front (the display side) and which is up. The output
+# has the front facing +Z and up as +Y, so seen from the front +X is to the right.
+# Values: +x -x +y -y +z -z. "up: +y" puts the empty diagonal of the button ring
+# (where the USB-C port is expected) at the bottom right.
+orient:
+  front: +x
+  up: +y
+
+# Which connected components to keep: a bounding-box filter in source coordinates. A
+# component is kept when its whole box lies within every given range ([min, max]).
+# The STL holds the assembled device and an exploded copy; the exploded one is out of range.
+keep:
+  z: [-26, 26]
+
+# Names every kept component. Each part becomes one node and one material slot (the
+# client assigns real materials by the slot name). "pick" is either "largest" (the
+# component with most triangles) or "near": the component whose bounding-box centre is
+# nearest to the given source coordinates (any of x, y, z; omitted axes are ignored).
+# Every kept component must be named by exactly one part.
+parts:
+  - { name: body, material: body, pick: largest }
+  # Seen from the front, clockwise: power (7:30), Key A (10:30), Key B (1:30), then
+  # the USB-C port (4:30), as in M5Stack's product photo.
+  - { name: power, material: power, pick: { near: { y: -17.5, z: 17.5 } } }
+  - { name: key-a, material: key-a, pick: { near: { y: 17.7, z: 17.7 } } }
+  - { name: key-b, material: key-b, pick: { near: { y: 17.8, z: -17.8 } } }
+
+# Generated flat discs, named "glass" and "screen" (material slots of the same name).
+# center is a source point on the device axis; radius is in source units.
+# glass: the front cover, flush with the front rim (the rim lip is at x=15, the opening
+#   ledge at x=14.3, radius 23.7 to 24.5 measured from the mesh).
+# screen: the display, just behind the glass. A square canvas texture fills the disc
+#   with the circle inscribed (u left to right, v bottom to top as seen from the front).
+glass:
+  center: [14.9, 0, 0]
+  radius: 24.4
+screen:
+  center: [14.2, 0, 0]
+  radius: 22
+  segments: 64
+
+# Normals: edges sharper than this angle (degrees) stay hard, flatter ones are smoothed.
+smooth: 35
