@@ -128,6 +128,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [ ] 6.3 Update `README.md`, `AGENTS.md` module boundaries and `docs/` to the final structure (parallel-safe)
 - [ ] 6.4 Finish the web installer page copy and test an install from a local build
 - [x] 6.4a Redesign the website in the device's pixel-game style: home, install and makers pages (parallel-safe; requested by the owner ahead of Phase 6) — [redesign-tea-pet-site] web checks, tests and build pass; pages reviewed in a browser at 375 and 1280 px, light and dark
+- [~] 6.4b Add a 3D render of the Stopwatch to the site (three.js, from M5Stack's MIT STL) with the app running on its screen: a reusable STL-to-GLB pipeline for M5Stack devices, a `/three-js-test` reference page, the home hero and a small viewer on the install page; the 2D figure stays as the fallback (parallel-safe; requested by the owner) — [three-js-m5stack-stopwatch-3d-render] started 2026-12-17
 - [ ] 6.5 Resolve the UI pack licence question with the user (ask the author, or swap the UI art) before any public release
 - [ ] 6.6 Walk through the PRD success metrics with the user and record the outcome in the Progress log
 
