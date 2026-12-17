@@ -8,16 +8,32 @@ from pathlib import Path
 Import("env")  # noqa: F821 -- provided by PlatformIO/SCons
 
 
-def ensure_generator_deps(requirements, python):
-    """Install the pinned PyYAML and Pillow into PlatformIO's own Python when missing.
-    The pioarduino platform imports from its own environment (~/.platformio/penv, given
-    as $PYTHONEXE and first on sys.path), which a fresh machine or CI runner creates
-    without them."""
+def import_python():
+    """The interpreter whose site-packages this process imports from. pioarduino puts its
+    ~/.platformio/penv first on sys.path (and drops the system site-packages) before this
+    script runs, while sys.executable and $PYTHONEXE can still name the system Python."""
+    for entry in sys.path:
+        site = Path(entry)
+        if site.name != "site-packages":
+            continue
+        for root in (site.parents[1], site.parents[2]):  # Lib/site-packages, lib/pythonX.Y/...
+            if (root / "pyvenv.cfg").is_file():
+                for exe in (root / "bin/python", root / "Scripts/python.exe"):
+                    if exe.is_file():
+                        return str(exe)
+        break
+    return sys.executable
+
+
+def ensure_generator_deps(requirements):
+    """Install the pinned PyYAML and Pillow where this process imports from, when missing:
+    a fresh machine or CI runner creates the platform's penv without them."""
     wanted = {"pyyaml": "yaml", "pillow": "PIL"}
     pins = [line.strip() for line in requirements.read_text().splitlines()
             if line.split("==")[0].strip().lower() in wanted]
     missing = [pin for pin in pins if importlib.util.find_spec(wanted[pin.split("==")[0].lower()]) is None]
     if missing:
+        python = import_python()
         print(f"Installing {' '.join(missing)} into {python}")
         # The platform makes the penv with uv, which leaves pip out; its uv sits beside python.
         uv = Path(python).with_name("uv.exe" if sys.platform == "win32" else "uv")
@@ -29,7 +45,7 @@ def ensure_generator_deps(requirements, python):
 
 if env["PIOPLATFORM"] != "native":  # noqa: F821
     project_dir = Path(env.subst("$PROJECT_DIR"))  # noqa: F821
-    ensure_generator_deps(project_dir / "requirements.txt", env.subst("$PYTHONEXE"))  # noqa: F821
+    ensure_generator_deps(project_dir / "requirements.txt")
     sys.path.insert(0, str(project_dir / "scripts"))
     from config.boards import board_defines, firmware_version, load_boards, select_board
     from config.core import ConfigError, Context, load_secrets
