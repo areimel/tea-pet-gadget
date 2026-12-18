@@ -12,7 +12,7 @@ not an observation.
 
 ```text
 ui/themes/<id>/
-  theme.yaml    colours, text styles, sprites, the global layout and the ten screens
+  theme.yaml    colours, text styles, sprites, the global layout and the fourteen screens
   font.yaml     bitmap font description (cell size, grid, characters)
   font.png      the font sheet
   *.png         sprite images named in theme.yaml (PNG with transparency)
@@ -47,7 +47,7 @@ is optional. Unknown keys are errors, at every level.
 | `styles` | Mapping of name to a text style (below). Names are identifiers |
 | `sprites` | Mapping of name to an image (below). Names are identifiers |
 | `layout` | The global layout every screen shares (see [Global layout](#global-layout)) |
-| `screens` | One entry for each of the ten screens in [Screens](#screens); a missing or extra screen is an error |
+| `screens` | One entry for each of the fourteen screens in [Screens](#screens); a missing or extra screen is an error |
 
 **Style:** `color` (required, a colour name); `outline` (a colour name, drawn
 `scale` pixels wide on every side; optional); `scale` (integer 1 to 4, default 1).
@@ -135,7 +135,7 @@ fill the whole canvas. See [rendering.md](rendering.md) for the safe area.
 
 ## Screens
 
-The firmware has these ten, in this order. A theme must define each.
+The firmware has these fourteen, in this order. A theme must define each.
 
 | Screen | Shown when |
 |---|---|
@@ -147,8 +147,12 @@ The firmware has these ten, in this order. A theme must define each.
 | `between` | Waiting to start the next steep |
 | `session_done` | After the last steep |
 | `demo` | Demo page: the animation browser |
-| `about` | About page: device facts and the hardware self-test |
+| `about` | About page, first view: project, version, art credit, battery and WiFi |
 | `updating` | A firmware transfer (OTA) is in progress |
+| `about_memory` | About page, second view: memory used and fitted |
+| `about_parts` | About page, third view: chip, screen and the sensor check |
+| `about_health` | About page, fourth view: uptime, lowest memory, battery voltage and reset reason |
+| `about_test` | About page, last view: the hardware self-test |
 
 ### Slots
 
@@ -165,7 +169,7 @@ does not own). A slot's text is at most 20 characters.
 | `steep` | e.g. `STEEP 2/6` (on `between`, the next steep) | timer |
 | `time_left` | e.g. `0:25` | timer |
 | `next_time` | next steep's length, e.g. `0:30` | timer |
-| `status` | `PAUSED` while a steep is paused, or on About the last gesture | timer, about |
+| `status` | `PAUSED` while a steep is paused, or on About's Test view the last press or touch (`A single`, `TOUCH`) | timer, about |
 | `anim_name` | animation shown on Demo | demo |
 | `anim_index` | e.g. `3/7` | demo |
 | `project` | project name from `config.yaml` | about |
@@ -173,6 +177,23 @@ does not own). A slot's text is at most 20 characters.
 | `battery` | e.g. `BATTERY 87` or `NO BATTERY` | about |
 | `wifi` | IP address, `CONNECTING`, `NO WIFI` or `WIFI OFF` | about |
 | `mute` | `MUTED` while the sound is off, else empty | timer |
+| `about_index` | position in the About views, e.g. `2/5` | about |
+| `ram` | internal memory used of total, e.g. `92K OF 341K` | about |
+| `psram` | extra memory used of total, e.g. `0.2M OF 8.0M`; `NONE` without PSRAM | about |
+| `app` | size of the running image of its partition, e.g. `1.3M OF 6.2M` | about |
+| `flash` | fitted flash, e.g. `16M FITTED` | about |
+| `chip` | chip and CPU clock, e.g. `ESP32-S3 240MHZ` | about |
+| `screen` | panel size, e.g. `466X466` | about |
+| `touch` | touch chip, listed and not checked, e.g. `CST820` | about |
+| `motion` | motion sensor and whether it answers: `BMI270 OK` or `NOT FOUND` | about |
+| `clock` | clock chip and whether it answers: `RX8130 OK` or `NOT FOUND` | about |
+| `microphone` | microphone codec, listed and not checked, e.g. `ES8311` | about |
+| `uptime` | time since boot, e.g. `4:12:09` or `1D 04:12` | about |
+| `ram_low` | least free internal memory since boot, e.g. `240K` | about |
+| `ram_block` | largest free internal block, e.g. `200K` | about |
+| `stack` | least free stack of the loop task, e.g. `5.1K` | about |
+| `volts` | battery voltage, e.g. `4.12V`; `NONE` when it cannot be read | about |
+| `reset` | why the chip last started, e.g. `POWER ON` | about |
 
 ### Actions
 

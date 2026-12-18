@@ -2,6 +2,9 @@
 #if BOARD_DRIVER_M5
 #include <M5Unified.h>
 #include <esp_heap_caps.h>
+#include <esp_image_format.h>
+#include <esp_ota_ops.h>
+#include <esp_system.h>
 #include <esp_timer.h>
 #include "Log.h"
 
@@ -99,6 +102,44 @@ Health health() {
   h.uptimeS = uint32_t(esp_timer_get_time() / 1000000);
   return h;
 }
+
+DeviceInfo deviceInfo() {
+  DeviceInfo d = {};
+  d.chip = ESP.getChipModel();
+  d.cpuMhz = ESP.getCpuFreqMHz();
+  d.heapTotal = heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  d.psramTotal = heap_caps_get_total_size(MALLOC_CAP_SPIRAM);
+  d.flashTotal = ESP.getFlashChipSize();
+  if (const esp_partition_t* app = esp_ota_get_running_partition()) {
+    d.appTotal = app->size;
+    // Not ESP.getSketchSize(): that hashes the whole image, which would stall the loop.
+    const esp_partition_pos_t pos = {app->address, app->size};
+    esp_image_metadata_t meta;
+    if (esp_image_get_metadata(&pos, &meta) == ESP_OK) d.appUsed = meta.image_len;
+  }
+  return d;
+}
+
+// M5Unified reads the Stopwatch battery from the M5PM1 power chip (the board's PMIC); its failure
+// value is 0, and there is no separate no-battery signal, so 0 means unreadable or absent.
+int batteryMillivolts() { return M5.Power.getBatteryVoltage(); }
+
+const char* resetReason() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON: return "POWER ON";
+    case ESP_RST_SW: return "RESTART";
+    case ESP_RST_PANIC: return "CRASH";
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT: return "WATCHDOG";
+    case ESP_RST_BROWNOUT: return "LOW POWER";
+    case ESP_RST_USB: return "USB";
+    case ESP_RST_DEEPSLEEP: return "SLEEP";
+    default: return "OTHER";
+  }
+}
+
+bool i2cPresent(uint8_t address) { return M5.In_I2C.scanID(address); }
 
 #if BOARD_HAS_DISPLAY
 M5GFX& display() { return M5.Display; }

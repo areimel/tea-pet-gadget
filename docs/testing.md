@@ -44,6 +44,7 @@ and `App` in `src/` are not built for the host.
 | `test_step_player` | `StepPlayer` (`lib/alert`): step timing, rate independence, skipping stale steps, replay, stop, empty sequences, and the jingle and vibration data |
 | `test_alert_schedule` | `AlertSchedule` (`lib/alert`): the number of plays, one per due time with no burst after a stall, dismiss, restart, wrap |
 | `test_idle_timer` | `IdleTimer` (`lib/input`): timeout, wake and postpone on input, busy holding the timer awake, zero timeout, wrap |
+| `test_info_text` | `infotext::` (`lib/info`): size units and truncation, used-of with a zero total, uptime under and over a day, volts, the battery text, length limits for any input, small buffers |
 
 Add a suite as `test/test_<name>/test_main.cpp` with Unity. Files that include
 Arduino or hardware headers cannot run here; put the logic in a header with no
@@ -56,6 +57,7 @@ and `IdleTimer.h` are built that way.
 |---|---|
 | `test_config_core.py` | YAML loader (duplicate keys), `fields`, `integer`, `cstr`, secrets loading (errors never quote the file), section loading |
 | `test_sections.py` | Each built-in section: limits, defaults, errors with paths, feature flags, OTA gating, the `alert` and `idle` limits |
+| `test_boards.py` | `boards/boards.yaml` validation (required keys, `screen`, `sensors`, chip and `i2c` rules, errors with key paths), the emitted `generated_board.h` and a host compile of it |
 | `test_pets.py` | `pets/<id>/pet.yaml` validation: keys, files, frame and scale rules, palette limits, the `states` block, errors with the file and key path |
 | `test_assets.py` | Pet and font conversion to `generated_assets.h` (palettes, frame de-duplication, font bit packing), and a host compile of the header |
 | `test_ui.py` | `theme.yaml` validation: key rules, name lookups, text and element rules, the visible-circle and canvas geometry, slices, theme folders and `ui.theme` |

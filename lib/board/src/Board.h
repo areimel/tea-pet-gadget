@@ -30,6 +30,29 @@ struct Health {
   uint32_t uptimeS;       // seconds since boot, from a 64-bit timer (no millis() rollover)
 };
 Health health();  // call from the loop task so stackFree describes it
+
+// Fixed facts about the chip and the running image, for the About page. Bytes unless noted.
+struct DeviceInfo {
+  const char* chip;      // e.g. "ESP32-S3"
+  uint32_t cpuMhz;       // CPU clock
+  uint32_t heapTotal;    // internal heap, same flags as Health::freeHeap (used = total - free)
+  uint32_t psramTotal;   // PSRAM, same flags as Health::freePsram; 0 when there is none
+  uint32_t flashTotal;   // the fitted flash chip
+  uint32_t appUsed;      // size of the running image
+  uint32_t appTotal;     // size of the partition the image runs from
+};
+DeviceInfo deviceInfo();  // reads the image headers from flash: call once per page visit, not per frame
+
+int batteryMillivolts();  // battery voltage in mV; 0 when it cannot be read (no battery or no reply)
+
+// Why the chip last started: "POWER ON", "RESTART", "CRASH", "WATCHDOG", "LOW POWER", "USB",
+// "SLEEP" or "OTHER" (at most 9 characters, capitals).
+const char* resetReason();
+
+// True when a device acknowledges at this 7-bit address on the internal I2C bus. Call from the
+// loop task only. A presence check: it reads no data.
+bool i2cPresent(uint8_t address);
+
 #if BOARD_HAS_DISPLAY
 M5GFX& display();
 #endif

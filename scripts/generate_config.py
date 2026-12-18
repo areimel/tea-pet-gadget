@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from config.boards import load_boards, select_board  # noqa: E402
+from config.boards import load_boards, render_board, select_board  # noqa: E402
 from config.pets import render_assets  # noqa: E402
 from config.teas import render_teas  # noqa: E402
 from config.core import (  # noqa: E402
@@ -46,7 +46,7 @@ def render(data, ctx, base=Path(".")):
 
 
 def generate(source, destination, ctx):
-    """Render `source` into `destination` and the pet, theme and tea data next to it; returns the feature flags."""
+    """Render `source` into `destination` and the pet, theme, tea and board data next to it; returns the feature flags."""
     source = Path(source)
     try:
         data = load_yaml(source)
@@ -60,9 +60,14 @@ def generate(source, destination, ctx):
         teas = render_teas(source.parent)
     except ConfigError as exc:
         raise ConfigError("", exc.msg if exc.path == "" else f"Invalid {exc}") from exc
+    try:
+        board = render_board(ctx.board)
+    except ConfigError as exc:
+        raise ConfigError("", f"Invalid boards/boards.yaml ({ctx.board_id}): {exc}") from exc
     write_if_changed(destination, header)
     write_if_changed(Path(destination).parent / "generated_assets.h", assets)
     write_if_changed(Path(destination).parent / "generated_teas.h", teas)
+    write_if_changed(Path(destination).parent / "generated_board.h", board)
     return features
 
 

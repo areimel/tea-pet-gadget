@@ -72,7 +72,8 @@ bottom for double (`2X`) and long (`HOLD`) presses.
 | Timer | long B | End a running session; with none, back to the menu |
 | Tea picker | B / A / long B | Next tea / select it (remembered) / back without changing |
 | Demo | A / B | Next / previous animation of the pet |
-| About | A, long A, B | Beep, toggle brightness (configured level and full 255), vibrate 150 ms; the last gesture shows as a status line |
+| About | A / B | Next / previous view, wrapping: About, Memory, Parts, Health, Test. Parts checks once per visit whether the BMI270 and RX8130 answer on I2C |
+| About, Test view | A, long A, B, double B | Beep, toggle brightness (configured level and full 255), vibrate 150 ms; double B goes back a view. A press or touch shows as a status line |
 
 The teas come from `teas.yaml` ([configuration.md](configuration.md#teasyaml)).
 At the end of a steep the device plays a jingle and vibrates. They repeat until
