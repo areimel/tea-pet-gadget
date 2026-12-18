@@ -105,9 +105,17 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [x] Demo: A shows the next animation and B the previous one, through all
   seven, with the name and position under the pet (`demo: cheer 4/7`); no
   flicker, tearing or leftover pixels when the text changes. Done 2026-12-12, build `fca3831`, observed by the owner.
-- [ ] About: project name, version, `ART: CUP NOOBLE`, battery and WiFi lines
-  are readable and inside the round screen; the status line shows the last
-  press (`A single`, `B double`, `A long`) and `TOUCH` on touch.
+- [ ] About: each of the five views (About, Memory, Parts, Health, Test) is
+  readable and inside the round screen; the first still shows `ART: CUP NOOBLE`.
+- [ ] About: A and B page through the views and wrap at both ends; the index
+  reads `1/5` to `5/5` (`about: view 2/5`) and the button labels read NEXT and
+  PREV.
+- [ ] About Parts shows `BMI270 OK` and `RX8130 OK` (serial: `about: BMI270
+  found` and `about: RX8130 found`).
+- [ ] About Memory and Health figures agree with the `health:` serial line.
+- [ ] Opening About has no visible stall.
+- [ ] About Test: A beeps, B buzzes, long A toggles brightness, a touch shows
+  `TOUCH`, and double B goes back to the previous view.
 - [x] About, A single press beeps. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, B single press vibrates briefly. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, A long press toggles brightness between the configured level and full. Done 2026-12-12, build `fca3831`, observed by the owner.

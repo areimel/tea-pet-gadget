@@ -50,7 +50,8 @@ column says it was observed. Observations are recorded in
 | Other | Vibration motor (IO expander), BMI270 motion sensor, RX8130 clock, 450 mAh battery | Unverified; the app reads `battery 100% charging=1` over serial, not otherwise checked |
 | Quirk | After an upload the board stays in ROM download mode | Observed; recovery in [flashing-and-ota.md](flashing-and-ota.md#after-an-upload-download-mode) |
 
-The BMI270 and RX8130 are not used by any code.
+Only the About page's presence check touches them (`board::i2cPresent`, which
+reads no data).
 
 ## What is verified
 
