@@ -50,7 +50,8 @@ observed on the device.
 | Bootloader offset | `BOOTLOADER_OFFSET` in `scripts/firmware_images.py` (0x0 for the ESP32-S3) | elsewhere |
 | OTA password, dev WiFi credentials | gitignored `secrets.yaml` | `config.yaml`, tests, fixtures, manifests, `index.json` |
 | Site project copy | `firmware/index.json` (from `config.yaml`), then `web/src/content/site.ts` | duplicated literals |
-| UI look and layout: colours, text styles, sprites, font, position of every element on every screen | `ui/themes/<id>/theme.yaml` | C++, docs copies of coordinates |
+| UI look and layout: colours, text styles, sprites, font, the global layout, position of every element on every screen | `ui/themes/<id>/theme.yaml` | C++, docs copies of coordinates |
+| Words of the button labels and notice | the page's `hints()` in `src/screens/` | `theme.yaml` |
 | UI contract: the screens, value slots and button actions a theme may use | `scripts/config/ui_contract.py` | `theme.yaml`, C++ enums (emitted from it), docs copies of the lists |
 | Teas: names, temperatures, steep times | `teas.yaml` | firmware, docs copies |
 | Pet looks and reactions: animation and motion per pet state | `pets/<id>/pet.yaml` (`states`) | firmware, docs copies |
@@ -137,16 +138,19 @@ Built today:
   tea-ready melody and the vibration pattern.
 - `lib/ui`: pure, header-only, host-tested. `UiTypes.h` is the layout of
   compiled theme data, `UiLayout.h` rectangles, hit testing, focus order, text
-  placement and the nine-slice plan.
+  placement and the nine-slice plan. `ButtonHints.h` is what the two buttons do
+  now and the wording of the notice, `ArcText.h` samples text bent along the rim.
 - `lib/display` (`Display.h`: 234x234 canvas pushed at 2x, whole or by
   rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and `UiRenderer`:
   the generic renderer that draws any theme screen from data, no layout or
-  input logic of its own. `UiRenderer::setPetOffset` moves the pet element
+  input logic of its own. It draws the theme's global layout (button labels and
+  notice) over every screen, with the words from `setHints`. `UiRenderer::setPetOffset` moves the pet element
   (for a hop or pace) and redraws both its old and new place. `FEATURE_DISPLAY`.
   Rendering rules and measurements are in `docs/rendering.md`.
 - `src/App.{h,cpp}`, `src/Page.h` and `src/screens/*`: the UI controller and the
   pages (Menu, Timer, Tea picker, Demo, About). A page names its theme screen,
-  supplies slot text and reacts to input; it has no drawing calls and no
+  supplies slot text, says what its buttons do now (`hints()`; keep it in step with
+  its input handling) and reacts to input; it has no drawing calls and no
   coordinates. `App` routes gestures, taps and button actions and shows the
   `updating` screen during OTA (motor and tone stopped). `FEATURE_DISPLAY`.
   Idle: after `idle.timeout_s` with no input, and while the page's `busy()` is
@@ -172,7 +176,7 @@ Built today:
   change.
 - `ui/themes/<id>/` (`theme.yaml`, `font.yaml`, font sheet, sprite PNGs, credit
   note): the UI as data, selected by `ui.theme` in `config.yaml`.
-  `scripts/config/ui_theme.py`, `ui_elements.py`, `ui_emit.py` and `font.py`
+  `scripts/config/ui_theme.py`, `ui_elements.py`, `ui_layout.py`, `ui_emit.py` and `font.py`
   validate them against `ui_contract.py` and add `Assets::THEMES`,
   `ACTIVE_THEME` and the enums `Ui::Screen`, `Ui::Slot` and `Ui::Action` to
   `generated_assets.h`. Adding a theme needs no C++ or Python change; adding a
