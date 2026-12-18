@@ -63,7 +63,7 @@ layout:
     b: { angle: 45, style: key_b }
   notice: { at: [117, 187], line_height: 16, chars: 12, style: text }
 
-# Screens. The firmware has exactly the ten below; a screen may be missing or extra
+# Screens. The firmware has exactly the fourteen below; a screen may be missing or extra
 # only by a firmware change. Each has a `background` (`pet`: the active pet's
 # background image, or a colour name) and up to 16 `elements`, drawn in order.
 #
@@ -80,6 +80,8 @@ layout:
 #           open_about | back. The size must cover the sprites' slice borders.
 # Slots for `bind`: pet_name tea_name tea_temp tea_steeps tea_index steep time_left
 #   next_time status anim_name anim_index project version battery wifi mute
+#   about_index ram psram app flash chip screen touch motion clock microphone uptime
+#   ram_low ram_block stack volts reset
 # Button help is not written here: the layout above shows it on every screen.
 screens:
   # Start Menu: three buttons. 100x26, centred (x = 117 - 50).
@@ -102,16 +104,79 @@ screens:
       - { type: text, at: [117, 148], align: center, style: text, bind: anim_name,  chars: 10 }
       - { type: text, at: [117, 166], align: center, style: text, bind: anim_index, chars: 5 }
 
-  # Device facts and the hardware self-test (status shows the last event).
+  # The About views: A next, B previous. This one: what it is, battery and WiFi.
   about:
     background: pet
     elements:
-      - { type: text, at: [117, 62],  align: center, style: text, bind: project, chars: 16 }
-      - { type: text, at: [117, 79],  align: center, style: text, bind: version, chars: 16 }
-      - { type: text, at: [117, 96],  align: center, style: text, text: "ART: CUP NOOBLE" }
-      - { type: text, at: [117, 113], align: center, style: text, bind: battery, chars: 12 }
-      - { type: text, at: [117, 130], align: center, style: text, bind: wifi,    chars: 15 }
-      - { type: text, at: [117, 147], align: center, style: text, bind: status,  chars: 12 }
+      - { type: text, at: [117, 20], align: center, style: text, bind: about_index, chars: 3 }
+      - { type: text, at: [117, 66],  align: center, style: text, bind: project, chars: 16 }
+      - { type: text, at: [117, 84],  align: center, style: text, bind: version, chars: 16 }
+      - { type: text, at: [117, 102], align: center, style: text, text: "ART: CUP NOOBLE" }
+      - { type: text, at: [117, 120], align: center, style: text, bind: battery, chars: 12 }
+      - { type: text, at: [117, 138], align: center, style: text, bind: wifi,    chars: 15 }
+
+  # Memory used, of what is fitted. Labels end and values start on one axis in these views.
+  about_memory:
+    background: pet
+    elements:
+      - { type: text, at: [117, 20], align: center, style: text, bind: about_index, chars: 3 }
+      - { type: text, at: [117, 40], align: center, style: title, text: "MEMORY" }
+      - { type: text, at: [117, 78], align: center, style: text, text: "USED" }
+      - { type: text, at: [84, 100], align: right, style: text, text: "RAM" }
+      - { type: text, at: [92, 100], style: text, bind: ram, chars: 14 }
+      - { type: text, at: [84, 118], align: right, style: text, text: "PSRAM" }
+      - { type: text, at: [92, 118], style: text, bind: psram, chars: 14 }
+      - { type: text, at: [84, 136], align: right, style: text, text: "APP" }
+      - { type: text, at: [92, 136], style: text, bind: app, chars: 14 }
+      - { type: text, at: [84, 154], align: right, style: text, text: "FLASH" }
+      - { type: text, at: [92, 154], style: text, bind: flash, chars: 12 }
+
+  # What the board has. Motion and clock also say whether the chip answers.
+  about_parts:
+    background: pet
+    elements:
+      - { type: text, at: [117, 20], align: center, style: text, bind: about_index, chars: 3 }
+      - { type: text, at: [117, 40], align: center, style: title, text: "PARTS" }
+      - { type: text, at: [84, 84], align: right, style: text, text: "CHIP" }
+      - { type: text, at: [92, 84], style: text, bind: chip, chars: 15 }
+      - { type: text, at: [84, 100], align: right, style: text, text: "SCREEN" }
+      - { type: text, at: [92, 100], style: text, bind: screen, chars: 9 }
+      - { type: text, at: [84, 116], align: right, style: text, text: "TOUCH" }
+      - { type: text, at: [92, 116], style: text, bind: touch, chars: 9 }
+      - { type: text, at: [84, 132], align: right, style: text, text: "MOTION" }
+      - { type: text, at: [92, 132], style: text, bind: motion, chars: 12 }
+      - { type: text, at: [84, 148], align: right, style: text, text: "CLOCK" }
+      - { type: text, at: [92, 148], style: text, bind: clock, chars: 12 }
+      - { type: text, at: [84, 164], align: right, style: text, text: "MIC" }
+      - { type: text, at: [92, 164], style: text, bind: microphone, chars: 9 }
+
+  # Diagnostics for whoever works on the firmware.
+  about_health:
+    background: pet
+    elements:
+      - { type: text, at: [117, 20], align: center, style: text, bind: about_index, chars: 3 }
+      - { type: text, at: [117, 40], align: center, style: title, text: "HEALTH" }
+      - { type: text, at: [84, 84], align: right, style: text, text: "UPTIME" }
+      - { type: text, at: [92, 84], style: text, bind: uptime, chars: 12 }
+      - { type: text, at: [84, 100], align: right, style: text, text: "LOW RAM" }
+      - { type: text, at: [92, 100], style: text, bind: ram_low, chars: 5 }
+      - { type: text, at: [84, 116], align: right, style: text, text: "BLOCK" }
+      - { type: text, at: [92, 116], style: text, bind: ram_block, chars: 5 }
+      - { type: text, at: [84, 132], align: right, style: text, text: "STACK" }
+      - { type: text, at: [92, 132], style: text, bind: stack, chars: 5 }
+      - { type: text, at: [84, 148], align: right, style: text, text: "BATTERY" }
+      - { type: text, at: [92, 148], style: text, bind: volts, chars: 5 }
+      - { type: text, at: [84, 164], align: right, style: text, text: "RESET" }
+      - { type: text, at: [92, 164], style: text, bind: reset, chars: 9 }
+
+  # The hardware self-test; status shows the last press or touch.
+  about_test:
+    background: pet
+    elements:
+      - { type: text, at: [117, 20], align: center, style: text, bind: about_index, chars: 3 }
+      - { type: text, at: [117, 40], align: center, style: title, text: "TEST" }
+      - { type: text, at: [117, 88], align: center, style: text, text: "PRESS OR TOUCH" }
+      - { type: text, at: [117, 114], align: center, style: title, bind: status, chars: 8 }
 
   # The pet and the selected tea, before a session (mute shows MUTED while sound is off).
   timer_home:
