@@ -66,6 +66,38 @@ export interface ScreenArtUrls {
   font: string;
 }
 
+/** A label bent along the rim beside one physical button. */
+export interface KeyLabelSpec {
+  /** Degrees clockwise from 12 o'clock: the centre of the text. */
+  angle: number;
+  style: TextStyleSpec;
+}
+
+/** The layout every screen shares (theme.yaml `layout`). */
+export interface GlobalLayoutSpec {
+  buttons: {
+    /** Baseline of the curved text, canvas pixels from the centre. */
+    radius: number;
+    chars: number;
+    a: KeyLabelSpec;
+    b: KeyLabelSpec;
+  };
+  notice: {
+    /** Centre x and top y of the first line, canvas pixels. */
+    at: [number, number];
+    lineHeight: number;
+    chars: number;
+    style: TextStyleSpec;
+  };
+}
+
+/** What the buttons do on the screen: A's click label, B's (empty: none) and up to two notice lines. */
+export interface ScreenHints {
+  a: string;
+  b: string;
+  notice: string[];
+}
+
 export interface ScreenSpec {
   theme: string;
   screen: string;
@@ -74,6 +106,7 @@ export interface ScreenSpec {
   /** "pet" = the pet's background image, else "#rrggbb". */
   background: "pet" | string;
   elements: ElementSpec[];
+  layout: GlobalLayoutSpec;
   font: FontSpec;
   pet: PetSpec;
   art: ScreenArtUrls;
