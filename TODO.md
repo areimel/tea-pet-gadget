@@ -174,7 +174,13 @@ Site:
 
 - [ ] Rendered site checked on desktop and phone widths with a real packaged
   release, in light and dark mode.
-- [ ] Release workflow run on a real tag: assets attached, Pages deployed.
+- [x] Release workflow run on a real tag: assets attached, Pages deployed.
+  Observed 2026-12-17, `v0.1.0`, by Claude (github-pages-website-launch):
+  Release has `index.json` and `stopwatch.zip`; the live site serves every
+  page, the GLB, the manifest and all four parts. Not a device check.
+- [ ] Install `v0.1.0` onto the Stopwatch from the live site
+  (https://areimel.github.io/tea-pet-gadget/install/): the device boots to
+  the Start Menu afterwards. Owner to test.
 
 ## Known limitations
 
