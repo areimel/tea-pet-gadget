@@ -18,7 +18,7 @@ Owner:
 - The existing font is bent along the rim at draw time, with hard pixels.
 
 Proposed by Claude, approved with the plan:
-- Labels are tinted to match the buttons: A `#f2b01e`, B `#2b7fd4` (the key colours in `web/src/lib/device3d/look.ts`), with an `ink` outline.
+- Labels are tinted to match the buttons, with the `cream` outline all other text has. Revised while building: the exact key colours with an `ink` outline were hard to read at this size, because the outline fills the gaps inside the letters, so the tints are darker.
 - The notice has at most two lines, worded `2X A SKIP` and `HOLD B END`. Labels are at most 7 characters, notice lines at most 12.
 - A button with no click action has no label.
 - `MUTED` and `PAUSED` stay as status text. `PAUSED  A RESUME` becomes `PAUSED`.
@@ -76,6 +76,6 @@ Button behaviour does not change, only what is shown.
 | session_done | title 56, tea name 90, pet 184, hint removed |
 | demo | pet 142, name 148, index 166 |
 | about | unchanged |
-| updating | title 56 |
+| updating | title 56, pet 154 at scale 2 (it covered the title) |
 
 Sprout drops to scale 1 on the tea picker. That is the one visible loss, and worth judging on the device.
