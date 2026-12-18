@@ -52,6 +52,20 @@ class HeaderTests(ThemeTestCase):
         self.assertIn("{0x0000, 0x0000, false, 2},", self.text)
         self.assertIn("zed_sprite_panel_pixels, zed_sprite_panel_palette, 8, 6, 1, 2}, 1, 1, 1, 1}", self.text)
 
+    def test_layout(self):
+        t = self.text
+        self.assertIn("     {100,\n      {{-45, 0, {35, 35, 23, 23}}, {45, 0, {176, 35, 23, 23}}},\n", t)
+        self.assertIn('{UiElementType::Text, {93, 186, 49, 4}, UiAlign::Center, 0, 255, 255, nullptr, 255, 255, 0},\n'
+                      '       {UiElementType::Text, {93, 202, 49, 4}, UiAlign::Center, 0, 255, 255, nullptr, 255, 255, 0}}', t)
+
+    def test_layout_follows_the_theme(self):
+        self.theme(lambda d: (d["layout"]["buttons"]["b"].update(angle=90, style="text"),
+                              d["layout"]["notice"].update(at=[117, 180], line_height=20)))
+        text = render_assets(self.base, "tiny")
+        self.assertIn("{90, 0, {215, 102, 5, 30}}", text)
+        self.assertIn("{93, 179, 49, 4}", text)
+        self.assertIn("{93, 199, 49, 4}", text)
+
     def test_empty_screens_have_no_array(self):
         self.assertIn("{nullptr, 0, true, 0x0000},", self.text)
         self.assertNotIn("zed_screen_about[]", self.text)

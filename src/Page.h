@@ -2,6 +2,7 @@
 #if FEATURE_DISPLAY
 #include <stdint.h>
 
+#include "ButtonHints.h"
 #include "Gesture.h"
 #include "SpriteTypes.h"
 #include "UiRenderer.h"
@@ -40,6 +41,11 @@ class Page : public UiSlotSource {
   // The theme screen this page wants shown now. The app calls renderer.show() whenever it
   // changes (and when the page is entered), so a page may switch screens by returning another.
   virtual Ui::Screen screen() const = 0;
+
+  // What each button does now, for the labels and notice every screen shares. Read on every
+  // update, so it may follow the page's state; keep it in step with onGesture() and onBack().
+  // The app fills in what it handles itself: OPEN / NEXT on screens with buttons, HOLD B MENU.
+  virtual ButtonHints hints() const { return {}; }
 
   virtual void enter(uint32_t now) { (void)now; }  // became the current page
   virtual void leave(uint32_t now) { (void)now; }  // about to stop being current; switch outputs off

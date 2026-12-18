@@ -21,6 +21,14 @@ uint8_t TeaPickerPage::load() {
   return index;
 }
 
+ButtonHints TeaPickerPage::hints() const {
+  ButtonHints h;
+  h.a.click = "PICK";
+  h.b.click = "NEXT";
+  h.b.hold = "BACK";
+  return h;
+}
+
 void TeaPickerPage::enter(uint32_t now) {
   (void)now;
   view_ = ctx_.tea < Teas::TEA_COUNT ? ctx_.tea : 0;

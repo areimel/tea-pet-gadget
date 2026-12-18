@@ -3,6 +3,13 @@
 #include "Log.h"
 #include "TimerText.h"
 
+ButtonHints DemoPage::hints() const {
+  ButtonHints h;
+  h.a.click = "NEXT";
+  h.b.click = "PREV";
+  return h;
+}
+
 void DemoPage::enter(uint32_t now) { play(ctx_.pet->idle, now); }
 
 void DemoPage::leave(uint32_t now) { ctx_.renderer.playAnimation(ctx_.pet->idle, now); }

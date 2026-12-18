@@ -18,6 +18,8 @@ name: Sprout            # shown to the user; 1-16 printable ASCII characters
 colors:
   ink: "#4a352a"
   cream: "#f6f0d8"
+  honey: "#a86400"      # button A is yellow; darkened to read on grass
+  sky: "#1f5fa8"        # button B is blue; likewise
 
 # Text styles: color (required), outline (a colour name, one `scale` pixels wide on
 # every side; optional) and scale (integer 1-4, default 1).
@@ -26,6 +28,8 @@ styles:
   title: { color: ink, outline: cream, scale: 2 }  # headings
   big:   { color: ink, outline: cream, scale: 3 }  # the countdown
   label: { color: ink }                            # button labels (no outline)
+  key_a: { color: honey, outline: cream }          # the curved label at button A
+  key_b: { color: sky, outline: cream }            # the curved label at button B
 
 # Images in this folder (PNG with transparency). `slice: [left, top, right, bottom]`
 # (each 0-64) makes a sprite a nine-slice: those borders keep their size and the
@@ -33,6 +37,31 @@ styles:
 sprites:
   button:       { file: button.png,       slice: [4, 4, 4, 6] }
   button_focus: { file: button_focus.png, slice: [4, 4, 4, 4] }   # pressed look
+
+# Layout: what every screen shares, drawn over its elements. The words come from the
+# firmware page (what the buttons do right now), not from this file.
+#   buttons  A label and B label, one word each, bent along the rim of the screen with
+#            hard pixels: `radius` is the baseline (the bottoms of the letters) in canvas
+#            pixels from the centre, the tops point outward. `angle` is where the middle of
+#            the text sits, in degrees clockwise from 12 o'clock (A at 10:30 is -45, B at
+#            1:30 is 45). `style` has scale 1. `chars` is the widest label reserved (7 or
+#            more, up to 20): characters advance one font cell plus 1 pixel along the arc
+#            at mid-height, and an outline adds 1 pixel all round. The outer edge (radius
+#            + font height + outline) must be at most 116, and the two labels must not
+#            touch.
+#   notice   two centred lines near the bottom for double-click and hold actions. `at` is
+#            [x of the centre, y of the top of the letters] of line 1; line 2 is
+#            `line_height` lower. `chars` is the widest line reserved (12 or more, up to
+#            20). Both lines must lie inside the visible circle and not overlap.
+# The build rejects any text or button element on any screen that touches a label's
+# pixels or a notice line. Pets and sprites may overlap them.
+layout:
+  buttons:
+    radius: 100
+    chars: 7
+    a: { angle: -45, style: key_a }
+    b: { angle: 45, style: key_b }
+  notice: { at: [117, 187], line_height: 16, chars: 12, style: text }
 
 # Screens. The firmware has exactly the ten below; a screen may be missing or extra
 # only by a firmware change. Each has a `background` (`pet`: the active pet's
@@ -51,12 +80,13 @@ sprites:
 #           open_about | back. The size must cover the sprites' slice borders.
 # Slots for `bind`: pet_name tea_name tea_temp tea_steeps tea_index steep time_left
 #   next_time status anim_name anim_index project version battery wifi mute
+# Button help is not written here: the layout above shows it on every screen.
 screens:
   # Start Menu: three buttons. 100x26, centred (x = 117 - 50).
   menu:
     background: pet
     elements:
-      - { type: text, at: [117, 40], align: center, style: title, text: "TEA PET" }
+      - { type: text, at: [117, 46], align: center, style: title, text: "TEA PET" }
       - { type: button, at: [67, 76],  size: [100, 26], label: "TIMER", style: label,
           sprite: button, focus_sprite: button_focus, action: open_timer }
       - { type: button, at: [67, 108], size: [100, 26], label: "DEMO",  style: label,
@@ -68,9 +98,9 @@ screens:
   demo:
     background: pet
     elements:
-      - { type: pet, at: [117, 150] }
-      - { type: text, at: [117, 158], align: center, style: text, bind: anim_name,  chars: 10 }
-      - { type: text, at: [117, 176], align: center, style: text, bind: anim_index, chars: 5 }
+      - { type: pet, at: [117, 142] }
+      - { type: text, at: [117, 148], align: center, style: text, bind: anim_name,  chars: 10 }
+      - { type: text, at: [117, 166], align: center, style: text, bind: anim_index, chars: 5 }
 
   # Device facts and the hardware self-test (status shows the last event).
   about:
@@ -83,43 +113,40 @@ screens:
       - { type: text, at: [117, 130], align: center, style: text, bind: wifi,    chars: 15 }
       - { type: text, at: [117, 147], align: center, style: text, bind: status,  chars: 12 }
 
-  # The pet and the selected tea, before a session. A starts, B opens the tea picker,
-  # double B toggles sound (mute shows MUTED while it is off).
+  # The pet and the selected tea, before a session (mute shows MUTED while sound is off).
   timer_home:
     background: pet
     elements:
-      - { type: text, at: [117, 32], align: center, style: text, bind: tea_name, chars: 12 }
-      - { type: text, at: [117, 48], align: center, style: text, bind: mute, chars: 5 }
-      - { type: pet, at: [117, 160] }
-      - { type: text, at: [117, 174], align: center, style: text, text: "A START  B TEA" }
+      - { type: text, at: [117, 38], align: center, style: text, bind: tea_name, chars: 12 }
+      - { type: text, at: [117, 54], align: center, style: text, bind: mute, chars: 5 }
+      - { type: pet, at: [117, 172] }
 
-  # One tea per view. B next tea, A select.
+  # One tea per view.
   tea_picker:
     background: pet
     elements:
       - { type: text, at: [117, 50],  align: center, style: text,  bind: tea_index,  chars: 5 }
-      - { type: text, at: [117, 84],  align: center, style: title, bind: tea_name,   chars: 12 }
-      - { type: text, at: [117, 120], align: center, style: text,  bind: tea_temp,   chars: 5 }
-      - { type: text, at: [117, 138], align: center, style: text,  bind: tea_steeps, chars: 9 }
-      - { type: pet, at: [117, 216], scale: 2 }
+      - { type: text, at: [117, 80],  align: center, style: title, bind: tea_name,   chars: 12 }
+      - { type: text, at: [117, 114], align: center, style: text,  bind: tea_temp,   chars: 5 }
+      - { type: text, at: [117, 131], align: center, style: text,  bind: tea_steeps, chars: 9 }
+      - { type: pet, at: [117, 184], scale: 1 }
 
-  # Countdown running or paused. status: the button hint, or PAUSED.
+  # Countdown running or paused. status: PAUSED while paused, else empty.
   steeping:
     background: pet
     elements:
-      - { type: text, at: [117, 30], align: center, style: text, bind: steep, chars: 11 }
-      - { type: text, at: [117, 50], align: center, style: big,  bind: time_left, chars: 5 }
-      - { type: text, at: [117, 98], align: center, style: text, bind: status, chars: 16 }
-      - { type: pet, at: [117, 196], scale: 2 }
+      - { type: text, at: [117, 36], align: center, style: text, bind: steep, chars: 11 }
+      - { type: text, at: [117, 54], align: center, style: big,  bind: time_left, chars: 5 }
+      - { type: text, at: [117, 102], align: center, style: text, bind: status, chars: 6 }
+      - { type: pet, at: [117, 184], scale: 2 }
 
-  # The alert, until dismissed. A continues, hold B ends the session.
+  # The alert, until dismissed.
   steep_done:
     background: pet
     elements:
-      - { type: text, at: [117, 40], align: center, style: title, text: "TEA READY" }
-      - { type: text, at: [117, 76], align: center, style: text, bind: steep, chars: 11 }
-      - { type: pet, at: [117, 174], scale: 2 }
-      - { type: text, at: [117, 184], align: center, style: text, text: "A OK  HOLD B END" }
+      - { type: text, at: [117, 46], align: center, style: text, bind: steep, chars: 11 }
+      - { type: text, at: [117, 66], align: center, style: title, text: "TEA READY" }
+      - { type: pet, at: [117, 184], scale: 2 }
 
   # Waiting to start the next steep (steep and next_time are the NEXT steep's).
   between:
@@ -130,21 +157,19 @@ screens:
       - { type: text, at: [117, 64], align: center, style: title, bind: next_time, chars: 5 }
       - { type: text, at: [117, 96], align: center, style: text,  bind: tea_temp, chars: 5 }
       - { type: pet, at: [117, 184], scale: 2 }
-      - { type: text, at: [117, 192], align: center, style: text, text: "A START" }
 
-  # After the last steep. A returns to the timer.
+  # After the last steep.
   session_done:
     background: pet
     elements:
-      - { type: text, at: [117, 40], align: center, style: title, text: "ALL DONE" }
-      - { type: text, at: [117, 76], align: center, style: text, bind: tea_name, chars: 12 }
-      - { type: pet, at: [117, 172], scale: 2 }
-      - { type: text, at: [117, 184], align: center, style: text, text: "A OK" }
+      - { type: text, at: [117, 56], align: center, style: title, text: "ALL DONE" }
+      - { type: text, at: [117, 90], align: center, style: text, bind: tea_name, chars: 12 }
+      - { type: pet, at: [117, 184], scale: 2 }
 
   # Firmware transfer in progress (drawn once; the loop does not run during it).
   updating:
     background: pet
     elements:
-      - { type: text, at: [117, 40], align: center, style: title, text: "UPDATING" }
-      - { type: pet, at: [117, 150] }
+      - { type: text, at: [117, 56], align: center, style: title, text: "UPDATING" }
+      - { type: pet, at: [117, 154], scale: 2 }
       - { type: text, at: [117, 160], align: center, style: text, text: "DO NOT POWER OFF" }
