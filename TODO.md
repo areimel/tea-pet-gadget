@@ -94,6 +94,14 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   serial: boots to `page: menu`. Whether the screen now stays lit after a
   press, and whether 160 is bright enough, is pending the owner.
 
+- 2026-12-18, same device (identified by `flash-id`: ESP32-S3 rev v0.2, 16 MB,
+  MAC `cc:68:c7:8b:ea:34`), env `stopwatch`, build `v0.1.0-19-ga269d3a` (the
+  global layout and the About page's device info), observed by Claude over USB
+  serial: boots to `page: menu` with `timer: tea White (2/6)` and `mute: off`,
+  then `idle: dim`; the `health:` line at boot reads
+  `heap free 247608 min 245972 largest 204788 psram 7821796 stack free 5676`.
+  No button was pressed and nothing on the screen was observed.
+
 ## Pending
 
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
