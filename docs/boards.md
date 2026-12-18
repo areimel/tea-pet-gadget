@@ -10,6 +10,17 @@ how to build for it. Nothing is stated twice.
 |---|---|---|---|---|---|---|
 | `stopwatch` | M5Stack Stopwatch | ESP32-S3 | `m5` (M5Unified) | 2 (A and B) | yes | yes |
 
+Each row also has `screen` (`[width, height]`, `[466, 466]` here) and `sensors`
+(exactly `touch`, `motion`, `clock` and `microphone`, each `{chip: NAME}`; the
+stopwatch lists CST820, BMI270, RX8130 and ES8311). A `chip` is 1-9 characters,
+A-Z, 0-9 and `-`. A part may add `i2c`, 1-2 addresses in 0x08-0x77 it may answer
+at: with it the firmware checks that the part is present, without it the part
+is only listed. `scripts/config/boards.py` validates both keys (unknown keys are
+errors with the key path, such as `sensors.motion.i2c`) and the build writes
+`generated_board.h` (`BoardInfo::SCREEN`, `TOUCH`, `MOTION`, `CLOCK`,
+`MICROPHONE`) next to `generated_config.h`. These are the PRD's unverified
+claims, not observations.
+
 `native` is the host test env and has no board.
 
 ## Build facts (`platformio.ini`)
@@ -62,7 +73,7 @@ changes, the steps are:
 
 1. Add a row to `boards/boards.yaml`. Required: `label`, `chip` (only
    `ESP32-S3` has an image parser in the packager),
-   `driver` (`m5`), `buttons`, `display`, `battery`.
+   `driver` (`m5`), `buttons`, `display`, `battery`, `screen`, `sensors`.
 2. Add `[env:<id>]` to `platformio.ini` with the PlatformIO `board` and any
    partition, memory or flash settings. Use `custom_board = <id>` when the env
    name differs from the board id.
