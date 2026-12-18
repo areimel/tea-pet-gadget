@@ -50,3 +50,12 @@ Five theme screens, one `AboutPage`. A and B wrap. Long B returns to the menu fr
 2. *One screen with generic line slots:* fewer slots, but labels and layout would move into C++.
 3. *Scrolling list:* needs new renderer and input code for little gain.
 
+## Amendment: global device layout (plan item 6.2a)
+
+Work on the global layout (`2026-12-18-device-global-layout-design.md`) began on the base
+branch at the same time. This design builds on it:
+- This is plan item 6.2b, and the PRD revision is 1.4.
+- The button labels and the notice say what A and B do, so the views carry no hint lines of
+  their own. Views 1-4: A `NEXT`, B `PREV`, `HOLD B MENU`. Self-test: A `BEEP`, B `BUZZ`,
+  with `HOLD A LIGHT` and `2X B BACK` in the two-line notice.
+- Rows and the `n/5` position keep clear of the label band and the notice.
