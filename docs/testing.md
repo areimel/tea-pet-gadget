@@ -37,6 +37,8 @@ and `App` in `src/` are not built for the host.
 | `test_session_edges` | `Session`: millis wraparound during a steep and a pause, no tea, `setTea` mid-session, calls in the wrong state |
 | `test_timer_text` | `timertext::`: clock rounding up, minute cap, the label formats |
 | `test_ui_layout` | `uilayout::` (`lib/ui`): rectangles, hit testing, focus order, text placement, the nine-slice plan |
+| `test_arc_text` | `arctext::sample` (`lib/ui`): orientation, placement, outline and limits of text bent along the rim |
+| `test_button_hints` | `buttonhints::noticeLines`: wording, order and limits of the notice |
 | `test_pet_state` | `petstate::` (`lib/pet`): each session state and the idle flag give the expected pet state, the almost-ready flag, `resolve` with defined, undefined and invalid states (falls back to idle), state names |
 | `test_pet_motion` | `petmotion::` (`lib/pet`): hop and pace offsets stay in bounds, are periodic, and are wrap-safe for large elapsed times |
 | `test_step_player` | `StepPlayer` (`lib/alert`): step timing, rate independence, skipping stale steps, replay, stop, empty sequences, and the jingle and vibration data |
@@ -59,6 +61,7 @@ and `IdleTimer.h` are built that way.
 | `test_pets.py` | `pets/<id>/pet.yaml` validation: keys, files, frame and scale rules, palette limits, the `states` block, errors with the file and key path |
 | `test_assets.py` | Pet and font conversion to `generated_assets.h` (palettes, frame de-duplication, font bit packing), and a host compile of the header |
 | `test_ui.py` | `theme.yaml` validation: key rules, name lookups, text and element rules, the visible-circle and canvas geometry, slices, theme folders and `ui.theme` |
+| `test_ui_layout.py` | The theme's `layout` block: key rules, the visible circle, and elements kept clear of the labels and notice |
 | `test_ui_header.py` | The emitted UI header: enums follow `ui_contract.py`, theme constants, solid backgrounds, and a host compile of the real theme |
 | `test_teas.py` | `teas.yaml` validation (every limit, duplicates, key paths in errors) and the emitted `generated_teas.h`, including a host compile |
 | `test_packaging.py` | Manifest shape, offsets, NVS-overlap guard, checksums, atomic publish, image validation (fixture in `packaging_support.py`) |

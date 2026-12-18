@@ -19,22 +19,29 @@
     --s: 2px;
   }
 }
-/* The two side buttons, A above B. */
+/* The two side buttons on the rim, A (--key-a) at the upper left and B (--key-b)
+   at the upper right, each 45 degrees from the top and tangent to the bezel. */
 .device::before,
 .device::after {
+  --edge-radius: calc(var(--canvas) / 2 + 14 * var(--s));
   content: "";
   position: absolute;
-  right: calc(-5 * var(--s));
-  width: calc(10 * var(--s));
-  height: calc(30 * var(--s));
+  top: 50%;
+  left: 50%;
+  width: calc(30 * var(--s));
+  height: calc(10 * var(--s));
   background: var(--bezel-edge);
+  /* Centred on the device first, so the rotation turns about the device's centre. */
+  margin: calc(-5 * var(--s)) 0 0 calc(-15 * var(--s));
+  transform: rotate(var(--rot)) translateY(calc(-1 * var(--edge-radius)));
 }
 .device::before {
-  top: 28%;
-  background: var(--bezel-button);
+  --rot: -45deg;
+  background: var(--key-a, var(--bezel-button));
 }
 .device::after {
-  top: 56%;
+  --rot: 45deg;
+  background: var(--key-b, var(--bezel-edge));
 }
 
 .screen {
@@ -49,28 +56,45 @@
   font-family: var(--pixel);
   text-align: center;
 }
-/* Screen text: canvas x (left edge, centre or right edge by alignment) in --x, canvas y of the top of the letters in --y, the theme's text
+/* Screen text (and the letters of curved labels): canvas x (left edge, centre or right edge by alignment) in --x, canvas y of the top of the letters in --y, the theme's text
    scale in --scale, and the theme's one-pixel cream outline. */
-.screen-text {
+.screen-text,
+.key-char {
   --scale: 1;
   --o: calc(var(--scale) * var(--s));
   position: absolute;
-  top: calc(var(--y) * var(--s));
-  left: calc(var(--x) * var(--s));
   max-width: none;
   font-size: calc(15 * var(--scale) * var(--s));
   line-height: calc(14 * var(--scale) * var(--s));
   text-transform: uppercase;
   white-space: nowrap;
+  color: var(--c, var(--screen-ink));
   text-shadow:
-    var(--o) 0 var(--screen-cream),
-    calc(-1 * var(--o)) 0 var(--screen-cream),
-    0 var(--o) var(--screen-cream),
-    0 calc(-1 * var(--o)) var(--screen-cream),
-    var(--o) var(--o) var(--screen-cream),
-    calc(-1 * var(--o)) var(--o) var(--screen-cream),
-    var(--o) calc(-1 * var(--o)) var(--screen-cream),
-    calc(-1 * var(--o)) calc(-1 * var(--o)) var(--screen-cream);
+    var(--o) 0 var(--edge, var(--screen-cream)),
+    calc(-1 * var(--o)) 0 var(--edge, var(--screen-cream)),
+    0 var(--o) var(--edge, var(--screen-cream)),
+    0 calc(-1 * var(--o)) var(--edge, var(--screen-cream)),
+    var(--o) var(--o) var(--edge, var(--screen-cream)),
+    calc(-1 * var(--o)) var(--o) var(--edge, var(--screen-cream)),
+    var(--o) calc(-1 * var(--o)) var(--edge, var(--screen-cream)),
+    calc(-1 * var(--o)) calc(-1 * var(--o)) var(--edge, var(--screen-cream));
+}
+.screen-text {
+  top: calc(var(--y) * var(--s));
+  left: calc(var(--x) * var(--s));
+}
+/* One letter of a curved label: --rot is its angle round the screen centre, --mid the
+   canvas radius of the middle of the letters; the colours come from the theme. */
+.key-char {
+  top: 50%;
+  left: 50%;
+  width: calc(8 * var(--s));
+  height: calc(14 * var(--s));
+  margin: calc(-7 * var(--s)) 0 0 calc(-4 * var(--s)); /* centred first, as the side buttons */
+  transform: rotate(var(--rot)) translateY(calc(-1 * var(--mid) * var(--s)));
+}
+.screen-text:empty {
+  display: none;
 }
 
 .align-center {

@@ -122,7 +122,7 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [ ] Serial logs down, up, single, double and long for each button, and
   `touch x=.. y=..` / `touch up` (Phase 1 done-when).
 - [ ] Battery percentage and charging indicator are plausible.
-- [ ] Timer home: Sprout, the tea name and the hint line. B opens the tea
+- [ ] Timer home: Sprout, the tea name and the button labels. B opens the tea
   picker; B steps through the six teas, A selects one
   (`timer: tea Oolong (3/6)`), long B leaves without changing it.
 - [x] The selected tea is still selected after a power cycle. Done 2026-12-12, observed by the owner.
@@ -131,6 +131,15 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
   counts in real seconds, A pauses and resumes, double A skips, one beep at the
   end of each steep, A dismisses and starts the next, the last steep ends in
   the session-done screen, long B ends a session early. Done 2026-12-12, observed by the owner (reported as a whole, not step by step).
+- [ ] Global layout, every page: a label bent along the rim beside each button, A
+  (yellow) upper left and B (blue) upper right, readable against the grass; the
+  notice lines near the bottom (`2X A SKIP`, `HOLD B END`) are whole and inside the
+  round screen; titles, countdown and Sprout do not touch either.
+- [ ] Global layout follows the state: `PAUSE` and `RESUME` swap with A, the notice's
+  `MUTE` and `UNMUTE` swap with double B, and no pixels of the old word stay behind,
+  also while Sprout hops on the tea-ready screen. Note the `scene:` redraw times.
+- [ ] Tea picker: Sprout is at scale 1 there since the global layout; check it does not
+  look lost.
 - [ ] Layout of every timer screen: nothing overlaps the pet, nothing is cut
   off by the round edge.
 - [ ] A soak with the Demo page open (an animation running) for 30 minutes or

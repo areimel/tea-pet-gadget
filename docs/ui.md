@@ -12,7 +12,7 @@ not an observation.
 
 ```text
 ui/themes/<id>/
-  theme.yaml    colours, text styles, sprites and the fourteen screens
+  theme.yaml    colours, text styles, sprites, the global layout and the fourteen screens
   font.yaml     bitmap font description (cell size, grid, characters)
   font.png      the font sheet
   *.png         sprite images named in theme.yaml (PNG with transparency)
@@ -37,7 +37,7 @@ the best example).
 
 ## theme.yaml
 
-Top-level keys: `name`, `colors`, `styles`, `screens` are required; `sprites`
+Top-level keys: `name`, `colors`, `styles`, `layout`, `screens` are required; `sprites`
 is optional. Unknown keys are errors, at every level.
 
 | Key | Rule |
@@ -46,6 +46,7 @@ is optional. Unknown keys are errors, at every level.
 | `colors` | Mapping of name to `"#rrggbb"` (quoted). At least one. Names are lowercase identifiers (`a-z`, `0-9`, `_`) |
 | `styles` | Mapping of name to a text style (below). Names are identifiers |
 | `sprites` | Mapping of name to an image (below). Names are identifiers |
+| `layout` | The global layout every screen shares (see [Global layout](#global-layout)) |
 | `screens` | One entry for each of the fourteen screens in [Screens](#screens); a missing or extra screen is an error |
 
 **Style:** `color` (required, a colour name); `outline` (a colour name, drawn
@@ -60,6 +61,34 @@ so one image fits any button size. The borders must fit inside the image.
 **Screen:** `background` (required: `pet`, meaning the active pet's background
 image, or a colour name) and `elements` (required: a list of at most 16,
 drawn in order, later ones on top).
+
+### Global layout
+
+`layout` is what every screen has in common, like the layout file of a website.
+It is drawn over each screen's elements:
+
+- a **label** beside each physical button (A upper left, B upper right), bent
+  along the rim, saying what a single press does now;
+- a **notice** near the bottom, up to two lines, for the double press and hold
+  actions: `2X A SKIP`, `HOLD B END`.
+
+The theme says where they are and how they look. The words come from the
+firmware page, because they change with its state (`PAUSE` becomes `RESUME`). A
+button that does nothing gets no label, and a screen with no extra actions has
+no notice.
+
+| Key | Rule |
+|---|---|
+| `buttons.radius` | Distance from the screen centre to the bottom of the letters, canvas pixels. The letters and their outline must stay inside the visible circle |
+| `buttons.chars` | Widest label reserved, in characters; at least what the firmware may supply (`MAX_LABEL_CHARS` in `ui_contract.py`) |
+| `buttons.a`, `buttons.b` | `angle`: centre of the label in degrees clockwise from 12 o'clock (negative is left); `style`: a style of scale 1 |
+| `notice.at`, `notice.style` | Like a centred text element, for the first line |
+| `notice.line_height` | Distance from the first line to the second |
+| `notice.chars` | Widest line reserved; at least `MAX_NOTICE_CHARS` |
+
+Text and buttons of any screen must keep clear of both labels and both notice
+lines, even on a screen that shows none at the moment; the build names the
+element that does not. Pets and sprites may overlap them.
 
 ### Elements
 
@@ -140,7 +169,7 @@ does not own). A slot's text is at most 20 characters.
 | `steep` | e.g. `STEEP 2/6` (on `between`, the next steep) | timer |
 | `time_left` | e.g. `0:25` | timer |
 | `next_time` | next steep's length, e.g. `0:30` | timer |
-| `status` | a button hint, `PAUSED  A RESUME`, or on About Test the last press or touch (`A single`, `TOUCH`) | timer, about |
+| `status` | `PAUSED` while a steep is paused, or on About's Test view the last press or touch (`A single`, `TOUCH`) | timer, about |
 | `anim_name` | animation shown on Demo | demo |
 | `anim_index` | e.g. `3/7` | demo |
 | `project` | project name from `config.yaml` | about |
@@ -246,14 +275,15 @@ fit, or a button smaller than its sprite's borders.
 1. `scripts/config/ui_contract.py` lists the screens, slots and actions. The
    build emits them as the enums `Ui::Screen`, `Ui::Slot` and `Ui::Action` in
    `generated_assets.h`, so firmware and validation share one list.
-2. `scripts/config/ui_theme.py`, `ui_elements.py` and `ui_emit.py` validate each
+2. `scripts/config/ui_theme.py`, `ui_elements.py`, `ui_layout.py` and `ui_emit.py` validate each
    theme and write it as constants of the types in `lib/ui/src/UiTypes.h`
    (`Assets::THEMES`, `Assets::ACTIVE_THEME`). Positions, colours and
    rectangles are already worked out; the firmware parses no YAML or PNG.
 3. `UiRenderer` (`lib/display`) draws any screen from that data and redraws
    only the rectangles that changed. It has no layout of its own.
 4. A page (`src/screens/`) names the screen it wants, answers `slotText(slot)`
-   for the slots it owns and reacts to input. See [modules.md](modules.md).
+   for the slots it owns, says what its buttons do in `hints()` and reacts to
+   input. See [modules.md](modules.md).
 
 Adding a new screen, slot or action is a firmware change: add it to
 `ui_contract.py` (append, because the order is the numbering), update every

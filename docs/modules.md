@@ -117,14 +117,15 @@ integer scale and restores background rectangles; `PixelFont.{h,cpp}`
 outlined. Both read the data layouts in `lib/sprite/src/SpriteTypes.h`, which
 `generated_assets.h` fills from `pets/` and `ui/themes/` at build time.
 
-`UiRenderer.{h,cpp}`, `UiRendererDraw.cpp` draw any `UiScreen` of the active
+`UiRenderer.{h,cpp}`, `UiRendererDraw.cpp` and `UiRendererOverlay.cpp` draw any `UiScreen` of the active
 theme (`UiTheme`, from `lib/ui`) over the active pet. `begin(display, theme,
 pet, now)`, `show(screen, source, now)` draws a screen completely and pushes
 it once, `update(source, now)` redraws and pushes only the rectangles of
 elements whose text, pet frame, pet offset or focus changed, `setFocus`,
 `playAnimation`, `setPet`, `setPetOffset(dx, dy)` (moves the pet element from
 its theme position, for a hop or pace; both the old and new spot are redrawn). Text comes from a `UiSlotSource` (`slotText(slot)`), which every page
-is. It draws and has no layout or input logic of its own. How a theme is
+is. `setHints(hints)` gives the words of the theme's global layout, drawn over
+every screen: the bent button labels (`ArcText.h`) and the notice lines. It draws and has no layout or input logic of its own. How a theme is
 written is in [ui.md](ui.md). Its on-screen result is not yet observed.
 
 `lib/sprite` is pure and host-tested: `Animation.h` (`AnimationPlayer`,
@@ -141,8 +142,8 @@ Canvas size, safe area and measured timings are in [rendering.md](rendering.md).
 | File | Role |
 |---|---|
 | `main.cpp` | Wiring only: board, gestures and touch into `App`; serial logs; WiFi, Improv and OTA; the `health:` line |
-| `Page.h` | `Page`: one controller for one or more theme screens. It names its screen (`screen()`), supplies slot text (`slotText`) and reacts to `onGesture`, `onAction`, `onBack` (long B), `onTouch`, `update`, `enter`, `leave` and `silence`. `busy()` (default false) keeps the screen bright and the pet awake while it is true. `PageHost::open(id)` switches pages after the callback returns. `PageContext::asleep` says the idle dimming is on. No drawing, no coordinates |
-| `App.{h,cpp}` | Owns the `UiRenderer` and the pages; routes input. Long B goes to the page's `onBack()`, else back to the Start Menu. Otherwise the page sees the gesture first; on a screen with buttons B moves the focus and A opens the focused one, and a tap on a button opens it. Idle: an `IdleTimer` after `idle.timeout_s` with no input, while the page is not `busy()`, dims the screen to `idle.dim_brightness` and sets `asleep`; the input that wakes it is not passed on. `showUpdating()` and `resume()` for OTA |
+| `Page.h` | `Page`: one controller for one or more theme screens. It names its screen (`screen()`), supplies slot text (`slotText`), says what its buttons do now (`hints`) and reacts to `onGesture`, `onAction`, `onBack` (long B), `onTouch`, `update`, `enter`, `leave` and `silence`. `busy()` (default false) keeps the screen bright and the pet awake while it is true. `PageHost::open(id)` switches pages after the callback returns. `PageContext::asleep` says the idle dimming is on. No drawing, no coordinates |
+| `App.{h,cpp}` | Owns the `UiRenderer` and the pages; routes input. Long B goes to the page's `onBack()`, else back to the Start Menu. Otherwise the page sees the gesture first; on a screen with buttons B moves the focus and A opens the focused one, and a tap on a button opens it. Idle: an `IdleTimer` after `idle.timeout_s` with no input, while the page is not `busy()`, dims the screen to `idle.dim_brightness` and sets `asleep`; the input that wakes it is not passed on. It passes the page's `hints()` to the renderer, adding what it handles itself: `OPEN` and `NEXT` on screens with buttons, `HOLD B MENU` off the menu. `showUpdating()` and `resume()` for OTA |
 | `screens/MenuPage.h` | Start Menu (`menu` screen): Timer, Demo, About |
 | `AlertOutput.{h,cpp}` | The tea-ready alert on the board: `start(now)`, `dismiss()`, `update(now)` and `ringing()`. Each play (from `AlertSchedule`, `alert.repeat_s` apart, `alert.plays` times) is the jingle through `board::tone` and the vibration pattern through `board::vibrate`, both stepped by `StepPlayer`. `setMuted` silences the speaker only; the vibration still plays |
 | `screens/TimerPage.{h,cpp}` | Runs a `Session` for the selected tea and picks the screen from its state (`timer_home`, `steeping`, `steep_done`, `between`, `session_done`). A starts, pauses, resumes and dismisses; double A skips the steep; B opens the tea picker before a session; double B toggles mute (saved); long B ends a session. A finished steep starts the `AlertOutput`. `busy()` is true while a steep runs or pauses or the alert rings. The pet follows the session: `petstate::of` gives the state, `resolve` gives its animation and motion, and `setPetOffset` moves it; the pet sleeps when `asleep` and nothing runs. `AlmostReady` is only read by the pet |

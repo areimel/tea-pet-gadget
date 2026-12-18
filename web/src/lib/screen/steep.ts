@@ -1,4 +1,4 @@
-import { formatSteep, steepLabel, STEEPING_STATUS } from "../deviceText";
+import { formatSteep, steepLabel } from "../deviceText";
 
 /** Where a looping demo of a tea's steeps is after `ticks` whole seconds. */
 export interface SteepView {
@@ -32,5 +32,5 @@ export function steepAt(steeps: readonly number[], ticks: number): SteepView {
 /** The theme's value slots for the steeping screen at `ticks`. */
 export function steepSlots(steeps: readonly number[], ticks: number): Record<string, string> {
   const v = steepAt(steeps, ticks);
-  return { steep: v.label, time_left: v.time, status: STEEPING_STATUS };
+  return { steep: v.label, time_left: v.time, status: "" };
 }

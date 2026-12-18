@@ -27,6 +27,13 @@ A wider strip is available near the vertical centre: at a row `dy` canvas
 pixels above or below the centre, the visible half-width is
 `sqrt(116^2 - dy^2)`.
 
+The button labels of the global layout are the exception: they follow the rim
+outside that square, between the baseline radius in `theme.yaml` and the visible
+edge. They are the only text not drawn at an integer scale: each canvas pixel is
+mapped back to a pixel of the font, with no smoothing. A label is redrawn only
+when its word changes or something under it does. Its draw time has not been
+measured on the device.
+
 ## Measurements
 
 Taken on the device on 2026-12-11 with a throwaway spike (not in the repo),

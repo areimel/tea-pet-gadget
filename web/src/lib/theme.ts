@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { parse } from "yaml";
 import { readPet, readRepoFile, REPO_ROOT, SITE_PET } from "./device";
-import type { ElementSpec, FontSpec, ScreenSpec, TextStyleSpec } from "./screen/types";
+import type { ElementSpec, FontSpec, GlobalLayoutSpec, ScreenSpec, TextStyleSpec } from "./screen/types";
 
 /**
  * The active UI theme, read at build time from ui/themes/<id>/ (the same files
@@ -46,16 +46,10 @@ export function parseFont(text: string, file = "font.yaml"): FontSpec {
   };
 }
 
-export function parseScreen(
-  themeText: string,
-  screen: string,
-  petScale: number,
-  file = "theme.yaml",
-): Pick<ScreenSpec, "background" | "elements"> {
-  const theme = parse(themeText) as any;
+/** Colour and style lookups over a parsed theme.yaml. */
+function readers(theme: any, file: string) {
   const colors: Record<string, string> = theme?.colors ?? {};
   const color = (name: string, where: string) => colors[name] ?? fail(file, `${where}: unknown colour ${name}`);
-  const def = theme?.screens?.[screen] ?? fail(file, `no screen ${screen}`);
   const style = (name: string, where: string): TextStyleSpec => {
     const s = theme.styles?.[name] ?? fail(file, `${where}: unknown style ${name}`);
     return {
@@ -64,6 +58,52 @@ export function parseScreen(
       scale: s.scale ?? 1,
     };
   };
+  return { color, style };
+}
+
+const point = (v: unknown, where: string, file: string): [number, number] =>
+  Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) ? [v[0], v[1]] : fail(file, `${where}: bad point`);
+
+const num = (v: unknown, where: string, file: string): number =>
+  typeof v === "number" && Number.isFinite(v) ? v : fail(file, `${where}: not a number`);
+
+/** The `layout` block every screen shares. */
+export function parseLayout(themeText: string, file = "theme.yaml"): GlobalLayoutSpec {
+  const theme = parse(themeText) as any;
+  const { style } = readers(theme, file);
+  const l = theme?.layout ?? fail(file, "no layout");
+  const b = l.buttons ?? fail(file, "layout.buttons missing");
+  const n = l.notice ?? fail(file, "layout.notice missing");
+  const key = (k: "a" | "b") => {
+    const where = `layout.buttons.${k}`;
+    if (!b[k]) fail(file, `${where} missing`);
+    return { angle: num(b[k].angle, `${where}.angle`, file), style: style(b[k].style, where) };
+  };
+  return {
+    buttons: {
+      radius: num(b.radius, "layout.buttons.radius", file),
+      chars: num(b.chars, "layout.buttons.chars", file),
+      a: key("a"),
+      b: key("b"),
+    },
+    notice: {
+      at: point(n.at, "layout.notice.at", file),
+      lineHeight: num(n.line_height, "layout.notice.line_height", file),
+      chars: num(n.chars, "layout.notice.chars", file),
+      style: style(n.style, "layout.notice"),
+    },
+  };
+}
+
+export function parseScreen(
+  themeText: string,
+  screen: string,
+  petScale: number,
+  file = "theme.yaml",
+): Pick<ScreenSpec, "background" | "elements"> {
+  const theme = parse(themeText) as any;
+  const { color, style } = readers(theme, file);
+  const def = theme?.screens?.[screen] ?? fail(file, `no screen ${screen}`);
   const elements: ElementSpec[] = [];
   for (const [i, el] of (def.elements ?? []).entries()) {
     const where = `screens.${screen}.elements[${i}]`;
@@ -95,13 +135,15 @@ export function readScreen(screen: string, root: string = REPO_ROOT, petId: stri
   const pet = readPet(petId, root);
   const petScale = (parse(readRepoFile(`pets/${petId}/pet.yaml`, root)) as any).sprite?.scale ?? 1;
   const font = parseFont(readRepoFile(themeFile(theme, "font.yaml"), root));
-  const { background, elements } = parseScreen(readRepoFile(themeFile(theme, "theme.yaml"), root), screen, petScale);
+  const themeText = readRepoFile(themeFile(theme, "theme.yaml"), root);
+  const { background, elements } = parseScreen(themeText, screen, petScale);
   return {
     theme,
     screen,
     size: CANVAS_SIZE,
     background,
     elements,
+    layout: parseLayout(themeText),
     font,
     pet: { frame: pet.frame, columns: pet.grid.columns, animations: pet.animations, states: pet.states },
     art: {

@@ -1,6 +1,7 @@
-import { layoutText, frameSource, petRect } from "./layout";
+import { ArcPixel, arcSample, glyphSource, layoutText, frameSource, petRect } from "./layout";
 import { animationFrame } from "./pet";
-import type { ScreenSpec, TextElementSpec } from "./types";
+import { STEEPING_HINTS } from "../deviceText";
+import type { KeyLabelSpec, ScreenHints, ScreenSpec, TextElementSpec } from "./types";
 
 type Img = CanvasImageSource;
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -25,7 +26,7 @@ export interface RendererOptions {
 export interface ScreenRenderer {
   /** Draws `slots` (slot name to text) and the pet frame for `nowMs`. Returns true only if
    *  pixels changed since the last call, so a texture needs uploading only then. */
-  draw(slots: Record<string, string>, nowMs: number): boolean;
+  draw(slots: Record<string, string>, nowMs: number, hints?: ScreenHints): boolean;
 }
 
 const defaultCanvas = (w: number, h: number): Surface => {
@@ -38,24 +39,33 @@ const defaultCanvas = (w: number, h: number): Surface => {
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
+/** Whether the RGBA pixel at byte offset `i` is font ink (`ink` as [r, g, b]). */
+const isInk = (d: Uint8ClampedArray, i: number, ink: number[]) =>
+  d[i + 3] > 0 && d[i] === ink[0] && d[i + 1] === ink[1] && d[i + 2] === ink[2];
+
+/** The font sheet's pixels, to ask which are ink. */
+function sheetPixels(font: ScreenArt["font"], make: (w: number, h: number) => Surface): ImageData {
+  const ctx = make(font.width, font.height).getContext("2d") as Ctx;
+  ctx.drawImage(font, 0, 0);
+  return ctx.getImageData(0, 0, font.width, font.height);
+}
+
 /** The font sheet with ink pixels recoloured and everything else transparent. */
 function tint(font: ScreenArt["font"], ink: string, color: string, make: (w: number, h: number) => Surface): Surface {
   const w = font.width, h = font.height;
   const canvas = make(w, h);
-  const ctx = canvas.getContext("2d") as Ctx;
-  ctx.drawImage(font, 0, 0);
-  const image = ctx.getImageData(0, 0, w, h);
-  const [ir, ig, ib] = rgb(ink);
+  const image = sheetPixels(font, make);
+  const inkRgb = rgb(ink);
   const [r, g, b] = rgb(color);
   const d = image.data;
   for (let i = 0; i < d.length; i += 4) {
-    const isInk = d[i + 3] > 0 && d[i] === ir && d[i + 1] === ig && d[i + 2] === ib;
+    const on = isInk(d, i, inkRgb);
     d[i] = r;
     d[i + 1] = g;
     d[i + 2] = b;
-    d[i + 3] = isInk ? 255 : 0;
+    d[i + 3] = on ? 255 : 0;
   }
-  ctx.putImageData(image, 0, 0);
+  (canvas.getContext("2d") as Ctx).putImageData(image, 0, 0);
   return canvas;
 }
 
@@ -73,6 +83,8 @@ export function createScreenRenderer(
     if (!tints.has(color)) tints.set(color, tint(art.font, spec.font.ink, color, make));
     return tints.get(color)!;
   };
+  const labels = new Map<string, Int32Array>();
+  let sheet: ImageData | null = null;
   let startMs: number | null = null;
   let last: string | null = null;
 
@@ -84,14 +96,72 @@ export function createScreenRenderer(
     }
   };
 
+  // A text element's outline (eight offsets), then its fill.
+  const drawElementText = (el: TextElementSpec, value: string) => {
+    const { color, outline, scale } = el.style;
+    if (outline)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) if (dx || dy) text(el, value, dx * scale, dy * scale, outline);
+    text(el, value, 0, 0, color);
+  };
+
+  // Ink of glyph `ch` at (x, y) in its cell, read from the font sheet.
+  const inkAt = (ch: string, x: number, y: number) => {
+    const g = glyphSource(spec.font, ch);
+    if (!g) return false;
+    sheet ??= sheetPixels(art.font, make);
+    return isInk(sheet.data, ((g.y + y) * sheet.width + g.x + x) * 4, inkRgb);
+  };
+  const inkRgb = rgb(spec.font.ink);
+
+  // Flat list of (x, y, pixel kind) for one label; the text hardly changes, so each is sampled once.
+  const labelPixels = (key: KeyLabelSpec, text: string) => {
+    const id = `${key.angle}|${text}`;
+    let px = labels.get(id);
+    if (px) return px;
+    const { radius } = spec.layout.buttons;
+    const arc = { font: spec.font, text: text.toUpperCase(), angle: (key.angle * Math.PI) / 180, radius, size: spec.size,
+      outline: key.style.outline !== null, inkAt };
+    const found: number[] = [];
+    const lo = (radius - 2) ** 2, hi = (radius + spec.font.cell[1] + 2) ** 2, c = spec.size / 2;
+    for (let y = 0; y < spec.size; y++)
+      for (let x = 0; x < spec.size; x++) {
+        const r2 = (x + 0.5 - c) ** 2 + (y + 0.5 - c) ** 2;
+        if (r2 < lo || r2 > hi) continue;
+        const kind = arcSample(arc, x, y);
+        if (kind !== ArcPixel.None) found.push(x, y, kind);
+      }
+    px = Int32Array.from(found);
+    labels.set(id, px);
+    return px;
+  };
+
+  const drawLabel = (key: KeyLabelSpec, text: string) => {
+    if (!text) return;
+    const px = labelPixels(key, text);
+    for (let i = 0; i < px.length; i += 3) {
+      ctx.fillStyle = px[i + 2] === ArcPixel.Ink ? key.style.color : key.style.outline!;
+      ctx.fillRect(px[i] * S, px[i + 1] * S, S, S);
+    }
+  };
+
+  const drawNotice = (lines: string[]) => {
+    const n = spec.layout.notice;
+    lines.forEach((line, i) => {
+      const el: TextElementSpec = { type: "text", at: [n.at[0], n.at[1] + i * n.lineHeight], align: "center",
+        style: n.style, text: line, bind: null, chars: n.chars };
+      drawElementText(el, line.toUpperCase());
+    });
+  };
+
   const bound = (el: TextElementSpec, slots: Record<string, string>) =>
     (el.text ?? slots[el.bind ?? ""] ?? "").toUpperCase();
 
   return {
-    draw(slots, nowMs) {
+    draw(slots, nowMs, hints = STEEPING_HINTS) {
       startMs ??= nowMs;
       const frame = animationFrame(animation, nowMs - startMs);
-      const key = JSON.stringify([frame, spec.elements.map((e) => (e.type === "text" ? bound(e, slots) : ""))]);
+      const key = JSON.stringify([frame, spec.elements.map((e) => (e.type === "text" ? bound(e, slots) : "")), hints]);
       if (key === last) return false;
       last = key;
 
@@ -108,13 +178,11 @@ export function createScreenRenderer(
           ctx.drawImage(art.sprites, f.x, f.y, f.w, f.h, r.x * S, r.y * S, r.w * S, r.h * S);
           continue;
         }
-        const value = bound(el, slots);
-        const { color, outline, scale } = el.style;
-        if (outline)
-          for (let dy = -1; dy <= 1; dy++)
-            for (let dx = -1; dx <= 1; dx++) if (dx || dy) text(el, value, dx * scale, dy * scale, outline);
-        text(el, value, 0, 0, color);
+        drawElementText(el, bound(el, slots));
       }
+      drawLabel(spec.layout.buttons.a, hints.a);
+      drawLabel(spec.layout.buttons.b, hints.b);
+      drawNotice(hints.notice);
       return true;
     },
   };

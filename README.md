@@ -8,7 +8,9 @@ art packs.
 
 Early. The device starts on a Start Menu with three buttons: Timer, Demo and
 About. B moves the highlight, A opens the highlighted page, a tap opens a
-button, and a long press of B goes back to the menu.
+button, and a long press of B goes back to the menu. On every screen a label on
+the rim beside each button says what it does now, and a notice near the bottom
+lists the double and long presses.
 
 - **Timer:** shows the selected tea. A starts a steep, A pauses and resumes,
   double A skips to the end of the steep. When a steep ends a tea-ready jingle
