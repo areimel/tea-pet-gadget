@@ -12,6 +12,7 @@ class TeaPickerPage : public Page {
   static uint8_t load();
 
   Ui::Screen screen() const override { return Ui::Screen::TeaPicker; }
+  ButtonHints hints() const override;
   void enter(uint32_t now) override;
   bool onGesture(uint8_t button, GestureEvent event, uint32_t now) override;
   bool onBack(uint32_t now) override;

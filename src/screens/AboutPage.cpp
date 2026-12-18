@@ -15,6 +15,14 @@ namespace {
 constexpr uint32_t kVibrateMs = 150;
 }
 
+ButtonHints AboutPage::hints() const {
+  ButtonHints h;
+  h.a.click = "BEEP";
+  h.a.hold = "LIGHT";
+  h.b.click = "BUZZ";
+  return h;
+}
+
 void AboutPage::enter(uint32_t now) {
   refreshTimer_.due(now);
   refresh();

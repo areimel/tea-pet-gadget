@@ -42,6 +42,7 @@ class App : public PageHost {
   void switchTo(PageId id, uint32_t now);
   void applyPending(uint32_t now);
   void showScreen(uint32_t now);
+  ButtonHints hints() const;  // the page's, plus the generic button behaviour
   void act(uint8_t action, uint32_t now);
   void openFocused(uint32_t now);
   void moveFocus();

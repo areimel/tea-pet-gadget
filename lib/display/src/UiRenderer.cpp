@@ -8,8 +8,8 @@
 // whose state differs it clips the canvas to the element's rectangle, restores the
 // background there, redraws every element overlapping that rectangle in order, and pushes
 // just that rectangle. Only the changed element records its new state, so an element that
-// was merely overlapped is redrawn whole in its own turn. A full push happens in show()
-// (and after setPet()) only.
+// was merely overlapped is redrawn whole in its own turn. The global layout's items follow
+// the same rule and are always on top. A full push happens in show() (and after setPet()) only.
 
 using namespace uilayout;
 
@@ -126,6 +126,11 @@ void UiRenderer::drawAll() {
     drawElement(i);
     record(i);
   }
+  const UiRect all{0, 0, int16_t(display_->width()), int16_t(display_->height())};
+  for (int k = 0; k < OVERLAYS; ++k) {
+    drawOverlay(k, all);
+    recordOverlay(k);
+  }
   display_->push();
 }
 
@@ -139,11 +144,20 @@ void UiRenderer::update(UiSlotSource& src, uint32_t nowMs) {
   }
   uint32_t t0 = 0;
   bool drew = false;
-  for (int i = 0; i < count(); ++i) {
-    if (!changed(i)) continue;  // checked at its turn: an earlier redraw may not cover it
+  const auto draw = [&](const UiRect& r) {
     if (!drew) t0 = micros();
     drew = true;
-    redraw(cover(rectOf(i), drawnRectOf(i)), i);  // a moved pet also clears where it was
+    redraw(r);
+  };
+  for (int i = 0; i < count(); ++i) {
+    if (!changed(i)) continue;  // checked at its turn: an earlier redraw may not cover it
+    draw(cover(rectOf(i), drawnRectOf(i)));  // a moved pet also clears where it was
+    record(i);
+  }
+  for (int k = 0; k < OVERLAYS; ++k) {
+    if (!overlayChanged(k)) continue;
+    draw(overlayRect(k));
+    recordOverlay(k);
   }
   if (!drew) return;
   const uint32_t us = micros() - t0;
@@ -152,19 +166,16 @@ void UiRenderer::update(UiSlotSource& src, uint32_t nowMs) {
   if (us > maxUs_) maxUs_ = us;
 }
 
-void UiRenderer::redraw(const UiRect& want, int subject) {
+void UiRenderer::redraw(const UiRect& want) {
   const UiRect r = clip(want, display_->width(), display_->height());
-  if (isEmpty(r)) {
-    record(subject);
-    return;
-  }
+  if (isEmpty(r)) return;
   M5Canvas& c = display_->canvas();
   c.setClipRect(r.x, r.y, r.w, r.h);
   restoreBackground(r);
   for (int j = 0; j < count(); ++j)
     if (intersects(rectOf(j), r)) drawElement(j);
+  for (int k = 0; k < OVERLAYS; ++k) drawOverlay(k, r);
   c.clearClipRect();
-  record(subject);
   display_->push(r.x, r.y, r.w, r.h);
 }
 

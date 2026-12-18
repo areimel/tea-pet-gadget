@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 #include "Animation.h"
+#include "ButtonHints.h"
 #include "Display.h"
 #include "UiLayout.h"
 #include "UiTypes.h"
@@ -13,7 +14,8 @@ struct UiSlotSource {
   virtual const char* slotText(uint8_t slot) = 0;
 };
 
-// Draws any UiScreen of a UiTheme onto the Display canvas. Drawing only: no input logic,
+// Draws any UiScreen of a UiTheme, with the theme's global layout (button labels and notice)
+// over it, onto the Display canvas. Drawing only: no input logic,
 // no layout of its own (positions, colours and text all come from the data), no heap
 // allocation after begin(). Safe to call before begin() or with no screen shown.
 // Dirty-rectangle redraw: see UiRenderer.cpp. Everything here is compiled but its
@@ -31,6 +33,8 @@ class UiRenderer {
   void begin(Display& display, const UiTheme& theme, const PetDef& pet, uint32_t nowMs);
   // Changes the active pet (plays its idle animation); the next update() redraws everything.
   void setPet(const PetDef& pet, uint32_t nowMs);
+  // What the global layout says about the buttons; drawn by the next show() or update().
+  void setHints(const ButtonHints& hints);
   // Draws `screen` completely and pushes the whole canvas once. Focus = first Button.
   void show(const UiScreen& screen, UiSlotSource& src, uint32_t nowMs);
   // Redraws and pushes only the rectangles of elements whose content changed.
@@ -58,12 +62,20 @@ class UiRenderer {
   bool changed(int i) const;
   void record(int i);
   void drawAll();
-  void redraw(const UiRect& r, int subject);
+  void redraw(const UiRect& r);
   void restoreBackground(const UiRect& r);
   void drawElement(int i);
-  void drawText(const UiElement& e, int i);
+  void drawText(const UiElement& e, const char* text);
   void drawButton(const UiElement& e, int i);
   void drawSprite(const UiSprite& sp, const UiRect& target, int scale);
+  // The global layout, UiRendererOverlay.cpp. Item 0..UI_LABELS-1 is a button label, the
+  // rest are the notice lines.
+  static constexpr int OVERLAYS = UI_LABELS + UI_NOTICE_LINES;
+  UiRect overlayRect(int k) const;
+  bool overlayChanged(int k) const;
+  void recordOverlay(int k);
+  void drawOverlay(int k, const UiRect& clip);
+  void drawLabel(const UiButtonLabel& label, const char* text, const UiRect& clip);
 
   Display* display_ = nullptr;
   const UiTheme* theme_ = nullptr;
@@ -81,6 +93,8 @@ class UiRenderer {
   char drawn_[MAX_ELEMENTS][TEXT_LEN] = {};  // text each element was last drawn with
   uint8_t drawnFrame_[MAX_ELEMENTS] = {};    // Pet: frame last drawn
   bool drawnFocus_[MAX_ELEMENTS] = {};       // Button: focus state last drawn
+  char hint_[OVERLAYS][HINT_NOTICE_CHARS + 1] = {};       // text each overlay item should show now
+  char drawnHint_[OVERLAYS][HINT_NOTICE_CHARS + 1] = {};  // text it was last drawn with
   uint32_t frames_ = 0, totalUs_ = 0, maxUs_ = 0;
 };
 #endif  // FEATURE_DISPLAY

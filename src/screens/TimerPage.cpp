@@ -27,6 +27,27 @@ Ui::Screen TimerPage::screen() const {
   }
 }
 
+ButtonHints TimerPage::hints() const {
+  ButtonHints h;
+  switch (session_.state()) {
+    case SessionState::Idle:  // holding B leaves for the menu, which the app says itself
+      h.a.click = "START";
+      h.b.click = "TEAS";
+      h.b.twice = alert_.muted() ? "UNMUTE" : "MUTE";
+      return h;
+    case SessionState::Steeping:
+    case SessionState::Paused:
+      h.a.click = session_.state() == SessionState::Paused ? "RESUME" : "PAUSE";
+      h.a.twice = "SKIP";
+      break;
+    case SessionState::Between: h.a.click = "START"; break;
+    case SessionState::SteepDone:
+    case SessionState::Done: h.a.click = "OK"; break;
+  }
+  h.b.hold = "END";
+  return h;
+}
+
 // A steep running or paused, or the alert still sounding. Home, between steeps, session done and
 // a finished alert nobody dismissed may dim (a static screen must not stay lit for hours).
 bool TimerPage::busy() const {
@@ -161,7 +182,7 @@ const char* TimerPage::slotText(uint8_t slot) {
     return time_;
   }
   if (isSlot(slot, Ui::Slot::Status))
-    return session_.state() == SessionState::Paused ? "PAUSED  A RESUME" : "A PAUSE 2X SKIP";
+    return session_.state() == SessionState::Paused ? "PAUSED" : "";
   return "";
 }
 #endif  // FEATURE_DISPLAY

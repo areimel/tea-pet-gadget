@@ -38,10 +38,22 @@ const UiScreen* App::screen() const {
   return theme_ && s < theme_->screenCount ? &theme_->screens[s] : nullptr;
 }
 
+ButtonHints App::hints() const {
+  ButtonHints h = pages_[uint8_t(current_)]->hints();
+  const UiScreen* s = screen();
+  if (s && uilayout::firstFocus(*s) >= 0) {
+    if (!h.a.click) h.a.click = "OPEN";
+    if (!h.b.click) h.b.click = "NEXT";
+  }
+  if (!h.b.hold && current_ != PageId::Menu) h.b.hold = "MENU";
+  return h;
+}
+
 // Draws the current page's screen completely (focus on its first button).
 void App::showScreen(uint32_t now) {
   Page& page = *pages_[uint8_t(current_)];
   shown_ = page.screen();
+  renderer_.setHints(hints());
   if (const UiScreen* s = screen()) renderer_.show(*s, page, now);
 }
 
@@ -81,6 +93,7 @@ void App::update(uint32_t now) {
   applyPending(now);
   Page& cur = *pages_[uint8_t(current_)];
   if (cur.screen() != shown_) showScreen(now);  // the page moved to another screen
+  renderer_.setHints(hints());
   renderer_.update(cur, now);
 }
 
@@ -144,6 +157,7 @@ void App::showUpdating(uint32_t now) {
   Page& page = *pages_[uint8_t(current_)];
   page.silence();
   savedFocus_ = renderer_.focus();
+  renderer_.setHints({});  // the buttons do nothing during a transfer
   if (theme_ && uint8_t(Ui::Screen::Updating) < theme_->screenCount)
     renderer_.show(theme_->screens[uint8_t(Ui::Screen::Updating)], page, now);
   shown_ = Ui::Screen::Updating;  // a later update() redraws the page's own screen

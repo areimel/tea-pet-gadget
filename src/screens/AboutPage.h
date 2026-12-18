@@ -10,6 +10,7 @@
 class AboutPage : public Page {
  public:
   Ui::Screen screen() const override { return Ui::Screen::About; }
+  ButtonHints hints() const override;
   void enter(uint32_t now) override;
   void leave(uint32_t now) override;
   bool onGesture(uint8_t button, GestureEvent event, uint32_t now) override;
