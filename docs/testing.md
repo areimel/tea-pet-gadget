@@ -29,6 +29,8 @@ and `App` in `src/` are not built for the host.
 | Suite | Covers |
 |---|---|
 | `test_gesture` | `Gesture`: debounce, double window, one-shot long press, release suppression, `cancel`, `reset` |
+| `test_controls` | `controlFor` (`lib/input`): each button and gesture gives the expected control, and hold A and double-click B give none |
+| `test_chord` | `Chord` (`lib/input`): both buttons together fire once, re-arm after both are released, and do not fire after a hold has fired |
 | `test_every` | `Every`: first call, period, millis wraparound, no burst |
 | `test_improv` | Improv codec: round trips, garbage then a frame, bad checksum resync, truncated length, WiFi settings, RPC results (with and without strings) |
 | `test_animation` | `AnimationPlayer`: looping, one-shot, large jumps, millis wraparound, restart, call-rate independence, `rebase()` |

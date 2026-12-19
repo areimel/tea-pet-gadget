@@ -122,26 +122,26 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [x] Demo: A shows the next animation and B the previous one, through all
   seven, with the name and position under the pet (`demo: cheer 4/7`); no
   flicker, tearing or leftover pixels when the text changes. Done 2026-12-12, build `fca3831`, observed by the owner.
-- [ ] About: each of the five views (About, Memory, Parts, Health, Test) is
-  readable and inside the round screen; the first still shows `ART: CUP NOOBLE`.
-- [ ] About: A and B page through the views and wrap at both ends; the index
-  reads `1/5` to `5/5` (`about: view 2/5`) and the button labels read NEXT and
-  PREV.
+- [ ] About: each of the six views (About, Update, Memory, Parts, Health, Test)
+  is readable and inside the round screen; the first still shows `ART: CUP NOOBLE`.
+- [ ] About: B pages through the views and wraps from `6/6` back to `1/6` (there
+  is no previous view); the index reads `1/6` to `6/6` (`about: view 2/6`), and
+  the B label reads NEXT.
 - [ ] About Parts shows `BMI270 OK` and `RX8130 OK` (serial: `about: BMI270
   found` and `about: RX8130 found`).
 - [ ] About Memory and Health figures agree with the `health:` serial line.
 - [ ] Opening About has no visible stall.
-- [ ] About Test: A beeps, B buzzes, long A toggles brightness, a touch shows
-  `TOUCH`, and double B goes back to the previous view.
+- [ ] About Test: the A label names each test in turn (BEEP, BUZZ, BRIGHT) and
+  A runs it; a touch shows `TOUCH`.
 - [x] About, A single press beeps. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, B single press vibrates briefly. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, A long press toggles brightness between the configured level and full. Done 2026-12-12, build `fca3831`, observed by the owner.
-- [ ] Serial logs down, up, single, double and long for each button, and
-  `touch x=.. y=..` / `touch up` (Phase 1 done-when).
+- [ ] Serial logs down, up, single, double-click and hold for each button (B
+  has no double-click), and `touch x=.. y=..` / `touch up` (Phase 1 done-when).
 - [ ] Battery percentage and charging indicator are plausible.
 - [ ] Timer home: Sprout, the tea name and the button labels. B opens the tea
   picker; B steps through the six teas, A selects one
-  (`timer: tea Oolong (3/6)`), long B leaves without changing it.
+  (`timer: tea Oolong (3/6)`), hold B leaves without changing it.
 - [x] The selected tea is still selected after a power cycle. Done 2026-12-12, observed by the owner.
 - [x] A full session with buttons only (PROJECT_PLAN 3.7): A starts steep 1
   (`timer: steep 1/6 started 15s`), the countdown is large and readable and
@@ -153,7 +153,7 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
   notice lines near the bottom (`Double-Click A: Skip`, `Hold B: End Session`) are whole
   and inside the round screen; titles, countdown and Sprout do not touch either.
 - [ ] Global layout follows the state: `PAUSE` and `RESUME` swap with A, the notice's
-  `Mute` and `Unmute` swap with double B, and no pixels of the old word stay behind,
+  `Mute` and `Unmute` swap with double-click A, and no pixels of the old word stay behind,
   also while Sprout hops on the tea-ready screen. Note the `scene:` redraw times.
 - [ ] The notice's small font (5x9, capitals half the height of the other text; PROJECT_PLAN
   6.2c) is easy to read at arm's length, on every screen and over Sprout.
@@ -163,6 +163,21 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
   off by the round edge.
 - [ ] A soak with the Demo page open (an animation running) for 30 minutes or
   more shows steady `health:` numbers.
+
+Standard buttons (PROJECT_PLAN 6.2d). Not yet flashed. Checked items above that
+mention other buttons (Demo, the self-test, long B to the menu) are older builds:
+
+- [ ] A+B returns to the Start Menu from every screen. Mid-steep it logs
+  `timer: session ended`; while the alert rings it stops; from a dimmed screen
+  it only wakes the screen. Serial shows `buttons A+B`, with no stray A or B action.
+- [ ] Hold B goes back one level everywhere: it ends a running session, goes
+  from the tea picker to Timer home, and otherwise goes to the Start Menu.
+- [ ] B pages through all six About views and past Test (wrapping to About).
+- [ ] About Test: A runs BEEP, BUZZ (150 ms) and BRIGHT in turn. Leaving the
+  view restores the normal brightness.
+- [ ] Mute and skip on double-click A: double-click A mutes on Timer home and
+  skips while a steep runs. Hold A does nothing.
+- [ ] Quick B taps each move one item (no wait for a double-click).
 
 Pet reactions and alerts (build `e9e8a39` or later, PROJECT_PLAN 4.8):
 
@@ -174,10 +189,10 @@ Pet reactions and alerts (build `e9e8a39` or later, PROJECT_PLAN 4.8):
   three pulses (`alert: play 1/3`), again 15 s and 30 s later, then stops; A
   stops it at once. The jingle is loud enough to notice.
 - [ ] After the last steep Sprout shows hearts (`pet: session_done`).
-- [ ] Mute: double B on Timer home shows `MUTED` under the tea name
+- [ ] Mute: double-click A on Timer home shows `MUTED` under the tea name
   (`mute: on`); the next alert vibrates without sound
   (`alert: play 1/3 (muted)`); `MUTED` is still shown after a power cycle;
-  double B again turns sound back on.
+  double-click A again turns sound back on.
 - [ ] After a press wakes the dimmed screen it stays bright for another 60 s
   (the fix in `0afb429`), and brightness 160 is comfortable.
 - [ ] Idle: 60 s after the last press, on Timer home, the screen dims and
@@ -198,7 +213,8 @@ Connectivity and install:
 - [ ] After a wireless upload: `boot: new firmware on trial`, then `accepted`
   10 s later; a build that crashes at start returns to the previous one.
 - [ ] About, second view (UPDATE): reads well, `NO WIFI` when offline, checks
-  when opened, `Double-Click A: Check` or `Install` matches what A does.
+  when opened; A checks again, and `Double-Click A: Install` shows and installs
+  only when a newer release is known.
 - [ ] Update from a local server (`update_url`): the Start Menu hint, install,
   progress and restart work; a wrong checksum is refused and the app carries on.
 - [ ] A steep running during a check stays smooth, and `health:` is steady after

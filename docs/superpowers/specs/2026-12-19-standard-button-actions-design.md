@@ -19,7 +19,7 @@ so paging stopped there.
 | B | Per-screen | Next item, wrapping. No label where there is nothing to move through |
 | A | Per-screen | The screen's main action |
 | Double-click A | Per-screen | The screen's one extra action |
-| Hold A, double-click B | – | Unassigned. Hold A stays reserved for the planned pet picker |
+| Hold A | – | Unassigned, reserved for the planned pet picker |
 
 | Screen | A | B | Double-click A | Hold B |
 |---|---|---|---|---|

@@ -7,32 +7,33 @@ art packs.
 ## Status
 
 Early. The device starts on a Start Menu with three buttons: Timer, Demo and
-About. B moves the highlight, A opens the highlighted page, a tap opens a
-button, and a long press of B goes back to the menu. On every screen a label on
-the rim beside each button says what it does now, and a notice near the bottom
-lists the double and long presses.
+About. B moves the highlight, A opens the highlighted page, and a tap opens a
+button. A and B pressed together go to the Start Menu from any screen, and a
+hold of B goes back one level. On every screen a label on the rim beside each
+button says what it does now, and a notice near the bottom lists the
+double-click and hold actions.
 
 - **Timer:** shows the selected tea. A starts a steep, A pauses and resumes,
-  double A skips to the end of the steep. When a steep ends a tea-ready jingle
-  and a vibration play; they repeat until A dismisses them, and A then starts
-  the next steep. The number of repeats is set in `config.yaml`. After the last
-  steep an all-done screen waits for A. B (before a session) opens the tea
-  picker: B next tea, A select (remembered across restarts), long B back. Double
-  B on the home screen mutes or unmutes the sound (remembered; MUTED is shown).
-  Long B ends a running session.
+  double-click A skips to the end of the steep. When a steep ends a tea-ready
+  jingle and a vibration play; they repeat until A dismisses them, and A then
+  starts the next steep. The number of repeats is set in `config.yaml`. After
+  the last steep an all-done screen waits for A. B (before a session) opens the
+  tea picker: B next tea, A select (remembered across restarts), hold B back.
+  Double-click A on the home screen mutes or unmutes the sound (remembered;
+  MUTED is shown). Hold B ends a running session, and A+B ends it at once.
 - **The pet:** Sprout watches while tea brews, hops when tea is ready and
   sleeps when nothing runs. Which animation and motion each state uses is the
   `states` block of `pets/sprout/pet.yaml`.
 - **Idle:** after a while with no button press or touch (set in `config.yaml`),
   the screen dims. On the timer pages the pet sleeps too. The press or touch that
   wakes it does nothing else.
-- **Demo:** A plays the pet's next animation, B the previous one.
-- **About:** six views, A for the next and B for the previous: project name,
-  version, battery and WiFi; the update view (installed and new version, Double-Click A
-  installs); memory; chip, screen and sensors, with whether the BMI270 and RX8130
-  answer on I2C; uptime, lowest memory, battery voltage and reset reason; and the
-  hardware self-test (A beeps, long A toggles brightness, B vibrates, double B goes
-  back a view).
+- **Demo:** A replays the current animation, B plays the next one.
+- **About:** six views, B for the next one (wrapping): project name, version,
+  battery and WiFi; the update view (installed and new version; A checks, and
+  double-click A installs when a newer release is known); memory; chip, screen
+  and sensors, with whether the BMI270 and RX8130 answer on I2C; uptime, lowest
+  memory, battery voltage and reset reason; and the hardware test view (A runs
+  beep, buzz and brightness in turn).
 - The teas are in [teas.yaml](teas.yaml). Every screen's look (colours, text,
   buttons, positions) is a theme in `ui/themes/`, changed without touching
   code: see [docs/ui.md](docs/ui.md).
@@ -116,7 +117,7 @@ lib/pet                  pet state mapping and motion offsets (pure)
 lib/alert                alert steps, repeat schedule and jingle data (pure)
 lib/core                 Log.h, Every.h (pure)
 lib/board                Stopwatch hardware: buttons, touch, sound, vibration, brightness
-lib/input                Gesture.h: single, double and long press; IdleTimer.h (pure)
+lib/input                Gesture, Controls (buttons to meanings), Chord (A+B), IdleTimer (pure)
 lib/store                NVS settings wrapper
 lib/improv               Improv Serial codec (pure)
 lib/net                  WiFi, Improv handler, OTA, updater (Updater.cpp)

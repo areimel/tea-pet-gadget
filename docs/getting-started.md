@@ -54,26 +54,39 @@ Levels are set with `-DLOG_LEVEL=n` (0 off to 4 debug, default 3).
 ## 4. Use the app
 
 The device starts on the Start Menu with three buttons: Timer, Demo and About.
-B moves the highlight, A opens the highlighted page, a tap on a button opens it,
-and a long press of B goes back to the menu from any page. Serial logs every
-button down and up, each gesture, touch down (with coordinates) and up, page
-changes, timer events and, once a minute, a `health:` line (memory and uptime).
+B moves the highlight, A opens the highlighted page, and a tap on a button opens
+it. Two things work on every screen: pressing A and B together goes to the Start
+Menu (and ends a running tea session at once), and holding B goes back one
+level. Serial logs every button down and up, each gesture, the A+B chord,
+touch down (with coordinates) and up, page changes, timer events and, once a
+minute, a `health:` line (memory and uptime).
 
 Every screen says what the buttons do now: a label bent along the rim beside each
 button (A upper left, B upper right) for a single press, and a notice near the
-bottom for double and long presses (`Double-Click B: Mute`, `Hold B: Main Menu`).
+bottom for the double-click and hold actions (`Double-Click A: Mute`,
+`Hold B: Go Back`). `A+B: Main Menu` is the last notice line, left out when the
+other two take both lines. B has no double-click, so a click of B acts when it is
+released.
 
-| Page | Input | Result |
-|---|---|---|
-| Timer | A | Start the first steep; during a steep, pause or resume; when a steep ends, dismiss it and (between steeps) start the next |
-| Timer | double A | Skip to the end of the current steep |
-| Timer | B (no session) | Open the tea picker |
-| Timer | double B (no session) | Mute or unmute the sound (remembered; shows MUTED) |
-| Timer | long B | End a running session; with none, back to the menu |
-| Tea picker | B / A / long B | Next tea / select it (remembered) / back without changing |
-| Demo | A / B | Next / previous animation of the pet |
-| About | A / B | Next / previous view, wrapping: About, Memory, Parts, Health, Test. Parts checks once per visit whether the BMI270 and RX8130 answer on I2C |
-| About, Test view | A, long A, B, double B | Beep, toggle brightness (configured level and full 255), vibrate 150 ms; double B goes back a view. A press or touch shows as a status line |
+Per screen, A is the main action, B moves to the next item (wrapping), and
+double-click A is the screen's one extra action. Holding A does nothing, and two
+quick clicks of B are two steps.
+
+| Screen | A | B | Double-click A | Hold B |
+|---|---|---|---|---|
+| Start Menu | Open the highlighted page | Next item | - | - |
+| Timer, no session | Start | Open the tea picker | Mute or unmute (remembered; shows MUTED) | Go back to the Start Menu |
+| Tea picker | Select the tea (remembered) | Next tea | - | Go back to Timer, no change |
+| Steeping or paused | Pause or resume | - | Skip to the end of the steep | End the session |
+| Steep done, all done | OK | - | - | End the session |
+| Between steeps | Start the next steep | - | - | End the session |
+| Demo | Replay this animation | Next animation | - | Go back to the Start Menu |
+| About views (About, Memory, Parts, Health) | - | Next view, wrapping | - | Go back to the Start Menu |
+| About, Update view | Check | Next view | Install (only when a newer release is known) | Go back to the Start Menu |
+| About, Test view | Run the next test: beep, buzz (150 ms), brightness (full, then back to the configured level on leaving). A touch shows TOUCH | Next view, wrapping past Test | - | Go back to the Start Menu |
+
+Parts checks once per visit whether the BMI270 and RX8130 answer on I2C. The
+About views are six in all, wrapping from Test to About.
 
 The teas come from `teas.yaml` ([configuration.md](configuration.md#teasyaml)).
 At the end of a steep the device plays a jingle and vibrates. They repeat until

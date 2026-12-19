@@ -11,8 +11,8 @@ from `pets/sprout/` data, dimming and sleeping when idle, button and touch
 logging, About pages (device facts, updates, self-test), WiFi provisioning over Improv
 Serial, development OTA and updates from the project site (release builds). The
 website also shows a 3D preview of the device with the pet running on its screen. Everything else is planned: see `PROJECT_PLAN.md`.
-The alert, mute, idle, pet, OTA and update paths are built and host-tested but
-not yet observed on the device.
+The alert, mute, idle, pet, OTA and update paths, and the standard buttons (A+B,
+hold B), are built and host-tested but not yet observed on the device.
 
 ## Working agreements
 
@@ -122,8 +122,11 @@ Built today:
   page's sizes, used-of-total, uptime, volts and battery texts. No Arduino or
   hardware includes.
 - `lib/input/src/Gesture.h`: pure, header-only, host-tested; no Arduino or
-  hardware includes. `IdleTimer.h` is the inactivity detector behind the idle
-  dimming (busy counts as activity).
+  hardware includes. `Controls.h` holds the `Control` enum and `controlFor(button,
+  gesture)`, the only place that maps buttons to meanings. `Chord.h` fires once
+  when both buttons are down together (A+B), re-arms after both are released,
+  and does not fire after a hold has fired. `IdleTimer.h` is the inactivity
+  detector behind the idle dimming (busy counts as activity).
 - `lib/store`: `Settings` wraps NVS (Preferences) and skips unchanged writes.
 - `lib/improv`: pure Improv Serial codec, host-tested.
 - `lib/net`: WiFi, Improv Serial handler and ArduinoOTA. Improv is non-blocking
@@ -156,7 +159,8 @@ Built today:
 - `lib/ui`: pure, header-only, host-tested. `UiTypes.h` is the layout of
   compiled theme data, `UiLayout.h` rectangles, hit testing, focus order, text
   placement and the nine-slice plan. `ButtonHints.h` is what the two buttons do
-  now and the wording of the notice, `ArcText.h` samples text bent along the rim.
+  now, the `both` word for A+B and the wording of the notice, `ArcText.h` samples
+  text bent along the rim.
 - `lib/display` (`Display.h`: 234x234 canvas pushed at 2x, whole or by
   rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and `UiRenderer`: the
   generic renderer that draws any theme screen from data, with no layout or input
@@ -167,8 +171,12 @@ Built today:
 - `src/App.{h,cpp}`, `src/Page.h` and `src/screens/*`: the UI controller and the
   pages (Menu, Timer, Tea picker, Demo, About). A page names its theme screen,
   supplies slot text, says what its buttons do now (`hints()`; keep it in step with
-  its input handling) and reacts to input; it has no drawing calls and no
-  coordinates. `App` routes gestures, taps and button actions and shows the
+  its input handling) and reacts to `onPrimary` (A), `onNext` (B), `onExtra`
+  (double-click A) and `onBack` (hold B); it has no drawing calls and no
+  coordinates. `App::onControl` routes controls, taps and button actions: `Home`
+  (A+B) goes to the Start Menu from any page, `Back` (hold B) goes to the page's
+  `onBack()` and else to the Start Menu, and the app adds the default hint words
+  (`Go Back`, `A+B: Main Menu`). Leaving TimerPage ends its session. It shows the
   `updating` screen during an install (motor and tone stopped). `FEATURE_DISPLAY`.
   Idle: after `idle.timeout_s` with no input, and while the page's `busy()` is
   false, `App` dims the screen to `idle.dim_brightness` and sets
@@ -179,7 +187,7 @@ Built today:
   until dismissed or the `alert.plays` limit. Mute silences the speaker only.
   Owned by `TimerPage`.
 - `src/screens/TimerPage`: the tea timer. It shows the timer screens, starts the
-  alert at the end of a steep and handles mute (double B on the home screen,
+  alert at the end of a steep and handles mute (double-click A on the home screen,
   saved in NVS). It also drives the pet: the state from `petstate::of`, the
   animation and motion from the pet's `states`, and the pet sleeps when `asleep`.
 - `pets/<id>/` (`pet.yaml`, sprite sheet, background, credit note): art as
@@ -211,8 +219,8 @@ Built today:
   serial logs (buttons, touch, battery, a `health:` line a minute), WiFi, OTA and
   updates. The About pages are six views (`about`, `about_update`, `about_memory`,
   `about_parts`, `about_health`, `about_test`); the last is the hardware self-test (`SelfTest`:
-  A single beeps, A long toggles brightness, B single vibrates briefly, a touch
-  shows TOUCH; double B goes back a view).
+  A runs beep, buzz (150 ms) and brightness in turn, its label naming the next
+  one; a touch shows TOUCH; B goes on to the next view, wrapping past Test).
 - `scripts/package_firmware.py` and `scripts/firmware_images.py`: read build
   outputs, validate images and the NVS-overlap guard, write ESP Web Tools
   manifests and `index.json`.
@@ -244,7 +252,8 @@ Planned, not yet existing (see `PROJECT_PLAN.md` for order and "done when"):
 emote bubbles (plan 4.3a), the pet picker, remembering the pet, touch shortcuts
 (tap the pet for `poked`, tap the timer to start or pause; `poked` is defined in
 `states` but nothing triggers it yet), and a second pet (chicken or cow).
-Do not describe these as existing until they are built.
+Do not describe these as existing until they are built. Hold A is reserved
+for the pet picker; nothing else may use it.
 
 ## Build and validation
 
