@@ -3,6 +3,7 @@
 #include <Arduino.h>
 
 #include "Board.h"
+#include "BootGuard.h"
 #include "Every.h"
 #include "Gesture.h"
 #include "GestureName.h"
@@ -136,11 +137,12 @@ void setup() {
   readBattery();
   healthTimer.due(millis());
   logHealth();
+  bootguard::begin();
 }
 
 void loop() {
 #if FEATURE_OTA
-  net::updateOta();  // a transfer runs inline; success restarts, so returning after a start means it failed
+  if (!bootguard::onTrial()) net::updateOta();  // a transfer runs inline; success restarts, so returning after a start means it failed
   if (otaStarted) {
     otaStarted = false;
     board::update();
@@ -165,6 +167,9 @@ void loop() {
   if (healthTimer.due(now)) logHealth();
 #if FEATURE_DISPLAY
   refreshScreen(now);
+  bootguard::update(now, display.ok());
+#else
+  bootguard::update(now, true);
 #endif
   delay(kLoopPaceMs);
 }
