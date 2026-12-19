@@ -15,6 +15,7 @@ ui/themes/<id>/
   theme.yaml    colours, text styles, sprites, the global layout and the fourteen screens
   font.yaml     bitmap font description (cell size, grid, characters)
   font.png      the font sheet
+  font_small.*  optional second font, for the notice (named by layout.notice.font)
   *.png         sprite images named in theme.yaml (PNG with transparency)
   CREDITS.md    where the art came from (keep it current)
 ```
@@ -70,7 +71,7 @@ It is drawn over each screen's elements:
 - a **label** beside each physical button (A upper left, B upper right), bent
   along the rim, saying what a single press does now;
 - a **notice** near the bottom, up to two lines, for the double press and hold
-  actions: `2X A SKIP`, `HOLD B END`.
+  actions: `Double-Click A: Skip`, `Hold B: End Session`.
 
 The theme says where they are and how they look. The words come from the
 firmware page, because they change with its state (`PAUSE` becomes `RESUME`). A
@@ -84,7 +85,11 @@ no notice.
 | `buttons.a`, `buttons.b` | `angle`: centre of the label in degrees clockwise from 12 o'clock (negative is left); `style`: a style of scale 1 |
 | `notice.at`, `notice.style` | Like a centred text element, for the first line |
 | `notice.line_height` | Distance from the first line to the second |
-| `notice.chars` | Widest line reserved; at least `MAX_NOTICE_CHARS` |
+| `notice.chars` | Widest line reserved; at least `MAX_NOTICE_CHARS`, at most 30 |
+| `notice.font` | Optional: a font description in the theme folder, with the keys of `font.yaml`. Without it the notice uses `font.yaml` |
+
+A font whose `rows` include lowercase letters shows them; one without draws
+lowercase text in capitals.
 
 Text and buttons of any screen must keep clear of both labels and both notice
 lines, even on a screen that shows none at the moment; the build names the
@@ -104,7 +109,7 @@ pixels), written `[x, y]`, each in -1000 to 1000.
 | `button` | `at`, `size`, `label`, `style`, `sprite`, `focus_sprite`, `action` | none |
 
 - `text`: `text: "LITERAL"` is 1 to 20 printable ASCII characters, each one the
-  font has (lowercase is fine: text is drawn in capitals). `bind: <slot>` shows a
+  font has (lowercase is fine: `font.yaml` has none, so it shows as capitals). `bind: <slot>` shows a
   slot's text and needs `chars`, 1 to 20, the widest text the slot will show;
   `chars` is not allowed with a literal. `align` is `left` (default), `center` or
   `right`: `at` x is the left edge, the centre or the right edge, and `at` y is

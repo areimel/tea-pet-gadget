@@ -61,6 +61,7 @@ and `IdleTimer.h` are built that way.
 | `test_pets.py` | `pets/<id>/pet.yaml` validation: keys, files, frame and scale rules, palette limits, the `states` block, errors with the file and key path |
 | `test_assets.py` | Pet and font conversion to `generated_assets.h` (palettes, frame de-duplication, font bit packing), and a host compile of the header |
 | `test_ui.py` | `theme.yaml` validation: key rules, name lookups, text and element rules, the visible-circle and canvas geometry, slices, theme folders and `ui.theme` |
+| `test_notice_wording.py` | Every notice line the pages can show fits uncut and has its characters in the notice font |
 | `test_ui_layout.py` | The theme's `layout` block: key rules, the visible circle, and elements kept clear of the labels and notice |
 | `test_ui_header.py` | The emitted UI header: enums follow `ui_contract.py`, theme constants, solid backgrounds, and a host compile of the real theme |
 | `test_teas.py` | `teas.yaml` validation (every limit, duplicates, key paths in errors) and the emitted `generated_teas.h`, including a host compile |

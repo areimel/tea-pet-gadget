@@ -181,7 +181,8 @@ Built today:
   validates it and emits the table, with static asserts that tie its order to
   the `PetState` and `PetMotion` enums. Adding a pet must need no C++ or Python
   change.
-- `ui/themes/<id>/` (`theme.yaml`, `font.yaml`, font sheet, sprite PNGs, credit
+- `ui/themes/<id>/` (`theme.yaml`, `font.yaml` and an optional second font for the
+  notice, named by `layout.notice.font`, font sheets, sprite PNGs, credit
   note): the UI as data, selected by `ui.theme` in `config.yaml`.
   `scripts/config/ui_theme.py`, `ui_elements.py`, `ui_layout.py`, `ui_emit.py` and `font.py`
   validate them against `ui_contract.py` and add `Assets::THEMES`,

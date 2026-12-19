@@ -141,11 +141,13 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
   the session-done screen, long B ends a session early. Done 2026-12-12, observed by the owner (reported as a whole, not step by step).
 - [ ] Global layout, every page: a label bent along the rim beside each button, A
   (yellow) upper left and B (blue) upper right, readable against the grass; the
-  notice lines near the bottom (`2X A SKIP`, `HOLD B END`) are whole and inside the
-  round screen; titles, countdown and Sprout do not touch either.
+  notice lines near the bottom (`Double-Click A: Skip`, `Hold B: End Session`) are whole
+  and inside the round screen; titles, countdown and Sprout do not touch either.
 - [ ] Global layout follows the state: `PAUSE` and `RESUME` swap with A, the notice's
-  `MUTE` and `UNMUTE` swap with double B, and no pixels of the old word stay behind,
+  `Mute` and `Unmute` swap with double B, and no pixels of the old word stay behind,
   also while Sprout hops on the tea-ready screen. Note the `scene:` redraw times.
+- [ ] The notice's small font (5x9, capitals half the height of the other text; PROJECT_PLAN
+  6.2c) is easy to read at arm's length, on every screen and over Sprout.
 - [ ] Tea picker: Sprout is at scale 1 there since the global layout; check it does not
   look lost.
 - [ ] Layout of every timer screen: nothing overlaps the pet, nothing is cut
