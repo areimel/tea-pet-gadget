@@ -77,7 +77,7 @@ class Page : public UiSlotSource {
   // True while the page must stay bright and awake (a countdown or an alert): the app does
   // not dim the screen or put the pet to sleep while this holds.
   virtual bool busy() const { return false; }
-  virtual void silence() {}                          // stop motor and tone state (OTA starting)
+  virtual void silence() {}                          // outputs back to normal (OTA starting, or the screen about to dim)
 
   // Text of a slot; "" for slots the page does not own (never nullptr). At most 20 characters.
   const char* slotText(uint8_t slot) override {

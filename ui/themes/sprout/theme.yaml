@@ -108,7 +108,7 @@ screens:
       - { type: text, at: [117, 148], align: center, style: text, bind: anim_name,  chars: 10 }
       - { type: text, at: [117, 166], align: center, style: text, bind: anim_index, chars: 5 }
 
-  # The About views: A next, B previous. This one: what it is, battery and WiFi.
+  # The About views: B next, wrapping. This one: what it is, battery and WiFi.
   about:
     background: pet
     elements:

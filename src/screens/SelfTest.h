@@ -14,10 +14,12 @@ class SelfTest {
   const char* nextLabel() const;  // BEEP, BUZZ or BRIGHT; at most 7 characters
   void onTouch();
   void update(uint32_t now);  // ends the buzz
-  void silence();             // motor off (also when an OTA transfer starts)
+  void silence();  // motor off, brightness restored (also on dimming and when an OTA transfer starts)
   const char* status() const { return status_; }
 
  private:
+  void stopMotor();
+
   uint8_t next_ = 0;  // index of the test A runs next
   bool vibrating_ = false;
   uint32_t vibrateStart_ = 0;

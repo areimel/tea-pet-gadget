@@ -78,17 +78,18 @@ void onButton(uint8_t i, GestureEvent event, uint32_t now) {
 }
 
 // One tick of both buttons. The gestures update first, then the chord: when A and B are down
-// together both gestures are cancelled and this tick's events dropped, so neither also fires
-// its own control.
+// together, and until both are up again, the gestures are cancelled and their events dropped,
+// so neither also fires its own control.
 void updateButtons(uint32_t now) {
   GestureEvent events[kMaxButtons] = {};
   for (uint8_t i = 0; i < buttonCount; ++i) {
     events[i] = buttons[i].gesture.update(board::isPressed(i), now);
     logEdges(i);
   }
-  if (buttonCount == kMaxButtons && chord.update(buttons[0].gesture, buttons[1].gesture)) {
-    buttons[0].gesture.cancel();
-    buttons[1].gesture.cancel();
+  const bool fired = buttonCount == kMaxButtons && chord.update(buttons[0].gesture, buttons[1].gesture);
+  if (chord.latched()) {
+    for (Button& b : buttons) b.gesture.cancel();
+    if (!fired) return;
     LOG_I("buttons A+B");
 #if FEATURE_DISPLAY
     app.onControl(Control::Home, now);

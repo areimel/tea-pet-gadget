@@ -8,8 +8,9 @@
 
 // About: six views, each its own theme screen. B shows the next one, wrapping. The second is
 // the firmware update view, where A checks and double A installs (see UpdateView). The last
-// view is the hardware self-test, where A runs the next test (see SelfTest). Changing facts are refreshed once a second, not on every tick;
-// the sensor check and the fixed facts are read once, when the page is entered.
+// view is the hardware self-test, where A runs the next test (see SelfTest). Changing facts are
+// refreshed once a second, not on every tick; the sensor check and the fixed facts are read
+// once, when the page is entered.
 class AboutPage : public Page {
  public:
   Ui::Screen screen() const override;

@@ -3,8 +3,9 @@
 #include <stdint.h>
 
 // The About update view (Ui::Screen::AboutUpdate): what is installed, the newest release found
-// and the state of the check: A checks again, double A installs a release that is known. Split out of
-// AboutPage like SelfTest. Without FEATURE_UPDATE it only says UPDATES OFF and does nothing.
+// and the state of the check: A checks again, double A installs a release that is known. Split
+// out of AboutPage like SelfTest. Without FEATURE_UPDATE it only says UPDATES OFF and does
+// nothing.
 class UpdateView {
  public:
   // The view was opened: starts a check unless a job is running. When the device is offline the

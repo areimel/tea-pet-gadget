@@ -85,6 +85,7 @@ bool App::wake(uint32_t now) {
 
 void App::setAsleep(bool asleep) {
   if (asleep == ctx_.asleep) return;
+  if (asleep) pages_[uint8_t(current_)]->silence();  // it must not think its brightness still holds
   ctx_.asleep = asleep;
   board::setBrightness(asleep ? AppConfig::IDLE_DIM_BRIGHTNESS : brightness_);
   LOG_I("idle: %s", asleep ? "dim" : "wake");

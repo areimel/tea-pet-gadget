@@ -17,10 +17,6 @@ const char* SelfTest::nextLabel() const {
 
 void SelfTest::begin() {
   silence();
-  if (brightFull_) {
-    brightFull_ = false;
-    board::setBrightness(uint8_t(AppConfig::DISPLAY_BRIGHTNESS));
-  }
   next_ = 0;
   status_[0] = '\0';
 }
@@ -53,10 +49,17 @@ void SelfTest::runNext(uint32_t now) {
 void SelfTest::onTouch() { strlcpy(status_, "TOUCH", sizeof status_); }
 
 void SelfTest::update(uint32_t now) {
-  if (vibrating_ && now - vibrateStart_ >= kVibrateMs) silence();
+  if (vibrating_ && now - vibrateStart_ >= kVibrateMs) stopMotor();
 }
 
 void SelfTest::silence() {
+  stopMotor();
+  if (!brightFull_) return;
+  brightFull_ = false;
+  board::setBrightness(uint8_t(AppConfig::DISPLAY_BRIGHTNESS));
+}
+
+void SelfTest::stopMotor() {
   board::vibrate(false);
   vibrating_ = false;
 }
