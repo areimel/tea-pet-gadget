@@ -111,6 +111,16 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   `~/.platformio/penv/bin/esptool` works; the `.venv` command documented before
   fails with a missing module.
 
+- 2026-12-19, same device (port by-id, chip, flash size and MAC confirmed), env
+  `stopwatch`, build `v0.1.0-43-g2f32cbf` (standard buttons, PROJECT_PLAN 6.2d).
+  The owner tried the buttons and reported that they all work (as a whole, not
+  step by step). The serial log of that try shows: B through About `1/6` to `6/6`
+  and back to `1/6`; the self-test's beep, `vibrate` and `brightness 255` / `160`
+  in turn; hold B from About to the menu; `buttons A+B` from Timer home and while
+  the alert rang (`timer: session ended`), each straight to `page: menu`; pause
+  and resume. It shows no double-click, tea picker, hold B in a session, A+B
+  during a countdown or dimmed screen, so those stay pending below.
+
 ## Pending
 
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
@@ -164,17 +174,21 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [ ] A soak with the Demo page open (an animation running) for 30 minutes or
   more shows steady `health:` numbers.
 
-Standard buttons (PROJECT_PLAN 6.2d). Not yet flashed. Checked items above that
+Standard buttons (PROJECT_PLAN 6.2d, build `2f32cbf` or later). Checked items above that
 mention other buttons (Demo, the self-test, long B to the menu) are older builds:
 
 - [ ] A+B returns to the Start Menu from every screen. Mid-steep it logs
   `timer: session ended`; while the alert rings it stops; from a dimmed screen
   it only wakes the screen. Serial shows `buttons A+B`, with no stray A or B action.
+  Seen 2026-12-19 from Timer home and while the alert rang; the rest is pending.
 - [ ] Hold B goes back one level everywhere: it ends a running session, goes
-  from the tea picker to Timer home, and otherwise goes to the Start Menu.
-- [ ] B pages through all six About views and past Test (wrapping to About).
-- [ ] About Test: A runs BEEP, BUZZ (150 ms) and BRIGHT in turn. Leaving the
-  view restores the normal brightness.
+  from the tea picker to Timer home, and otherwise goes to the Start Menu. Seen 2026-12-19
+  from About; the rest is pending.
+- [x] B pages through all six About views and past Test (wrapping to About).
+  Done 2026-12-19, build `2f32cbf`, observed by the owner and in the serial log.
+- [x] About Test: A runs BEEP, BUZZ (150 ms) and BRIGHT in turn. Leaving the
+  view restores the normal brightness. Done 2026-12-19, build `2f32cbf`, reported by
+  the owner; the three tests are in the serial log.
 - [ ] Mute and skip on double-click A: double-click A mutes on Timer home and
   skips while a steep runs. Hold A does nothing.
 - [ ] Quick B taps each move one item (no wait for a double-click).
