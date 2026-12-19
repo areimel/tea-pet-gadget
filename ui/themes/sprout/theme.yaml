@@ -9,8 +9,8 @@
 # and every pet must fit where a `pet` element puts it.
 #
 # The font (font.yaml, font.png) is 8x14 pixels per character plus 1 pixel spacing;
-# a text of n characters at scale s is n * 9 * s - s pixels wide, 14 * s high. Text
-# is upper-cased on screen, so lowercase letters in literals are fine.
+# a text of n characters at scale s is n * 9 * s - s pixels wide, 14 * s high. It
+# has no lowercase, so lowercase letters in literals are fine and show as capitals.
 
 name: Sprout            # shown to the user; 1-16 printable ASCII characters
 
@@ -51,8 +51,9 @@ sprites:
 #            touch.
 #   notice   two centred lines near the bottom for double-click and hold actions. `at` is
 #            [x of the centre, y of the top of the letters] of line 1; line 2 is
-#            `line_height` lower. `chars` is the widest line reserved (12 or more, up to
-#            20). Both lines must lie inside the visible circle and not overlap.
+#            `line_height` lower. `chars` is the widest line reserved (25 or more, up to
+#            30). `font` (optional) is the font description in this folder to set it in,
+#            instead of font.yaml. Both lines must lie inside the visible circle and not overlap.
 # The build rejects any text or button element on any screen that touches a label's
 # pixels or a notice line. Pets and sprites may overlap them.
 layout:
@@ -61,7 +62,7 @@ layout:
     chars: 7
     a: { angle: -45, style: key_a }
     b: { angle: 45, style: key_b }
-  notice: { at: [117, 187], line_height: 16, chars: 12, style: text }
+  notice: { at: [117, 183], line_height: 11, chars: 25, style: text, font: font_small.yaml }
 
 # Screens. The firmware has exactly the fourteen below; a screen may be missing or extra
 # only by a firmware change. Each has a `background` (`pet`: the active pet's

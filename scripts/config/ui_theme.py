@@ -65,6 +65,16 @@ def load_sprites(folder, sprites):
     return out
 
 
+def notice_font_file(folder, layout):
+    """The font description layout.notice.font names, or None for the theme's font.yaml.
+    Other shape errors in `layout` are load_layout's to report."""
+    notice = layout.get("notice") if isinstance(layout, dict) else None
+    if not isinstance(notice, dict) or "font" not in notice:
+        return None
+    asset_path(folder, notice["font"], "layout.notice.font")
+    return notice["font"]
+
+
 def load_theme(base, theme_id, pets):
     """Validate and convert one theme; `pets` is [{id, w, h, scale}] for the pet-fit check."""
     display, folder = f"ui/themes/{theme_id}/theme.yaml", Path(base) / "ui/themes" / theme_id
@@ -77,15 +87,17 @@ def load_theme(base, theme_id, pets):
         colors = load_colors(data["colors"])
         styles = load_styles(data["styles"], colors)
         sprites = load_sprites(folder, data.get("sprites", {}))
+        notice_file = notice_font_file(folder, data["layout"])
     font = fontmod.load_font(base, theme_id)
+    notice_font = fontmod.load_font(base, theme_id, notice_file) if notice_file else None
     with in_file(display):
         env = Env({"chars": font["chars"], "cell_w": font["cell_w"], "cell_h": font["cell_h"]},
                   list(colors), styles, sprites, pets)
-        layout = load_layout(data["layout"], env)
+        layout = load_layout(data["layout"], env, notice_font)
         screens = load_screens(data["screens"], env)
         check_screens(layout, screens)
     for screen in screens:
         if screen["bg"] is not None:
             screen["bg"] = colors[screen["bg"]]
-    return {"id": theme_id, "name": name, "font": font, "styles": styles, "sprites": sprites,
+    return {"id": theme_id, "name": name, "font": font, "notice_font": notice_font, "styles": styles, "sprites": sprites,
             "layout": layout, "screens": screens}

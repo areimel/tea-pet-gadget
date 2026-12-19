@@ -15,8 +15,8 @@ void test_order_a_twice_then_b_twice_then_holds() {
   h.b.twice = "NEXT";
   Lines out;
   TEST_ASSERT_EQUAL(2, noticeLines(h, out));
-  TEST_ASSERT_EQUAL_STRING("2X A SKIP", out[0]);
-  TEST_ASSERT_EQUAL_STRING("2X B NEXT", out[1]);
+  TEST_ASSERT_EQUAL_STRING("Double-Click A: SKIP", out[0]);
+  TEST_ASSERT_EQUAL_STRING("Double-Click B: NEXT", out[1]);
 }
 
 void test_holds_follow_and_skip_missing() {
@@ -25,8 +25,8 @@ void test_holds_follow_and_skip_missing() {
   h.a.hold = "MENU";
   Lines out;
   TEST_ASSERT_EQUAL(2, noticeLines(h, out));
-  TEST_ASSERT_EQUAL_STRING("HOLD A MENU", out[0]);
-  TEST_ASSERT_EQUAL_STRING("HOLD B END", out[1]);
+  TEST_ASSERT_EQUAL_STRING("Hold A: MENU", out[0]);
+  TEST_ASSERT_EQUAL_STRING("Hold B: END", out[1]);
 }
 
 void test_null_and_empty_words_are_skipped() {
@@ -36,7 +36,7 @@ void test_null_and_empty_words_are_skipped() {
   h.a.hold = "BACK";
   Lines out;
   TEST_ASSERT_EQUAL(1, noticeLines(h, out));
-  TEST_ASSERT_EQUAL_STRING("HOLD A BACK", out[0]);
+  TEST_ASSERT_EQUAL_STRING("Hold A: BACK", out[0]);
   TEST_ASSERT_EQUAL_STRING("", out[1]);
 }
 
@@ -56,17 +56,17 @@ void test_extra_lines_dropped() {
   h.b.hold = "D";
   Lines out;
   TEST_ASSERT_EQUAL(UI_NOTICE_LINES, noticeLines(h, out));
-  TEST_ASSERT_EQUAL_STRING("2X A A", out[0]);
-  TEST_ASSERT_EQUAL_STRING("2X B B", out[1]);
+  TEST_ASSERT_EQUAL_STRING("Double-Click A: A", out[0]);
+  TEST_ASSERT_EQUAL_STRING("Double-Click B: B", out[1]);
 }
 
 void test_long_line_truncated_with_nul() {
   ButtonHints h;
-  h.a.hold = "ABCDEFGHIJKLMNOP";
+  h.a.hold = "ABCDEFGHIJKLMNOPQRST";
   Lines out;
   TEST_ASSERT_EQUAL(1, noticeLines(h, out));
   TEST_ASSERT_EQUAL(HINT_NOTICE_CHARS, (int)strlen(out[0]));
-  TEST_ASSERT_EQUAL_STRING_LEN("HOLD A ABCDE", out[0], HINT_NOTICE_CHARS);
+  TEST_ASSERT_EQUAL_STRING_LEN("Hold A: ABCDEFGHIJKLMNOPQ", out[0], HINT_NOTICE_CHARS);
   TEST_ASSERT_EQUAL('\0', out[0][HINT_NOTICE_CHARS]);
 }
 

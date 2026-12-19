@@ -45,7 +45,7 @@ ButtonHints App::hints() const {
     if (!h.a.click) h.a.click = "OPEN";
     if (!h.b.click) h.b.click = "NEXT";
   }
-  if (!h.b.hold && current_ != PageId::Menu) h.b.hold = "MENU";
+  if (!h.b.hold && current_ != PageId::Menu) h.b.hold = "Main Menu";
   return h;
 }
 

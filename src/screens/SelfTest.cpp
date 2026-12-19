@@ -15,7 +15,7 @@ constexpr uint32_t kVibrateMs = 150;
 ButtonHints SelfTest::hints() {
   ButtonHints h;
   h.a.click = "BEEP";
-  h.a.hold = "LIGHT";
+  h.a.hold = "Brightness";
   h.b.click = "BUZZ";
   return h;
 }

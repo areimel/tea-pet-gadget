@@ -52,7 +52,7 @@ THEME = {
                 "panel_on": {"file": "panel_on.png", "slice": [2, 2, 2, 2]}},
     "layout": {"buttons": {"radius": 100, "chars": 7, "a": {"angle": -45, "style": "text"},
                            "b": {"angle": 45, "style": "text"}},
-               "notice": {"at": [117, 187], "line_height": 16, "chars": 12, "style": "text"}},
+               "notice": {"at": [117, 187], "line_height": 16, "chars": 25, "style": "text"}},
     "screens": {name: {"background": "pet", "elements": []} for name in SCREEN_NAMES},
 }
 THEME["screens"]["menu"]["elements"] = [

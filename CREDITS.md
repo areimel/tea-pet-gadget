@@ -31,7 +31,7 @@ Some or all art assets in this project are made by Cup Nooble (Sprout Lands), us
 
 - The downloaded zip files live in `assets/`, which is gitignored and never committed.
 - Only the individual frames the firmware uses are stored in the repo. Each folder carrying them has its own credit note.
-- Carried today: the mascot sheet and a composed background (`pets/sprout/`), and the font sheet and two button images (`ui/themes/sprout/`). Each file's source and any modification is in that folder's `CREDITS.md`.
+- Carried today: the mascot sheet and a composed background (`pets/sprout/`), and the font sheet and two button images (`ui/themes/sprout/`). Each file's source and any modification is in that folder's `CREDITS.md`. The small notice font (`ui/themes/sprout/font_small.png`) is this project's own, not pack art.
 - The website in `web/` publishes the mascot sheet and the composed background. At build time `web/scripts/sync-device-assets.ts` copies them from `pets/sprout/` into `web/public/device/`, which is gitignored. The site footer carries the credit line. The site does not use the UI pack's font or button images.
 - This project is non-commercial.
 

@@ -35,7 +35,7 @@ ButtonHints AboutPage::hints() const {
   ButtonHints h;
   if (testing()) {
     h = SelfTest::hints();
-    h.b.twice = "BACK";
+    h.b.twice = "Go Back";
   } else {
     h.a.click = "NEXT";
     h.b.click = "PREV";

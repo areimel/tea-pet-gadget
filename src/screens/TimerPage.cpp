@@ -33,18 +33,18 @@ ButtonHints TimerPage::hints() const {
     case SessionState::Idle:  // holding B leaves for the menu, which the app says itself
       h.a.click = "START";
       h.b.click = "TEAS";
-      h.b.twice = alert_.muted() ? "UNMUTE" : "MUTE";
+      h.b.twice = alert_.muted() ? "Unmute" : "Mute";
       return h;
     case SessionState::Steeping:
     case SessionState::Paused:
       h.a.click = session_.state() == SessionState::Paused ? "RESUME" : "PAUSE";
-      h.a.twice = "SKIP";
+      h.a.twice = "Skip";
       break;
     case SessionState::Between: h.a.click = "START"; break;
     case SessionState::SteepDone:
     case SessionState::Done: h.a.click = "OK"; break;
   }
-  h.b.hold = "END";
+  h.b.hold = "End Session";
   return h;
 }
 

@@ -19,7 +19,7 @@ void UiRenderer::drawElement(int i) {
   const UiElement& e = screen_->elements[i];
   M5Canvas& c = display_->canvas();
   switch (e.type) {
-    case UiElementType::Text: drawText(e, cur_[i]); break;
+    case UiElementType::Text: drawText(e, theme_->font, cur_[i]); break;
     case UiElementType::Pet: {
       const UiRect r = rectOf(i);
       const int scale = e.scale ? e.scale : pet_->scale;
@@ -34,10 +34,9 @@ void UiRenderer::drawElement(int i) {
   }
 }
 
-void UiRenderer::drawText(const UiElement& e, const char* text) {
+void UiRenderer::drawText(const UiElement& e, const FontDef& f, const char* text) {
   if (e.style >= theme_->styleCount) return;
   const UiTextStyle& st = theme_->styles[e.style];
-  const FontDef& f = theme_->font;
   const int x = textX(e, st, f, text), y = textY(e, st, f);
   M5Canvas& c = display_->canvas();
   if (st.hasOutline) pixelfont::drawTextOutline(c, f, x, y, text, st.color, st.outline, st.scale);
@@ -48,7 +47,7 @@ void UiRenderer::drawButton(const UiElement& e, int i) {
   uint8_t sp = e.sprite;
   if (i == focus_ && e.focusSprite != UI_NONE) sp = e.focusSprite;
   if (sp < theme_->spriteCount) drawSprite(theme_->sprites[sp], e.rect, e.scale ? e.scale : 1);
-  drawText(e, cur_[i]);
+  drawText(e, theme_->font, cur_[i]);
 }
 
 // Nine-slice (or plain) sprite filling `target`: each planned piece is tiled across its

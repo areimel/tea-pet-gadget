@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 from pet_support import make_font, make_theme
 from support import ROOT
 from ui_support import ThemeTestCase
@@ -54,17 +56,28 @@ class HeaderTests(ThemeTestCase):
 
     def test_layout(self):
         t = self.text
-        self.assertIn("     {100,\n      {{-45, 0, {35, 35, 23, 23}}, {45, 0, {176, 35, 23, 23}}},\n", t)
-        self.assertIn('{UiElementType::Text, {93, 186, 49, 4}, UiAlign::Center, 0, 255, 255, nullptr, 255, 255, 0},\n'
-                      '       {UiElementType::Text, {93, 202, 49, 4}, UiAlign::Center, 0, 255, 255, nullptr, 255, 255, 0}}', t)
+        self.assertIn("     {100,\n      {{-45, 0, {35, 35, 23, 23}}, {45, 0, {176, 35, 23, 23}}},\n      zed_font,\n", t)
+        self.assertIn('{UiElementType::Text, {67, 186, 101, 4}, UiAlign::Center, 0, 255, 255, nullptr, 255, 255, 0},\n'
+                      '       {UiElementType::Text, {67, 202, 101, 4}, UiAlign::Center, 0, 255, 255, nullptr, 255, 255, 0}}', t)
 
     def test_layout_follows_the_theme(self):
         self.theme(lambda d: (d["layout"]["buttons"]["b"].update(angle=90, style="text"),
                               d["layout"]["notice"].update(at=[117, 180], line_height=20)))
         text = render_assets(self.base, "tiny")
         self.assertIn("{90, 0, {215, 102, 5, 30}}", text)
-        self.assertIn("{93, 179, 49, 4}", text)
-        self.assertIn("{93, 199, 49, 4}", text)
+        self.assertIn("{67, 179, 101, 4}", text)
+        self.assertIn("{67, 199, 101, 4}", text)
+
+    def test_notice_font_sizes_the_notice(self):
+        font = {"sheet": "font.png", "cell": [2, 1], "origin": [1, 1], "pitch": [4, 3],
+                "ink": [0, 0, 0], "rows": ["Aa"]}
+        (self.base / "ui/themes/tiny/small.yaml").write_text(yaml.safe_dump(font), encoding="utf-8")
+        self.theme(lambda d: d["layout"]["notice"].update(font="small.yaml"))
+        text = render_assets(self.base, "tiny")
+        self.assertIn('tiny_notice_font = {tiny_notice_font_bits, tiny_notice_font_chars, 2, 1, 2};', text)
+        self.assertIn("      tiny_notice_font,\n", text)
+        self.assertIn("{79, 186, 76, 3}", text)   # 25 * 3 - 1 = 74 wide, 1 high, outline 1
+        self.assertIn("{113, 49, 9, 4}", text)    # other text keeps the theme's font
 
     def test_empty_screens_have_no_array(self):
         self.assertIn("{nullptr, 0, true, 0x0000},", self.text)

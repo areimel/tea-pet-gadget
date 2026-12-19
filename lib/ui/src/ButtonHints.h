@@ -5,13 +5,13 @@
 // phrases them. Pure: no Arduino or hardware includes (host-tested).
 
 constexpr int HINT_LABEL_CHARS = 7;    // longest click word; contract.MAX_LABEL_CHARS
-constexpr int HINT_NOTICE_CHARS = 12;  // longest notice line; contract.MAX_NOTICE_CHARS
+constexpr int HINT_NOTICE_CHARS = 25;  // longest notice line; contract.MAX_NOTICE_CHARS
 
 // nullptr means the gesture does nothing here, so nothing is shown for it.
 struct ButtonHint {
   const char* click = nullptr;   // the curved label, at most HINT_LABEL_CHARS
-  const char* twice = nullptr;   // "2X A <word>", word at most 7 characters
-  const char* hold = nullptr;    // "HOLD A <word>", word at most 5 characters
+  const char* twice = nullptr;   // "Double-Click A: <words>", at most 9 characters
+  const char* hold = nullptr;    // "Hold A: <words>", at most 17 characters
 };
 
 struct ButtonHints {
@@ -44,10 +44,10 @@ inline bool add(char (&out)[UI_NOTICE_LINES][HINT_NOTICE_CHARS + 1], int& count,
 inline int noticeLines(const ButtonHints& h, char (&out)[UI_NOTICE_LINES][HINT_NOTICE_CHARS + 1]) {
   for (int i = 0; i < UI_NOTICE_LINES; ++i) out[i][0] = '\0';
   int count = 0;
-  detail::add(out, count, "2X A ", h.a.twice);
-  detail::add(out, count, "2X B ", h.b.twice);
-  detail::add(out, count, "HOLD A ", h.a.hold);
-  detail::add(out, count, "HOLD B ", h.b.hold);
+  detail::add(out, count, "Double-Click A: ", h.a.twice);
+  detail::add(out, count, "Double-Click B: ", h.b.twice);
+  detail::add(out, count, "Hold A: ", h.a.hold);
+  detail::add(out, count, "Hold B: ", h.b.hold);
   return count;
 }
 

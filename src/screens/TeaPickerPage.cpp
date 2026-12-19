@@ -25,7 +25,7 @@ ButtonHints TeaPickerPage::hints() const {
   ButtonHints h;
   h.a.click = "PICK";
   h.b.click = "NEXT";
-  h.b.hold = "BACK";
+  h.b.hold = "Go Back";
   return h;
 }
 

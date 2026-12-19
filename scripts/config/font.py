@@ -64,9 +64,9 @@ def pack(cfg, width, height, rgb):
     return bytes(bits)
 
 
-def load_font(base, theme_id):
-    """Read and convert a theme's font; returns {bits, chars, cell_w, cell_h}."""
-    display = f"ui/themes/{theme_id}/font.yaml"
+def load_font(base, theme_id, file="font.yaml"):
+    """Read and convert one of a theme's fonts; returns {bits, chars, cell_w, cell_h}."""
+    display = f"ui/themes/{theme_id}/{file}"
     with in_file(display):
         cfg = validate(read_yaml(base, display))
         sheet = asset_path(Path(base) / "ui/themes" / theme_id, cfg["sheet"], "sheet")

@@ -15,7 +15,7 @@ wrote it (`Double-Click B: Go Back`), in smaller text so that fits.
   real lowercase, drawn for this project.
 - A glyph lookup tries the exact character, then its capital. `font.yaml` has no
   lowercase, so all other text is drawn in capitals as before.
-- Still two centred lines, dark with a cream outline: first line at y 184, 11 pixels
+- Still two centred lines, dark with a cream outline: first line at y 183, 11 pixels
   apart, 25 characters reserved.
 - Wording is built in `ButtonHints.h`: `Double-Click X: ` (words up to 9 characters)
   and `Hold X: ` (up to 17). The words stay in each page's `hints()`.
