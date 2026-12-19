@@ -9,8 +9,10 @@ const load = (url: string) =>
     img.src = url;
   });
 
-/** Loads the screen's three PNGs. `urls` are final URLs (run spec.art through withBase first). */
+/** Loads the screen's PNGs. `urls` are final URLs (run spec.art through withBase first). */
 export async function loadScreenArt(urls: ScreenArtUrls): Promise<ScreenArt> {
-  const [background, sprites, font] = await Promise.all([urls.background, urls.sprites, urls.font].map(load));
-  return { background, sprites, font };
+  const [background, sprites, font, noticeFont] = await Promise.all(
+    [urls.background, urls.sprites, urls.font, urls.noticeFont].map(load),
+  );
+  return { background, sprites, font, noticeFont };
 }

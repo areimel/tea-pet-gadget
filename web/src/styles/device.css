@@ -93,6 +93,13 @@
   margin: calc(-7 * var(--s)) 0 0 calc(-4 * var(--s)); /* centred first, as the side buttons */
   transform: rotate(var(--rot)) translateY(calc(-1 * var(--mid) * var(--s)));
 }
+/* The notice: smaller text that keeps its case, spaced out to the width of the device's 5x9 font. */
+.notice-line {
+  font-size: calc(13 * var(--scale) * var(--s));
+  letter-spacing: calc(1 * var(--scale) * var(--s));
+  line-height: calc(9 * var(--scale) * var(--s));
+  text-transform: none;
+}
 .screen-text:empty {
   display: none;
 }
