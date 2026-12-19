@@ -95,10 +95,10 @@ def load_layout(value, env, notice_font=None):
 
 
 def check_screens(layout, screens):
-    """No text or button element may sit under a label or the notice (pets and sprites may)."""
+    """No text, button or QR code may sit under a label or the notice (pets and sprites may)."""
     for name, screen in zip(contract.SCREENS, screens):
         for i, el in enumerate(screen["elements"]):
-            if el["type"] not in ("Text", "Button"):
+            if el["type"] not in ("Text", "Button", "Qr"):
                 continue
             x, y, w, h = el["rect"]
             path = f"screens.{name}.elements[{i}].at"

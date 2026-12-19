@@ -15,6 +15,7 @@ TYPES = {
     "pet": (["type", "at"], ["scale"]),
     "sprite": (["type", "at", "sprite"], ["scale"]),
     "button": (["type", "at", "size", "label", "style", "sprite", "focus_sprite", "action"], []),
+    "qr": (["type", "at", "size", "bind"], []),
 }
 
 
@@ -147,8 +148,17 @@ def button_element(el, path, env):
     return blank(**out)
 
 
+def qr_element(el, path, env):
+    at = int_list(el["at"], f"{path}.at", -1000, 1000, 2)
+    size = integer(el["size"], 1, CANVAS, f"{path}.size")
+    slot = lookup(el["bind"], contract.SLOTS, "slot", f"{path}.bind")
+    rect = (at[0], at[1], size, size)
+    check_circle(rect, f"{path}.at", "QR code")
+    return blank(type="Qr", rect=rect, slot=slot)
+
+
 BUILDERS = {"text": text_element, "pet": pet_element, "sprite": sprite_element,
-            "button": button_element}
+            "button": button_element, "qr": qr_element}
 
 
 def load_element(el, path, env):

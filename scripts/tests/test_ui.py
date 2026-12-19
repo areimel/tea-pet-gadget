@@ -39,7 +39,7 @@ class KeyRuleTests(ThemeTestCase):
         self.element_fails(4, {"size": [1, 1]}, "size", "unknown field")
 
     def test_unknown_element_type(self):
-        self.element_fails(0, {"type": "blob"}, "type", "one of text, pet, sprite, button")
+        self.element_fails(0, {"type": "blob"}, "type", "one of text, pet, sprite, button, qr")
 
     def test_missing_screen(self):
         self.theme(lambda d: d["screens"].pop("about"))
@@ -134,6 +134,14 @@ class GeometryTests(ThemeTestCase):
 
     def test_button_outside_visible_circle(self):
         self.element_fails(3, {"at": [0, 0]}, "at", "not inside the visible circle")
+
+    def test_qr_rules(self):
+        self.element_fails(5, {"at": [0, 0]}, "at", "QR code at (0, 0)", "not inside the visible circle")
+        self.element_fails(5, {"bind": "nope"}, "bind", "unknown slot 'nope'")
+        self.element_fails(5, {"size": 0}, "size", "between 1 and 234")
+        self.element_fails(5, {"size": [40, 40]}, "size")
+        self.element_fails(5, {"label": "x"}, "label", "unknown field")
+        self.element_fails(5, {"bind": None}, "bind")
 
     def test_sprite_outside_canvas(self):
         self.element_fails(2, {"at": [225, 20]}, "at", "outside the 234x234 canvas")

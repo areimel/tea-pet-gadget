@@ -175,6 +175,14 @@ class ElementOverlapTests(ThemeTestCase):
             {"type": "text", "at": [117, 200], "align": "center", "style": "text", "text": "AB"}))
         self.fails(PREFIX + "screens.about.elements[0].at", "notice")
 
+    def test_qr_over_a_label(self):
+        self.menu(lambda els: els[5].update(at=[40, 40]))
+        self.fails(PREFIX + "screens.menu.elements[5].at", "label of button A")
+
+    def test_qr_over_the_notice(self):
+        self.menu(lambda els: els[5].update(at=[90, 170]))
+        self.fails(PREFIX + "screens.menu.elements[5].at", "notice")
+
     def test_pets_and_sprites_are_exempt(self):
         # the fixture menu's pet sits over the notice; this puts a sprite on label A too
         self.menu(lambda els: els[2].update(at=[40, 40]))

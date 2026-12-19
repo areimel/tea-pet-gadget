@@ -9,7 +9,9 @@
 #include "UiTypes.h"
 
 // Supplies the current text of a value slot (Ui::Slot). May return nullptr (drawn as "").
-// The pointer only has to stay valid until the call returns; the renderer copies it.
+// The pointer only has to stay valid until the call returns; the renderer copies it, except for
+// a Qr element's slot: its text is longer than TEXT_LEN, so the renderer keeps the pointer and
+// the text must be constant (valid and unchanged) while the screen is shown.
 struct UiSlotSource {
   virtual const char* slotText(uint8_t slot) = 0;
 };
@@ -91,6 +93,7 @@ class UiRenderer {
   int8_t drawnDy_[MAX_ELEMENTS] = {};
   char cur_[MAX_ELEMENTS][TEXT_LEN] = {};    // text each element should show now
   char drawn_[MAX_ELEMENTS][TEXT_LEN] = {};  // text each element was last drawn with
+  const char* qrText_[MAX_ELEMENTS] = {};    // Qr: the slot's text, not copied; reset by show()
   uint8_t drawnFrame_[MAX_ELEMENTS] = {};    // Pet: frame last drawn
   bool drawnFocus_[MAX_ELEMENTS] = {};       // Button: focus state last drawn
   char hint_[OVERLAYS][HINT_NOTICE_CHARS + 1] = {};       // text each overlay item should show now

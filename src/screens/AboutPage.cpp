@@ -13,8 +13,8 @@
 #endif
 
 namespace {
-// The views in paging order. The update view is second, the self-test last.
-constexpr Ui::Screen kViews[] = {Ui::Screen::About, Ui::Screen::AboutUpdate,
+// The views in paging order. The website view is second, the update view third, the self-test last.
+constexpr Ui::Screen kViews[] = {Ui::Screen::About, Ui::Screen::AboutWebsite, Ui::Screen::AboutUpdate,
                                  Ui::Screen::AboutMemory, Ui::Screen::AboutParts,
                                  Ui::Screen::AboutHealth, Ui::Screen::AboutTest};
 constexpr uint8_t kViewCount = sizeof kViews / sizeof kViews[0];
@@ -131,6 +131,7 @@ const char* AboutPage::slotText(uint8_t slot) {
   switch (Ui::Slot(slot)) {
     case Ui::Slot::AboutIndex: return index_;
     case Ui::Slot::Project: return AppConfig::PROJECT_NAME;
+    case Ui::Slot::Website: return AppConfig::WEBSITE;
     case Ui::Slot::Version: return FIRMWARE_VERSION;
     case Ui::Slot::Battery: return battery_;
     case Ui::Slot::Wifi: return wifi_;

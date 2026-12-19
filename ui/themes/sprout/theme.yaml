@@ -65,7 +65,7 @@ layout:
     b: { angle: 45, style: key_b }
   notice: { at: [117, 183], line_height: 11, chars: 25, style: text, font: font_small.yaml }
 
-# Screens. The firmware has exactly the fifteen below; a screen may be missing or extra
+# Screens. The firmware has exactly the sixteen below; a screen may be missing or extra
 # only by a firmware change. Each has a `background` (`pet`: the active pet's
 # background image, or a colour name) and up to 16 `elements`, drawn in order.
 #
@@ -80,10 +80,13 @@ layout:
 #   button  at: [x, y] top-left; size: [w, h]; label: "TEXT"; style; sprite;
 #           focus_sprite (drawn while selected); action: open_timer | open_demo |
 #           open_about | back. The size must cover the sprites' slice borders.
+#   qr      at: [x, y] top-left; size: n, the side of the square in canvas pixels, quiet zone
+#           included; bind: <slot>, whose text (constant while the screen is shown) is the
+#           content. Drawn black on white whatever the theme, so phones can read it.
 # Slots for `bind`: pet_name tea_name tea_temp tea_steeps tea_index steep time_left
 #   next_time status anim_name anim_index project version battery wifi mute
 #   about_index ram psram app flash chip screen touch motion clock microphone uptime
-#   ram_low ram_block stack volts reset update_hint update_new update_status progress
+#   ram_low ram_block stack volts reset update_hint update_new update_status progress website
 # Button help is not written here: the layout above shows it on every screen.
 screens:
   # Start Menu: three buttons. 100x26, centred (x = 117 - 50).
@@ -128,6 +131,16 @@ screens:
       - { type: text, at: [117, 84], align: center, style: text, bind: version, chars: 16 }
       - { type: text, at: [117, 102], align: center, style: text, bind: update_new, chars: 13 }
       - { type: text, at: [117, 128], align: center, style: text, bind: update_status, chars: 20 }
+
+  # The website as a QR code: version 3 (29 modules) at 3 canvas pixels each, with the 4-module
+  # quiet zone on both sides: (29 + 8) * 3 = 111. Rows 71 to 181 sit between the title and the
+  # notice. The title is in the small style: at scale 2, "WEBSITE" would touch button A's label.
+  about_website:
+    background: pet
+    elements:
+      - { type: text, at: [117, 20], align: center, style: text, bind: about_index, chars: 3 }
+      - { type: text, at: [117, 47], align: center, style: text, text: "WEBSITE" }
+      - { type: qr, at: [61, 71], size: 111, bind: website }
 
   # Memory used, of what is fitted. Labels end and values start on one axis in these views.
   about_memory:

@@ -13,7 +13,7 @@
 
 constexpr uint8_t UI_NONE = 255;  // "no style / sprite / slot / action"
 
-enum class UiElementType : uint8_t { Text, Pet, Sprite, Button };
+enum class UiElementType : uint8_t { Text, Pet, Sprite, Button, Qr };
 enum class UiAlign : uint8_t { Left, Center, Right };
 
 struct UiRect {
@@ -37,7 +37,7 @@ struct UiSprite {
 
 struct UiElement {
   UiElementType type;
-  // Text, Sprite, Button: the rectangle the element owns, worked out at build time
+  // Text, Sprite, Button, Qr: the rectangle the element owns, worked out at build time
   // (for Text it already includes the reserved width and the outline margin).
   // Pet: (x, y) is the bottom-centre anchor and w, h are 0; the rectangle depends on
   // the active pet and comes from uilayout::rect().
@@ -47,7 +47,8 @@ struct UiElement {
   uint8_t sprite;       // Sprite, Button: index into UiTheme::sprites; else UI_NONE
   uint8_t focusSprite;  // Button: sprite drawn while it has the focus
   const char* text;     // literal text or button label; nullptr when `slot` supplies it
-  uint8_t slot;         // Ui::Slot whose current value is the text; UI_NONE for a literal
+  uint8_t slot;         // Ui::Slot whose current value is the text; UI_NONE for a literal.
+                        // Qr: the slot's text is the content of the code, and must be constant
   uint8_t action;       // Button: Ui::Action sent when opened; else UI_NONE
   uint8_t scale;        // Pet: 0 means the pet's own scale. Sprite: integer scale
 };

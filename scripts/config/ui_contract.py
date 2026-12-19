@@ -20,7 +20,8 @@ SCREENS = [
     "about_parts",   # About: chip, screen and sensors
     "about_health",  # About: diagnostics
     "about_test",    # About: the hardware self-test
-    "about_update",  # About: the installed and the newest release; second of the About views
+    "about_update",  # About: the installed and the newest release; third of the About views
+    "about_website",  # About: the QR code of the website; second of the About views
 ]
 
 # Text a page supplies at run time; a text element names one with `bind`.
@@ -62,6 +63,7 @@ SLOTS = [
     "update_new",   # About update view: NEW V0.1.1 when a newer release is known, else empty
     "update_status",  # About update view: CHECKING, UP TO DATE, NO WIFI, ...
     "progress",     # firmware transfer, e.g. 0.6M OF 1.3M
+    "website",      # About website view: the address the QR code encodes (constant text)
 ]
 
 # What a button element may send with `action`.
