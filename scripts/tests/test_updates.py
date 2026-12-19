@@ -93,7 +93,7 @@ class UpdatesSectionTests(unittest.TestCase):
         for url in ("http://192.168.1.20:8000/fw", "https://dev.example.com/x"):
             header, _ = render(self.data, make_ctx(secrets={"update_url": url}))
             self.assertIn(f'UPDATE_URL = "{url}/stopwatch/";', header)
-            self.assertNotIn("areimel.github.io", header)
+            self.assertNotIn("areimel.github.io/tea-pet-gadget/firmware", header)
 
     def test_secrets_update_url_validated(self):
         for bad in ("ftp://x/y", "http://x/y/", "http://x/y z", "http://u@x/y"):

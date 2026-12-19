@@ -6,7 +6,9 @@
 # credentials go in the gitignored secrets.yaml (see secrets.example.yaml).
 #
 # Sections (only these exist; unknown keys are errors):
-#   project   name (required, 1-32 printable ASCII characters), tagline (text,
+#   project   name (required, 1-32 printable ASCII characters), website
+#             (required, https:// address without a trailing slash, at most 53
+#             characters: the About page shows it as a QR code), tagline (text,
 #             at most 120 characters) and description (text, at most 500
 #             characters); the name is shown in the log, boot screen and
 #             installer, tagline and description on the web installer page
@@ -47,6 +49,7 @@
 
 project:
   name: Tea Pet Gadget
+  website: https://areimel.github.io/tea-pet-gadget
   tagline: A tea timer with a pixel pet
   description: A steeping timer with a pixel pet companion for the M5Stack Stopwatch.
 
