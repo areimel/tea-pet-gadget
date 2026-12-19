@@ -37,6 +37,15 @@ void test_taps_without_assignments() {
   TEST_ASSERT_TRUE(release(g, 2100) == TAP); // unassigned hold is ordinary tap
 }
 
+// Hold assigned, double not: two quick taps are two SINGLEs, each at once on release.
+void test_two_quick_taps_without_double() {
+  Gesture g = make(false, true);
+  press(g, 100);
+  TEST_ASSERT_TRUE(release(g, 150) == TAP);
+  press(g, 200);
+  TEST_ASSERT_TRUE(release(g, 250) == TAP);
+}
+
 void test_hold_fires_once() {
   Gesture g = make(false, true);
   press(g, 10);
@@ -220,6 +229,7 @@ void tearDown() {}
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_taps_without_assignments);
+  RUN_TEST(test_two_quick_taps_without_double);
   RUN_TEST(test_hold_fires_once);
   RUN_TEST(test_release_before_threshold_taps);
   RUN_TEST(test_double_window);

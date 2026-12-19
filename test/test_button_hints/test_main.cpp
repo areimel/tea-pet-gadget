@@ -70,6 +70,35 @@ void test_long_line_truncated_with_nul() {
   TEST_ASSERT_EQUAL('\0', out[0][HINT_NOTICE_CHARS]);
 }
 
+void test_both_line_comes_last() {
+  ButtonHints h;
+  h.both = "Main Menu";
+  h.b.hold = "END";
+  Lines out;
+  TEST_ASSERT_EQUAL(2, noticeLines(h, out));
+  TEST_ASSERT_EQUAL_STRING("Hold B: END", out[0]);
+  TEST_ASSERT_EQUAL_STRING("A+B: Main Menu", out[1]);
+}
+
+void test_both_alone_and_default_is_none() {
+  ButtonHints h{};
+  TEST_ASSERT_NULL(h.both);
+  h.both = "Main Menu";
+  Lines out;
+  TEST_ASSERT_EQUAL(1, noticeLines(h, out));
+  TEST_ASSERT_EQUAL_STRING("A+B: Main Menu", out[0]);
+}
+
+void test_both_dropped_when_lines_are_taken() {
+  ButtonHints h;
+  h.a.twice = "A";
+  h.b.twice = "B";
+  h.both = "Main Menu";
+  Lines out;
+  TEST_ASSERT_EQUAL(UI_NOTICE_LINES, noticeLines(h, out));
+  for (int i = 0; i < UI_NOTICE_LINES; ++i) TEST_ASSERT_NULL(strstr(out[i], "A+B"));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_order_a_twice_then_b_twice_then_holds);
@@ -78,5 +107,8 @@ int main() {
   RUN_TEST(test_nothing_gives_empty_lines);
   RUN_TEST(test_extra_lines_dropped);
   RUN_TEST(test_long_line_truncated_with_nul);
+  RUN_TEST(test_both_line_comes_last);
+  RUN_TEST(test_both_alone_and_default_is_none);
+  RUN_TEST(test_both_dropped_when_lines_are_taken);
   return UNITY_END();
 }
