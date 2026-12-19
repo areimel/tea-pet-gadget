@@ -13,8 +13,9 @@
 #endif
 
 namespace {
-// The views in paging order. The self-test is last.
-constexpr Ui::Screen kViews[] = {Ui::Screen::About, Ui::Screen::AboutMemory, Ui::Screen::AboutParts,
+// The views in paging order. The update view is second, the self-test last.
+constexpr Ui::Screen kViews[] = {Ui::Screen::About, Ui::Screen::AboutUpdate,
+                                 Ui::Screen::AboutMemory, Ui::Screen::AboutParts,
                                  Ui::Screen::AboutHealth, Ui::Screen::AboutTest};
 constexpr uint8_t kViewCount = sizeof kViews / sizeof kViews[0];
 
@@ -30,6 +31,7 @@ void checkPart(char* out, size_t n, const BoardInfo::Part& part) {
 
 Ui::Screen AboutPage::screen() const { return kViews[view_]; }
 bool AboutPage::testing() const { return kViews[view_] == Ui::Screen::AboutTest; }
+bool AboutPage::updating() const { return kViews[view_] == Ui::Screen::AboutUpdate; }
 
 ButtonHints AboutPage::hints() const {
   ButtonHints h;
@@ -39,6 +41,10 @@ ButtonHints AboutPage::hints() const {
   } else {
     h.a.click = "NEXT";
     h.b.click = "PREV";
+    if (updating()) {
+      const char* word = update_.action();
+      if (word) h.a.twice = word;
+    }
   }
   return h;
 }
@@ -59,6 +65,7 @@ void AboutPage::step(int delta, uint32_t now) {
   view_ = uint8_t((view_ + delta + kViewCount) % kViewCount);
   timertext::position(index_, sizeof index_, uint8_t(view_ + 1), kViewCount);
   test_.begin();
+  if (updating()) update_.enter(now);
   refreshTimer_.due(now);
   refresh();
   LOG_I("about: view %s", index_);
@@ -68,6 +75,8 @@ bool AboutPage::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
   if (testing()) {
     if (button == 1 && event == GestureEvent::DOUBLE) step(-1, now);
     else test_.onGesture(button, event, now);
+  } else if (updating() && button == 0 && event == GestureEvent::DOUBLE) {
+    update_.onDoubleA(now);
   } else if (event == GestureEvent::SINGLE && button <= 1) {
     step(button == 0 ? 1 : -1, now);
   }
@@ -81,6 +90,7 @@ void AboutPage::onTouch(int x, int y, uint32_t now) {
 
 void AboutPage::update(uint32_t now) {
   test_.update(now);
+  if (updating()) update_.update(now);
   if (refreshTimer_.due(now)) refresh();
 }
 
@@ -142,6 +152,8 @@ const char* AboutPage::slotText(uint8_t slot) {
     case Ui::Slot::Volts: return volts_;
     case Ui::Slot::Reset: return board::resetReason();
     case Ui::Slot::Status: return test_.status();
+    case Ui::Slot::UpdateNew: return update_.newText();
+    case Ui::Slot::UpdateStatus: return update_.status();
     default: return "";
   }
 }

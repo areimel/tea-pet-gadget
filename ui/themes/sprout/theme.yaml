@@ -30,6 +30,7 @@ styles:
   label: { color: ink }                            # button labels (no outline)
   key_a: { color: honey, outline: cream }          # the curved label at button A
   key_b: { color: sky, outline: cream }            # the curved label at button B
+  notice_new: { color: honey, outline: cream }     # the update hint on the Start Menu
 
 # Images in this folder (PNG with transparency). `slice: [left, top, right, bottom]`
 # (each 0-64) makes a sprite a nine-slice: those borders keep their size and the
@@ -64,7 +65,7 @@ layout:
     b: { angle: 45, style: key_b }
   notice: { at: [117, 183], line_height: 11, chars: 25, style: text, font: font_small.yaml }
 
-# Screens. The firmware has exactly the fourteen below; a screen may be missing or extra
+# Screens. The firmware has exactly the fifteen below; a screen may be missing or extra
 # only by a firmware change. Each has a `background` (`pet`: the active pet's
 # background image, or a colour name) and up to 16 `elements`, drawn in order.
 #
@@ -82,7 +83,7 @@ layout:
 # Slots for `bind`: pet_name tea_name tea_temp tea_steeps tea_index steep time_left
 #   next_time status anim_name anim_index project version battery wifi mute
 #   about_index ram psram app flash chip screen touch motion clock microphone uptime
-#   ram_low ram_block stack volts reset
+#   ram_low ram_block stack volts reset update_hint update_new update_status progress
 # Button help is not written here: the layout above shows it on every screen.
 screens:
   # Start Menu: three buttons. 100x26, centred (x = 117 - 50).
@@ -96,6 +97,8 @@ screens:
           sprite: button, focus_sprite: button_focus, action: open_demo }
       - { type: button, at: [67, 140], size: [100, 26], label: "ABOUT", style: label,
           sprite: button, focus_sprite: button_focus, action: open_about }
+      # Empty until a newer release is known; the line sits between the buttons and the notice.
+      - { type: text, at: [117, 167], align: center, style: notice_new, bind: update_hint, chars: 13 }
 
   # Animation browser.
   demo:
@@ -115,6 +118,16 @@ screens:
       - { type: text, at: [117, 102], align: center, style: text, text: "ART: CUP NOOBLE" }
       - { type: text, at: [117, 120], align: center, style: text, bind: battery, chars: 12 }
       - { type: text, at: [117, 138], align: center, style: text, bind: wifi,    chars: 15 }
+
+  # The installed release and the newest one found; the notice says how to install.
+  about_update:
+    background: pet
+    elements:
+      - { type: text, at: [117, 20], align: center, style: text, bind: about_index, chars: 3 }
+      - { type: text, at: [117, 40], align: center, style: title, text: "UPDATE" }
+      - { type: text, at: [117, 84], align: center, style: text, bind: version, chars: 16 }
+      - { type: text, at: [117, 102], align: center, style: text, bind: update_new, chars: 13 }
+      - { type: text, at: [117, 128], align: center, style: text, bind: update_status, chars: 20 }
 
   # Memory used, of what is fitted. Labels end and values start on one axis in these views.
   about_memory:
@@ -239,3 +252,4 @@ screens:
       - { type: text, at: [117, 56], align: center, style: title, text: "UPDATING" }
       - { type: pet, at: [117, 154], scale: 2 }
       - { type: text, at: [117, 160], align: center, style: text, text: "DO NOT POWER OFF" }
+      - { type: text, at: [117, 80], align: center, style: text, bind: progress, chars: 14 }

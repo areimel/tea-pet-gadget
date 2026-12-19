@@ -4,9 +4,11 @@
 #include "Every.h"
 #include "Page.h"
 #include "SelfTest.h"
+#include "UpdateView.h"
 
-// About: five views, each its own theme screen. A shows the next and B the previous one,
-// wrapping. The last view is the hardware self-test, where A and B beep and buzz instead and
+// About: six views, each its own theme screen. A shows the next and B the previous one,
+// wrapping. The second is the firmware update view, where double A installs or checks (see
+// UpdateView). The last view is the hardware self-test, where A and B beep and buzz instead and
 // double B goes back a view. Changing facts are refreshed once a second, not on every tick;
 // the sensor check and the fixed facts are read once, when the page is entered.
 class AboutPage : public Page {
@@ -23,11 +25,13 @@ class AboutPage : public Page {
 
  private:
   bool testing() const;
+  bool updating() const;
   void step(int delta, uint32_t now);
   void readFixed();
   void refresh();
 
   SelfTest test_;
+  UpdateView update_;
   Every refreshTimer_{1000};
   uint8_t view_ = 0;
   board::DeviceInfo info_ = {};

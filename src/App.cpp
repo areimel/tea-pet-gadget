@@ -1,6 +1,7 @@
 #include "App.h"
 #if FEATURE_DISPLAY
 #include "Board.h"
+#include "InfoText.h"
 #include "Log.h"
 #include "UiLayout.h"
 #include "generated_config.h"
@@ -152,15 +153,23 @@ void App::onTouch(int16_t panelX, int16_t panelY, uint32_t now) {
 }
 
 void App::showUpdating(uint32_t now) {
-  board::vibrate(false);  // the loop that times these out does not run during the transfer
+  wake(now);
+  board::vibrate(false);  // nothing times these out during the transfer
   board::stopTone();
+  updating_.progress[0] = '\0';
   Page& page = *pages_[uint8_t(current_)];
   page.silence();
   savedFocus_ = renderer_.focus();
   renderer_.setHints({});  // the buttons do nothing during a transfer
   if (theme_ && uint8_t(Ui::Screen::Updating) < theme_->screenCount)
-    renderer_.show(theme_->screens[uint8_t(Ui::Screen::Updating)], page, now);
+    renderer_.show(theme_->screens[uint8_t(Ui::Screen::Updating)], updating_, now);
   shown_ = Ui::Screen::Updating;  // a later update() redraws the page's own screen
+}
+
+void App::updateProgress(uint32_t now, uint32_t done, uint32_t total) {
+  idle_.reset(now);
+  if (total) infotext::usedOf(updating_.progress, sizeof updating_.progress, done, total);
+  renderer_.update(updating_, now);
 }
 
 void App::resume(uint32_t now) {

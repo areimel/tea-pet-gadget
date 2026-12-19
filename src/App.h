@@ -31,14 +31,23 @@ class App : public PageHost {
   void onGesture(uint8_t button, GestureEvent event, uint32_t now);
   void onTouch(int16_t panelX, int16_t panelY, uint32_t now);  // call on the finger-down edge only
   void update(uint32_t now);  // pages, page switches, redraws
-  // A firmware transfer is starting: stop motor and tone, draw the updating screen once.
+  // A firmware transfer is starting: stop motor and tone, draw the updating screen.
   void showUpdating(uint32_t now);
+  // During a transfer, in place of update(): how far it is, in bytes. Keeps the screen awake.
+  void updateProgress(uint32_t now, uint32_t done, uint32_t total);
+  bool busy() const { return pages_[uint8_t(current_)]->busy(); }
   void resume(uint32_t now);  // the transfer failed: show the previous page again
   UiRenderer::Stats takeStats() { return renderer_.takeStats(); }
 
   void open(PageId id) override { pending_ = id; hasPending_ = true; }  // applied after the callback
 
  private:
+  // The updating screen's only value; the page behind it is not asked for anything.
+  struct UpdatingSlots : UiSlotSource {
+    char progress[16] = "";
+    const char* slotText(uint8_t slot) override { return isSlot(slot, Ui::Slot::Progress) ? progress : ""; }
+  };
+
   void switchTo(PageId id, uint32_t now);
   void applyPending(uint32_t now);
   void showScreen(uint32_t now);
@@ -64,6 +73,7 @@ class App : public PageHost {
   bool hasPending_ = false;
   Ui::Screen shown_ = Ui::Screen::Count;  // Count: nothing shown yet, or a redraw is due
   int savedFocus_ = -1;
+  UpdatingSlots updating_;
   IdleTimer idle_;
   uint8_t brightness_ = 0;  // the awake brightness, from begin()
 };
