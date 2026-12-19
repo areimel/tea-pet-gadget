@@ -35,34 +35,29 @@ bool AboutPage::updating() const { return kViews[view_] == Ui::Screen::AboutUpda
 
 ButtonHints AboutPage::hints() const {
   ButtonHints h;
+  h.b.click = "NEXT";
   if (testing()) {
-    h = SelfTest::hints();
-    h.b.twice = "Go Back";
-  } else {
-    h.a.click = "NEXT";
-    h.b.click = "PREV";
-    if (updating()) {
-      const char* word = update_.action();
-      if (word) h.a.twice = word;
-    }
+    h.a.click = test_.nextLabel();
+  } else if (updating()) {
+    if (update_.canCheck()) h.a.click = "CHECK";
+    if (update_.canInstall()) h.a.twice = "Install";
   }
   return h;
 }
 
 void AboutPage::enter(uint32_t now) {
-  view_ = 0;
   readFixed();
-  step(0, now);
+  show(0, now);
 }
 
 void AboutPage::leave(uint32_t now) {
   (void)now;
-  silence();
+  test_.begin();  // motor off, brightness back
 }
 
-void AboutPage::step(int delta, uint32_t now) {
+void AboutPage::show(uint8_t view, uint32_t now) {
   silence();
-  view_ = uint8_t((view_ + delta + kViewCount) % kViewCount);
+  view_ = view;
   timertext::position(index_, sizeof index_, uint8_t(view_ + 1), kViewCount);
   test_.begin();
   if (updating()) update_.enter(now);
@@ -71,16 +66,20 @@ void AboutPage::step(int delta, uint32_t now) {
   LOG_I("about: view %s", index_);
 }
 
-bool AboutPage::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
-  if (testing()) {
-    if (button == 1 && event == GestureEvent::DOUBLE) step(-1, now);
-    else test_.onGesture(button, event, now);
-  } else if (updating() && button == 0 && event == GestureEvent::DOUBLE) {
-    update_.onDoubleA(now);
-  } else if (event == GestureEvent::SINGLE && button <= 1) {
-    step(button == 0 ? 1 : -1, now);
-  }
+bool AboutPage::onPrimary(uint32_t now) {
+  if (testing()) test_.runNext(now);
+  else if (updating()) update_.check();
   return true;
+}
+
+bool AboutPage::onNext(uint32_t now) {
+  show(uint8_t((view_ + 1) % kViewCount), now);
+  return true;
+}
+
+void AboutPage::onExtra(uint32_t now) {
+  (void)now;
+  if (updating()) update_.install();
 }
 
 void AboutPage::onTouch(int x, int y, uint32_t now) {

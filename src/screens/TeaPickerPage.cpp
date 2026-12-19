@@ -25,7 +25,6 @@ ButtonHints TeaPickerPage::hints() const {
   ButtonHints h;
   h.a.click = "PICK";
   h.b.click = "NEXT";
-  h.b.hold = "Go Back";
   return h;
 }
 
@@ -34,14 +33,14 @@ void TeaPickerPage::enter(uint32_t now) {
   view_ = ctx_.tea < Teas::TEA_COUNT ? ctx_.tea : 0;
 }
 
-bool TeaPickerPage::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
+bool TeaPickerPage::onNext(uint32_t now) {
   (void)now;
-  if (event != GestureEvent::SINGLE) return false;
-  if (button == 1) {
-    view_ = uint8_t((view_ + 1) % Teas::TEA_COUNT);
-    return true;
-  }
-  if (button != 0) return false;
+  view_ = uint8_t((view_ + 1) % Teas::TEA_COUNT);
+  return true;
+}
+
+bool TeaPickerPage::onPrimary(uint32_t now) {
+  (void)now;
   if (view_ != ctx_.tea) {  // write only when the choice changes
     ctx_.tea = view_;
     Settings(kSettingsNamespace).putU8(kKey, view_);

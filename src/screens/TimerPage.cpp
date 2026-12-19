@@ -30,10 +30,10 @@ Ui::Screen TimerPage::screen() const {
 ButtonHints TimerPage::hints() const {
   ButtonHints h;
   switch (session_.state()) {
-    case SessionState::Idle:  // holding B leaves for the menu, which the app says itself
+    case SessionState::Idle:  // holding B goes back to the menu, which the app says itself
       h.a.click = "START";
+      h.a.twice = alert_.muted() ? "Unmute" : "Mute";
       h.b.click = "TEAS";
-      h.b.twice = alert_.muted() ? "Unmute" : "Mute";
       return h;
     case SessionState::Steeping:
     case SessionState::Paused:
@@ -64,6 +64,7 @@ void TimerPage::enter(uint32_t now) {
 }
 
 void TimerPage::leave(uint32_t now) {
+  handle(session_.end(), now);  // A+B and Back both leave; nothing keeps running unseen
   ctx_.renderer.playAnimation(ctx_.pet->idle, now);  // other pages show the pet idling in place
   ctx_.renderer.setPetOffset(0, 0);
   alert_.dismiss();
@@ -108,43 +109,45 @@ void TimerPage::handle(SessionEvent event, uint32_t now) {
   }
 }
 
-bool TimerPage::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
+void TimerPage::toggleMute() {
+  alert_.setMuted(!alert_.muted());
+  Settings(kSettingsNamespace).putU8(kMuteKey, alert_.muted() ? 1 : 0);
+  LOG_I("mute: %s", alert_.muted() ? "on" : "off");
+}
+
+bool TimerPage::onPrimary(uint32_t now) {
   now_ = now;
-  if (button == 1) {
-    if (session_.state() != SessionState::Idle) return false;
-    if (event == GestureEvent::SINGLE) {
-      ctx_.host.open(PageId::TeaPicker);
-      return true;
-    }
-    if (event == GestureEvent::DOUBLE) {
-      alert_.setMuted(!alert_.muted());
-      Settings(kSettingsNamespace).putU8(kMuteKey, alert_.muted() ? 1 : 0);
-      LOG_I("mute: %s", alert_.muted() ? "on" : "off");
-      return true;
-    }
-    return false;
+  switch (session_.state()) {
+    case SessionState::Idle:
+    case SessionState::Between: handle(session_.start(now), now); break;
+    case SessionState::Steeping:
+    case SessionState::Paused: handle(session_.togglePause(now), now); break;
+    case SessionState::SteepDone:
+    case SessionState::Done:
+      alert_.dismiss();
+      handle(session_.dismiss(now), now);
+      break;
   }
-  if (button != 0) return false;
-  const SessionState state = session_.state();
-  if (event == GestureEvent::SINGLE) {
-    switch (state) {
-      case SessionState::Idle:
-      case SessionState::Between: handle(session_.start(now), now); return true;
-      case SessionState::Steeping:
-      case SessionState::Paused: handle(session_.togglePause(now), now); return true;
-      case SessionState::SteepDone:
-      case SessionState::Done:
-        alert_.dismiss();
-        handle(session_.dismiss(now), now);
-        return true;
-    }
-  } else if (event == GestureEvent::DOUBLE &&
-             (state == SessionState::Steeping || state == SessionState::Paused)) {
-    LOG_I("timer: skipped");
-    handle(session_.skip(now), now);
-    return true;
+  return true;
+}
+
+bool TimerPage::onNext(uint32_t now) {
+  now_ = now;
+  if (session_.state() == SessionState::Idle) ctx_.host.open(PageId::TeaPicker);
+  return true;  // no buttons on these screens; B has nothing else to do mid-session
+}
+
+void TimerPage::onExtra(uint32_t now) {
+  now_ = now;
+  switch (session_.state()) {
+    case SessionState::Idle: toggleMute(); break;
+    case SessionState::Steeping:
+    case SessionState::Paused:
+      LOG_I("timer: skipped");
+      handle(session_.skip(now), now);
+      break;
+    default: break;
   }
-  return false;
 }
 
 bool TimerPage::onBack(uint32_t now) {

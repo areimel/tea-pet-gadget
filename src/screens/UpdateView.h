@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 // The About update view (Ui::Screen::AboutUpdate): what is installed, the newest release found
-// and the state of the check, with Double-Click A to install or to check again. Split out of
+// and the state of the check: A checks again, double A installs a release that is known. Split out of
 // AboutPage like SelfTest. Without FEATURE_UPDATE it only says UPDATES OFF and does nothing.
 class UpdateView {
  public:
@@ -11,9 +11,10 @@ class UpdateView {
   // check is retried once, when WiFi connects while the view stays open.
   void enter(uint32_t now);
   void update(uint32_t now);  // every tick; refreshes the texts and runs that one retry
-  // The word of Double-Click A now: "Install", "Check", or nullptr (nothing to do right now).
-  const char* action() const;
-  void onDoubleA(uint32_t now);  // does what action() names
+  bool canCheck() const;    // A: look for a release (not while checking or installing)
+  bool canInstall() const;  // double A: a release is known and nothing is running
+  void check();             // does what canCheck() allows
+  void install();           // does what canInstall() allows
 
   const char* newText() const { return new_; }  // NEW V0.1.1, or empty
   const char* status() const { return status_; }

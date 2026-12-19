@@ -9,10 +9,11 @@
 // (idle), Steeping (running or paused), SteepDone, Between, SessionDone. The tea comes
 // from PageContext::tea (chosen in TeaPickerPage). Nothing about a session is saved.
 //
-// A single starts / pauses / dismisses / starts the next steep; A double skips to the end of
-// the steep; B single on the home screen opens the tea picker and B double there toggles mute
-// (saved; it silences the speaker only); long B ends the session
-// (page-handled) or, when idle, leaves for the Start Menu (app).
+// A starts / pauses / dismisses / starts the next steep; double A skips to the end of the
+// steep, or on the home screen toggles mute (saved; it silences the speaker only); B on the
+// home screen opens the tea picker; hold B ends the session (page-handled) or, when idle,
+// goes back to the Start Menu (app). Leaving the page by any route (A+B included) ends a
+// running session and stops the alert.
 //
 // The end of a steep starts the alert (AlertOutput: jingle and vibration, repeated until A
 // dismisses it or the limit in config.yaml `alert` is reached).
@@ -27,7 +28,9 @@ class TimerPage : public Page {
   ButtonHints hints() const override;
   void enter(uint32_t now) override;
   void leave(uint32_t now) override;
-  bool onGesture(uint8_t button, GestureEvent event, uint32_t now) override;
+  bool onPrimary(uint32_t now) override;
+  bool onNext(uint32_t now) override;
+  void onExtra(uint32_t now) override;
   bool onBack(uint32_t now) override;
   void update(uint32_t now) override;
   void silence() override { alert_.dismiss(); }
@@ -36,6 +39,7 @@ class TimerPage : public Page {
 
  private:
   void handle(SessionEvent event, uint32_t now);
+  void toggleMute();
   void showPet(uint32_t now);  // play the pet state's animation when it changes; apply its motion
 
   PageContext& ctx_;

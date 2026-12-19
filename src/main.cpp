@@ -4,6 +4,8 @@
 
 #include "Board.h"
 #include "BootGuard.h"
+#include "Chord.h"
+#include "Controls.h"
 #include "Every.h"
 #include "Gesture.h"
 #include "GestureName.h"
@@ -28,6 +30,7 @@ struct Button {
   Gesture gesture{AppConfig::DEBOUNCE_MS, AppConfig::DOUBLE_CLICK_MS, AppConfig::LONG_PRESS_MS};
   bool wasPressed = false;
 } buttons[kMaxButtons];
+Chord chord;  // A and B together: the Start Menu
 uint8_t buttonCount = 0;
 Every batteryTimer(30000);
 Every healthTimer(60000);
@@ -54,18 +57,45 @@ void updateTouch(uint32_t now) {
 #endif
 }
 
-void onButton(uint8_t i, GestureEvent event, uint32_t now) {
+// Logs a button's down and up edges.
+void logEdges(uint8_t i) {
   Button& b = buttons[i];
   const bool pressed = b.gesture.pressed();
-  if (pressed != b.wasPressed) {
-    b.wasPressed = pressed;
-    LOG_I("button %c %s", 'A' + i, pressed ? "down" : "up");
-  }
+  if (pressed == b.wasPressed) return;
+  b.wasPressed = pressed;
+  LOG_I("button %c %s", 'A' + i, pressed ? "down" : "up");
+}
+
+// A gesture means what controlFor() says it means; the app decides what that does here.
+void onButton(uint8_t i, GestureEvent event, uint32_t now) {
   if (event == GestureEvent::NONE) return;
   LOG_I("button %c %s", 'A' + i, gestureName(event));
 #if FEATURE_DISPLAY
-  app.onGesture(i, event, now);
+  app.onControl(controlFor(i, event), now);
+#else
+  (void)now;
 #endif
+}
+
+// One tick of both buttons. The gestures update first, then the chord: when A and B are down
+// together both gestures are cancelled and this tick's events dropped, so neither also fires
+// its own control.
+void updateButtons(uint32_t now) {
+  GestureEvent events[kMaxButtons] = {};
+  for (uint8_t i = 0; i < buttonCount; ++i) {
+    events[i] = buttons[i].gesture.update(board::isPressed(i), now);
+    logEdges(i);
+  }
+  if (buttonCount == kMaxButtons && chord.update(buttons[0].gesture, buttons[1].gesture)) {
+    buttons[0].gesture.cancel();
+    buttons[1].gesture.cancel();
+    LOG_I("buttons A+B");
+#if FEATURE_DISPLAY
+    app.onControl(Control::Home, now);
+#endif
+    return;
+  }
+  for (uint8_t i = 0; i < buttonCount; ++i) onButton(i, events[i], now);
 }
 
 void readBattery() {
@@ -133,10 +163,11 @@ bool updateInstall(uint32_t now) {
 
 void resetGestures(uint32_t now) {
   for (uint8_t i = 0; i < buttonCount; ++i) {
-    buttons[i].gesture.setAssigned(true, true);  // detect double and long presses too
+    buttons[i].gesture.setAssigned(i == 0, true);  // only A has a double click; B's click fires at once
     buttons[i].gesture.reset(board::isPressed(i), now);
     buttons[i].wasPressed = false;
   }
+  chord.reset();
 }
 }  // namespace
 
@@ -200,10 +231,7 @@ void loop() {
   net::updateWifi(now);
   net::updateImprov();
 #endif
-  for (uint8_t i = 0; i < buttonCount; ++i) {
-    const GestureEvent event = buttons[i].gesture.update(board::isPressed(i), now);
-    onButton(i, event, now);
-  }
+  updateButtons(now);
   updateTouch(now);
   if (batteryTimer.due(now)) readBattery();
   if (healthTimer.due(now)) logHealth();

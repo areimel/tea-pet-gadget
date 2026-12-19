@@ -6,10 +6,9 @@
 #include "SelfTest.h"
 #include "UpdateView.h"
 
-// About: six views, each its own theme screen. A shows the next and B the previous one,
-// wrapping. The second is the firmware update view, where double A installs or checks (see
-// UpdateView). The last view is the hardware self-test, where A and B beep and buzz instead and
-// double B goes back a view. Changing facts are refreshed once a second, not on every tick;
+// About: six views, each its own theme screen. B shows the next one, wrapping. The second is
+// the firmware update view, where A checks and double A installs (see UpdateView). The last
+// view is the hardware self-test, where A runs the next test (see SelfTest). Changing facts are refreshed once a second, not on every tick;
 // the sensor check and the fixed facts are read once, when the page is entered.
 class AboutPage : public Page {
  public:
@@ -17,7 +16,9 @@ class AboutPage : public Page {
   ButtonHints hints() const override;
   void enter(uint32_t now) override;
   void leave(uint32_t now) override;
-  bool onGesture(uint8_t button, GestureEvent event, uint32_t now) override;
+  bool onPrimary(uint32_t now) override;
+  bool onNext(uint32_t now) override;
+  void onExtra(uint32_t now) override;
   void onTouch(int x, int y, uint32_t now) override;
   void update(uint32_t now) override;
   void silence() override { test_.silence(); }
@@ -26,7 +27,7 @@ class AboutPage : public Page {
  private:
   bool testing() const;
   bool updating() const;
-  void step(int delta, uint32_t now);
+  void show(uint8_t view, uint32_t now);  // switch to a view
   void readFixed();
   void refresh();
 

@@ -2,26 +2,26 @@
 #if FEATURE_DISPLAY
 #include <stdint.h>
 
-#include "ButtonHints.h"
-#include "Gesture.h"
-
-// The hardware self-test behind the last About view: A single beeps, B single buzzes for
-// 150 ms, A long toggles the brightness between the configured level and 255. status() is the
-// last press or touch, as the check of button identity needs.
+// The hardware self-test behind the last About view. A runs the next test, cycling: a beep, a
+// 150 ms buzz, then the brightness toggled between the configured level and 255. nextLabel()
+// names the test A runs next (for the button label) and status() the one that ran last, or
+// TOUCH after a tap. Entering or leaving the view resets the cycle and puts the brightness
+// back if it was left at full.
 class SelfTest {
  public:
-  static ButtonHints hints();
-  void begin() { status_[0] = '\0'; }  // forget the last event
-  void onGesture(uint8_t button, GestureEvent event, uint32_t now);
+  void begin();                 // reset: forget the last test, motor off, brightness restored
+  void runNext(uint32_t now);   // run the test nextLabel() names, then advance
+  const char* nextLabel() const;  // BEEP, BUZZ or BRIGHT; at most 7 characters
   void onTouch();
   void update(uint32_t now);  // ends the buzz
-  void silence();             // motor off
+  void silence();             // motor off (also when an OTA transfer starts)
   const char* status() const { return status_; }
 
  private:
+  uint8_t next_ = 0;  // index of the test A runs next
   bool vibrating_ = false;
   uint32_t vibrateStart_ = 0;
   bool brightFull_ = false;
-  char status_[16] = "";
+  char status_[16] = "";  // at most 8 characters shown
 };
 #endif  // FEATURE_DISPLAY

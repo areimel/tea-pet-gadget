@@ -3,7 +3,7 @@
 #include "Page.h"
 
 // Tea picker (Ui::Screen::TeaPicker): one tea per view. B shows the next tea (wrapping),
-// A selects it, saves it and returns to the timer; long B goes back without changing it.
+// A selects it, saves it and returns to the timer; hold B goes back without changing it.
 // The selection lives in PageContext::tea, shared with TimerPage.
 class TeaPickerPage : public Page {
  public:
@@ -14,7 +14,8 @@ class TeaPickerPage : public Page {
   Ui::Screen screen() const override { return Ui::Screen::TeaPicker; }
   ButtonHints hints() const override;
   void enter(uint32_t now) override;
-  bool onGesture(uint8_t button, GestureEvent event, uint32_t now) override;
+  bool onPrimary(uint32_t now) override;
+  bool onNext(uint32_t now) override;
   bool onBack(uint32_t now) override;
   const char* slotText(uint8_t slot) override;
 

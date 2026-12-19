@@ -42,26 +42,25 @@ void UpdateView::update(uint32_t now) {
   refresh();
 }
 
-const char* UpdateView::action() const {
-  if (working()) return nullptr;
-  return known() ? "Install" : "Check";
+bool UpdateView::canCheck() const { return !working(); }
+bool UpdateView::canInstall() const { return !working() && known(); }
+
+void UpdateView::check() {
+  if (!canCheck()) return;
+  batteryLow_ = false;
+  if (!updater::check()) retry_ = true;  // offline: try again when WiFi connects
+  refresh();
 }
 
-void UpdateView::onDoubleA(uint32_t now) {
-  (void)now;
-  const char* word = action();
-  if (!word) return;
+void UpdateView::install() {
+  if (!canInstall()) return;
   batteryLow_ = false;
-  if (known()) {
-    if (!installgate::allowed(board::batteryPercent(), board::charging())) {
-      batteryLow_ = true;
-      LOG_I("update: install refused, battery %d", board::batteryPercent());
-    } else {
-      LOG_I("update: install %s", updater::available());
-      updater::install();
-    }
-  } else if (!updater::check()) {
-    retry_ = true;
+  if (!installgate::allowed(board::batteryPercent(), board::charging())) {
+    batteryLow_ = true;
+    LOG_I("update: install refused, battery %d", board::batteryPercent());
+  } else {
+    LOG_I("update: install %s", updater::available());
+    updater::install();
   }
   refresh();
 }
@@ -94,8 +93,10 @@ void UpdateView::hintText(char* out, unsigned n) {
 
 void UpdateView::enter(uint32_t now) { (void)now; refresh(); }
 void UpdateView::update(uint32_t now) { (void)now; }
-const char* UpdateView::action() const { return nullptr; }
-void UpdateView::onDoubleA(uint32_t now) { (void)now; }
+bool UpdateView::canCheck() const { return false; }
+bool UpdateView::canInstall() const { return false; }
+void UpdateView::check() {}
+void UpdateView::install() {}
 void UpdateView::refresh() { strlcpy(status_, "UPDATES OFF", sizeof status_); }
 void UpdateView::hintText(char* out, unsigned n) { (void)n; out[0] = '\0'; }
 #endif  // FEATURE_UPDATE

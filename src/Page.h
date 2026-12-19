@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 #include "ButtonHints.h"
-#include "Gesture.h"
+#include "Controls.h"
 #include "SpriteTypes.h"
 #include "UiRenderer.h"
 #include "generated_assets.h"
@@ -11,6 +11,10 @@
 // A page is a controller for one or more theme screens: it supplies the text of the screen's
 // value slots and reacts to input. No drawing calls and no coordinates here: where things are
 // on screen is ui/themes/<id>/theme.yaml, drawn by the generic UiRenderer.
+//
+// The buttons mean the same everywhere. Global (the app, not a page): hold B is Back (onBack()),
+// A+B together is Home (the Start Menu). Per screen: A is the main action (onPrimary()), B moves
+// to the next item (onNext()), double-click A is the one extra action (onExtra()).
 
 enum class PageId : uint8_t { Menu, Timer, TeaPicker, Demo, About, Count };
 
@@ -43,27 +47,29 @@ class Page : public UiSlotSource {
   virtual Ui::Screen screen() const = 0;
 
   // What each button does now, for the labels and notice every screen shares. Read on every
-  // update, so it may follow the page's state; keep it in step with onGesture() and onBack().
-  // The app fills in what it handles itself: OPEN / NEXT on screens with buttons, HOLD B MENU.
+  // update, so it may follow the page's state; keep it in step with onPrimary(), onNext(),
+  // onExtra() and onBack(). The app fills in what it handles itself: OPEN / NEXT on screens with
+  // buttons, and Go Back for hold B and the A+B line on every page but the Start Menu.
   virtual ButtonHints hints() const { return {}; }
 
   virtual void enter(uint32_t now) { (void)now; }  // became the current page
   virtual void leave(uint32_t now) { (void)now; }  // about to stop being current; switch outputs off
-  // A button gesture (button 0 = A, 1 = B). Return true to consume it; otherwise the app
-  // applies the generic behaviour (B moves focus, A opens the focused button) on screens
-  // with buttons. Long B is not delivered here: see onBack().
-  virtual bool onGesture(uint8_t button, GestureEvent event, uint32_t now) {
-    (void)button; (void)event; (void)now;
-    return false;
-  }
+  // A: the screen's main action. Return true to consume it; otherwise the app opens the
+  // focused button on screens with buttons.
+  virtual bool onPrimary(uint32_t now) { (void)now; return false; }
+  // B: the next item. Return true to consume it; otherwise the app moves the focus to the next
+  // button, wrapping, on screens with buttons.
+  virtual bool onNext(uint32_t now) { (void)now; return false; }
+  // Double-click A: the screen's one extra action, if it has one.
+  virtual void onExtra(uint32_t now) { (void)now; }
   // A button element was opened (focused + A, or tapped). Return true when the page handled
   // the action itself; otherwise the app maps OpenTimer/OpenDemo/OpenAbout/Back to pages.
   virtual bool onAction(Ui::Action action, uint32_t now) {
     (void)action; (void)now;
     return false;
   }
-  // Long B. Return true when handled (for example ending a running session and staying on
-  // the page); false lets the app go back to the Start Menu.
+  // Hold B (Back). Return true when handled (for example ending a running session and staying
+  // on the page, or going up to another page); false lets the app go to the Start Menu.
   virtual bool onBack(uint32_t now) { (void)now; return false; }
   // A tap that hit no button, in canvas pixels, on the finger-down edge only.
   virtual void onTouch(int x, int y, uint32_t now) { (void)x; (void)y; (void)now; }

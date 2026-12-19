@@ -5,8 +5,8 @@
 
 ButtonHints DemoPage::hints() const {
   ButtonHints h;
-  h.a.click = "NEXT";
-  h.b.click = "PREV";
+  h.a.click = "REPLAY";
+  h.b.click = "NEXT";
   return h;
 }
 
@@ -14,16 +14,15 @@ void DemoPage::enter(uint32_t now) { play(ctx_.pet->idle, now); }
 
 void DemoPage::leave(uint32_t now) { ctx_.renderer.playAnimation(ctx_.pet->idle, now); }
 
-bool DemoPage::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
-  if (event != GestureEvent::SINGLE || button > 1) return false;
-  step(button == 0 ? 1 : -1, now);
+bool DemoPage::onPrimary(uint32_t now) {
+  play(index_, now);
   return true;
 }
 
-void DemoPage::step(int delta, uint32_t now) {
-  const int n = ctx_.pet->animationCount;
-  if (n <= 0) return;
-  play(uint8_t((index_ + delta + n) % n), now);
+bool DemoPage::onNext(uint32_t now) {
+  const uint8_t n = ctx_.pet->animationCount;
+  if (n) play(uint8_t((index_ + 1) % n), now);
+  return true;
 }
 
 void DemoPage::play(uint8_t index, uint32_t now) {
