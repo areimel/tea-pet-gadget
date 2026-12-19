@@ -6,8 +6,8 @@ from support import ROOT
 from config import ui_contract
 from config.ui_theme import load_theme
 
-HINT = re.compile(r"\.(twice|hold) = ([^;]+);")
-PREFIX = {"twice": "Double-Click A: ", "hold": "Hold A: "}
+HINT = re.compile(r"\.(twice|hold|both) = ([^;]+);")
+PREFIX = {"twice": "Double-Click A: ", "hold": "Hold A: ", "both": "A+B: "}
 
 
 def phrases():
@@ -21,8 +21,12 @@ def phrases():
 
 class NoticeWordingTests(unittest.TestCase):
     def test_finds_the_pages_words(self):
-        for line in ("Double-Click A: Unmute", "Hold A: End Session", "Hold A: Main Menu"):
+        for line in ("Double-Click A: Unmute", "Hold A: End Session"):
             self.assertIn(line, phrases())
+
+    def test_finds_the_both_buttons_words(self):
+        # Depends on src/App.cpp setting h.both = "Main Menu".
+        self.assertIn("A+B: Main Menu", phrases())
 
     def test_every_line_fits_uncut(self):
         for line in phrases():

@@ -181,8 +181,8 @@ and the display, and holds no secret.
   starts while a page is busy, or during the trial after an install.
 - **Offer:** a newer release shows a hint on the Start Menu, and the About page's
   second view of six shows the installed and the new version.
-- **Install:** Double-Click A on that About view installs. With nothing available,
-  Double-Click A checks again. Install is refused when the battery reads under
+- **Install:** Double-Click A on that About view installs, when a newer release
+  is known. A checks again. Install is refused when the battery reads under
   30% and the Stopwatch is not charging.
 - **During install:** the UPDATING screen shows progress in megabytes and
   "DO NOT POWER OFF"; input is ignored. The device restarts when the install

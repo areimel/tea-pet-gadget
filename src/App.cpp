@@ -46,7 +46,10 @@ ButtonHints App::hints() const {
     if (!h.a.click) h.a.click = "OPEN";
     if (!h.b.click) h.b.click = "NEXT";
   }
-  if (!h.b.hold && current_ != PageId::Menu) h.b.hold = "Main Menu";
+  if (current_ != PageId::Menu) {
+    if (!h.b.hold) h.b.hold = "Go Back";
+    h.both = "Main Menu";
+  }
   return h;
 }
 
@@ -82,6 +85,7 @@ bool App::wake(uint32_t now) {
 
 void App::setAsleep(bool asleep) {
   if (asleep == ctx_.asleep) return;
+  if (asleep) pages_[uint8_t(current_)]->silence();  // it must not think its brightness still holds
   ctx_.asleep = asleep;
   board::setBrightness(asleep ? AppConfig::IDLE_DIM_BRIGHTNESS : brightness_);
   LOG_I("idle: %s", asleep ? "dim" : "wake");
@@ -123,17 +127,30 @@ void App::moveFocus() {
   if (const UiScreen* s = screen()) renderer_.setFocus(uilayout::nextFocus(*s, renderer_.focus()));
 }
 
-void App::onGesture(uint8_t button, GestureEvent event, uint32_t now) {
+void App::onControl(Control control, uint32_t now) {
   if (wake(now)) return;
   Page& page = *pages_[uint8_t(current_)];
-  if (button == 1 && event == GestureEvent::HOLD) {
-    if (!page.onBack(now) && current_ != PageId::Menu) open(PageId::Menu);
-  } else if (!page.onGesture(button, event, now) && event == GestureEvent::SINGLE) {
-    const UiScreen* s = screen();
-    if (s && uilayout::firstFocus(*s) >= 0) {
-      if (button == 1) moveFocus();
-      else if (button == 0) openFocused(now);
-    }
+  switch (control) {
+    case Control::Back:
+      if (!page.onBack(now) && current_ != PageId::Menu) open(PageId::Menu);
+      break;
+    case Control::Home:
+      if (current_ != PageId::Menu) open(PageId::Menu);
+      break;
+    case Control::Primary:
+      if (!page.onPrimary(now)) {
+        const UiScreen* s = screen();
+        if (s && uilayout::firstFocus(*s) >= 0) openFocused(now);
+      }
+      break;
+    case Control::Next:
+      if (!page.onNext(now)) {
+        const UiScreen* s = screen();
+        if (s && uilayout::firstFocus(*s) >= 0) moveFocus();
+      }
+      break;
+    case Control::Extra: page.onExtra(now); break;
+    default: break;
   }
   applyPending(now);
 }

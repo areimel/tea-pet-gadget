@@ -16,19 +16,21 @@
 // gestures, taps and button actions. Wiring between input and pages only: no drawing, no
 // layout (that is the theme).
 //
-// Buttons: long B goes to the page's onBack(), else back to the Start Menu. Any other
-// gesture goes to the page first; if it does not consume it, then on a screen with button
-// elements B (single) moves the focus to the next button, wrapping, and A (single) opens
-// the focused one. A tap on a button element focuses and opens it.
+// Buttons arrive as controls (lib/input Controls.h). Back (hold B) goes to the page's onBack(),
+// else to the Start Menu. Home (A+B) goes to the Start Menu from anywhere; leaving the page
+// ends what it runs. Primary (A) and Next (B) go to the page first; if it does not consume
+// them, then on a screen with button elements Next moves the focus to the next button,
+// wrapping, and Primary opens the focused one. Extra (double A) goes to the page. A tap on a
+// button element focuses and opens it.
 //
 // Idle: after config.yaml `idle.timeout_s` with no input, and while the page is not busy(), the
 // screen dims to `idle.dim_brightness` and PageContext::asleep is set (the pet sleeps). The
-// button press or touch that wakes it is not passed on to the page.
+// control or touch that wakes it is not passed on to the page.
 class App : public PageHost {
  public:
   App();
   void begin(Display& display, const UiTheme& theme, const PetDef& pet, uint8_t brightness, uint32_t now);
-  void onGesture(uint8_t button, GestureEvent event, uint32_t now);
+  void onControl(Control control, uint32_t now);  // any completed press, even an unassigned one, wakes
   void onTouch(int16_t panelX, int16_t panelY, uint32_t now);  // call on the finger-down edge only
   void update(uint32_t now);  // pages, page switches, redraws
   // A firmware transfer is starting: stop motor and tone, draw the updating screen.

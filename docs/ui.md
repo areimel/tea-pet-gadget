@@ -69,8 +69,10 @@ It is drawn over each screen's elements:
 
 - a **label** beside each physical button (A upper left, B upper right), bent
   along the rim, saying what a single press does now;
-- a **notice** near the bottom, up to two lines, for the double press and hold
-  actions: `Double-Click A: Skip`, `Hold B: End Session`.
+- a **notice** near the bottom, up to two lines, for the double-click and hold
+  actions: `Double-Click A: Skip`, `Hold B: End Session`. The app adds
+  `A+B: Main Menu` as the last line; it is left out when the other two take
+  both lines (Timer home and steeping).
 
 The theme says where they are and how they look. The words come from the
 firmware page, because they change with its state (`PAUSE` becomes `RESUME`). A
@@ -157,7 +159,7 @@ The firmware has these fifteen, in this order. A theme must define each.
 | `about_parts` | About page, fourth view: chip, screen and the sensor check |
 | `about_health` | About page, fifth view: uptime, lowest memory, battery voltage and reset reason |
 | `about_test` | About page, last (sixth) view: the hardware self-test |
-| `about_update` | About page, second view: installed and new version; Double-Click A installs or checks again |
+| `about_update` | About page, second view: installed and new version; A checks, Double-Click A installs when a newer release is known |
 
 ### Slots
 
@@ -174,7 +176,7 @@ does not own). Slot text is at most 20 characters.
 | `steep` | e.g. `STEEP 2/6` (on `between`, the next steep) | timer |
 | `time_left` | e.g. `0:25` | timer |
 | `next_time` | next steep's length, e.g. `0:30` | timer |
-| `status` | `PAUSED` while a steep is paused, or on About's Test view the last press or touch (`A single`, `TOUCH`) | timer, about |
+| `status` | `PAUSED` while a steep is paused, or on About's Test view the last test run or touch (`TOUCH`) | timer, about |
 | `anim_name` | animation shown on Demo | demo |
 | `anim_index` | e.g. `3/7` | demo |
 | `project` | project name from `config.yaml` | about |
@@ -220,11 +222,16 @@ Buttons take focus in element order, wrapping; the first one starts focused. On
 a screen with buttons, B moves the focus, A opens the focused button and a tap
 opens the button under the finger. On the device these are pending checks.
 
-The timer pages add their own gestures. On the timer home screen (no session),
-B single opens the tea picker and B double toggles mute; the choice is saved and
+The timer pages add their own controls. On the timer home screen (no session),
+B opens the tea picker and double-click A toggles mute; the choice is saved and
 shows as `MUTED` on the `mute` slot. Mute silences the speaker only. On the
-running timer, A single pauses or resumes, A double skips the steep, and A
+running timer, A pauses or resumes, double-click A skips the steep, and A
 dismisses the alert once it rings.
+
+Two controls are the same on every page and handled by the app, not the page.
+A+B goes to the Start Menu, and a running tea session ends at once. Holding B
+goes back one level. Hold A is reserved for the planned pet picker. B has no
+double-click: two quick clicks are two steps.
 
 ## Idle, dimming and the pet
 

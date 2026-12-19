@@ -16,6 +16,7 @@ struct ButtonHint {
 
 struct ButtonHints {
   ButtonHint a, b;
+  const char* both = nullptr;  // "A+B: <words>", both buttons together
 };
 
 namespace buttonhints {
@@ -38,9 +39,9 @@ inline bool add(char (&out)[UI_NOTICE_LINES][HINT_NOTICE_CHARS + 1], int& count,
 }
 }  // namespace detail
 
-// The notice lines for the buttons, in a fixed order (A twice, B twice, A hold, B hold),
-// skipping gestures with no word. Extra lines are dropped, long ones cut; unused lines are
-// empty. Returns how many lines hold text.
+// The notice lines for the buttons, in a fixed order (A twice, B twice, A hold, B hold, then
+// A+B, so that one gives way first), skipping gestures with no word. Extra lines are dropped,
+// long ones cut; unused lines are empty. Returns how many lines hold text.
 inline int noticeLines(const ButtonHints& h, char (&out)[UI_NOTICE_LINES][HINT_NOTICE_CHARS + 1]) {
   for (int i = 0; i < UI_NOTICE_LINES; ++i) out[i][0] = '\0';
   int count = 0;
@@ -48,6 +49,7 @@ inline int noticeLines(const ButtonHints& h, char (&out)[UI_NOTICE_LINES][HINT_N
   detail::add(out, count, "Double-Click B: ", h.b.twice);
   detail::add(out, count, "Hold A: ", h.a.hold);
   detail::add(out, count, "Hold B: ", h.b.hold);
+  detail::add(out, count, "A+B: ", h.both);
   return count;
 }
 

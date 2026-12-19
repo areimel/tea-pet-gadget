@@ -36,8 +36,8 @@ Each section is its own module in `scripts/config/sections/`.
 | `display.enabled` | no | `false` | boolean | `FEATURE_DISPLAY`, only on boards with a display |
 | `display.brightness` | no | `160` | integer 1-255 | `AppConfig::DISPLAY_BRIGHTNESS` |
 | `gestures.debounce_ms` | no | `25` | integer 1-100 | Button debounce |
-| `gestures.double_click_ms` | no | `250` | integer 50-1000 | Window for a second press |
-| `gestures.long_press_ms` | no | `650` | integer 100-10000 | Hold time for a long press |
+| `gestures.double_click_ms` | no | `250` | integer 50-1000 | Window for a second press of A (B has no double-click) |
+| `gestures.long_press_ms` | no | `650` | integer 100-10000 | Hold time: hold B goes back a level (hold A is reserved) |
 | `alert.repeat_s` | no | `15` | integer 5-600 | `AppConfig::ALERT_REPEAT_MS` (seconds × 1000): gap between repeats of the tea-ready alert while not dismissed |
 | `alert.plays` | no | `3` | integer 1-20 | `AppConfig::ALERT_PLAYS`: how many times the alert plays in total, including the first |
 | `idle.timeout_s` | no | `60` | integer 10-3600 | `AppConfig::IDLE_TIMEOUT_MS` (seconds × 1000): input-free time, with no steep running or paused and no alert ringing, before the screen dims and the pet sleeps |

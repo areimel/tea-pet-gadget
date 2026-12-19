@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.5 |
+| Version | 1.7 |
 | Date | 2026-12-19 |
 | Status | Approved for build |
 | Plan | [PROJECT_PLAN.md](PROJECT_PLAN.md) |
@@ -79,8 +79,8 @@ inspiration: this one is animated and reacts to the brew.
 
 0. **Start Menu.** The device boots to a menu with three buttons: Timer, Demo and
    About. B moves the highlight, A opens the highlighted page, and tapping a button on
-   the touch screen opens it directly. Long B returns to the menu from any page (during
-   a session it first ends the session).
+   the touch screen opens it directly. Pressing A and B together returns to the menu
+   from any page (ending a running session); long B goes back one level.
 1. **Brew a session.** Open Timer; the pet idles on the Timer home page with the last
    tea shown. Press A: steep 1 counts down and the pet watches. At zero: jingle,
    vibration, celebration. Press A to dismiss; the screen shows "Steep 2 · 0:25". Press
@@ -90,8 +90,8 @@ inspiration: this one is animated and reacts to the brew.
    temperature and number of steeps. B shows the next tea, A selects it, long B goes
    back without changing. The choice is remembered.
 3. **Pause, skip, stop.** During a countdown A pauses and resumes, double A skips to the
-   end of this steep, long B ends the session.
-4. **Mute.** Double B on the Timer home page toggles sound. A speaker icon shows the state.
+   end of this steep, long B ends the session and stays on the Timer home page.
+4. **Mute.** Double A on the Timer home page toggles sound. A speaker icon shows the state.
    Vibration and the screen alert stay on.
 5. **Change pet.** Long A on the Timer home page opens the pet picker: each pet shown
    animated with its name. The choice is remembered.
@@ -101,18 +101,26 @@ inspiration: this one is animated and reacts to the brew.
    rebuild, flash. The new pet appears in the picker.
 8. **Touch extras.** Tap the pet for a small reaction; tap the timer to start or pause;
    tap any on-screen button.
-9. **Demo.** Open Demo from the Start Menu: A shows the pet's next animation, B the
-   previous one, with the animation's name and position (`3/7`) on screen.
+9. **Demo.** Open Demo from the Start Menu: B shows the pet's next animation, A
+   plays the current one again, with the animation's name and position (`3/7`) on screen.
 10. **About.** Open About from the Start Menu: project name, version, art credit,
-    battery and WiFi state. A shows the next view and B the previous one: update, memory, parts,
-    health, and the hardware self-test, where A beeps, B buzzes, long A toggles
-    brightness and double B goes back a view.
+    battery and WiFi state. B shows the next view, wrapping: update, memory, parts,
+    health, and the hardware self-test. On the update view A checks and double A
+    installs; on the self-test A runs the tests in turn (beep, buzz, brightness).
 11. **Re-skin (author).** Copy a theme folder, change colours, sprites or element
     positions in `theme.yaml`, set `ui.theme` in `config.yaml`, rebuild, flash.
 
-The owner chose the Start Menu mapping (B moves, A opens, long B back) on 2026-12-11.
-The rest of the mapping in flows 2 to 5 is an **(assumption)** to be tuned on the
-device; the fixed part is "buttons first, A = primary, B = next / back".
+The buttons follow one rule on every screen (owner, 2026-12-19):
+
+| Input | Kind | Meaning |
+|---|---|---|
+| A and B together | Global | Start Menu, from anywhere; ends a running session at once |
+| Long B | Global | Back one level; during a session, end it |
+| A | Per screen | The screen's main action |
+| B | Per screen | Next item, wrapping |
+| Double A | Per screen | The screen's one extra action |
+
+Double B is not used. Long A is kept for the pet picker (flow 5).
 
 Home and timer screens (round display, content inside the centred safe square):
 
@@ -125,8 +133,8 @@ Home and timer screens (round display, content inside the centred safe square):
    |                 |       |      (pet)      |
     \               /         \               /
       '-----------'             '-----------'
-  Double-Click B: Mute      Double-Click A: Skip
-  Hold B: Main Menu         Hold B: End Session
+  Double-Click A: Mute      Double-Click A: Skip
+  Hold B: Go Back           Hold B: End Session
 ```
 
 The two lines under each drawing are the notice; on the device they sit inside the
@@ -165,15 +173,15 @@ circle, below the pet.
 | FR-31 | The alert repeats at intervals until dismissed, up to a limit **(assumption)** | MVP |
 | FR-32 | Mute silences the speaker only; the state is shown on screen and remembered | MVP |
 | **Controls and UI** | | |
-| FR-40 | Every MVP action is reachable with buttons A and B through single, double and long presses | MVP |
+| FR-40 | Every MVP action is reachable with buttons A and B through single, double and long presses, following the one rule in section 7: global actions (A and B together, long B) mean the same on every screen, and a screen supplies only its main, next and extra actions | MVP |
 | FR-41 | Touch adds shortcuts (tap pet, tap timer) and is never required | MVP |
 | FR-42 | All text and UI use the theme's pixel fonts (the main one, and a smaller one for the notice of FR-48) and UI sprites; pixel art is drawn at integer scale only, except button labels, which are bent along the rim (FR-48) | MVP |
 | FR-43 | Content stays inside the round screen's safe area; button labels (FR-48) may use the rim outside the safe square, inside the visible circle | MVP |
 | FR-44 | After inactivity the screen dims and the pet sleeps; a session in progress never dims below readable | MVP |
-| FR-45 | The device boots to a Start Menu with Timer, Demo and About; B moves the highlight, A opens, a tap opens, and long B returns to the menu from any page | MVP |
-| FR-46 | The Demo page steps through every animation of the active pet with A (next) and B (previous), showing its name and position | MVP |
-| FR-47 | The About page has six views, paged with A (next) and B (previous): project name, version, art credit, battery and WiFi state; firmware updates (FR-71); memory used and fitted; the chip, screen and sensors, saying whether the motion sensor and clock chip answer; health figures for developers; and the hardware self-test, where A and B run the tests and double B goes back a view | MVP |
-| FR-48 | A global layout is shared by every screen: a label curved along the rim beside each physical button (A upper left, B upper right) names its single-press action, and a notice near the bottom lists its double-press and hold actions in plain words (`Double-Click B: Go Back`). Both follow the current page and state | MVP |
+| FR-45 | The device boots to a Start Menu with Timer, Demo and About; B moves the highlight, A opens, a tap opens, and pressing A and B together returns to the menu from any page | MVP |
+| FR-46 | The Demo page steps through every animation of the active pet with B (next, wrapping), and A plays the current one again, showing its name and position | MVP |
+| FR-47 | The About page has six views, paged with B (next, wrapping): project name, version, art credit, battery and WiFi state; firmware updates (FR-71); memory used and fitted; the chip, screen and sensors, saying whether the motion sensor and clock chip answer; health figures for developers; and the hardware self-test, where A runs the tests in turn and B still pages | MVP |
+| FR-48 | A global layout is shared by every screen: a label curved along the rim beside each physical button (A upper left, B upper right) names its single-press action, and a notice near the bottom lists its double-press, hold and A+B actions in plain words (`Hold B: Go Back`), as many as fit its two lines, A+B last. Both follow the current page and state | MVP |
 | **UI themes** | | |
 | FR-60 | A theme is a folder `ui/themes/<id>/` holding `theme.yaml`, the font and the UI sprite PNGs, with a credit note | MVP |
 | FR-61 | `theme.yaml` defines named colours, text styles, sprites, the global layout (FR-48) and, for every screen the firmware has, a list of elements (text, pet, sprite, button) with positions | MVP |
@@ -373,3 +381,4 @@ Assumptions made during planning, to confirm:
 | 1.4 | 2026-12-18 | Owner request: the About page shows device info (memory, parts with a presence check, health) in paged views, and the self-test has its own view (FR-47); the out-of-scope sensor line clarified |
 | 1.5 | 2026-12-19 | Owner request: the notice is set in a smaller pixel font and worded in plain language (FR-42, FR-48, the screen sketch) |
 | 1.6 | 2026-12-19 | Owner request: firmware updates over WiFi (FR-70 to FR-74). Releases update themselves from the project site after a button press; wireless upload stays development-only. Answers the open question on WiFi and OTA in releases. FR-47 gains an update view |
+| 1.7 | 2026-12-19 | Owner request: one button rule for every screen, with global actions (A and B together for the Start Menu, long B back one level) and per-screen ones (A main, B next, double A extra). Mute moves to double A; Demo and About lose "previous"; the self-test runs its tests in turn with A. Updated flows 0, 3, 4, 9 and 10, the screen sketch, FR-40 and FR-45 to FR-48 |
