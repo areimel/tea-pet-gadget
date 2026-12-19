@@ -8,11 +8,11 @@ in `ui/themes/`, a tea timer with a tea picker over the presets in `teas.yaml`,
 a tea-ready alert (a jingle and vibration, repeated until dismissed) with a mute
 toggle, the first pet, Sprout (the Sprout Lands mascot), reacting to the timer
 from `pets/sprout/` data, dimming and sleeping when idle, button and touch
-logging, About pages (device facts, self-test), WiFi provisioning over Improv
-Serial and development OTA. The website also shows a 3D preview of the device
-with the pet running on its screen. Everything else is planned: see `PROJECT_PLAN.md`.
-The alert, mute, idle and pet reactions are built and host-tested but not yet
-observed on the device.
+logging, About pages (device facts, updates, self-test), WiFi provisioning over Improv
+Serial, development OTA and updates from the project site (release builds). The
+website also shows a 3D preview of the device with the pet running on its screen. Everything else is planned: see `PROJECT_PLAN.md`.
+The alert, mute, idle, pet, OTA and update paths are built and host-tested but
+not yet observed on the device.
 
 ## Working agreements
 
@@ -48,7 +48,8 @@ observed on the device.
 | Build facts: board, partitions, flash, memory type | `platformio.ini` | `boards/boards.yaml` |
 | Board capabilities: label, chip, buttons, display, battery, driver, screen, sensors | `boards/boards.yaml` | `platformio.ini` |
 | Bootloader offset | `BOOTLOADER_OFFSET` in `scripts/firmware_images.py` (0x0 for the ESP32-S3) | elsewhere |
-| OTA password, dev WiFi credentials | gitignored `secrets.yaml` | `config.yaml`, tests, fixtures, manifests, `index.json` |
+| OTA password, dev WiFi credentials, dev update URL (`update_url`) | gitignored `secrets.yaml` | `config.yaml`, tests, fixtures, manifests, `index.json` |
+| Update site URL and check interval | `config.yaml` (`updates`) | `update.txt`, manifests, web copy |
 | Site project copy | `firmware/index.json` (from `config.yaml`), then `web/src/content/site.ts` | duplicated literals |
 | UI look and layout: colours, text styles, sprites, font, the global layout, position of every element on every screen | `ui/themes/<id>/theme.yaml` | C++, docs copies of coordinates |
 | Words of the button labels and notice | the page's `hints()` in `src/screens/` | `theme.yaml` |
@@ -64,11 +65,15 @@ observed on the device.
 
 - **No secrets** in `config.yaml`, tests, fixtures, manifests or `index.json`.
   `config.yaml` is embedded in published firmware and text in it is public.
-- **OTA scope:** compiled in only when `ota.enabled`, `wifi.enabled` and an
-  `ota_password` in `secrets.yaml` all hold. CI and release builds have no
-  secrets file, so they ship with OTA off.
+- **OTA scope:** wireless upload (`FEATURE_OTA`) only when `ota.enabled`,
+  `wifi.enabled` and an `ota_password` in `secrets.yaml` all hold; CI and release
+  builds have no secrets file, so OTA is off. Updates (`FEATURE_UPDATE`) need
+  `updates.enabled`, WiFi and the display, hold no secret and are in releases.
+  They are HTTPS plus SHA-256, not signed: a device installs only from `updates.url`.
+- **Release version:** `firmware.bin` must embed its tag (`--check-version`),
+  or devices offer themselves the same update forever.
 - **Gating:** every optional module's `.cpp` is wrapped in `#if FEATURE_<X>`
-  (`FEATURE_WIFI`, `FEATURE_OTA`, `FEATURE_DISPLAY`). Do not rely on
+  (`FEATURE_WIFI`, `FEATURE_OTA`, `FEATURE_UPDATE`, `FEATURE_DISPLAY`). Do not rely on
   `lib_ldf_mode`. `FEATURE_DISPLAY` also needs a board with a display.
 - **Serial:** never block waiting for USB serial. Improv Serial shares the log
   port and must tolerate non-Improv bytes.
@@ -112,8 +117,7 @@ Built today:
   `setBrightness(level)`, `health()` (heap, PSRAM, stack and uptime numbers
   for the periodic `health:` log line), `deviceInfo()` (chip, memory and image
   sizes for About), `batteryMillivolts()`, `resetReason()`, `i2cPresent(addr)`
-  and `display()`. Touch, tone, vibration, brightness and the I2C check exist in
-  code; their hardware behavior is pending.
+  and `display()`. Hardware behavior of touch, tone, vibration and I2C is pending.
 - `lib/info/src/InfoText.h`: pure, header-only, host-tested. Formats the About
   page's sizes, used-of-total, uptime, volts and battery texts. No Arduino or
   hardware includes.
@@ -125,11 +129,17 @@ Built today:
 - `lib/net`: WiFi, Improv Serial handler and ArduinoOTA. Improv is non-blocking
   and advanced by `net::updateImprov()`: 15 s connection timeout, credentials
   persisted only after success, previous credentials restored on failure.
-  `FEATURE_WIFI`, `FEATURE_OTA`.
+  `Updater.{h,cpp}` checks and installs releases in the background; the spare
+  slot is switched to only after size and SHA-256 match.
+  `FEATURE_WIFI`, `FEATURE_OTA`, `FEATURE_UPDATE`.
+- `lib/update`: pure, header-only, host-tested. `UpdateVersion.h` (parsing and
+  `newer`), `UpdateRelease.h` (the `update.txt` parser), `UpdateSchedule.h`.
+- `src/BootGuard.{h,cpp}`: the trial of firmware that arrived over WiFi. It lasts
+  until 10 s of healthy loops; the loop watchdog is on meanwhile, and any restart
+  in that time goes back to the previous firmware. USB flashes are not on trial.
 - `lib/sprite`: pure, header-only, host-tested. `SpriteTypes.h` is the layout
   of generated art data (including `PetState`, `PetMotion` and `PetStateDef`),
-  `Animation.h` steps animations by elapsed time, `PixelText.h` does font
-  layout. No Arduino or hardware includes.
+  `Animation.h` steps animations by elapsed time, `PixelText.h` does font layout.
 - `lib/timer`: pure, header-only, host-tested; no Arduino or hardware includes.
   `Session.h` is the tea session state machine (it also keeps the almost-ready
   flag the pet reads), `Tea.h` the `TeaDef` layout, `TimerText.h` the slot text
@@ -148,18 +158,18 @@ Built today:
   placement and the nine-slice plan. `ButtonHints.h` is what the two buttons do
   now and the wording of the notice, `ArcText.h` samples text bent along the rim.
 - `lib/display` (`Display.h`: 234x234 canvas pushed at 2x, whole or by
-  rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and `UiRenderer`:
-  the generic renderer that draws any theme screen from data, no layout or
-  input logic of its own. It draws the theme's global layout (button labels and
-  notice) over every screen, with the words from `setHints`. `UiRenderer::setPetOffset` moves the pet element
-  (for a hop or pace) and redraws both its old and new place. `FEATURE_DISPLAY`.
-  Rendering rules and measurements are in `docs/rendering.md`.
+  rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and `UiRenderer`: the
+  generic renderer that draws any theme screen from data, with no layout or input
+  logic. It draws the global layout (button labels and notice) over every screen,
+  using the words from `setHints`. `UiRenderer::setPetOffset` moves the pet (hop or
+  pace) and redraws its old and new place. `FEATURE_DISPLAY`. Rendering rules:
+  `docs/rendering.md`.
 - `src/App.{h,cpp}`, `src/Page.h` and `src/screens/*`: the UI controller and the
   pages (Menu, Timer, Tea picker, Demo, About). A page names its theme screen,
   supplies slot text, says what its buttons do now (`hints()`; keep it in step with
   its input handling) and reacts to input; it has no drawing calls and no
   coordinates. `App` routes gestures, taps and button actions and shows the
-  `updating` screen during OTA (motor and tone stopped). `FEATURE_DISPLAY`.
+  `updating` screen during an install (motor and tone stopped). `FEATURE_DISPLAY`.
   Idle: after `idle.timeout_s` with no input, and while the page's `busy()` is
   false, `App` dims the screen to `idle.dim_brightness` and sets
   `PageContext::asleep`; the input that wakes it is consumed. `Page::busy()` is
@@ -198,9 +208,9 @@ Built today:
   and `idle` (timeout and dimmed brightness), validated by
   `scripts/config/sections/alert.py` and `idle.py` like the others.
 - `src/main.cpp`: wiring only: board -> gestures and touch -> `App`, plus the
-  serial logs (buttons, touch, battery, a `health:` line a minute), WiFi and
-  OTA. The About pages are five views (`about`, `about_memory`, `about_parts`,
-  `about_health`, `about_test`); the last is the hardware self-test (`SelfTest`:
+  serial logs (buttons, touch, battery, a `health:` line a minute), WiFi, OTA and
+  updates. The About pages are six views (`about`, `about_update`, `about_memory`,
+  `about_parts`, `about_health`, `about_test`); the last is the hardware self-test (`SelfTest`:
   A single beeps, A long toggles brightness, B single vibrates briefly, a touch
   shows TOUCH; double B goes back a view).
 - `scripts/package_firmware.py` and `scripts/firmware_images.py`: read build
@@ -260,7 +270,7 @@ environment must contain PyYAML and Pillow for the pre-build generator (on this 
   `scripts/config/sections/*.py` aligned. Do not copy a limit into docs without
   checking the code.
 - Do not claim a successful compile proves display rendering, touch, sound,
-  vibration, button identity, WiFi provisioning, OTA or battery runtime.
+  vibration, button identity, WiFi provisioning, OTA, updates or battery runtime.
 
 ## Flashing safety
 

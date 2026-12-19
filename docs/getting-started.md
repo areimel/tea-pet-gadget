@@ -109,5 +109,5 @@ are in [configuration.md](configuration.md). To keep several configs, set
 
 ## Next
 
-- Add OTA for development: [flashing-and-ota.md](flashing-and-ota.md).
+- Wireless upload and site updates: [flashing-and-ota.md](flashing-and-ota.md).
 - See what is planned: [../PROJECT_PLAN.md](../PROJECT_PLAN.md).

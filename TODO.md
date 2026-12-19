@@ -102,6 +102,15 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   `heap free 247608 min 245972 largest 204788 psram 7821796 stack free 5676`.
   No button was pressed and nothing on the screen was observed.
 
+- 2026-12-19, same device (port by-id, chip, flash size and MAC confirmed), env
+  `stopwatch`, build `v0.1.0-35-gffe7fc7` with `ota_password` set (wireless
+  upload, updates, boot trial), observed by Claude over USB serial: boots to
+  `page: menu` with `wifi: no credentials`; `health:` at boot reads `heap free
+  237448 min 237428 largest 196596 psram 7821592 stack free 5672`. WiFi,
+  buttons and the screen were not observed. PlatformIO's
+  `~/.platformio/penv/bin/esptool` works; the `.venv` command documented before
+  fails with a missing module.
+
 ## Pending
 
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
@@ -183,12 +192,20 @@ Connectivity and install:
   previous credentials working, and the 15 s timeout reports failure.
 - [ ] Dev WiFi credentials from `secrets.yaml` are used only when none are
   stored, and never overwrite Improv-provisioned credentials.
-- [ ] OTA (development build with `ota_password`): upload over `espota` works,
-  a wrong password is rejected, the updating screen shows on the display, the
-  motor and tone stop, and the device resumes the previous page after a failed
-  transfer. The OTA code path has not been compiled since the page manager was
-  added (no `ota_password` on the build machine).
-- [ ] Release build confirmed to have OTA off.
+- [ ] Wireless upload (`stopwatch_ota`): an upload works, a wrong password is
+  rejected, the updating screen shows the bytes received, the motor and tone
+  stop, and the device resumes the previous page after a broken transfer.
+- [ ] After a wireless upload: `boot: new firmware on trial`, then `accepted`
+  10 s later; a build that crashes at start returns to the previous one.
+- [ ] About, second view (UPDATE): reads well, `NO WIFI` when offline, checks
+  when opened, `Double-Click A: Check` or `Install` matches what A does.
+- [ ] Update from a local server (`update_url`): the Start Menu hint, install,
+  progress and restart work; a wrong checksum is refused and the app carries on.
+- [ ] A steep running during a check stays smooth, and `health:` is steady after
+  several checks; `update: task stack free` leaves a margin.
+- [ ] Install is refused under 30% battery when not charging.
+- [ ] From release v0.1.1 on: a check against the live site over HTTPS works, and
+  the release build rejects a wireless upload (nothing listens).
 - [ ] USB upload with `pio run -e stopwatch -t upload` keeps stored WiFi
   credentials.
 - [ ] Web installer: a normal install keeps NVS (WiFi credentials survive),
@@ -213,6 +230,6 @@ Site:
 
 - Hardware facts other than those under Observed come from a third-party
   reference (see the table in [docs/boards.md](docs/boards.md)).
-- Release and CI builds have no OTA; OTA exists only for development builds.
-- No OTA rollback.
+- Release and CI builds have no wireless upload; they update from the project site.
+- Releases are not signed: HTTPS and a checksum protect the download only.
 - No battery-life measurement exists.

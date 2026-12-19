@@ -44,7 +44,11 @@ and `App` in `src/` are not built for the host.
 | `test_step_player` | `StepPlayer` (`lib/alert`): step timing, rate independence, skipping stale steps, replay, stop, empty sequences, and the jingle and vibration data |
 | `test_alert_schedule` | `AlertSchedule` (`lib/alert`): the number of plays, one per due time with no burst after a stall, dismiss, restart, wrap |
 | `test_idle_timer` | `IdleTimer` (`lib/input`): timeout, wake and postpone on input, busy holding the timer awake, zero timeout, wrap |
+| `test_update_version` | `update::parseVersion` and `newer` (`lib/update`): plain, describe (`-N-gHASH`), prerelease and bare-hash versions, overflow, and that only a strictly newer valid version is offered |
+| `test_update_release` | `update::parseRelease`: the `update.txt` format, CRLF and a missing final newline, any key order, unknown keys, missing, duplicate or malformed fields, NUL and stray CR, and a zeroed result after a failed parse |
+| `test_update_schedule` | `CheckSchedule` (`lib/update`): first check 60 s after online, once per check, retry after an hour on failure, nothing while offline or busy, pending survives a long wait, wrap-safe times |
 | `test_info_text` | `infotext::` (`lib/info`): size units and truncation, used-of with a zero total, uptime under and over a day, volts, the battery text, length limits for any input, small buffers |
+| `test_install_gate` | `installgate::allowed` (`lib/info`): the battery level an update needs, charging, an unknown level |
 
 Add a suite as `test/test_<name>/test_main.cpp` with Unity. Files that include
 Arduino or hardware headers cannot run here; put the logic in a header with no
@@ -67,6 +71,8 @@ and `IdleTimer.h` are built that way.
 | `test_teas.py` | `teas.yaml` validation (every limit, duplicates, key paths in errors) and the emitted `generated_teas.h`, including a host compile |
 | `test_packaging.py` | Manifest shape, offsets, NVS-overlap guard, checksums, atomic publish, image validation (fixture in `packaging_support.py`) |
 | `test_packaging_secrets.py` | Refusal to package builds with `secrets.yaml` values or OTA, `allow_secrets`, no secret in any packaged `.bin` or `.json` |
+| `test_updates.py` | The `updates` section: shipped values, defaults, `check_hours` and `url` limits, `url` required when enabled, `FEATURE_UPDATE` needs WiFi and the display, no secret needed, and `update_url` in `secrets.yaml` (validated, used only when updates are on) |
+| `test_packaging_update.py` | `update.txt` exact content, the version normalised to `v`, `index.json` unchanged, `--check-version` passes, rejects missing and near-miss versions, and is off by default |
 | `test_platformio_envs.py` | `default_envs` in `platformio.ini` matches `list_envs.py`; aliases and `native` are not packaged |
 
 `support.py`, `pet_support.py`, `ui_support.py` and `packaging_support.py` are

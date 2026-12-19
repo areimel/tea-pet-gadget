@@ -1,9 +1,10 @@
-# Flashing, OTA and releases
+# Flashing, updates and releases
 
 Pick how you get firmware onto the Stopwatch: USB upload from PlatformIO, the
-browser installer built from a release, or OTA for development builds. Apart
-from the download-mode behavior below, none of these has been exercised on
-hardware; see [../TODO.md](../TODO.md).
+browser installer built from a release, wireless upload for development builds,
+or the update the device fetches from the project site. Apart from the
+download-mode behavior below, none of these has been exercised on hardware; see
+[../TODO.md](../TODO.md).
 
 ## USB upload
 
@@ -25,6 +26,7 @@ hardware; see [../TODO.md](../TODO.md).
 - A normal upload is expected to keep NVS (WiFi credentials survive), because
   it does not rewrite that partition. Not yet observed; pending a physical
   check.
+- A USB flash is never on trial (see [Trial and rollback](#trial-and-rollback)).
 
 ### After an upload: download mode
 
@@ -34,13 +36,14 @@ pin", the board stays in ROM download mode (`boot:0x3 ... waiting for
 download`). This returns it to the app:
 
 ```sh
-.venv/bin/python ~/.platformio/packages/tool-esptoolpy/esptool.py --port /dev/serial/by-id/<your device> --after watchdog-reset chip-id
+~/.platformio/penv/bin/esptool --port <port> --after watchdog-reset chip-id
 ```
 
-This uses the esptool that PlatformIO installs; any esptool works. The port then re-enumerates and its
-name can change (`/dev/ttyACM0` became `/dev/ttyACM1`), which is why the
-`by-id` path is the stable choice. A short press of the power button may
-also recover it; that is unverified.
+Use the `/dev/serial/by-id/` path for `<port>`. This is the esptool in
+PlatformIO's own Python environment; the copy in `.venv` fails with a missing
+module. The port then re-enumerates and its name can change (`/dev/ttyACM0`
+became `/dev/ttyACM1`), which is why the `by-id` path is the stable choice. A
+short press of the power button may also recover it; that is unverified.
 
 ### Recovery
 
@@ -94,11 +97,15 @@ cd web && npm ci && npm run build
 | `--commit` | Full lowercase SHA; default `git rev-parse HEAD` |
 | `--env ENV` | Package only this env; repeat for several. Default: every env whose board id equals its env name |
 | `--project DIR` | Repository root; default is this repository |
+| `--check-version` | Fail unless `firmware.bin` embeds `--version` as its own string. Release builds use it, so a device cannot be offered its own version forever |
 | `--allow-secrets` | Package even though `secrets.yaml` sets a value or OTA is compiled in; prints a warning. Local use only, never publish the output |
 
 Two envs on the same board cannot be packaged in one run. `index.json` holds
 a copy of the parsed `config.yaml`, so it must contain no secrets. Output: `index.json` (schema version 2) plus a directory
-per board (`stopwatch/`) holding the four `.bin` files and `manifest.json`.
+per board (`stopwatch/`) holding the four `.bin` files, `manifest.json` and
+`update.txt`. `update.txt` is the release file the device reads for updates:
+plain `key value` lines with the version, the size and SHA-256 of `firmware.bin`,
+and its file name (the format is in `lib/update/src/UpdateRelease.h`).
 
 If `web/public/firmware/` is absent, `npm run build` still succeeds and the
 install page shows a "No release has been published yet" message. If it is present, the build
@@ -117,11 +124,11 @@ Shared page copy is in `web/src/content/site.ts`; each page's copy is in
 description come from `index.json` when a release is packaged. The teas and the
 site pet are read from `teas.yaml` and `pets/sprout/` at build time.
 
-## OTA (development only)
+## Wireless upload (development)
 
-OTA is compiled in (`FEATURE_OTA`) only when all of these hold; otherwise the
-build prints the warning and continues without it. CI and release builds have no
-`secrets.yaml`, so they ship with OTA off.
+Compiled in (`FEATURE_OTA`) only when all of these hold; otherwise the build
+prints the warning and continues without it. CI and release builds have no
+`secrets.yaml`, so they ship with it off.
 
 | Condition | Warning when missing |
 |---|---|
@@ -136,17 +143,18 @@ To use it on your own device:
 2. Keep `wifi.enabled: true` and `ota.enabled: true` in `config.yaml`.
 3. Build and flash once over USB. The build must not print
    `OTA disabled: ...`.
-4. Once the board is on the same LAN, upload over WiFi. In
-   `platformio_override.ini`:
+4. Once the board is on WiFi, copy the `stopwatch_ota` block from
+   `platformio_override.ini.example` into `platformio_override.ini` and remove
+   the leading `;`. It sets `upload_protocol = espota`, the host (`tea-pet.local`,
+   `wifi.hostname` or the device IP) and `--host_port=38232`. Then run
+   `.venv/bin/pio run -e stopwatch_ota -t upload`.
 
-   ```ini
-   [env:stopwatch]
-   upload_protocol = espota
-   upload_port = tea-pet.local   ; wifi.hostname, or the device IP
-   upload_flags = --auth=<your ota_password>
-   ```
+The password is passed from `secrets.yaml` automatically
+(`scripts/platformio_config.py`). Never write it in `platformio_override.ini`.
 
-   then `.venv/bin/pio run -e stopwatch -t upload`.
+The device connects back to this computer on TCP port 38232 to receive the
+image, so the first thing to check when the upload finds the device but then
+stalls is a firewall on this computer. Allow that port from the device's network.
 
 Behavior and limits:
 
@@ -156,12 +164,50 @@ Behavior and limits:
 - A transfer runs inside `net::updateOta()`, so the app loop does not run
   during it. As it starts, the app shows UPDATING on the pet scene's status line; presses during the transfer are never read. Success restarts
   the device. After a failed transfer the app resets its gesture state and continues.
-- No rollback is implemented. A bad OTA image needs a USB reflash.
+- A wireless upload is on trial like any WiFi install; see [Trial and rollback](#trial-and-rollback).
 - OTA needs room for a second app partition; the 16 MB partition table
   (`default_16MB.csv`) has two. Check the `firmware.bin` size, not only the
   `Flash:` line.
-- The `espota` upload commands above are documented from PlatformIO's
-  conventions and have not been run.
+- Not yet observed on hardware; see [../TODO.md](../TODO.md).
+
+## Updates from the site
+
+Release builds include the updater (`FEATURE_UPDATE`, from `updates.enabled` in
+`config.yaml`; see [configuration.md](configuration.md#updates)). It needs WiFi
+and the display, and holds no secret.
+
+- **Checks:** about a minute after WiFi connects, then every `updates.check_hours`
+  (24 by default). After a failed check, the next is one hour later. No check
+  starts while a page is busy, or during the trial after an install.
+- **Offer:** a newer release shows a hint on the Start Menu, and the About page's
+  second view of six shows the installed and the new version.
+- **Install:** Double-Click A on that About view installs. With nothing available,
+  Double-Click A checks again. Install is refused when the battery reads under
+  30% and the Stopwatch is not charging.
+- **During install:** the UPDATING screen shows progress in megabytes and
+  "DO NOT POWER OFF"; input is ignored. The device restarts when the install
+  succeeds.
+- **Safety:** the release file gives the size and SHA-256 of `firmware.bin`. The
+  download is written to the spare app slot, and the device switches to it only
+  after both match. Any failure leaves the running firmware alone.
+- **Trust:** HTTPS with the built-in certificate bundle, plus the checksum. Releases
+  are not signed, so a compromised release account could publish a bad release.
+
+For testing, `update_url` in `secrets.yaml` points a development build at a
+local folder (`http://` is allowed). Any `secrets.yaml` value stops packaging,
+so it never reaches a published image.
+
+## Trial and rollback
+
+New firmware that arrives over WiFi (a wireless upload or a site update) is on
+trial until the display has started and the loop has run healthily for 10 s.
+During the trial:
+
+- the loop watchdog is on, so a hang restarts the device;
+- any restart, including a crash or a power cut, makes the bootloader go back to
+  the previous firmware.
+
+A USB flash is never on trial. A bad USB image needs another USB flash.
 
 ## Releases
 
@@ -169,14 +215,20 @@ A release is a tag `vX.Y.Z` pushed to GitHub (or the `Release` workflow run
 manually with an existing tag). The workflow:
 
 1. Rejects tags that are not stable `vX.Y.Z` or that already have a release.
-2. Builds every env from `scripts/list_envs.py` (only `stopwatch`) with no `secrets.yaml`, so OTA is
-   off.
-3. Runs `scripts/check.sh` (native tests and Python tests).
-4. Runs `scripts/package_firmware.py --version <tag> --output web/public/firmware`.
-5. Builds the site with `BASE_PATH=/<repo-name>/` and
+2. Checks the Pages configuration.
+3. Builds every env from `scripts/list_envs.py` (only `stopwatch`) with no
+   `secrets.yaml`, so wireless upload is off and updates stay on.
+4. Runs `scripts/check.sh` (native tests and Python tests).
+5. Runs `scripts/package_firmware.py --version <tag> --check-version --output web/public/firmware`,
+   which also writes `update.txt` into each board folder.
+6. Builds the site with `BASE_PATH=/<repo-name>/` and
    `SITE_URL=https://<owner>.github.io`, so a fork needs no edits.
-6. Creates the GitHub Release with `index.json` and one `<board>.zip` per
-   packaged board, then deploys the site to Pages.
+7. Creates the GitHub Release with `index.json` and one `<board>.zip` per
+   packaged board (each zip holds `update.txt` too), then deploys the site to Pages.
+
+Devices from v0.1.1 on update themselves from the site. Devices running v0.1.0
+have no updater, so they need one install from the install page (USB, in a
+browser) to gain it.
 
 Prerequisites, once per repository (done for this one on 2026-12-17):
 

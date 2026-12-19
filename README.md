@@ -27,16 +27,18 @@ lists the double and long presses.
   the screen dims. On the timer pages the pet sleeps too. The press or touch that
   wakes it does nothing else.
 - **Demo:** A plays the pet's next animation, B the previous one.
-- **About:** five views, A for the next and B for the previous: project name,
-  version, battery and WiFi; memory; chip, screen and sensors, with whether the
-  BMI270 and RX8130 answer on I2C; uptime, lowest memory, battery voltage and
-  reset reason; and the hardware self-test (A beeps, long A toggles brightness,
-  B vibrates, double B goes back a view).
+- **About:** six views, A for the next and B for the previous: project name,
+  version, battery and WiFi; the update view (installed and new version, Double-Click A
+  installs); memory; chip, screen and sensors, with whether the BMI270 and RX8130
+  answer on I2C; uptime, lowest memory, battery voltage and reset reason; and the
+  hardware self-test (A beeps, long A toggles brightness, B vibrates, double B goes
+  back a view).
 - The teas are in [teas.yaml](teas.yaml). Every screen's look (colours, text,
   buttons, positions) is a theme in `ui/themes/`, changed without touching
   code: see [docs/ui.md](docs/ui.md).
-- Also: WiFi provisioning over Improv Serial, development OTA, and a
-  `health:` log line a minute (memory and uptime, serial only).
+- Also: WiFi provisioning over Improv Serial, wireless upload for development,
+  updates from the project site in release builds, and a `health:` log line a
+  minute (memory and uptime, serial only).
 
 Not built yet: emote bubbles, a pet picker, a second pet, and touch on the pet
 (tapping it does nothing yet). What is planned, and in what order, is in
@@ -85,13 +87,13 @@ cd web && npm ci && npm run check && npm test && npm run build
 ```
 
 Details and CI are in [docs/testing.md](docs/testing.md). Passing tests and
-compiles do not prove display, touch, sound, vibration, WiFi, OTA or battery
+compiles do not prove display, touch, sound, vibration, WiFi, OTA, updates or battery
 behavior.
 
 ## Configuration
 
 Edit [config.yaml](config.yaml) and rebuild. It holds the project name, WiFi,
-OTA and display switches, button gesture timing, the alert and idle timing and
+OTA, updates and display switches, button gesture timing, the alert and idle timing and
 which UI theme to use. Invalid entries fail the
 build with the path of the problem. Never put secrets in it: it is embedded in
 published firmware. OTA and development WiFi credentials go in the gitignored
@@ -117,7 +119,8 @@ lib/board                Stopwatch hardware: buttons, touch, sound, vibration, b
 lib/input                Gesture.h: single, double and long press; IdleTimer.h (pure)
 lib/store                NVS settings wrapper
 lib/improv               Improv Serial codec (pure)
-lib/net                  WiFi, Improv handler, OTA
+lib/net                  WiFi, Improv handler, OTA, updater (Updater.cpp)
+lib/update               update version, release file and check schedule (pure)
 lib/display              display canvas, drawing helpers and the theme renderer
 lib/ui                   theme data layouts and layout logic (pure)
 lib/timer                tea session state machine and text formats (pure)
@@ -156,7 +159,7 @@ which writes the committed `web/public/models/<id>.glb`; see
 
 - [Getting started](docs/getting-started.md)
 - [Configuration](docs/configuration.md)
-- [Flashing, OTA and releases](docs/flashing-and-ota.md)
+- [Flashing, updates and releases](docs/flashing-and-ota.md)
 - [Modules](docs/modules.md)
 - [UI themes](docs/ui.md)
 - [Board](docs/boards.md)

@@ -14,7 +14,8 @@ and not described here.
 | Flag | On when |
 |---|---|
 | `FEATURE_WIFI` | `wifi.enabled` |
-| `FEATURE_OTA` | `ota.enabled`, `wifi.enabled` and a password; see [flashing-and-ota.md](flashing-and-ota.md#ota-development-only) |
+| `FEATURE_OTA` | `ota.enabled`, `wifi.enabled` and a password; see [flashing-and-ota.md](flashing-and-ota.md#wireless-upload-development) |
+| `FEATURE_UPDATE` | `updates.enabled`, `wifi.enabled` and the display; see [flashing-and-ota.md](flashing-and-ota.md#updates-from-the-site) |
 | `FEATURE_DISPLAY` | `display.enabled` and the board has a display |
 
 Every optional module wraps its whole source in `#if FEATURE_<X>`, so a disabled
@@ -40,6 +41,9 @@ optional module from always-on code without a guard.
 | `lib/alert` | `StepPlayer.h` | `StepPlayer`: plays a `Step` sequence (`value`, `ms`) without blocking; `play`, `update(now, out)` returns each new step once, `stop`, `active`. Used for the melody (value = Hz, 0 = rest) and the vibration (1 = on) |
 | `lib/alert` | `AlertSchedule.h` | `AlertSchedule`: `start(now, repeatMs, plays)`, `update(now)` returns true once per due play, `dismiss`, `active`, `played`, `plays`. A stalled loop counts one play, not a burst |
 | `lib/alert` | `Jingles.h` | `jingles::TEA_READY` (the melody, 1.5 s) and `BUZZ` (the three-pulse vibration, 1 s), with their counts |
+| `lib/update` | `UpdateVersion.h` | `update::parseVersion(text)` reads `vX.Y.Z`, `vX.Y.Z-N-gHASH` and prerelease strings into `Version`; `newer(candidate, installed)` is true only for a strictly newer valid version |
+| `lib/update` | `UpdateRelease.h` | `update::parseRelease(text, len, out)` parses the `update.txt` release file (format in the header); a missing, duplicate or malformed field fails |
+| `lib/update` | `UpdateSchedule.h` | `CheckSchedule(intervalMs)`: `due(now, online, busy)` is true once per check, `finished(now, ok)` schedules the next (one hour after a failure). The first check is 60 s after the device first comes online |
 | `lib/ui` | `UiTypes.h`, `UiLayout.h` | `UiTheme`, `UiScreen`, `UiElement` and friends: the layout of compiled theme data. `uilayout::` rectangles, hit testing, focus order, text placement and the nine-slice plan |
 | `lib/improv` | `Improv.h` | Improv Serial codec: `ImprovParser::feed`, `improvFrame`, `improvRpcResult`, `improvWifiSettings` |
 
@@ -70,7 +74,7 @@ Notes:
 
 ## Optional modules
 
-### `lib/net`: WiFi, Improv, OTA (`FEATURE_WIFI`, `FEATURE_OTA`)
+### `lib/net`: WiFi, Improv, OTA, updates (`FEATURE_WIFI`, `FEATURE_OTA`, `FEATURE_UPDATE`)
 
 Declared in `Net.h`, namespace `net`:
 
@@ -97,6 +101,21 @@ page to `silence()`, and draws the theme's `updating` screen once. Button
 presses during the transfer are never read. If the transfer fails, the app
 resets its gesture state and `App::resume()` shows the previous page again.
 The on-device behavior is pending ([../TODO.md](../TODO.md)).
+
+`Updater.h` (namespace `updater`, `FEATURE_UPDATE`) checks for and installs
+releases in a background task, so the loop keeps running during the network
+calls. Called only from the loop:
+
+| Call | Behavior |
+|---|---|
+| `begin(baseUrl, installedVersion, checkIntervalMs)` | Sets the release folder (ends in `/`) and the running version; both strings must outlive the updater |
+| `update(now, busy)` | Starts the periodic check when due, never while `busy` |
+| `check()`, `install()` | Look now, or install the release found; each returns false when offline or already working |
+| `state()`, `available()`, `installing()`, `received()`, `total()` | `Idle`, `Checking`, `UpToDate`, `Available`, `CheckFailed`, `Installing` or `InstallFailed`; the offered version (`v0.1.1`); install progress in bytes |
+
+The download goes to the spare app slot with `Update`. The slots switch only
+after the size and SHA-256 from `update.txt` match; any failure leaves the
+running firmware alone.
 
 ### `lib/display`: `Display` (`FEATURE_DISPLAY`)
 
@@ -141,7 +160,8 @@ Canvas size, safe area and measured timings are in [rendering.md](rendering.md).
 
 | File | Role |
 |---|---|
-| `main.cpp` | Wiring only: board, gestures and touch into `App`; serial logs; WiFi, Improv and OTA; the `health:` line |
+| `main.cpp` | Wiring only: board, gestures and touch into `App`; serial logs; WiFi, Improv, OTA and updates; the `health:` line |
+| `BootGuard.{h,cpp}` | The trial of new firmware that arrived over WiFi: `begin()`, `update(now, healthy)` (ends the trial after 10 s of healthy loops), `onTrial()`. See [flashing-and-ota.md](flashing-and-ota.md#trial-and-rollback) |
 | `Page.h` | `Page`: one controller for one or more theme screens. It names its screen (`screen()`), supplies slot text (`slotText`), says what its buttons do now (`hints`) and reacts to `onGesture`, `onAction`, `onBack` (long B), `onTouch`, `update`, `enter`, `leave` and `silence`. `busy()` (default false) keeps the screen bright and the pet awake while it is true. `PageHost::open(id)` switches pages after the callback returns. `PageContext::asleep` says the idle dimming is on. No drawing, no coordinates |
 | `App.{h,cpp}` | Owns the `UiRenderer` and the pages; routes input. Long B goes to the page's `onBack()`, else back to the Start Menu. Otherwise the page sees the gesture first; on a screen with buttons B moves the focus and A opens the focused one, and a tap on a button opens it. Idle: an `IdleTimer` after `idle.timeout_s` with no input, while the page is not `busy()`, dims the screen to `idle.dim_brightness` and sets `asleep`; the input that wakes it is not passed on. It passes the page's `hints()` to the renderer, adding what it handles itself: `OPEN` and `NEXT` on screens with buttons, `HOLD B MENU` off the menu. `showUpdating()` and `resume()` for OTA |
 | `screens/MenuPage.h` | Start Menu (`menu` screen): Timer, Demo, About |
@@ -149,8 +169,9 @@ Canvas size, safe area and measured timings are in [rendering.md](rendering.md).
 | `screens/TimerPage.{h,cpp}` | Runs a `Session` for the selected tea and picks the screen from its state (`timer_home`, `steeping`, `steep_done`, `between`, `session_done`). A starts, pauses, resumes and dismisses; double A skips the steep; B opens the tea picker before a session; double B toggles mute (saved); long B ends a session. A finished steep starts the `AlertOutput`. `busy()` is true while a steep runs or pauses or the alert rings. The pet follows the session: `petstate::of` gives the state, `resolve` gives its animation and motion, and `setPetOffset` moves it; the pet sleeps when `asleep` and nothing runs. `AlmostReady` is only read by the pet |
 | `screens/TeaPickerPage.{h,cpp}` | One tea per view from `Teas::TEAS`: B next, A selects (saved to NVS only when it changes), long B goes back without changing |
 | `screens/DemoPage.{h,cpp}` | A plays the next animation of the pet, B the previous one, with its name and position |
-| `screens/AboutPage.{h,cpp}` | Five views, each a theme screen (`about`, `about_memory`, `about_parts`, `about_health`, `about_test`). A goes to the next view and B to the previous one, wrapping. The fixed facts and the I2C presence check (`board::i2cPresent`, BMI270 and RX8130) are read on entering the page; the changing ones (memory, uptime, battery) once a second. On the last view input goes to `SelfTest`, and double B goes back a view |
+| `screens/AboutPage.{h,cpp}` | Six views, each a theme screen (`about`, `about_update`, `about_memory`, `about_parts`, `about_health`, `about_test`). A goes to the next view and B to the previous one, wrapping. The fixed facts and the I2C presence check (`board::i2cPresent`, BMI270 and RX8130) are read on entering the page; the changing ones (memory, uptime, battery) once a second. On the last view input goes to `SelfTest`, and double B goes back a view |
 | `screens/SelfTest.{h,cpp}` | The hardware self-test on the last About view: A single beeps, long A toggles brightness, B single vibrates for 150 ms, a tap shows `TOUCH`. The last press or touch is the `status` slot |
+| `screens/UpdateView.{h,cpp}` | The About update view: the new release and the state of the check. Opening it checks once; double A installs or checks again. `InstallGate.h` in `lib/info` refuses an install on a low battery. It also words the Start Menu hint |
 
 Every page and the screens exist in code; whether they work on the device is
 pending ([../TODO.md](../TODO.md)). The pet reacts only on the timer pages: it
@@ -165,7 +186,7 @@ pages and the `UiRenderer`; pages depend on `Page.h`, `board`, `store`,
 `lib/info`, `lib/timer`, `lib/pet`, `lib/alert`, `AlertOutput` and the generated data, and
 never draw. `UiRenderer` depends on `Display`, `lib/ui` and `lib/sprite`.
 `lib/ui`, `lib/timer`, `lib/pet`, `lib/alert`, `lib/sprite`, `input`,
-`improv` and `info` are pure (no Arduino headers) and run under `pio test -e native`. `Display` and `net` do not depend on each other. `board`,
+`improv`, `info` and `update` are pure (no Arduino headers) and run under `pio test -e native`. `Display` and `net` do not depend on each other. `board`,
 `input`, `store`, `core`, `improv` and `info` know nothing about the optional modules.
 Keep it that way.
 

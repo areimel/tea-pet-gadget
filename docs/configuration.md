@@ -30,6 +30,9 @@ Each section is its own module in `scripts/config/sections/`.
 | `wifi.enabled` | no | `false` | boolean | Sets `FEATURE_WIFI`; also enables Improv in the web installer |
 | `wifi.hostname` | no | `esp32-device` | RFC 1123 label, 1-32 letters, digits or hyphens | `AppConfig::WIFI_HOSTNAME`; also the OTA hostname |
 | `ota.enabled` | no | `false` | boolean | Requests `FEATURE_OTA`; see [OTA gating](#ota-gating) |
+| `updates.enabled` | no | `false` | boolean | Requests `FEATURE_UPDATE`; see [Updates](#updates) |
+| `updates.url` | yes, when enabled | none | `https://` folder URL, at most 160 characters, no trailing slash, query, fragment or credentials | `AppConfig::UPDATE_URL` (the URL plus the board id); the site folder the release files are served from |
+| `updates.check_hours` | no | `24` | integer 1-168 | `AppConfig::UPDATE_CHECK_MS` (hours × 3600000): time between checks after a success |
 | `display.enabled` | no | `false` | boolean | `FEATURE_DISPLAY`, only on boards with a display |
 | `display.brightness` | no | `160` | integer 1-255 | `AppConfig::DISPLAY_BRIGHTNESS` |
 | `gestures.debounce_ms` | no | `25` | integer 1-100 | Button debounce |
@@ -44,7 +47,7 @@ Each section is its own module in `scripts/config/sections/`.
 
 `gestures` must satisfy `debounce_ms < double_click_ms < long_press_ms`.
 
-The shipped `config.yaml` has `wifi`, `ota` and `display` enabled, which is more
+The shipped `config.yaml` has `wifi`, `ota`, `updates` and `display` enabled, which is more
 than the section defaults. Disabling a module removes its code from the build.
 The generator also reads `gestures` for the button timing the boot app uses.
 
@@ -122,7 +125,15 @@ that they agree.
 
 OTA needs `ota.enabled`, `wifi.enabled` and an `ota_password` in
 `secrets.yaml`; the conditions and warnings are in
-[flashing-and-ota.md](flashing-and-ota.md#ota-development-only).
+[flashing-and-ota.md](flashing-and-ota.md#wireless-upload-development).
+
+## Updates
+
+`updates.enabled` requests `FEATURE_UPDATE`, which also needs `wifi.enabled` and
+`display.enabled`; otherwise the build prints a warning and leaves it out. The
+section holds no secret, so release builds include it. The device checks `url`
+for `update.txt` and the firmware. The behavior is in
+[flashing-and-ota.md](flashing-and-ota.md#updates-from-the-site).
 
 ## secrets.yaml
 
@@ -132,6 +143,7 @@ accepted, each a string; anything else is an error.
 | Key | Use |
 |---|---|
 | `ota_password` | ArduinoOTA password; emitted as `AppConfig::OTA_PASSWORD` only when OTA is on |
+| `update_url` | Development only: `https://` or `http://` folder that replaces `updates.url`; checked whenever it is set; used only when updates are enabled |
 | `wifi_ssid` | Development WiFi, used only if the device has no stored credentials |
 | `wifi_password` | Same |
 
