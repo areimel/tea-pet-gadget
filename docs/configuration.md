@@ -27,6 +27,7 @@ Each section is its own module in `scripts/config/sections/`.
 | `project.name` | yes | none | 1-32 printable ASCII characters (trimmed) | `AppConfig::PROJECT_NAME`; shown in the log and installer |
 | `project.tagline` | no | `""` | text, at most 120 characters | Site only |
 | `project.description` | no | `""` | text, at most 500 characters | Site only |
+| `project.website` | yes | none | `https://` URL, at most 53 characters, no trailing slash | `AppConfig::WEBSITE`; the address the About website QR code opens (see [ui.md](ui.md)) |
 | `wifi.enabled` | no | `false` | boolean | Sets `FEATURE_WIFI`; also enables Improv in the web installer |
 | `wifi.hostname` | no | `esp32-device` | RFC 1123 label, 1-32 letters, digits or hyphens | `AppConfig::WIFI_HOSTNAME`; also the OTA hostname |
 | `ota.enabled` | no | `false` | boolean | Requests `FEATURE_OTA`; see [OTA gating](#ota-gating) |

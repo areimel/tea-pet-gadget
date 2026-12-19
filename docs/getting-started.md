@@ -81,12 +81,14 @@ quick clicks of B are two steps.
 | Steep done, all done | OK | - | - | End the session |
 | Between steeps | Start the next steep | - | - | End the session |
 | Demo | Replay this animation | Next animation | - | Go back to the Start Menu |
-| About views (About, Memory, Parts, Health) | - | Next view, wrapping | - | Go back to the Start Menu |
+| About views (About, Website, Memory, Parts, Health) | - | Next view, wrapping | - | Go back to the Start Menu |
 | About, Update view | Check | Next view | Install (only when a newer release is known) | Go back to the Start Menu |
 | About, Test view | Run the next test: beep, buzz (150 ms), brightness (full, then back to the configured level on leaving). A touch shows TOUCH | Next view, wrapping past Test | - | Go back to the Start Menu |
 
 Parts checks once per visit whether the BMI270 and RX8130 answer on I2C. The
-About views are six in all, wrapping from Test to About.
+About views are seven in all, wrapping from Test to About. The Website view
+shows a QR code of the project website, meant for a phone camera to scan. Scanning
+on the device is a pending check ([../TODO.md](../TODO.md)).
 
 The teas come from `teas.yaml` ([configuration.md](configuration.md#teasyaml)).
 At the end of a steep the device plays a jingle and vibrates. They repeat until

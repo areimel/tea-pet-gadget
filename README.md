@@ -28,12 +28,12 @@ double-click and hold actions.
   the screen dims. On the timer pages the pet sleeps too. The press or touch that
   wakes it does nothing else.
 - **Demo:** A replays the current animation, B plays the next one.
-- **About:** six views, B for the next one (wrapping): project name, version,
-  battery and WiFi; the update view (installed and new version; A checks, and
-  double-click A installs when a newer release is known); memory; chip, screen
-  and sensors, with whether the BMI270 and RX8130 answer on I2C; uptime, lowest
-  memory, battery voltage and reset reason; and the hardware test view (A runs
-  beep, buzz and brightness in turn).
+- **About:** seven views, B for the next one (wrapping): project name, version,
+  battery and WiFi; a QR code that opens the project website; the update view
+  (installed and new version; A checks, and double-click A installs when a newer
+  release is known); memory; chip, screen and sensors, with whether the BMI270
+  and RX8130 answer on I2C; uptime, lowest memory, battery voltage and reset
+  reason; and the hardware test view (A runs beep, buzz and brightness in turn).
 - The teas are in [teas.yaml](teas.yaml). Every screen's look (colours, text,
   buttons, positions) is a theme in `ui/themes/`, changed without touching
   code: see [docs/ui.md](docs/ui.md).
@@ -93,7 +93,7 @@ behavior.
 
 ## Configuration
 
-Edit [config.yaml](config.yaml) and rebuild. It holds the project name, WiFi,
+Edit [config.yaml](config.yaml) and rebuild. It holds the project name and website, WiFi,
 OTA, updates and display switches, button gesture timing, the alert and idle timing and
 which UI theme to use. Invalid entries fail the
 build with the path of the problem. Never put secrets in it: it is embedded in
@@ -104,7 +104,7 @@ published firmware. OTA and development WiFi credentials go in the gitignored
 ## Layout
 
 ```text
-config.yaml              project name, module switches, gesture timing
+config.yaml              project name and website, module switches, gesture timing
 secrets.example.yaml     template for the gitignored secrets.yaml
 platformio.ini           envs: stopwatch (firmware), native (host tests)
 boards/boards.yaml       what the Stopwatch has (buttons, display, battery, sensors)

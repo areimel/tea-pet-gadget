@@ -11,7 +11,7 @@ code compiles and the host tests pass, which is not an observation.
 
 ```text
 ui/themes/<id>/
-  theme.yaml    colours, text styles, sprites, the global layout and the fifteen screens
+  theme.yaml    colours, text styles, sprites, the global layout and the sixteen screens
   font.yaml     bitmap font description (cell size, grid, characters)
   font.png      the font sheet
   font_small.*  optional second font, for the notice (named by layout.notice.font)
@@ -47,7 +47,7 @@ is optional. Unknown keys are errors, at every level.
 | `styles` | Mapping of name to a text style (below). Names are identifiers |
 | `sprites` | Mapping of name to an image (below). Names are identifiers |
 | `layout` | The global layout every screen shares (see [Global layout](#global-layout)) |
-| `screens` | One entry for each of the fifteen screens in [Screens](#screens); a missing or extra screen is an error |
+| `screens` | One entry for each of the sixteen screens in [Screens](#screens); a missing or extra screen is an error |
 
 **Style:** `color` (required, a colour name); `outline` (a colour name, drawn
 `scale` pixels wide on every side; optional); `scale` (integer 1 to 4, default 1).
@@ -92,8 +92,8 @@ no notice.
 A font whose `rows` include lowercase letters shows them; one without draws
 lowercase text in capitals.
 
-Text and buttons of any screen must keep clear of both labels and both notice
-lines, even on a screen that shows none at the moment; the build names the
+Text, buttons and QR codes of any screen must keep clear of both labels and both
+notice lines, even on a screen that shows none at the moment; the build names the
 element that does not. Pets and sprites may overlap them.
 
 ### Elements
@@ -108,6 +108,7 @@ pixels), written `[x, y]`, each in -1000 to 1000.
 | `pet` | `at` | `scale` |
 | `sprite` | `at`, `sprite` | `scale` |
 | `button` | `at`, `size`, `label`, `style`, `sprite`, `focus_sprite`, `action` | none |
+| `qr` | `at`, `size`, `bind` | none |
 
 - `text`: `text: "LITERAL"` is 1 to 20 printable ASCII characters, each one the
   font has (lowercase is fine: `font.yaml` has none, so it shows as capitals). `bind: <slot>` shows a
@@ -125,6 +126,11 @@ pixels), written `[x, y]`, each in -1000 to 1000.
   `sprite` is the normal look, `focus_sprite` the one drawn while it is
   selected. `label` follows the literal rules and is centred in the button.
   `action` is one of the [actions](#actions).
+- `qr`: `at` is the top-left; `size` is one integer, the side in canvas pixels,
+  white border included. `bind` names a slot whose text is encoded as a QR code;
+  that text must be constant, because the firmware keeps the slot's pointer
+  instead of a copy. The code is always black on white, whatever the theme, and
+  must lie inside the visible circle.
 
 ### Sizes and the visible circle
 
@@ -134,14 +140,14 @@ width is `chars * (cell_w + 1) * scale - scale`, height `cell_h * scale`
 side. With the shipped font (8x14 cells) that is `n * 9 * s - s` by `14 * s`.
 The reserved width is why changing text never moves other things.
 
-The screen is a circle with centre (117, 117) and radius 116 canvas pixels. Text
-and button rectangles must lie wholly inside it (all four corners within the
-radius); pets and sprites must lie on the 234x234 canvas. The backgrounds may
+The screen is a circle with centre (117, 117) and radius 116 canvas pixels. Text,
+button and QR code rectangles must lie wholly inside it (all four corners within
+the radius); pets and sprites must lie on the 234x234 canvas. The backgrounds may
 fill the whole canvas. See [rendering.md](rendering.md) for the safe area.
 
 ## Screens
 
-The firmware has these fifteen, in this order. A theme must define each.
+The firmware has these sixteen, in this order. A theme must define each.
 
 | Screen | Shown when |
 |---|---|
@@ -155,16 +161,17 @@ The firmware has these fifteen, in this order. A theme must define each.
 | `demo` | Demo page: the animation browser |
 | `about` | About page, first view: project, version, art credit, battery and WiFi |
 | `updating` | A firmware install is in progress: a wireless upload or a site update. Shows the `progress` line |
-| `about_memory` | About page, third view: memory used and fitted |
-| `about_parts` | About page, fourth view: chip, screen and the sensor check |
-| `about_health` | About page, fifth view: uptime, lowest memory, battery voltage and reset reason |
-| `about_test` | About page, last (sixth) view: the hardware self-test |
-| `about_update` | About page, second view: installed and new version; A checks, Double-Click A installs when a newer release is known |
+| `about_memory` | About page, fourth view: memory used and fitted |
+| `about_parts` | About page, fifth view: chip, screen and the sensor check |
+| `about_health` | About page, sixth view: uptime, lowest memory, battery voltage and reset reason |
+| `about_test` | About page, last (seventh) view: the hardware self-test |
+| `about_update` | About page, third view: installed and new version; A checks, Double-Click A installs when a newer release is known |
+| `about_website` | About page, second view: a QR code of the project website (`website` slot) |
 
 ### Slots
 
 What `bind` may name and which page fills it (a page shows `""` for slots it
-does not own). Slot text is at most 20 characters.
+does not own). Slot text is at most 20 characters, except `website`, which is for a `qr` element.
 
 | Slot | Text | Supplied by |
 |---|---|---|
@@ -181,10 +188,11 @@ does not own). Slot text is at most 20 characters.
 | `anim_index` | e.g. `3/7` | demo |
 | `project` | project name from `config.yaml` | about |
 | `version` | firmware version | about |
+| `website` | project website address from `config.yaml` (`project.website`); constant, shown as a QR code | about |
 | `battery` | e.g. `BATTERY 87` or `NO BATTERY` | about |
 | `wifi` | IP address, `CONNECTING`, `NO WIFI` or `WIFI OFF` | about |
 | `mute` | `MUTED` while the sound is off, else empty | timer |
-| `about_index` | position in the About views, e.g. `2/6` | about |
+| `about_index` | position in the About views, e.g. `2/7` | about |
 | `ram` | internal memory used of total, e.g. `92K OF 341K` | about |
 | `psram` | extra memory used of total, e.g. `0.2M OF 8.0M`; `NONE` without PSRAM | about |
 | `app` | size of the running image of its partition, e.g. `1.3M OF 6.2M` | about |

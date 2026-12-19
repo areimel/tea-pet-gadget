@@ -132,10 +132,10 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [x] Demo: A shows the next animation and B the previous one, through all
   seven, with the name and position under the pet (`demo: cheer 4/7`); no
   flicker, tearing or leftover pixels when the text changes. Done 2026-12-12, build `fca3831`, observed by the owner.
-- [ ] About: each of the six views (About, Update, Memory, Parts, Health, Test)
+- [ ] About: each of the seven views (About, Website, Update, Memory, Parts, Health, Test)
   is readable and inside the round screen; the first still shows `ART: CUP NOOBLE`.
-- [ ] About: B pages through the views and wraps from `6/6` back to `1/6` (there
-  is no previous view); the index reads `1/6` to `6/6` (`about: view 2/6`), and
+- [ ] About: B pages through the views and wraps from `7/7` back to `1/7` (there
+  is no previous view); the index reads `1/7` to `7/7` (`about: view 2/7`), and
   the B label reads NEXT.
 - [ ] About Parts shows `BMI270 OK` and `RX8130 OK` (serial: `about: BMI270
   found` and `about: RX8130 found`).
@@ -143,6 +143,9 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [ ] Opening About has no visible stall.
 - [ ] About Test: the A label names each test in turn (BEEP, BUZZ, BRIGHT) and
   A runs it; a touch shows `TOUCH`.
+- [ ] About, second view (WEBSITE): on the Website view the code opens the home page
+  when scanned with an iPhone and with an Android phone, at normal and at dimmed
+  brightness.
 - [x] About, A single press beeps. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, B single press vibrates briefly. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, A long press toggles brightness between the configured level and full. Done 2026-12-12, build `fca3831`, observed by the owner.
@@ -226,7 +229,7 @@ Connectivity and install:
   stop, and the device resumes the previous page after a broken transfer.
 - [ ] After a wireless upload: `boot: new firmware on trial`, then `accepted`
   10 s later; a build that crashes at start returns to the previous one.
-- [ ] About, second view (UPDATE): reads well, `NO WIFI` when offline, checks
+- [ ] About, third view (UPDATE): reads well, `NO WIFI` when offline, checks
   when opened; A checks again, and `Double-Click A: Install` shows and installs
   only when a newer release is known.
 - [ ] Update from a local server (`update_url`): the Start Menu hint, install,

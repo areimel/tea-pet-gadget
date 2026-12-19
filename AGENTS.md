@@ -8,7 +8,7 @@ in `ui/themes/`, a tea timer with a tea picker over the presets in `teas.yaml`,
 a tea-ready alert (a jingle and vibration, repeated until dismissed) with a mute
 toggle, the first pet, Sprout (the Sprout Lands mascot), reacting to the timer
 from `pets/sprout/` data, dimming and sleeping when idle, button and touch
-logging, About pages (device facts, updates, self-test), WiFi provisioning over Improv
+logging, About pages (device facts, a website QR code, updates, self-test), WiFi provisioning over Improv
 Serial, development OTA and updates from the project site (release builds). The
 website also shows a 3D preview of the device with the pet running on its screen. Everything else is planned: see `PROJECT_PLAN.md`.
 The alert, mute, idle, pet, OTA and update paths, and the standard buttons (A+B,
@@ -44,6 +44,7 @@ hold B), are built and host-tested but not yet observed on the device.
 | Requirements and goals | `PRD.md` | code comments, README |
 | Task status and order | `PROJECT_PLAN.md` | commit messages, README |
 | Project name, module switches, gesture timing, alert and idle timing, UI theme | `config.yaml` | firmware, web copy, generated headers (`generated_config.h` is generated, ignored) |
+| Website address (`project.website`) | `config.yaml` (`project.website`) | docs copies, firmware |
 | Version | git tag or `--version`; fallback `git describe --tags --always`, then `0.0.0-dev` | `config.yaml` |
 | Build facts: board, partitions, flash, memory type | `platformio.ini` | `boards/boards.yaml` |
 | Board capabilities: label, chip, buttons, display, battery, driver, screen, sensors | `boards/boards.yaml` | `platformio.ini` |
@@ -217,8 +218,8 @@ Built today:
   `scripts/config/sections/alert.py` and `idle.py` like the others.
 - `src/main.cpp`: wiring only: board -> gestures and touch -> `App`, plus the
   serial logs (buttons, touch, battery, a `health:` line a minute), WiFi, OTA and
-  updates. The About pages are six views (`about`, `about_update`, `about_memory`,
-  `about_parts`, `about_health`, `about_test`); the last is the hardware self-test (`SelfTest`:
+  updates. The About pages are seven views (`about`, `about_website`, `about_update`,
+  `about_memory`, `about_parts`, `about_health`, `about_test`); the last is the hardware self-test (`SelfTest`:
   A runs beep, buzz (150 ms) and brightness in turn, its label naming the next
   one; a touch shows TOUCH; B goes on to the next view, wrapping past Test).
 - `scripts/package_firmware.py` and `scripts/firmware_images.py`: read build
