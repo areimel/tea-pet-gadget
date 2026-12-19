@@ -15,6 +15,11 @@
 #             provision credentials over Improv Serial
 #   ota       enabled (default false); needs wifi.enabled: true and ota_password
 #             in secrets.yaml, otherwise it is left out of the build with a warning
+#   updates   enabled (default false), url (https:// folder the packaged firmware
+#             is served from, no trailing slash; required when enabled) and
+#             check_hours (hours between update checks, integer 1-168, default 24);
+#             needs wifi.enabled and a display, otherwise it is left out with a
+#             warning; holds no secret, so releases include it
 #   display   enabled (default false), brightness (default 160, integer 1-255)
 #   gestures  button timing in ms: debounce_ms (1-100, default 25),
 #             double_click_ms (50-1000, default 250), long_press_ms
@@ -51,6 +56,11 @@ wifi:
 
 ota:
   enabled: true
+
+updates:
+  enabled: true
+  url: https://areimel.github.io/tea-pet-gadget/firmware
+  check_hours: 24
 
 display:
   enabled: true

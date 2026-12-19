@@ -18,6 +18,10 @@ from config.core import (  # noqa: E402
 )
 import yaml  # noqa: E402
 
+# (feature, the feature it needs, warning when dropped)
+GATES = [("FEATURE_OTA", "FEATURE_WIFI", "OTA disabled: wifi.enabled is false"),
+         ("FEATURE_UPDATE", "FEATURE_WIFI", "updates disabled: wifi.enabled is false"),
+         ("FEATURE_UPDATE", "FEATURE_DISPLAY", "updates disabled: no display")]
 HEADER = "// Generated from config.yaml. Edit YAML, not this file."
 
 
@@ -32,9 +36,10 @@ def render(data, ctx, base=Path(".")):
         cfg = module.validate(data.get(module.KEY, module.DEFAULT), ctx)
         validated.append((module, cfg))
         features.update(getattr(module, "features", lambda c, x: {})(cfg, ctx))
-    if features.get("FEATURE_OTA") and not features.get("FEATURE_WIFI"):
-        features["FEATURE_OTA"] = False
-        ctx.warnings.append("OTA disabled: wifi.enabled is false")
+    for flag, needs, warning in GATES:
+        if features.get(flag) and not features.get(needs):
+            features[flag] = False
+            ctx.warnings.append(warning)
     ctx.features = features
     includes = sorted({inc for m, _ in validated for inc in getattr(m, "INCLUDES", ())})
     lines = [HEADER, "#pragma once", *[f"#include {inc}" for inc in includes], "",

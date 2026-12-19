@@ -20,6 +20,7 @@ from firmware_images import (  # noqa: E402
     image_parser, parse_partitions, validate_image,
 )
 from generate_config import render  # noqa: E402
+from update_manifest import embeds_version, update_txt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 2
@@ -63,7 +64,7 @@ def secret_reasons(secrets, features):
     return reasons
 
 
-def board_build(project, env, opts, boards, version, core, allow_secrets=False):
+def board_build(project, env, opts, boards, version, core, allow_secrets=False, check_version=False):
     """Validate one env's build; returns (board record, config, config bytes, {file: bytes})."""
     board_id = opts.get("custom_board", env)
     if board_id not in boards:
@@ -96,6 +97,10 @@ def board_build(project, env, opts, boards, version, core, allow_secrets=False):
              for name in ("bootloader.bin", "partitions.bin", "firmware.bin")}
     blobs["boot_app0.bin"] = resolve_boot_app0(core).read_bytes()
     nvs, otadata, app_offset, app_size = flash_layout(parse_partitions(blobs["partitions.bin"]))
+    if check_version and not embeds_version(blobs["firmware.bin"], version):
+        raise ValueError(f"{env}: firmware.bin does not embed version {version!r} as its own string. "
+                         "Devices would offer themselves the same update forever. Build from a checkout "
+                         "whose `git describe --tags --always` prints exactly that tag")
     if len(blobs["boot_app0.bin"]) != BOOT_APP0_SIZE:
         raise ValueError(f"{env}: unexpected boot_app0.bin size")
     if len(blobs["firmware.bin"]) > app_size:
@@ -176,7 +181,7 @@ def publish(stage, output, names):
 
 
 def package(project, output, version=None, commit=None, envs=None, platformio_dir=None,
-            env_options=None, allow_secrets=False):
+            env_options=None, allow_secrets=False, check_version=False):
     project, output = Path(project), Path(output)
     boards = load_boards(project / "boards/boards.yaml")
     options = env_options if env_options is not None else pio_env_options(project)
@@ -196,7 +201,7 @@ def package(project, output, version=None, commit=None, envs=None, platformio_di
     if len(set(envs)) != len(envs) or duplicates:
         raise ValueError(f"Duplicate board in one run: envs {envs}, board ids {duplicates or sorted(set(envs))}")
     core = Path(platformio_dir or os.environ.get("PLATFORMIO_CORE_DIR", Path.home() / ".platformio"))
-    results = [board_build(project, env, options.get(env, {}), boards, version, core, allow_secrets)
+    results = [board_build(project, env, options.get(env, {}), boards, version, core, allow_secrets, check_version)
                for env in envs]
     config, config_bytes = results[0][1], results[0][2]
     if any(sha256(r[2]) != sha256(config_bytes) for r in results):
@@ -217,6 +222,7 @@ def package(project, output, version=None, commit=None, envs=None, platformio_di
             for name, data in blobs.items():
                 (stage / env / name).write_bytes(data)
             (stage / env / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+            (stage / env / "update.txt").write_bytes(update_txt(version, blobs["firmware.bin"]).encode())
         (stage / "index.json").write_text(json.dumps(index, indent=2) + "\n")
         publish(stage, output, [*envs, "index.json"])
     finally:
@@ -233,10 +239,12 @@ def main():
     parser.add_argument("--env", action="append", dest="envs")
     parser.add_argument("--allow-secrets", action="store_true",
                         help="package even though secrets.yaml or OTA put secrets in the image (local use only)")
+    parser.add_argument("--check-version", action="store_true",
+                        help="fail unless firmware.bin embeds the packaged version (release builds)")
     args = parser.parse_args()
     try:
         index = package(args.project, args.output, args.version, args.commit, args.envs,
-                        allow_secrets=args.allow_secrets)
+                        allow_secrets=args.allow_secrets, check_version=args.check_version)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Packaging error: {exc}\n")
     for board in index["boards"]:

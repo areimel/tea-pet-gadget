@@ -12,7 +12,7 @@ except ImportError as exc:
         "using the Python environment that runs PlatformIO."
     ) from exc
 
-SECRET_KEYS = ("ota_password", "wifi_ssid", "wifi_password")
+SECRET_KEYS = ("ota_password", "wifi_ssid", "wifi_password", "update_url")
 
 
 class ConfigError(ValueError):
