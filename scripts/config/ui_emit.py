@@ -58,11 +58,18 @@ def emit_theme(t):
     return lines
 
 
+def emit_layout(layout):
+    labels = ", ".join("{{{}, {}, {{{}, {}, {}, {}}}}}".format(l["angle"], l["style"], *l["rect"])
+                       for l in layout["labels"])
+    lines = ",\n       ".join(emit_element("", e).strip().rstrip(",") for e in layout["notice"])
+    return f"     {{{layout['radius']},\n      {{{labels}}},\n      {{{lines}}}}}"
+
+
 def theme_entry(t):
     n = t["id"] + "_"
     return (f"    {{{cstr(t['id'])}, {cstr(t['name'])}, {n}font,\n"
             f"     {sized(n + 'styles', len(t['styles']))}, {sized(n + 'sprites', len(t['sprites']))},\n"
-            f"     {n}screens, {len(contract.SCREENS)}}},")
+            f"     {n}screens, {len(contract.SCREENS)},\n{emit_layout(t['layout'])}}},")
 
 
 def render_ui(base, active, pets):

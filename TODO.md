@@ -94,6 +94,14 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   serial: boots to `page: menu`. Whether the screen now stays lit after a
   press, and whether 160 is bright enough, is pending the owner.
 
+- 2026-12-18, same device (identified by `flash-id`: ESP32-S3 rev v0.2, 16 MB,
+  MAC `cc:68:c7:8b:ea:34`), env `stopwatch`, build `v0.1.0-19-ga269d3a` (the
+  global layout and the About page's device info), observed by Claude over USB
+  serial: boots to `page: menu` with `timer: tea White (2/6)` and `mute: off`,
+  then `idle: dim`; the `health:` line at boot reads
+  `heap free 247608 min 245972 largest 204788 psram 7821796 stack free 5676`.
+  No button was pressed and nothing on the screen was observed.
+
 ## Pending
 
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
@@ -105,16 +113,24 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [x] Demo: A shows the next animation and B the previous one, through all
   seven, with the name and position under the pet (`demo: cheer 4/7`); no
   flicker, tearing or leftover pixels when the text changes. Done 2026-12-12, build `fca3831`, observed by the owner.
-- [ ] About: project name, version, `ART: CUP NOOBLE`, battery and WiFi lines
-  are readable and inside the round screen; the status line shows the last
-  press (`A single`, `B double`, `A long`) and `TOUCH` on touch.
+- [ ] About: each of the five views (About, Memory, Parts, Health, Test) is
+  readable and inside the round screen; the first still shows `ART: CUP NOOBLE`.
+- [ ] About: A and B page through the views and wrap at both ends; the index
+  reads `1/5` to `5/5` (`about: view 2/5`) and the button labels read NEXT and
+  PREV.
+- [ ] About Parts shows `BMI270 OK` and `RX8130 OK` (serial: `about: BMI270
+  found` and `about: RX8130 found`).
+- [ ] About Memory and Health figures agree with the `health:` serial line.
+- [ ] Opening About has no visible stall.
+- [ ] About Test: A beeps, B buzzes, long A toggles brightness, a touch shows
+  `TOUCH`, and double B goes back to the previous view.
 - [x] About, A single press beeps. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, B single press vibrates briefly. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, A long press toggles brightness between the configured level and full. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [ ] Serial logs down, up, single, double and long for each button, and
   `touch x=.. y=..` / `touch up` (Phase 1 done-when).
 - [ ] Battery percentage and charging indicator are plausible.
-- [ ] Timer home: Sprout, the tea name and the hint line. B opens the tea
+- [ ] Timer home: Sprout, the tea name and the button labels. B opens the tea
   picker; B steps through the six teas, A selects one
   (`timer: tea Oolong (3/6)`), long B leaves without changing it.
 - [x] The selected tea is still selected after a power cycle. Done 2026-12-12, observed by the owner.
@@ -123,6 +139,15 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
   counts in real seconds, A pauses and resumes, double A skips, one beep at the
   end of each steep, A dismisses and starts the next, the last steep ends in
   the session-done screen, long B ends a session early. Done 2026-12-12, observed by the owner (reported as a whole, not step by step).
+- [ ] Global layout, every page: a label bent along the rim beside each button, A
+  (yellow) upper left and B (blue) upper right, readable against the grass; the
+  notice lines near the bottom (`2X A SKIP`, `HOLD B END`) are whole and inside the
+  round screen; titles, countdown and Sprout do not touch either.
+- [ ] Global layout follows the state: `PAUSE` and `RESUME` swap with A, the notice's
+  `MUTE` and `UNMUTE` swap with double B, and no pixels of the old word stay behind,
+  also while Sprout hops on the tea-ready screen. Note the `scene:` redraw times.
+- [ ] Tea picker: Sprout is at scale 1 there since the global layout; check it does not
+  look lost.
 - [ ] Layout of every timer screen: nothing overlaps the pet, nothing is cut
   off by the round edge.
 - [ ] A soak with the Demo page open (an animation running) for 30 minutes or

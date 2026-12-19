@@ -10,5 +10,6 @@ export function steepLabel(index: number, count: number): string {
   return `STEEP ${index + 1}/${count}`;
 }
 
-/** The button hint the steeping screen shows in its `status` slot. */
-export const STEEPING_STATUS = "A pause 2x skip";
+/** What the running steeping screen says about the buttons: A's label (B has none) and the notice lines.
+ *  Its status slot is empty while running; the firmware says PAUSED there only when paused. */
+export const STEEPING_HINTS = { a: "PAUSE", b: "", notice: ["2X A SKIP", "HOLD B END"] };

@@ -59,6 +59,24 @@ struct UiScreen {
   uint16_t bgColor;    // RGB565
 };
 
+constexpr uint8_t UI_LABELS = 2;        // button A, button B
+constexpr uint8_t UI_NOTICE_LINES = 2;
+
+// The label beside a physical button: text bent along the rim (ArcText.h), read clockwise.
+struct UiButtonLabel {
+  int16_t angle;  // centre of the text, degrees clockwise from 12 o'clock
+  uint8_t style;  // index into UiTheme::styles; always scale 1
+  UiRect rect;    // everything the widest allowed label can touch, outline included
+};
+
+// What every screen shares, drawn over its elements. The text is not theme data: it comes
+// from the page's ButtonHints (ButtonHints.h).
+struct UiGlobalLayout {
+  int16_t radius;                  // of the labels' baseline, from the screen centre
+  UiButtonLabel labels[UI_LABELS];
+  UiElement notice[UI_NOTICE_LINES];  // Text elements without text or slot, top line first
+};
+
 struct UiTheme {
   const char* id;    // folder name under ui/themes/
   const char* name;  // shown to the user
@@ -69,4 +87,5 @@ struct UiTheme {
   uint8_t spriteCount;
   const UiScreen* screens;  // indexed by Ui::Screen; every theme defines every screen
   uint8_t screenCount;
+  UiGlobalLayout layout;
 };

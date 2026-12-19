@@ -1,0 +1,82 @@
+#include "ButtonHints.h"
+#include <string.h>
+#include <unity.h>
+
+using namespace buttonhints;
+
+void setUp() {}
+void tearDown() {}
+
+typedef char Lines[UI_NOTICE_LINES][HINT_NOTICE_CHARS + 1];
+
+void test_order_a_twice_then_b_twice_then_holds() {
+  ButtonHints h;
+  h.a.twice = "SKIP";
+  h.b.twice = "NEXT";
+  Lines out;
+  TEST_ASSERT_EQUAL(2, noticeLines(h, out));
+  TEST_ASSERT_EQUAL_STRING("2X A SKIP", out[0]);
+  TEST_ASSERT_EQUAL_STRING("2X B NEXT", out[1]);
+}
+
+void test_holds_follow_and_skip_missing() {
+  ButtonHints h;
+  h.b.hold = "END";
+  h.a.hold = "MENU";
+  Lines out;
+  TEST_ASSERT_EQUAL(2, noticeLines(h, out));
+  TEST_ASSERT_EQUAL_STRING("HOLD A MENU", out[0]);
+  TEST_ASSERT_EQUAL_STRING("HOLD B END", out[1]);
+}
+
+void test_null_and_empty_words_are_skipped() {
+  ButtonHints h;
+  h.a.twice = "";
+  h.b.twice = nullptr;
+  h.a.hold = "BACK";
+  Lines out;
+  TEST_ASSERT_EQUAL(1, noticeLines(h, out));
+  TEST_ASSERT_EQUAL_STRING("HOLD A BACK", out[0]);
+  TEST_ASSERT_EQUAL_STRING("", out[1]);
+}
+
+void test_nothing_gives_empty_lines() {
+  ButtonHints h;
+  Lines out;
+  memset(out, 'x', sizeof out);
+  TEST_ASSERT_EQUAL(0, noticeLines(h, out));
+  for (int i = 0; i < UI_NOTICE_LINES; ++i) TEST_ASSERT_EQUAL_STRING("", out[i]);
+}
+
+void test_extra_lines_dropped() {
+  ButtonHints h;
+  h.a.twice = "A";
+  h.b.twice = "B";
+  h.a.hold = "C";
+  h.b.hold = "D";
+  Lines out;
+  TEST_ASSERT_EQUAL(UI_NOTICE_LINES, noticeLines(h, out));
+  TEST_ASSERT_EQUAL_STRING("2X A A", out[0]);
+  TEST_ASSERT_EQUAL_STRING("2X B B", out[1]);
+}
+
+void test_long_line_truncated_with_nul() {
+  ButtonHints h;
+  h.a.hold = "ABCDEFGHIJKLMNOP";
+  Lines out;
+  TEST_ASSERT_EQUAL(1, noticeLines(h, out));
+  TEST_ASSERT_EQUAL(HINT_NOTICE_CHARS, (int)strlen(out[0]));
+  TEST_ASSERT_EQUAL_STRING_LEN("HOLD A ABCDE", out[0], HINT_NOTICE_CHARS);
+  TEST_ASSERT_EQUAL('\0', out[0][HINT_NOTICE_CHARS]);
+}
+
+int main() {
+  UNITY_BEGIN();
+  RUN_TEST(test_order_a_twice_then_b_twice_then_holds);
+  RUN_TEST(test_holds_follow_and_skip_missing);
+  RUN_TEST(test_null_and_empty_words_are_skipped);
+  RUN_TEST(test_nothing_gives_empty_lines);
+  RUN_TEST(test_extra_lines_dropped);
+  RUN_TEST(test_long_line_truncated_with_nul);
+  return UNITY_END();
+}

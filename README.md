@@ -8,7 +8,9 @@ art packs.
 
 Early. The device starts on a Start Menu with three buttons: Timer, Demo and
 About. B moves the highlight, A opens the highlighted page, a tap opens a
-button, and a long press of B goes back to the menu.
+button, and a long press of B goes back to the menu. On every screen a label on
+the rim beside each button says what it does now, and a notice near the bottom
+lists the double and long presses.
 
 - **Timer:** shows the selected tea. A starts a steep, A pauses and resumes,
   double A skips to the end of the steep. When a steep ends a tea-ready jingle
@@ -25,8 +27,11 @@ button, and a long press of B goes back to the menu.
   the screen dims. On the timer pages the pet sleeps too. The press or touch that
   wakes it does nothing else.
 - **Demo:** A plays the pet's next animation, B the previous one.
-- **About:** project name, version, battery and WiFi state, and the hardware
-  self-test (A beeps, long A toggles brightness, B vibrates).
+- **About:** five views, A for the next and B for the previous: project name,
+  version, battery and WiFi; memory; chip, screen and sensors, with whether the
+  BMI270 and RX8130 answer on I2C; uptime, lowest memory, battery voltage and
+  reset reason; and the hardware self-test (A beeps, long A toggles brightness,
+  B vibrates, double B goes back a view).
 - The teas are in [teas.yaml](teas.yaml). Every screen's look (colours, text,
   buttons, positions) is a theme in `ui/themes/`, changed without touching
   code: see [docs/ui.md](docs/ui.md).
@@ -99,7 +104,7 @@ published firmware. OTA and development WiFi credentials go in the gitignored
 config.yaml              project name, module switches, gesture timing
 secrets.example.yaml     template for the gitignored secrets.yaml
 platformio.ini           envs: stopwatch (firmware), native (host tests)
-boards/boards.yaml       what the Stopwatch has (buttons, display, battery)
+boards/boards.yaml       what the Stopwatch has (buttons, display, battery, sensors)
 teas.yaml                the tea presets
 src/                     main.cpp wiring, App, Page.h and screens/ (the pages)
 pets/<id>/               one pet: pet.yaml, sprite sheet, background, credits
@@ -116,6 +121,7 @@ lib/net                  WiFi, Improv handler, OTA
 lib/display              display canvas, drawing helpers and the theme renderer
 lib/ui                   theme data layouts and layout logic (pure)
 lib/timer                tea session state machine and text formats (pure)
+lib/info                 About page text formats (pure)
 scripts/                 config generator, packaging, checks and their tests
 test/                    native C++ tests
 web/                     Astro site: home, browser installer and makers pages

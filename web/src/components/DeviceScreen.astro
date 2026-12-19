@@ -1,10 +1,15 @@
 ---
-/* Classes: device, screen, screen-text. The firmware's steeping screen, laid
+/* Classes: device, screen, screen-text, key-char. The firmware's steeping screen, laid
    out as ui/themes/sprout/theme.yaml lays it out, counting down a tea's steeps
-   in a loop, with the pet in the animation pet.yaml gives the brewing state. */
+   in a loop, with the pet in the animation pet.yaml gives the brewing state,
+   the curved labels at the buttons and the notice below. */
 import { readPet, SITE_PET, type Tea } from "../lib/device";
+import { STEEPING_HINTS as hints } from "../lib/deviceText";
+import { materials } from "../lib/device3d/look";
 import { withBase } from "../lib/project";
+import { arcCharDegrees } from "../lib/screen/layout";
 import { steepSlots } from "../lib/screen/steep";
+import type { KeyLabelSpec } from "../lib/screen/types";
 import { readScreen } from "../lib/theme";
 import PetSprite from "./PetSprite.astro";
 interface Props {
@@ -14,10 +19,25 @@ const { tea } = Astro.props;
 const screen = readScreen("steeping");
 const slots = steepSlots(tea.steeps, 0);
 const brewing = readPet(SITE_PET).states.brewing;
-const label = `The device's round screen during a steep of ${tea.name} tea: a countdown above Sprout, the pixel pet, on a grass background.`;
+const { buttons, notice } = screen.layout;
+const label = `The device's round screen during a steep of ${tea.name} tea: a countdown above Sprout, the pixel pet, on a grass background. The yellow button A at the upper left says ${hints.a}; ${hints.notice.join(" and ")} are shown below the pet.`;
+const rim = (key: KeyLabelSpec, text: string) =>
+  [...text].map((ch, i) => ({ ch, deg: key.angle + arcCharDegrees(screen.font, buttons.radius, text, i) }));
+const keys = [
+  { key: buttons.a, text: hints.a },
+  { key: buttons.b, text: hints.b },
+];
+const mid = buttons.radius + screen.font.cell[1] / 2;
+const colour = (style: { color: string; outline: string | null }) =>
+  `--c: ${style.color}; --edge: ${style.outline ?? "transparent"}`;
 ---
 
-<figure class="device" role="img" aria-label={label}>
+<figure
+  class="device"
+  role="img"
+  aria-label={label}
+  style={`--key-a: ${materials["key-a"].color}; --key-b: ${materials["key-b"].color}`}
+>
   <div
     class="screen"
     style={{ "background-image": `url(${withBase("device/background.png")})` }}
@@ -38,6 +58,27 @@ const label = `The device's round screen during a steep of ${tea.name} tea: a co
           </p>
         )
       )
+    }
+    {
+      keys.map(({ key, text }) =>
+        rim(key, text).map(({ ch, deg }) =>
+          ch === " " ? null : (
+            <span class="key-char" style={`--rot: ${deg}deg; --mid: ${mid}; ${colour(key.style)}`}>
+              {ch}
+            </span>
+          )
+        )
+      )
+    }
+    {
+      hints.notice.map((line, i) => (
+        <p
+          class="screen-text align-center"
+          style={`--x: ${notice.at[0]}; --y: ${notice.at[1] + i * notice.lineHeight}; --scale: ${notice.style.scale}; ${colour(notice.style)}`}
+        >
+          {line}
+        </p>
+      ))
     }
   </div>
 </figure>

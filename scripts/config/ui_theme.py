@@ -1,4 +1,4 @@
-"""Discover and validate ui/themes/<id>/theme.yaml: colours, text styles, sprites, screens."""
+"""Discover and validate ui/themes/<id>/theme.yaml: colours, text styles, sprites, the global layout, screens."""
 import re
 from pathlib import Path
 
@@ -7,6 +7,7 @@ from config.core import ConfigError, fields, integer, is_printable
 from config.sprites import (asset_path, discover_ids, in_file, int_list, open_png, pixels_of,
                             read_yaml, rgb565, to_palette, IDENT)
 from config.ui_elements import Env, load_screens, lookup
+from config.ui_layout import check_screens, load_layout
 
 COLOR = re.compile(r"#[0-9a-fA-F]{6}\Z")
 MAX_SLICE = 64
@@ -69,7 +70,7 @@ def load_theme(base, theme_id, pets):
     display, folder = f"ui/themes/{theme_id}/theme.yaml", Path(base) / "ui/themes" / theme_id
     data = read_yaml(base, display)
     with in_file(display):
-        data = fields(data, ["name", "colors", "styles", "screens"], "", ["sprites"])
+        data = fields(data, ["name", "colors", "styles", "layout", "screens"], "", ["sprites"])
         name = data["name"]
         if not isinstance(name, str) or not 1 <= len(name) <= 16 or not is_printable(name):
             raise ConfigError("name", "must be 1 to 16 printable ASCII characters")
@@ -80,9 +81,11 @@ def load_theme(base, theme_id, pets):
     with in_file(display):
         env = Env({"chars": font["chars"], "cell_w": font["cell_w"], "cell_h": font["cell_h"]},
                   list(colors), styles, sprites, pets)
+        layout = load_layout(data["layout"], env)
         screens = load_screens(data["screens"], env)
+        check_screens(layout, screens)
     for screen in screens:
         if screen["bg"] is not None:
             screen["bg"] = colors[screen["bg"]]
     return {"id": theme_id, "name": name, "font": font, "styles": styles, "sprites": sprites,
-            "screens": screens}
+            "layout": layout, "screens": screens}

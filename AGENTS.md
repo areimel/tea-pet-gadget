@@ -8,7 +8,7 @@ in `ui/themes/`, a tea timer with a tea picker over the presets in `teas.yaml`,
 a tea-ready alert (a jingle and vibration, repeated until dismissed) with a mute
 toggle, the first pet, Sprout (the Sprout Lands mascot), reacting to the timer
 from `pets/sprout/` data, dimming and sleeping when idle, button and touch
-logging, a hardware self-test on the About page, WiFi provisioning over Improv
+logging, About pages (device facts, self-test), WiFi provisioning over Improv
 Serial and development OTA. The website also shows a 3D preview of the device
 with the pet running on its screen. Everything else is planned: see `PROJECT_PLAN.md`.
 The alert, mute, idle and pet reactions are built and host-tested but not yet
@@ -46,11 +46,12 @@ observed on the device.
 | Project name, module switches, gesture timing, alert and idle timing, UI theme | `config.yaml` | firmware, web copy, generated headers (`generated_config.h` is generated, ignored) |
 | Version | git tag or `--version`; fallback `git describe --tags --always`, then `0.0.0-dev` | `config.yaml` |
 | Build facts: board, partitions, flash, memory type | `platformio.ini` | `boards/boards.yaml` |
-| Board capabilities: label, chip, buttons, display, battery, driver | `boards/boards.yaml` | `platformio.ini` |
+| Board capabilities: label, chip, buttons, display, battery, driver, screen, sensors | `boards/boards.yaml` | `platformio.ini` |
 | Bootloader offset | `BOOTLOADER_OFFSET` in `scripts/firmware_images.py` (0x0 for the ESP32-S3) | elsewhere |
 | OTA password, dev WiFi credentials | gitignored `secrets.yaml` | `config.yaml`, tests, fixtures, manifests, `index.json` |
 | Site project copy | `firmware/index.json` (from `config.yaml`), then `web/src/content/site.ts` | duplicated literals |
-| UI look and layout: colours, text styles, sprites, font, position of every element on every screen | `ui/themes/<id>/theme.yaml` | C++, docs copies of coordinates |
+| UI look and layout: colours, text styles, sprites, font, the global layout, position of every element on every screen | `ui/themes/<id>/theme.yaml` | C++, docs copies of coordinates |
+| Words of the button labels and notice | the page's `hints()` in `src/screens/` | `theme.yaml` |
 | UI contract: the screens, value slots and button actions a theme may use | `scripts/config/ui_contract.py` | `theme.yaml`, C++ enums (emitted from it), docs copies of the lists |
 | Teas: names, temperatures, steep times | `teas.yaml` | firmware, docs copies |
 | Pet looks and reactions: animation and motion per pet state | `pets/<id>/pet.yaml` (`states`) | firmware, docs copies |
@@ -100,15 +101,22 @@ Built today:
   `emit(cfg, ctx)` and optionally `features(cfg, ctx)`. Unknown keys are errors
   reported with the key path. `scripts/platformio_config.py` runs it before each
   build and defines the `BOARD_*` and `FEATURE_*` compiler defines.
+  `scripts/config/boards.py` validates `boards/boards.yaml` and writes
+  `generated_board.h` (`BoardInfo`) next to `generated_config.h`.
 - `lib/core`: `Log.h` and `Every.h`. Pure, no hardware.
 - `lib/board`: `Board.h` with `BoardM5.cpp` (the only driver, selected by
   `BOARD_DRIVER_M5`). The only place that touches buttons, touch, the speaker,
-  the vibration motor, brightness, battery or the M5 display handle. API:
-  `begin`, `update`, `buttonCount`, `isPressed`, `batteryPercent`, `charging`,
-  `touch(x, y)`, `tone(hz, ms)`, `stopTone()`, `vibrate(on)`,
+  the vibration motor, brightness, battery, the I2C bus or the M5 display
+  handle. API: `begin`, `update`, `buttonCount`, `isPressed`, `batteryPercent`,
+  `charging`, `touch(x, y)`, `tone(hz, ms)`, `stopTone()`, `vibrate(on)`,
   `setBrightness(level)`, `health()` (heap, PSRAM, stack and uptime numbers
-  for the periodic `health:` log line) and `display()`. Touch, tone, vibration
-  and brightness exist in code; their hardware behavior is pending.
+  for the periodic `health:` log line), `deviceInfo()` (chip, memory and image
+  sizes for About), `batteryMillivolts()`, `resetReason()`, `i2cPresent(addr)`
+  and `display()`. Touch, tone, vibration, brightness and the I2C check exist in
+  code; their hardware behavior is pending.
+- `lib/info/src/InfoText.h`: pure, header-only, host-tested. Formats the About
+  page's sizes, used-of-total, uptime, volts and battery texts. No Arduino or
+  hardware includes.
 - `lib/input/src/Gesture.h`: pure, header-only, host-tested; no Arduino or
   hardware includes. `IdleTimer.h` is the inactivity detector behind the idle
   dimming (busy counts as activity).
@@ -137,16 +145,19 @@ Built today:
   tea-ready melody and the vibration pattern.
 - `lib/ui`: pure, header-only, host-tested. `UiTypes.h` is the layout of
   compiled theme data, `UiLayout.h` rectangles, hit testing, focus order, text
-  placement and the nine-slice plan.
+  placement and the nine-slice plan. `ButtonHints.h` is what the two buttons do
+  now and the wording of the notice, `ArcText.h` samples text bent along the rim.
 - `lib/display` (`Display.h`: 234x234 canvas pushed at 2x, whole or by
   rectangle; `SpriteDraw`, `PixelFont`, `Draw`, `Theme.h`) and `UiRenderer`:
   the generic renderer that draws any theme screen from data, no layout or
-  input logic of its own. `UiRenderer::setPetOffset` moves the pet element
+  input logic of its own. It draws the theme's global layout (button labels and
+  notice) over every screen, with the words from `setHints`. `UiRenderer::setPetOffset` moves the pet element
   (for a hop or pace) and redraws both its old and new place. `FEATURE_DISPLAY`.
   Rendering rules and measurements are in `docs/rendering.md`.
 - `src/App.{h,cpp}`, `src/Page.h` and `src/screens/*`: the UI controller and the
   pages (Menu, Timer, Tea picker, Demo, About). A page names its theme screen,
-  supplies slot text and reacts to input; it has no drawing calls and no
+  supplies slot text, says what its buttons do now (`hints()`; keep it in step with
+  its input handling) and reacts to input; it has no drawing calls and no
   coordinates. `App` routes gestures, taps and button actions and shows the
   `updating` screen during OTA (motor and tone stopped). `FEATURE_DISPLAY`.
   Idle: after `idle.timeout_s` with no input, and while the page's `busy()` is
@@ -172,7 +183,7 @@ Built today:
   change.
 - `ui/themes/<id>/` (`theme.yaml`, `font.yaml`, font sheet, sprite PNGs, credit
   note): the UI as data, selected by `ui.theme` in `config.yaml`.
-  `scripts/config/ui_theme.py`, `ui_elements.py`, `ui_emit.py` and `font.py`
+  `scripts/config/ui_theme.py`, `ui_elements.py`, `ui_layout.py`, `ui_emit.py` and `font.py`
   validate them against `ui_contract.py` and add `Assets::THEMES`,
   `ACTIVE_THEME` and the enums `Ui::Screen`, `Ui::Slot` and `Ui::Action` to
   `generated_assets.h`. Adding a theme needs no C++ or Python change; adding a
@@ -187,9 +198,10 @@ Built today:
   `scripts/config/sections/alert.py` and `idle.py` like the others.
 - `src/main.cpp`: wiring only: board -> gestures and touch -> `App`, plus the
   serial logs (buttons, touch, battery, a `health:` line a minute), WiFi and
-  OTA. The hardware self-test lives on the About page (A single beeps, A long
-  toggles brightness, B single vibrates briefly, touch is logged; the last event
-  shows as a status line).
+  OTA. The About pages are five views (`about`, `about_memory`, `about_parts`,
+  `about_health`, `about_test`); the last is the hardware self-test (`SelfTest`:
+  A single beeps, A long toggles brightness, B single vibrates briefly, a touch
+  shows TOUCH; double B goes back a view).
 - `scripts/package_firmware.py` and `scripts/firmware_images.py`: read build
   outputs, validate images and the NVS-overlap guard, write ESP Web Tools
   manifests and `index.json`.

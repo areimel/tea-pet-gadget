@@ -1,4 +1,15 @@
 # Board capability table. A PlatformIO env selects a row with `custom_board = <id>`
 # (default: the env name). Build facts (partitions, flash, memory) live in
 # platformio.ini; this file only describes what the hardware has.
-stopwatch: {label: "M5Stack Stopwatch", chip: ESP32-S3, driver: m5, buttons: 2, display: true, battery: true}
+# Keys: `screen` is [width, height] in pixels. `sensors` lists exactly touch, motion,
+# clock and microphone, each with a `chip` name (1-9 characters, A-Z 0-9 and '-').
+# `i2c` (optional, 1-2 addresses, 0x08-0x77) lists the addresses a part may answer
+# at; with it the firmware checks the part is present, without it the part is only listed.
+stopwatch: {
+  label: "M5Stack Stopwatch", chip: ESP32-S3, driver: m5, buttons: 2, display: true, battery: true,
+  screen: [466, 466],
+  sensors: {
+    touch: {chip: CST820},
+    motion: {chip: BMI270, i2c: [0x68, 0x69]},
+    clock: {chip: RX8130, i2c: [0x32]},
+    microphone: {chip: ES8311}}}
