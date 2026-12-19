@@ -8,3 +8,13 @@
 ; Use a different config or board row for one env:
 ; custom_config = my-config.yaml
 ; custom_board = stopwatch
+
+; Wireless upload (development): uncomment and run `pio run -e stopwatch_ota -t upload`.
+; The password comes from ota_password in secrets.yaml. The device connects back to this
+; computer on host_port, so a firewall must allow that TCP port from your network.
+; [env:stopwatch_ota]
+; extends = env:stopwatch
+; custom_board = stopwatch
+; upload_protocol = espota
+; upload_port = tea-pet.local
+; upload_flags = --host_port=38232
