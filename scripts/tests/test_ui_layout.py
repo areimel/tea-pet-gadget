@@ -5,7 +5,7 @@ from config import ui_contract
 from config.pets import render_assets
 
 # Fixture geometry: font cells 3x2, outline 1. Label A is centred near (46, 46), B near (188, 46);
-# each band spans x 35..57 (A) and 176..198 (B), y 35..57. The notice lines are 49x4 at y 186 and 202.
+# each band spans x 35..57 (A) and 176..198 (B), y 35..57. The notice lines are 101x4 at y 186 and 202.
 
 
 def put(d, **kw):
@@ -69,9 +69,20 @@ class LayoutRangeTests(ThemeTestCase):
 
     def test_notice_chars_range(self):
         self.theme(lambda d: notice(d, chars=ui_contract.MAX_NOTICE_CHARS - 1))
-        self.fails(PREFIX + "layout.notice.chars", "between 12 and 20")
-        self.theme(lambda d: notice(d, chars=21))
-        self.fails(PREFIX + "layout.notice.chars", "between 12 and 20")
+        self.fails(PREFIX + "layout.notice.chars", "between 25 and 30")
+        self.theme(lambda d: notice(d, chars=31))
+        self.fails(PREFIX + "layout.notice.chars", "between 25 and 30")
+
+    def test_notice_font_must_exist(self):
+        self.theme(lambda d: notice(d, font="small.yaml"))
+        self.fails(PREFIX + "layout.notice.font", "small.yaml not found")
+        self.theme(lambda d: notice(d, font=3))
+        self.fails(PREFIX + "layout.notice.font", "must be a file name")
+
+    def test_notice_font_errors_name_its_file(self):
+        (self.base / "ui/themes/tiny/small.yaml").write_text("sheet: font.png\n", encoding="utf-8")
+        self.theme(lambda d: notice(d, font="small.yaml"))
+        self.fails("ui/themes/tiny/small.yaml: missing fields")
 
     def test_unknown_label_style(self):
         self.theme(lambda d: label(d, "a", style="nope"))

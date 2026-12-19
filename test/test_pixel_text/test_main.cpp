@@ -24,6 +24,13 @@ void test_glyph_lookup() {
   TEST_ASSERT_EQUAL_INT(-1, pixeltext::glyphIndex(F5, '\0'));
 }
 
+// A font with lowercase of its own keeps the case; without it the capital stands in.
+void test_lowercase_glyph_preferred() {
+  static const FontDef mixed = {BITS5, "Aa", 5, 3, 2};
+  TEST_ASSERT_EQUAL_INT(0, pixeltext::glyphIndex(mixed, 'A'));
+  TEST_ASSERT_EQUAL_INT(1, pixeltext::glyphIndex(mixed, 'a'));
+}
+
 void test_widths() {
   TEST_ASSERT_EQUAL_INT(0, pixeltext::textWidth(F5, nullptr));
   TEST_ASSERT_EQUAL_INT(0, pixeltext::textWidth(F5, ""));
@@ -84,6 +91,7 @@ void tearDown() {}
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_glyph_lookup);
+  RUN_TEST(test_lowercase_glyph_preferred);
   RUN_TEST(test_widths);
   RUN_TEST(test_widths_scale_spacing);
   RUN_TEST(test_height_and_advance);

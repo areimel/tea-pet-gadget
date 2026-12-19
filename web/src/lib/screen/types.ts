@@ -64,6 +64,8 @@ export interface ScreenArtUrls {
   background: string;
   sprites: string;
   font: string;
+  /** The notice's font sheet (the same as `font` when the theme names no other). */
+  noticeFont: string;
 }
 
 /** A label bent along the rim beside one physical button. */
@@ -88,6 +90,8 @@ export interface GlobalLayoutSpec {
     lineHeight: number;
     chars: number;
     style: TextStyleSpec;
+    /** Description file of the notice's own font in the theme folder, or null for font.yaml. */
+    font: string | null;
   };
 }
 
@@ -108,6 +112,7 @@ export interface ScreenSpec {
   elements: ElementSpec[];
   layout: GlobalLayoutSpec;
   font: FontSpec;
+  noticeFont: FontSpec;
   pet: PetSpec;
   art: ScreenArtUrls;
 }

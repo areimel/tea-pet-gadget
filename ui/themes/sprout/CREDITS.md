@@ -1,6 +1,8 @@
 # Credits: ui/themes/sprout
 
-All from the Sprout Lands UI Pack, Basic pack, by Cup Nooble.
+All from the Sprout Lands UI Pack, Basic pack, by Cup Nooble, except
+`font_small.png`: the 5x9 font of the notice, drawn for this project and covered
+by its code licence.
 
 - `font.png`: "pixel-letters-7-8x14" font sheet (118x106, 8x14 glyph cells on a
   9x15 grid), `fonts/pixel-letters-7-8x14.png`. Unmodified.

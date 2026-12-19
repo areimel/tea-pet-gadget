@@ -20,6 +20,7 @@ SCREENS = [
     "about_parts",   # About: chip, screen and sensors
     "about_health",  # About: diagnostics
     "about_test",    # About: the hardware self-test
+    "about_update",  # About: the installed and the newest release; second of the About views
 ]
 
 # Text a page supplies at run time; a text element names one with `bind`.
@@ -57,6 +58,10 @@ SLOTS = [
     "stack",        # least free stack of the main loop, e.g. 5.1K
     "volts",        # battery voltage, e.g. 4.12V
     "reset",        # why it last started, e.g. POWER ON
+    "update_hint",  # Start Menu: UPDATE V0.1.1 when a newer release is known, else empty
+    "update_new",   # About update view: NEW V0.1.1 when a newer release is known, else empty
+    "update_status",  # About update view: CHECKING, UP TO DATE, NO WIFI, ...
+    "progress",     # firmware transfer, e.g. 0.6M OF 1.3M
 ]
 
 # What a button element may send with `action`.
@@ -65,5 +70,5 @@ ACTIONS = ["open_timer", "open_demo", "open_about", "back"]
 MAX_SLOT_CHARS = 20   # longest text a slot may supply; `chars` on a bound text is 1..this
 MAX_ELEMENTS = 16     # per screen
 MAX_LABEL_CHARS = 7   # longest curved button label a page supplies; `layout.buttons.chars` is this or more
-MAX_NOTICE_CHARS = 12  # longest notice line; `layout.notice.chars` is this or more
+MAX_NOTICE_CHARS = 25  # longest notice line; `layout.notice.chars` is this or more
 NOTICE_LINES = 2      # the notice at the bottom has two centred lines

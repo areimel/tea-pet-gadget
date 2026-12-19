@@ -50,6 +50,13 @@ class PackagingSecretTests(PackagingCase):
         self.assertNotIn("OTA", str(caught.exception))
         self.assertFalse(self.output.exists())
 
+    def test_update_url_alone_refused(self):
+        self.write_secrets("update_url: http://192.168.1.20:8000/firmware\n")
+        with self.assertRaisesRegex(ValueError, "update_url") as caught:
+            self.package()
+        self.assertNotIn("192.168", str(caught.exception))
+        self.assertFalse(self.output.exists())
+
     def test_empty_secret_values_do_not_refuse(self):
         self.write_secrets('wifi_ssid: ""\nwifi_password: ""\n')
         self.package()

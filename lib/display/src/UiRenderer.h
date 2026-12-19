@@ -65,7 +65,7 @@ class UiRenderer {
   void redraw(const UiRect& r);
   void restoreBackground(const UiRect& r);
   void drawElement(int i);
-  void drawText(const UiElement& e, const char* text);
+  void drawText(const UiElement& e, const FontDef& f, const char* text);
   void drawButton(const UiElement& e, int i);
   void drawSprite(const UiSprite& sp, const UiRect& target, int scale);
   // The global layout, UiRendererOverlay.cpp. Item 0..UI_LABELS-1 is a button label, the

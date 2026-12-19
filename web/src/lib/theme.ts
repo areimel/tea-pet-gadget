@@ -14,6 +14,8 @@ export const CANVAS_SIZE = 234;
 /** Where sync-device-assets.ts puts the art, relative to the site base. */
 export const ART_DIR = "device";
 export const FONT_FILE = "font.png";
+export const NOTICE_FONT_FILE = "font_notice.png";
+const FONT_YAML = "font.yaml";
 
 const ALIGNS = ["left", "center", "right"] as const;
 
@@ -30,7 +32,7 @@ export function activeThemeId(root: string = REPO_ROOT): string {
 /** Path of a file in the theme's folder, relative to the repository root. */
 export const themeFile = (id: string, name: string) => `ui/themes/${id}/${name}`;
 
-export function parseFont(text: string, file = "font.yaml"): FontSpec {
+export function parseFont(text: string, file = FONT_YAML): FontSpec {
   const f = parse(text) as any;
   const pair = (v: unknown, key: string): [number, number] =>
     Array.isArray(v) && v.length === 2 && v.every(Number.isInteger) ? [v[0], v[1]] : fail(file, `bad ${key}`);
@@ -91,6 +93,7 @@ export function parseLayout(themeText: string, file = "theme.yaml"): GlobalLayou
       lineHeight: num(n.line_height, "layout.notice.line_height", file),
       chars: num(n.chars, "layout.notice.chars", file),
       style: style(n.style, "layout.notice"),
+      font: typeof n.font === "string" ? n.font : null,
     },
   };
 }
@@ -134,31 +137,36 @@ export function readScreen(screen: string, root: string = REPO_ROOT, petId: stri
   const theme = activeThemeId(root);
   const pet = readPet(petId, root);
   const petScale = (parse(readRepoFile(`pets/${petId}/pet.yaml`, root)) as any).sprite?.scale ?? 1;
-  const font = parseFont(readRepoFile(themeFile(theme, "font.yaml"), root));
+  const font = (file: string) => parseFont(readRepoFile(themeFile(theme, file), root), file);
   const themeText = readRepoFile(themeFile(theme, "theme.yaml"), root);
   const { background, elements } = parseScreen(themeText, screen, petScale);
+  const layout = parseLayout(themeText);
   return {
     theme,
     screen,
     size: CANVAS_SIZE,
     background,
     elements,
-    layout: parseLayout(themeText),
-    font,
+    layout,
+    font: font(FONT_YAML),
+    noticeFont: font(layout.notice.font ?? FONT_YAML),
     pet: { frame: pet.frame, columns: pet.grid.columns, animations: pet.animations, states: pet.states },
     art: {
       background: `${ART_DIR}/background.png`,
       sprites: `${ART_DIR}/sprites.png`,
       font: `${ART_DIR}/${FONT_FILE}`,
+      noticeFont: `${ART_DIR}/${NOTICE_FONT_FILE}`,
     },
   };
 }
 
-/** The theme's font sheet, for the sync script. */
-export const fontSheetPath = (root: string = REPO_ROOT) =>
-  resolve(root, themeFile(activeThemeId(root), readFontSheetName(root)));
-
-function readFontSheetName(root: string): string {
-  const sheet = (parse(readRepoFile(themeFile(activeThemeId(root), "font.yaml"), root)) as any)?.sheet;
-  return typeof sheet === "string" ? sheet : FONT_FILE;
+/** The theme's font sheets, for the sync script. */
+export function fontSheetPaths(root: string = REPO_ROOT): { font: string; notice: string } {
+  const theme = activeThemeId(root);
+  const sheet = (file: string) => {
+    const name = (parse(readRepoFile(themeFile(theme, file), root)) as any)?.sheet;
+    return resolve(root, themeFile(theme, typeof name === "string" ? name : fail(file, "no sheet")));
+  };
+  const { notice } = parseLayout(readRepoFile(themeFile(theme, "theme.yaml"), root));
+  return { font: sheet(FONT_YAML), notice: sheet(notice.font ?? FONT_YAML) };
 }

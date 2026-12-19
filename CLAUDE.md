@@ -8,6 +8,9 @@ they are not duplicated:
 
 @AGENTS.md
 
+Release versions: a new release raises the third number (`v0.1.0` to `v0.1.1`).
+Raise the second or first number only when the owner says so.
+
 Where to look first:
 
 - `PRD.md`: what is being built and why. Fixed; change it only by a deliberate

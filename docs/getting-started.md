@@ -61,7 +61,7 @@ changes, timer events and, once a minute, a `health:` line (memory and uptime).
 
 Every screen says what the buttons do now: a label bent along the rim beside each
 button (A upper left, B upper right) for a single press, and a notice near the
-bottom for double (`2X`) and long (`HOLD`) presses.
+bottom for double and long presses (`Double-Click B: Mute`, `Hold B: Main Menu`).
 
 | Page | Input | Result |
 |---|---|---|
@@ -109,5 +109,5 @@ are in [configuration.md](configuration.md). To keep several configs, set
 
 ## Next
 
-- Add OTA for development: [flashing-and-ota.md](flashing-and-ota.md).
+- Wireless upload and site updates: [flashing-and-ota.md](flashing-and-ota.md).
 - See what is planned: [../PROJECT_PLAN.md](../PROJECT_PLAN.md).

@@ -46,12 +46,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: refs/tags/${{ env.VERSION }}
+          # The build embeds `git describe --tags --always`; make sure the tag is there to describe.
+          fetch-depth: 0
       - name: Validate Pages configuration
         uses: actions/configure-pages@v5
       - uses: ./.github/actions/setup
         with:
           node: 'true'
-      # No secrets.yaml exists here, so every release build ships with OTA off.
+      # No secrets.yaml exists here, so every release build ships with OTA (wireless upload) off;
+      # the update-from-website feature (FEATURE_UPDATE) holds no secret and stays on.
       - name: Build every board
         run: |
           for env in $(python scripts/list_envs.py | python -c "import json,sys;print(' '.join(json.load(sys.stdin)))"); do
@@ -59,7 +62,7 @@ jobs:
           done
       - run: bash scripts/check.sh
       - name: Package the validated firmware build
-        run: python scripts/package_firmware.py --version "$VERSION" --output web/public/firmware
+        run: python scripts/package_firmware.py --version "$VERSION" --check-version --output web/public/firmware
       - name: Build the site with the release bundle
         working-directory: web
         env:

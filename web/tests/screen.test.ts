@@ -23,6 +23,8 @@ test("the steeping screen is read from the sprout theme", () => {
   assert.deepEqual(spec.elements[3], { type: "pet", at: [117, 184], scale: 2 });
   assert.deepEqual(spec.font.cell, [8, 14]);
   assert.equal(spec.art.font, "device/font.png");
+  assert.deepEqual(spec.noticeFont.cell, [5, 9]);
+  assert.equal(spec.art.noticeFont, "device/font_notice.png");
 });
 
 test("steeps wrap, each lasting its seconds plus the 0:00 tick", () => {
@@ -52,6 +54,9 @@ test("glyphs come from the sheet grid and unknown characters only advance", () =
   assert.deepEqual(glyphSource(spec.font, "a"), { x: 1, y: 1, w: 8, h: 14 });
   assert.deepEqual(glyphSource(spec.font, "N"), { x: 1, y: 16, w: 8, h: 14 });
   assert.equal(glyphSource(spec.font, " "), null);
+  // the notice's font has lowercase of its own
+  assert.deepEqual(glyphSource(spec.noticeFont, "A"), { x: 1, y: 1, w: 5, h: 9 });
+  assert.deepEqual(glyphSource(spec.noticeFont, "a"), { x: 1, y: 21, w: 5, h: 9 });
   const placed = layoutText(texts[0], "A B", spec.font);
   assert.deepEqual(placed.map((g) => g.x), [placed[0].x, placed[0].x + 18]);
 });
@@ -74,7 +79,8 @@ test("the global layout is read from the theme", () => {
   assert.match(buttons.a.style.color, /^#[0-9a-f]{6}$/);
   assert.notEqual(buttons.a.style.color, buttons.b.style.color);
   assert.ok(buttons.a.style.outline && buttons.b.style.outline);
-  assert.deepEqual([notice.at, notice.lineHeight, notice.chars], [[117, 187], 16, 12]);
+  assert.deepEqual([notice.at, notice.lineHeight, notice.chars], [[117, 183], 11, 25]);
+  assert.equal(notice.font, "font_small.yaml");
 });
 
 test("layout parsing checks shape and names the key path", () => {
@@ -132,7 +138,10 @@ test("letter angles are centred on the label and step by advance over mid radius
 });
 
 test("the running steeping hints are PAUSE on A, nothing on B, two notice lines", () => {
-  assert.deepEqual(STEEPING_HINTS, { a: "PAUSE", b: "", notice: ["2X A SKIP", "HOLD B END"] });
+  assert.deepEqual(STEEPING_HINTS, { a: "PAUSE", b: "", notice: ["Double-Click A: Skip", "Hold B: End Session"] });
   assert.ok(STEEPING_HINTS.a.length <= spec.layout.buttons.chars);
-  for (const line of STEEPING_HINTS.notice) assert.ok(line.length <= spec.layout.notice.chars);
+  for (const line of STEEPING_HINTS.notice) {
+    assert.ok(line.length <= spec.layout.notice.chars);
+    for (const ch of line) assert.ok(ch === " " || glyphSource(spec.noticeFont, ch), ch);
+  }
 });

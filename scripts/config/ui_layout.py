@@ -11,6 +11,7 @@ from config.sprites import CANVAS, int_list
 from config.ui_elements import CENTER, RADIUS, blank, check_circle, lookup, text_rect
 
 MAX_CHARS = 20
+MAX_NOTICE = 30
 BUTTONS = ["a", "b"]
 
 
@@ -66,16 +67,17 @@ def load_buttons(value, env):
     return radius, labels
 
 
-def load_notice(value, env):
-    value = fields(value, ["at", "line_height", "chars", "style"], "layout.notice")
+def load_notice(value, env, font):
+    """The notice lines, set in `font`."""
+    value = fields(value, ["at", "line_height", "chars", "style"], "layout.notice", ["font"])
     at = int_list(value["at"], "layout.notice.at", -1000, 1000, 2)
     height = integer(value["line_height"], 1, 100, "layout.notice.line_height")
-    chars = integer(value["chars"], contract.MAX_NOTICE_CHARS, MAX_CHARS, "layout.notice.chars")
+    chars = integer(value["chars"], contract.MAX_NOTICE_CHARS, MAX_NOTICE, "layout.notice.chars")
     style = lookup(value["style"], env.names(env.styles), "style", "layout.notice.style")
     st = env.styles[style]
     lines = []
     for i in range(contract.NOTICE_LINES):
-        rect = text_rect([at[0], at[1] + i * height], "center", chars, env.font, st["scale"],
+        rect = text_rect([at[0], at[1] + i * height], "center", chars, font, st["scale"],
                          st["outline"] is not None)
         check_circle(rect, "layout.notice.at", f"notice line {i + 1}")
         lines.append(blank(type="Text", rect=rect, align="Center", style=style))
@@ -84,11 +86,12 @@ def load_notice(value, env):
     return lines
 
 
-def load_layout(value, env):
-    """Returns {radius, labels: [{angle, style, rect, pixels}], notice: [element, element]}."""
+def load_layout(value, env, notice_font=None):
+    """Returns {radius, labels: [{angle, style, rect, pixels}], notice: [element, element]}.
+    `notice_font` is the font layout.notice.font names; None: the theme's own."""
     value = fields(value, ["buttons", "notice"], "layout")
     radius, labels = load_buttons(value["buttons"], env)
-    return {"radius": radius, "labels": labels, "notice": load_notice(value["notice"], env)}
+    return {"radius": radius, "labels": labels, "notice": load_notice(value["notice"], env, notice_font or env.font)}
 
 
 def check_screens(layout, screens):

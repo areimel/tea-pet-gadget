@@ -74,6 +74,7 @@ struct UiButtonLabel {
 struct UiGlobalLayout {
   int16_t radius;                  // of the labels' baseline, from the screen centre
   UiButtonLabel labels[UI_LABELS];
+  FontDef noticeFont;              // often a smaller one than UiTheme::font
   UiElement notice[UI_NOTICE_LINES];  // Text elements without text or slot, top line first
 };
 

@@ -30,6 +30,8 @@ def sized(name, count):
 def emit_theme(t):
     n = t["id"] + "_"
     lines = [*fontmod.emit(t["font"], n)]
+    if t["notice_font"]:
+        lines += fontmod.emit(t["notice_font"], f"{n}notice_")
     for s in t["sprites"]:
         lines += c_array("uint8_t", f"{n}sprite_{s['name']}_pixels", list(s["pixels"]), 32)
         lines += c_array("uint16_t", f"{n}sprite_{s['name']}_palette", s["palette"], 16, HEX)
@@ -58,18 +60,19 @@ def emit_theme(t):
     return lines
 
 
-def emit_layout(layout):
+def emit_layout(layout, notice_font):
     labels = ", ".join("{{{}, {}, {{{}, {}, {}, {}}}}}".format(l["angle"], l["style"], *l["rect"])
                        for l in layout["labels"])
     lines = ",\n       ".join(emit_element("", e).strip().rstrip(",") for e in layout["notice"])
-    return f"     {{{layout['radius']},\n      {{{labels}}},\n      {{{lines}}}}}"
+    return f"     {{{layout['radius']},\n      {{{labels}}},\n      {notice_font},\n      {{{lines}}}}}"
 
 
 def theme_entry(t):
     n = t["id"] + "_"
+    notice_font = n + ("notice_font" if t["notice_font"] else "font")
     return (f"    {{{cstr(t['id'])}, {cstr(t['name'])}, {n}font,\n"
             f"     {sized(n + 'styles', len(t['styles']))}, {sized(n + 'sprites', len(t['sprites']))},\n"
-            f"     {n}screens, {len(contract.SCREENS)},\n{emit_layout(t['layout'])}}},")
+            f"     {n}screens, {len(contract.SCREENS)},\n{emit_layout(t['layout'], notice_font)}}},")
 
 
 def render_ui(base, active, pets):

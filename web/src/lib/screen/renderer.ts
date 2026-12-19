@@ -1,7 +1,7 @@
 import { ArcPixel, arcSample, glyphSource, layoutText, frameSource, petRect } from "./layout";
 import { animationFrame } from "./pet";
 import { STEEPING_HINTS } from "../deviceText";
-import type { KeyLabelSpec, ScreenHints, ScreenSpec, TextElementSpec } from "./types";
+import type { FontSpec, KeyLabelSpec, ScreenHints, ScreenSpec, TextElementSpec } from "./types";
 
 type Img = CanvasImageSource;
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -12,6 +12,8 @@ export interface ScreenArt {
   sprites: Img;
   /** The font sheet PNG. */
   font: ImageBitmap | HTMLImageElement;
+  /** The notice's font sheet. */
+  noticeFont: ImageBitmap | HTMLImageElement;
 }
 
 export interface RendererOptions {
@@ -79,30 +81,32 @@ export function createScreenRenderer(
   const make = options.createCanvas ?? defaultCanvas;
   const animation = spec.pet.animations[options.animation ?? spec.pet.states.brewing] ?? spec.pet.animations.idle;
   const tints = new Map<string, Surface>();
-  const atlas = (color: string) => {
-    if (!tints.has(color)) tints.set(color, tint(art.font, spec.font.ink, color, make));
-    return tints.get(color)!;
+  const atlas = (font: FontSpec, color: string) => {
+    const notice = font === spec.noticeFont;
+    const id = `${notice}|${color}`;
+    if (!tints.has(id)) tints.set(id, tint(notice ? art.noticeFont : art.font, font.ink, color, make));
+    return tints.get(id)!;
   };
   const labels = new Map<string, Int32Array>();
   let sheet: ImageData | null = null;
   let startMs: number | null = null;
   let last: string | null = null;
 
-  const text = (el: TextElementSpec, value: string, dx: number, dy: number, color: string) => {
+  const text = (el: TextElementSpec, font: FontSpec, value: string, dx: number, dy: number, color: string) => {
     const scale = el.style.scale;
-    for (const g of layoutText(el, value, spec.font)) {
+    for (const g of layoutText(el, value, font)) {
       const s = g.source;
-      ctx.drawImage(atlas(color), s.x, s.y, s.w, s.h, (g.x + dx) * S, (el.at[1] + dy) * S, s.w * scale * S, s.h * scale * S);
+      ctx.drawImage(atlas(font, color), s.x, s.y, s.w, s.h, (g.x + dx) * S, (el.at[1] + dy) * S, s.w * scale * S, s.h * scale * S);
     }
   };
 
   // A text element's outline (eight offsets), then its fill.
-  const drawElementText = (el: TextElementSpec, value: string) => {
+  const drawElementText = (el: TextElementSpec, value: string, font = spec.font) => {
     const { color, outline, scale } = el.style;
     if (outline)
       for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) if (dx || dy) text(el, value, dx * scale, dy * scale, outline);
-    text(el, value, 0, 0, color);
+        for (let dx = -1; dx <= 1; dx++) if (dx || dy) text(el, font, value, dx * scale, dy * scale, outline);
+    text(el, font, value, 0, 0, color);
   };
 
   // Ink of glyph `ch` at (x, y) in its cell, read from the font sheet.
@@ -150,7 +154,7 @@ export function createScreenRenderer(
     lines.forEach((line, i) => {
       const el: TextElementSpec = { type: "text", at: [n.at[0], n.at[1] + i * n.lineHeight], align: "center",
         style: n.style, text: line, bind: null, chars: n.chars };
-      drawElementText(el, line.toUpperCase());
+      drawElementText(el, line, spec.noticeFont);
     });
   };
 

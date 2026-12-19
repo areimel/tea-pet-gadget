@@ -1,0 +1,15 @@
+# The small font of the notice near the bottom (theme.yaml, layout.notice.font). Same
+# keys as font.yaml. It has lowercase letters of its own, so text in it keeps its case.
+# Capitals are 7 pixels high; the last two rows of a cell are for the tails of g, j, p, q, y.
+sheet: font_small.png
+cell: [5, 9]
+origin: [1, 1]
+pitch: [6, 10]
+ink: [0, 0, 0]
+rows:
+  - "ABCDEFGHIJKLM"
+  - "NOPQRSTUVWXYZ"
+  - "abcdefghijklm"
+  - "nopqrstuvwxyz"
+  - "0123456789"
+  - ":-.,'!?/+()"

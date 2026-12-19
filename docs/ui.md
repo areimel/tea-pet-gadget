@@ -1,20 +1,20 @@
 # UI themes
 
 Everything about how the screens look is data. A theme is a folder under
-`ui/themes/`; its `theme.yaml` says where every piece of text, every button and
-every image goes on every screen. You can re-skin the device without touching
-C++ or Python. The build validates the theme and fails with the path of the
-mistake. How the screen actually looks on the device is a pending check
-([../TODO.md](../TODO.md)): the code compiles and the host tests pass, which is
-not an observation.
+`ui/themes/`; its `theme.yaml` says where every piece of text, button and image
+goes on every screen. You can re-skin the device without touching C++ or Python.
+The build validates the theme and fails with the path of the mistake. How the
+screen looks on the device is a pending check ([../TODO.md](../TODO.md)): the
+code compiles and the host tests pass, which is not an observation.
 
 ## What a theme is
 
 ```text
 ui/themes/<id>/
-  theme.yaml    colours, text styles, sprites, the global layout and the fourteen screens
+  theme.yaml    colours, text styles, sprites, the global layout and the fifteen screens
   font.yaml     bitmap font description (cell size, grid, characters)
   font.png      the font sheet
+  font_small.*  optional second font, for the notice (named by layout.notice.font)
   *.png         sprite images named in theme.yaml (PNG with transparency)
   CREDITS.md    where the art came from (keep it current)
 ```
@@ -47,7 +47,7 @@ is optional. Unknown keys are errors, at every level.
 | `styles` | Mapping of name to a text style (below). Names are identifiers |
 | `sprites` | Mapping of name to an image (below). Names are identifiers |
 | `layout` | The global layout every screen shares (see [Global layout](#global-layout)) |
-| `screens` | One entry for each of the fourteen screens in [Screens](#screens); a missing or extra screen is an error |
+| `screens` | One entry for each of the fifteen screens in [Screens](#screens); a missing or extra screen is an error |
 
 **Style:** `color` (required, a colour name); `outline` (a colour name, drawn
 `scale` pixels wide on every side; optional); `scale` (integer 1 to 4, default 1).
@@ -70,7 +70,7 @@ It is drawn over each screen's elements:
 - a **label** beside each physical button (A upper left, B upper right), bent
   along the rim, saying what a single press does now;
 - a **notice** near the bottom, up to two lines, for the double press and hold
-  actions: `2X A SKIP`, `HOLD B END`.
+  actions: `Double-Click A: Skip`, `Hold B: End Session`.
 
 The theme says where they are and how they look. The words come from the
 firmware page, because they change with its state (`PAUSE` becomes `RESUME`). A
@@ -84,7 +84,11 @@ no notice.
 | `buttons.a`, `buttons.b` | `angle`: centre of the label in degrees clockwise from 12 o'clock (negative is left); `style`: a style of scale 1 |
 | `notice.at`, `notice.style` | Like a centred text element, for the first line |
 | `notice.line_height` | Distance from the first line to the second |
-| `notice.chars` | Widest line reserved; at least `MAX_NOTICE_CHARS` |
+| `notice.chars` | Widest line reserved; at least `MAX_NOTICE_CHARS`, at most 30 |
+| `notice.font` | Optional: a font description in the theme folder, with the keys of `font.yaml`. Without it the notice uses `font.yaml` |
+
+A font whose `rows` include lowercase letters shows them; one without draws
+lowercase text in capitals.
 
 Text and buttons of any screen must keep clear of both labels and both notice
 lines, even on a screen that shows none at the moment; the build names the
@@ -104,7 +108,7 @@ pixels), written `[x, y]`, each in -1000 to 1000.
 | `button` | `at`, `size`, `label`, `style`, `sprite`, `focus_sprite`, `action` | none |
 
 - `text`: `text: "LITERAL"` is 1 to 20 printable ASCII characters, each one the
-  font has (lowercase is fine: text is drawn in capitals). `bind: <slot>` shows a
+  font has (lowercase is fine: `font.yaml` has none, so it shows as capitals). `bind: <slot>` shows a
   slot's text and needs `chars`, 1 to 20, the widest text the slot will show;
   `chars` is not allowed with a literal. `align` is `left` (default), `center` or
   `right`: `at` x is the left edge, the centre or the right edge, and `at` y is
@@ -135,7 +139,7 @@ fill the whole canvas. See [rendering.md](rendering.md) for the safe area.
 
 ## Screens
 
-The firmware has these fourteen, in this order. A theme must define each.
+The firmware has these fifteen, in this order. A theme must define each.
 
 | Screen | Shown when |
 |---|---|
@@ -148,16 +152,17 @@ The firmware has these fourteen, in this order. A theme must define each.
 | `session_done` | After the last steep |
 | `demo` | Demo page: the animation browser |
 | `about` | About page, first view: project, version, art credit, battery and WiFi |
-| `updating` | A firmware transfer (OTA) is in progress |
-| `about_memory` | About page, second view: memory used and fitted |
-| `about_parts` | About page, third view: chip, screen and the sensor check |
-| `about_health` | About page, fourth view: uptime, lowest memory, battery voltage and reset reason |
-| `about_test` | About page, last view: the hardware self-test |
+| `updating` | A firmware install is in progress: a wireless upload or a site update. Shows the `progress` line |
+| `about_memory` | About page, third view: memory used and fitted |
+| `about_parts` | About page, fourth view: chip, screen and the sensor check |
+| `about_health` | About page, fifth view: uptime, lowest memory, battery voltage and reset reason |
+| `about_test` | About page, last (sixth) view: the hardware self-test |
+| `about_update` | About page, second view: installed and new version; Double-Click A installs or checks again |
 
 ### Slots
 
-What `bind` may name, and which page fills it (a page shows `""` for slots it
-does not own). A slot's text is at most 20 characters.
+What `bind` may name and which page fills it (a page shows `""` for slots it
+does not own). Slot text is at most 20 characters.
 
 | Slot | Text | Supplied by |
 |---|---|---|
@@ -177,7 +182,7 @@ does not own). A slot's text is at most 20 characters.
 | `battery` | e.g. `BATTERY 87` or `NO BATTERY` | about |
 | `wifi` | IP address, `CONNECTING`, `NO WIFI` or `WIFI OFF` | about |
 | `mute` | `MUTED` while the sound is off, else empty | timer |
-| `about_index` | position in the About views, e.g. `2/5` | about |
+| `about_index` | position in the About views, e.g. `2/6` | about |
 | `ram` | internal memory used of total, e.g. `92K OF 341K` | about |
 | `psram` | extra memory used of total, e.g. `0.2M OF 8.0M`; `NONE` without PSRAM | about |
 | `app` | size of the running image of its partition, e.g. `1.3M OF 6.2M` | about |
@@ -194,6 +199,10 @@ does not own). A slot's text is at most 20 characters.
 | `stack` | least free stack of the loop task, e.g. `5.1K` | about |
 | `volts` | battery voltage, e.g. `4.12V`; `NONE` when it cannot be read | about |
 | `reset` | why the chip last started, e.g. `POWER ON` | about |
+| `update_hint` | the new version on the Start Menu, e.g. `UPDATE v0.1.1`; empty when none is known | menu |
+| `update_new` | the release on offer, e.g. `NEW v0.1.1`; empty when none | about |
+| `update_status` | the state of the check or install: checking, up to date, no WiFi, battery low, failed | about |
+| `progress` | install progress, used of total, e.g. `0.6M OF 1.3M`; shown on `updating` | the install (not a page) |
 
 ### Actions
 

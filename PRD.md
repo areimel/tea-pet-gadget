@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.4 |
-| Date | 2026-12-18 |
+| Version | 1.5 |
+| Date | 2026-12-19 |
 | Status | Approved for build |
 | Plan | [PROJECT_PLAN.md](PROJECT_PLAN.md) |
 
@@ -104,7 +104,7 @@ inspiration: this one is animated and reacts to the brew.
 9. **Demo.** Open Demo from the Start Menu: A shows the pet's next animation, B the
    previous one, with the animation's name and position (`3/7`) on screen.
 10. **About.** Open About from the Start Menu: project name, version, art credit,
-    battery and WiFi state. A shows the next view and B the previous one: memory, parts,
+    battery and WiFi state. A shows the next view and B the previous one: update, memory, parts,
     health, and the hardware self-test, where A beeps, B buzzes, long A toggles
     brightness and double B goes back a view.
 11. **Re-skin (author).** Copy a theme folder, change colours, sprites or element
@@ -122,10 +122,15 @@ Home and timer screens (round display, content inside the centred safe square):
     /   Oolong  [♪] \         /   Steep 2/6   \
    |                 |       |                 |
    |      (pet)      |       |      0:25       |
-   |    2X B MUTE    |       |  (pet) 2X A SKIP|
-    \  HOLD B MENU  /         \  HOLD B END   /
+   |                 |       |      (pet)      |
+    \               /         \               /
       '-----------'             '-----------'
+  Double-Click B: Mute      Double-Click A: Skip
+  Hold B: Main Menu         Hold B: End Session
 ```
+
+The two lines under each drawing are the notice; on the device they sit inside the
+circle, below the pet.
 
 ## 8. Functional requirements
 
@@ -162,13 +167,13 @@ Home and timer screens (round display, content inside the centred safe square):
 | **Controls and UI** | | |
 | FR-40 | Every MVP action is reachable with buttons A and B through single, double and long presses | MVP |
 | FR-41 | Touch adds shortcuts (tap pet, tap timer) and is never required | MVP |
-| FR-42 | All text and UI use the pixel font and UI sprites; pixel art is drawn at integer scale only, except button labels, which are bent along the rim (FR-48) | MVP |
+| FR-42 | All text and UI use the theme's pixel fonts (the main one, and a smaller one for the notice of FR-48) and UI sprites; pixel art is drawn at integer scale only, except button labels, which are bent along the rim (FR-48) | MVP |
 | FR-43 | Content stays inside the round screen's safe area; button labels (FR-48) may use the rim outside the safe square, inside the visible circle | MVP |
 | FR-44 | After inactivity the screen dims and the pet sleeps; a session in progress never dims below readable | MVP |
 | FR-45 | The device boots to a Start Menu with Timer, Demo and About; B moves the highlight, A opens, a tap opens, and long B returns to the menu from any page | MVP |
 | FR-46 | The Demo page steps through every animation of the active pet with A (next) and B (previous), showing its name and position | MVP |
-| FR-47 | The About page has five views, paged with A (next) and B (previous): project name, version, art credit, battery and WiFi state; memory used and fitted; the chip, screen and sensors, saying whether the motion sensor and clock chip answer; health figures for developers; and the hardware self-test, where A and B run the tests and double B goes back a view | MVP |
-| FR-48 | A global layout is shared by every screen: a label curved along the rim beside each physical button (A upper left, B upper right) names its single-press action, and a notice near the bottom lists its double-press and hold actions. Both follow the current page and state | MVP |
+| FR-47 | The About page has six views, paged with A (next) and B (previous): project name, version, art credit, battery and WiFi state; firmware updates (FR-71); memory used and fitted; the chip, screen and sensors, saying whether the motion sensor and clock chip answer; health figures for developers; and the hardware self-test, where A and B run the tests and double B goes back a view | MVP |
+| FR-48 | A global layout is shared by every screen: a label curved along the rim beside each physical button (A upper left, B upper right) names its single-press action, and a notice near the bottom lists its double-press and hold actions in plain words (`Double-Click B: Go Back`). Both follow the current page and state | MVP |
 | **UI themes** | | |
 | FR-60 | A theme is a folder `ui/themes/<id>/` holding `theme.yaml`, the font and the UI sprite PNGs, with a credit note | MVP |
 | FR-61 | `theme.yaml` defines named colours, text styles, sprites, the global layout (FR-48) and, for every screen the firmware has, a list of elements (text, pet, sprite, button) with positions | MVP |
@@ -179,6 +184,12 @@ Home and timer screens (round display, content inside the centred safe square):
 | **State** | | |
 | FR-50 | The selected pet, selected tea and mute state are saved when they change and restored at boot | MVP |
 | FR-51 | A session interrupted by power-off is not resumed | MVP |
+| **Firmware updates** | | |
+| FR-70 | While on WiFi the device looks for a newer official release on the project site about once a day, never during a session, and shows a hint on the Start Menu when there is one | MVP |
+| FR-71 | The About update view shows the installed version and the newest release, and installs it on a double-click of A. Nothing installs without a button press | MVP |
+| FR-72 | A download is installed only if its size and SHA-256 match the published ones; any failure leaves the running firmware in place. An install does not start on a low battery unless charging | MVP |
+| FR-73 | New firmware that does not start properly is replaced by the previous version at the next restart | MVP |
+| FR-74 | Development builds also accept a password-protected upload over the local network | MVP |
 
 Example `pets/sprout/pet.yaml` (the `states` block is the planned shape, not final keys):
 
@@ -246,7 +257,7 @@ config.yaml┘                                              │
 ```
 
 Removed from the template: BLE HID keyboard, the macro-clicker example, and the
-`sticks3`, `esp32s3`, `esp32c3` and `esp32` envs. Kept: WiFi provisioning and OTA (for
+`sticks3`, `esp32s3`, `esp32c3` and `esp32` envs. Kept: WiFi provisioning, OTA (for
 wireless flashing during development), the web installer, the config generator,
 `Gesture.h`, `Settings`, `Log.h` and `Every.h`.
 
@@ -270,10 +281,12 @@ RGB565 or palette-indexed; both are settled by the asset pipeline spike.
 - **Stored on the device (NVS, via `lib/store`):** selected pet id, selected tea index,
   mute flag, plus the template's WiFi credentials. Nothing else.
 - **Compiled in:** pets, teas, UI themes (sprites, font, screen layouts), jingle notes.
-- **Integrations:** none at runtime. WiFi is used only for Improv provisioning and OTA
-  during development.
+- **Integrations:** the project's own GitHub Pages site, read over HTTPS for firmware
+  releases (FR-70); the device sends nothing about itself. Otherwise WiFi is used only for
+  Improv provisioning and wireless upload during development.
 - **Secrets:** OTA password and dev WiFi credentials stay in the gitignored
-  `secrets.yaml`, as in the template. Release builds ship with OTA off.
+  `secrets.yaml`, as in the template. Release builds have no upload password, so they
+  cannot be uploaded to; they update from the project site (FR-70).
 - **Art:** Sprout Lands "Sprites - Basic pack" and "UI Pack - Basic pack" by Cup Nooble,
   downloaded by the owner to `assets/` (zips, not committed). The first pet's sprite
   sheet (the mascot's emote animations) and the pixel font come from the UI pack; its
@@ -334,7 +347,6 @@ Assumptions made during planning, to confirm:
 | Which backgrounds, and are they built from the pack's tilesets? | Owner + builder | Asset pipeline spike |
 | Jingle: composed as note data, or a short sample? | Builder | Reactions and alerts phase |
 | Is the official SDL simulator worth adopting for desktop UI preview? | Builder | After first usable |
-| Keep WiFi and OTA in release builds or development only? | Owner | Ready to share |
 
 ## 16. Out of scope
 
@@ -344,6 +356,8 @@ Assumptions made during planning, to confirm:
 - Runtime pet packs loaded from storage without reflashing.
 - Phone app, Bluetooth features, cloud anything.
 - Other boards.
+- Signed releases, downgrades and release channels. HTTPS and a checksum protect a
+  download, not against someone who can publish to the repository.
 - Use of the motion sensor, clock chip (time of day) or microphone. The About page only
   lists them and checks that the first two answer (FR-47); it takes no readings.
 - Automatic deep sleep and any battery-life claim.
@@ -357,3 +371,5 @@ Assumptions made during planning, to confirm:
 | 1.2 | 2026-12-11 | Owner request: Start Menu with Timer, Demo and About pages (FR-45 to FR-47); UI themes as data (FR-60 to FR-65) and a re-skin goal; button mapping revised (B moves, A opens, long B back; tea picker shows one tea per view; mute moves to double B); architecture diagram and compiled-in data updated |
 | 1.3 | 2026-12-18 | Owner request: a global layout on every screen with curved button labels and an action notice (new FR-48); FR-42 and FR-43 allow the bent labels on the rim; FR-61 and the screen sketch updated |
 | 1.4 | 2026-12-18 | Owner request: the About page shows device info (memory, parts with a presence check, health) in paged views, and the self-test has its own view (FR-47); the out-of-scope sensor line clarified |
+| 1.5 | 2026-12-19 | Owner request: the notice is set in a smaller pixel font and worded in plain language (FR-42, FR-48, the screen sketch) |
+| 1.6 | 2026-12-19 | Owner request: firmware updates over WiFi (FR-70 to FR-74). Releases update themselves from the project site after a button press; wireless upload stays development-only. Answers the open question on WiFi and OTA in releases. FR-47 gains an update view |

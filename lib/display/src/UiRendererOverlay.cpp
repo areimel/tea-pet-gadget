@@ -31,7 +31,7 @@ void UiRenderer::recordOverlay(int k) { memcpy(drawnHint_[k], hint_[k], sizeof h
 void UiRenderer::drawOverlay(int k, const UiRect& clip) {
   if (!hint_[k][0] || !intersects(overlayRect(k), clip)) return;
   if (k < UI_LABELS) drawLabel(theme_->layout.labels[k], hint_[k], clip);
-  else drawText(theme_->layout.notice[k - UI_LABELS], hint_[k]);
+  else drawText(theme_->layout.notice[k - UI_LABELS], theme_->layout.noticeFont, hint_[k]);
 }
 
 void UiRenderer::drawLabel(const UiButtonLabel& label, const char* text, const UiRect& clip) {

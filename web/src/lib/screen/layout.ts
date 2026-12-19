@@ -34,9 +34,13 @@ export function textX(el: TextElementSpec, value: string, font: FontSpec): numbe
   }
 }
 
-/** The glyph's source rectangle in the font sheet, or null when the font lacks it. */
+/** The glyph's source rectangle in the font sheet, or null when the font lacks it. A lowercase
+ *  letter the font lacks shows as its capital. */
 export function glyphSource(font: FontSpec, ch: string): Rect | null {
-  const c = ch.toUpperCase();
+  return findGlyph(font, ch) ?? findGlyph(font, ch.toUpperCase());
+}
+
+function findGlyph(font: FontSpec, c: string): Rect | null {
   for (let row = 0; row < font.rows.length; row++) {
     const col = font.rows[row].indexOf(c);
     if (col >= 0)

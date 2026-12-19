@@ -1,5 +1,5 @@
 const otaNote =
-  "Release builds have OTA updates turned off. OTA is for local development builds, enabled by an ota_password in your own secrets.yaml.";
+  "Release builds have wireless upload turned off. It is for local development builds, enabled by an ota_password in your own secrets.yaml.";
 
 /** Copy for the install page. */
 export const install = {
@@ -30,8 +30,8 @@ export const install = {
       a: "Use a USB data cable and close any serial monitor. If the device still does not show up, put it into download mode as described in M5Stack's documentation.",
     },
     {
-      q: "Does the released firmware support OTA updates?",
-      a: `No. ${otaNote}`,
+      q: "Does the released firmware update itself?",
+      a: `Releases from v0.1.1 on do. Set up WiFi on the device first (the installer offers Improv WiFi setup after a flash). Then it checks this site about once a day and shows an update on its Start Menu. Devices running v0.1.0 have no updater and need one more install from this page. ${otaNote}`,
     },
     {
       q: "How do I recover a bad flash?",

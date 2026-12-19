@@ -3,6 +3,7 @@
 #include <Arduino.h>
 
 #include "Board.h"
+#include "BootGuard.h"
 #include "Every.h"
 #include "Gesture.h"
 #include "GestureName.h"
@@ -10,6 +11,9 @@
 #include "generated_config.h"
 #if FEATURE_WIFI
 #include "Net.h"
+#endif
+#if FEATURE_UPDATE
+#include "Updater.h"
 #endif
 #if FEATURE_DISPLAY
 #include "Display.h"
@@ -98,6 +102,33 @@ void onOtaStart() {
   board::stopTone();
 #endif
 }
+#if FEATURE_DISPLAY
+void onOtaProgress(uint32_t done, uint32_t total) { app.updateProgress(millis(), done, total); }
+#endif
+#endif
+
+#if FEATURE_UPDATE
+bool installShown = false;
+
+void resetGestures(uint32_t now);
+
+// A release installs in the background while this shows its progress and drops all input.
+// Returns true while that lasts. Success restarts the device; a failure goes back to the page.
+bool updateInstall(uint32_t now) {
+  updater::update(now, app.busy() || bootguard::onTrial());
+  if (updater::installing()) {
+    if (!installShown) app.showUpdating(now);
+    installShown = true;
+    app.updateProgress(now, updater::received(), updater::total());
+    return true;
+  }
+  if (installShown) {
+    installShown = false;
+    resetGestures(now);
+    app.resume(now);
+  }
+  return false;
+}
 #endif
 
 void resetGestures(uint32_t now) {
@@ -129,6 +160,12 @@ void setup() {
 #endif
 #if FEATURE_OTA
   net::beginOta(AppConfig::WIFI_HOSTNAME, AppConfig::OTA_PASSWORD, onOtaStart);
+#if FEATURE_DISPLAY
+  net::onOtaProgress(onOtaProgress);
+#endif
+#endif
+#if FEATURE_UPDATE
+  updater::begin(AppConfig::UPDATE_URL, FIRMWARE_VERSION, AppConfig::UPDATE_CHECK_MS);
 #endif
   board::update();
   resetGestures(millis());
@@ -136,11 +173,12 @@ void setup() {
   readBattery();
   healthTimer.due(millis());
   logHealth();
+  bootguard::begin();
 }
 
 void loop() {
 #if FEATURE_OTA
-  net::updateOta();  // a transfer runs inline; success restarts, so returning after a start means it failed
+  if (!bootguard::onTrial()) net::updateOta();  // a transfer runs inline; success restarts, so returning after a start means it failed
   if (otaStarted) {
     otaStarted = false;
     board::update();
@@ -152,6 +190,12 @@ void loop() {
 #endif
   board::update();
   const uint32_t now = millis();
+#if FEATURE_UPDATE
+  if (updateInstall(now)) {
+    delay(kLoopPaceMs);
+    return;
+  }
+#endif
 #if FEATURE_WIFI
   net::updateWifi(now);
   net::updateImprov();
@@ -165,6 +209,9 @@ void loop() {
   if (healthTimer.due(now)) logHealth();
 #if FEATURE_DISPLAY
   refreshScreen(now);
+  bootguard::update(now, display.ok());
+#else
+  bootguard::update(now, true);
 #endif
   delay(kLoopPaceMs);
 }

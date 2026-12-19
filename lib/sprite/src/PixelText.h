@@ -7,13 +7,13 @@
 // (cellW + spacing) * scale canvas pixels, so changing digits never jitter.
 namespace pixeltext {
 
-// Index of the glyph for c (lowercase maps to uppercase), or -1 if the font has none.
+// Index of the glyph for c, or -1 if the font has none. A lowercase letter the font lacks
+// maps to its capital.
 inline int glyphIndex(const FontDef& f, char c) {
   if (!f.chars) return -1;
-  if (c >= 'a' && c <= 'z') c = char(c - 'a' + 'A');
   for (int i = 0; i < f.glyphCount && f.chars[i]; ++i)
     if (f.chars[i] == c) return i;
-  return -1;
+  return c >= 'a' && c <= 'z' ? glyphIndex(f, char(c - 'a' + 'A')) : -1;
 }
 
 inline int advance(const FontDef& f, int scale = 1, int spacing = 1) {
