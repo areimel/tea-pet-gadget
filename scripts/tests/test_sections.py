@@ -98,6 +98,24 @@ class SectionTests(unittest.TestCase):
         self.rejected("gestures", "double_click_ms", 49)
         self.rejected("gestures", "long_press_ms", 99)
 
+    def test_website_is_checked(self):
+        self.assertIn('WEBSITE = "https://areimel.github.io/tea-pet-gadget"', render(self.data, make_ctx())[0])
+        self.rejected("project", "website", "http://example.com", "https://")
+        self.rejected("project", "website", "https://example.com/", "no trailing slash")
+        self.rejected("project", "website", "https://" + "a" * 43 + ".io", "at most 53")  # 54 characters
+        self.data["project"]["website"] = "https://" + "a" * 42 + ".io"  # 53 characters
+        render(self.data, make_ctx())
+
+    def test_website_is_required(self):
+        del self.data["project"]["website"]
+        with self.assertRaises(ConfigError) as caught:
+            render(self.data, make_ctx())
+        self.assertIn("website", str(caught.exception))
+
+    def test_updates_url_is_under_the_website(self):
+        config = default_config()
+        self.assertTrue(config["updates"]["url"].startswith(config["project"]["website"] + "/"))
+
     def test_gesture_ordering_message_unchanged(self):
         self.data["gestures"] = {"debounce_ms": 100, "double_click_ms": 80, "long_press_ms": 650}
         with self.assertRaises(ConfigError) as caught:

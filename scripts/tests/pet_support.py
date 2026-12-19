@@ -41,7 +41,7 @@ def make_pet(base, pet_id="tiny", pet=None, sheet=True, background=True):
 
 SCREEN_NAMES = ["menu", "timer_home", "tea_picker", "steeping", "steep_done", "between",
                 "session_done", "demo", "about", "updating",
-                "about_memory", "about_parts", "about_health", "about_test", "about_update"]
+                "about_memory", "about_parts", "about_health", "about_test", "about_update", "about_website"]
 # Fixture theme for font cells of 3x2 and the `tiny` pet (2x2 frames at scale 2). The labels
 # sit at 10:30 and 1:30. The menu screen holds one element of each type; the other screens are empty.
 THEME = {
@@ -62,6 +62,7 @@ THEME["screens"]["menu"]["elements"] = [
     {"type": "button", "at": [90, 100], "size": [40, 20], "label": "ab", "style": "text",
      "sprite": "panel", "focus_sprite": "panel_on", "action": "back"},
     {"type": "pet", "at": [117, 200]},
+    {"type": "qr", "at": [90, 60], "size": 40, "bind": "website"},
 ]
 
 

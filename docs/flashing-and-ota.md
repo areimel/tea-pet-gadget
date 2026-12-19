@@ -180,7 +180,7 @@ and the display, and holds no secret.
   (24 by default). After a failed check, the next is one hour later. No check
   starts while a page is busy, or during the trial after an install.
 - **Offer:** a newer release shows a hint on the Start Menu, and the About page's
-  second view of six shows the installed and the new version.
+  third view of seven shows the installed and the new version.
 - **Install:** Double-Click A on that About view installs, when a newer release
   is known. A checks again. Install is refused when the battery reads under
   30% and the Stopwatch is not charging.

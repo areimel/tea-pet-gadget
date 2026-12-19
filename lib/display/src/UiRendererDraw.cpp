@@ -31,6 +31,10 @@ void UiRenderer::drawElement(int i) {
         drawSprite(theme_->sprites[e.sprite], e.rect, e.scale ? e.scale : 1);
       break;
     case UiElementType::Button: drawButton(e, i); break;
+    case UiElementType::Qr:
+      // Version 1 grows to fit the text; margin adds the quiet zone inside the rectangle.
+      if (qrText_[i] && qrText_[i][0]) c.qrcode(qrText_[i], e.rect.x, e.rect.y, e.rect.w, 1, true);
+      break;
   }
 }
 

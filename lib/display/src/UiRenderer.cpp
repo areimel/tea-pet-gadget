@@ -82,6 +82,10 @@ void UiRenderer::fetch(UiSlotSource& src, uint32_t nowMs) {
   for (int i = 0; i < count(); ++i) {
     const UiElement& e = screen_->elements[i];
     const char* s = nullptr;
+    if (e.type == UiElementType::Qr) {
+      qrText_[i] = e.slot != UI_NONE ? src.slotText(e.slot) : nullptr;  // too long to copy
+      continue;
+    }
     if (e.type == UiElementType::Text || e.type == UiElementType::Button)
       s = e.slot != UI_NONE ? src.slotText(e.slot) : e.text;
     strlcpy(cur_[i], s ? s : "", TEXT_LEN);
@@ -110,6 +114,7 @@ void UiRenderer::record(int i) {
 
 void UiRenderer::show(const UiScreen& screen, UiSlotSource& src, uint32_t nowMs) {
   screen_ = &screen;
+  memset(qrText_, 0, sizeof qrText_);  // the old screen's text may be gone
   focus_ = firstFocus(screen);
   if (focus_ >= MAX_ELEMENTS) focus_ = -1;
   needFull_ = false;

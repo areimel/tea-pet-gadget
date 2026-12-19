@@ -47,6 +47,8 @@ class HeaderTests(ThemeTestCase):
         self.assertIn("{UiElementType::Sprite, {10, 20, 16, 12}, UiAlign::Left, 255, 0, 255, nullptr, 255, 255, 2}", t)
         # button: its own rectangle, label upper-cased by the firmware not the build
         self.assertIn('{UiElementType::Button, {90, 100, 40, 20}, UiAlign::Center, 0, 0, 1, "ab", 255, 3, 0}', t)
+        # QR code: a square of its own, its slot is the content
+        self.assertIn("{UiElementType::Qr, {90, 60, 40, 40}, UiAlign::Left, 255, 255, 255, nullptr, 37, 255, 0}", t)
         self.assertIn("{UiElementType::Pet, {117, 200, 0, 0}, UiAlign::Left, 255, 255, 255, nullptr, 255, 255, 0}", t)
 
     def test_styles_and_sprites(self):
