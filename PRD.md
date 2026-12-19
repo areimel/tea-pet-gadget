@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.4 |
-| Date | 2026-12-18 |
+| Version | 1.5 |
+| Date | 2026-12-19 |
 | Status | Approved for build |
 | Plan | [PROJECT_PLAN.md](PROJECT_PLAN.md) |
 
@@ -122,10 +122,15 @@ Home and timer screens (round display, content inside the centred safe square):
     /   Oolong  [♪] \         /   Steep 2/6   \
    |                 |       |                 |
    |      (pet)      |       |      0:25       |
-   |    2X B MUTE    |       |  (pet) 2X A SKIP|
-    \  HOLD B MENU  /         \  HOLD B END   /
+   |                 |       |      (pet)      |
+    \               /         \               /
       '-----------'             '-----------'
+  Double-Click B: Mute      Double-Click A: Skip
+  Hold B: Main Menu         Hold B: End Session
 ```
+
+The two lines under each drawing are the notice; on the device they sit inside the
+circle, below the pet.
 
 ## 8. Functional requirements
 
@@ -162,13 +167,13 @@ Home and timer screens (round display, content inside the centred safe square):
 | **Controls and UI** | | |
 | FR-40 | Every MVP action is reachable with buttons A and B through single, double and long presses | MVP |
 | FR-41 | Touch adds shortcuts (tap pet, tap timer) and is never required | MVP |
-| FR-42 | All text and UI use the pixel font and UI sprites; pixel art is drawn at integer scale only, except button labels, which are bent along the rim (FR-48) | MVP |
+| FR-42 | All text and UI use the theme's pixel fonts (the main one, and a smaller one for the notice of FR-48) and UI sprites; pixel art is drawn at integer scale only, except button labels, which are bent along the rim (FR-48) | MVP |
 | FR-43 | Content stays inside the round screen's safe area; button labels (FR-48) may use the rim outside the safe square, inside the visible circle | MVP |
 | FR-44 | After inactivity the screen dims and the pet sleeps; a session in progress never dims below readable | MVP |
 | FR-45 | The device boots to a Start Menu with Timer, Demo and About; B moves the highlight, A opens, a tap opens, and long B returns to the menu from any page | MVP |
 | FR-46 | The Demo page steps through every animation of the active pet with A (next) and B (previous), showing its name and position | MVP |
 | FR-47 | The About page has five views, paged with A (next) and B (previous): project name, version, art credit, battery and WiFi state; memory used and fitted; the chip, screen and sensors, saying whether the motion sensor and clock chip answer; health figures for developers; and the hardware self-test, where A and B run the tests and double B goes back a view | MVP |
-| FR-48 | A global layout is shared by every screen: a label curved along the rim beside each physical button (A upper left, B upper right) names its single-press action, and a notice near the bottom lists its double-press and hold actions. Both follow the current page and state | MVP |
+| FR-48 | A global layout is shared by every screen: a label curved along the rim beside each physical button (A upper left, B upper right) names its single-press action, and a notice near the bottom lists its double-press and hold actions in plain words (`Double-Click B: Go Back`). Both follow the current page and state | MVP |
 | **UI themes** | | |
 | FR-60 | A theme is a folder `ui/themes/<id>/` holding `theme.yaml`, the font and the UI sprite PNGs, with a credit note | MVP |
 | FR-61 | `theme.yaml` defines named colours, text styles, sprites, the global layout (FR-48) and, for every screen the firmware has, a list of elements (text, pet, sprite, button) with positions | MVP |
@@ -357,3 +362,4 @@ Assumptions made during planning, to confirm:
 | 1.2 | 2026-12-11 | Owner request: Start Menu with Timer, Demo and About pages (FR-45 to FR-47); UI themes as data (FR-60 to FR-65) and a re-skin goal; button mapping revised (B moves, A opens, long B back; tea picker shows one tea per view; mute moves to double B); architecture diagram and compiled-in data updated |
 | 1.3 | 2026-12-18 | Owner request: a global layout on every screen with curved button labels and an action notice (new FR-48); FR-42 and FR-43 allow the bent labels on the rim; FR-61 and the screen sketch updated |
 | 1.4 | 2026-12-18 | Owner request: the About page shows device info (memory, parts with a presence check, health) in paged views, and the self-test has its own view (FR-47); the out-of-scope sensor line clarified |
+| 1.5 | 2026-12-19 | Owner request: the notice is set in a smaller pixel font and worded in plain language (FR-42, FR-48, the screen sketch) |
