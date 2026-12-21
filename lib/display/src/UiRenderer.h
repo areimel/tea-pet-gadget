@@ -48,6 +48,12 @@ class UiRenderer {
   // Moves every Pet element by (dx, dy) canvas pixels from its theme position (a motion such
   // as a hop); drawn on the next update(). (0, 0) is the theme position.
   void setPetOffset(int dx, int dy);
+  // Moves element `elementIndex` of the shown screen by (dx, dy) canvas pixels from its theme
+  // position (any type; a slide-in, for example); drawn on the next update(). Clamped to
+  // +-512, so a sprite can start wholly off the canvas (it is clipped). An index outside the
+  // shown screen is ignored. show() resets every such offset to 0. It adds to setPetOffset for
+  // a Pet. Only the drawing moves: a Button's touch area stays at its theme position.
+  void setElementOffset(int elementIndex, int dx, int dy);
   // Element index of the focused Button, or -1; the change is drawn on the next update().
   void setFocus(int elementIndex);
   int focus() const { return focus_; }
@@ -58,7 +64,9 @@ class UiRenderer {
  private:
   bool ready() const { return display_ && display_->ok() && theme_ && pet_ && screen_; }
   int count() const;
-  UiRect rectOf(int i) const;         // where element i is now (a Pet includes the offset)
+  UiRect rectOf(int i) const;         // where element i is now (includes its offset)
+  int offsetX(int i) const;           // total offset wanted for element i: its own plus the pet's
+  int offsetY(int i) const;
   UiRect drawnRectOf(int i) const;    // where element i was last drawn
   void fetch(UiSlotSource& src, uint32_t nowMs);
   bool changed(int i) const;
@@ -88,9 +96,11 @@ class UiRenderer {
   int focus_ = -1;
   bool needFull_ = false;
   uint8_t curFrame_ = 0;
-  int8_t petDx_ = 0, petDy_ = 0;             // Pet: offset wanted now
-  int8_t drawnDx_[MAX_ELEMENTS] = {};        // Pet: offset last drawn with
-  int8_t drawnDy_[MAX_ELEMENTS] = {};
+  int8_t petDx_ = 0, petDy_ = 0;             // Pet elements: offset wanted now; survives show()
+  int16_t elemDx_[MAX_ELEMENTS] = {};        // offset wanted per element (setElementOffset)
+  int16_t elemDy_[MAX_ELEMENTS] = {};
+  int16_t drawnDx_[MAX_ELEMENTS] = {};       // total offset each element was last drawn with
+  int16_t drawnDy_[MAX_ELEMENTS] = {};
   char cur_[MAX_ELEMENTS][TEXT_LEN] = {};    // text each element should show now
   char drawn_[MAX_ELEMENTS][TEXT_LEN] = {};  // text each element was last drawn with
   const char* qrText_[MAX_ELEMENTS] = {};    // Qr: the slot's text, not copied; reset by show()
