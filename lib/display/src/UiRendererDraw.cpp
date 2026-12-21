@@ -16,7 +16,10 @@ void UiRenderer::restoreBackground(const UiRect& r) {
 }
 
 void UiRenderer::drawElement(int i) {
-  const UiElement& e = screen_->elements[i];
+  // Drawn from a copy placed where the element is now (offset included), so each type's own
+  // drawing code needs no offset of its own. Pet takes its rectangle from rectOf() below.
+  UiElement e = screen_->elements[i];
+  if (e.type != UiElementType::Pet) e.rect = rectOf(i);
   M5Canvas& c = display_->canvas();
   switch (e.type) {
     case UiElementType::Text: drawText(e, theme_->font, cur_[i]); break;

@@ -7,12 +7,12 @@ is a Start Menu (Timer, Demo, About) drawn by a generic renderer from UI themes
 in `ui/themes/`, a tea timer with a tea picker over the presets in `teas.yaml`,
 a tea-ready alert (a jingle and vibration, repeated until dismissed) with a mute
 toggle, the first pet, Sprout (the Sprout Lands mascot), reacting to the timer
-from `pets/sprout/` data, dimming and sleeping when idle, button and touch
-logging, About pages (device facts, a website QR code, updates, self-test), WiFi provisioning over Improv
+from `pets/sprout/` data, dimming and sleeping when idle, a title sequence at
+start (cards from `title-sequence.yaml`), button and touch logging, About pages (device facts, a website QR code, updates, self-test), WiFi provisioning over Improv
 Serial, development OTA and updates from the project site (release builds). The
 website also shows a 3D preview of the device with the pet running on its screen. Everything else is planned: see `PROJECT_PLAN.md`.
-The alert, mute, idle, pet, OTA and update paths, and the standard buttons (A+B,
-hold B), are built and host-tested but not yet observed on the device.
+The alert, mute, idle, pet, title sequence, OTA and update paths, and the standard
+buttons (A+B, hold B), are built and host-tested but not yet observed on the device.
 
 ## Working agreements
 
@@ -56,6 +56,7 @@ hold B), are built and host-tested but not yet observed on the device.
 | Words of the button labels and notice | the page's `hints()` in `src/screens/` | `theme.yaml` |
 | UI contract: the screens, value slots and button actions a theme may use | `scripts/config/ui_contract.py` | `theme.yaml`, C++ enums (emitted from it), docs copies of the lists |
 | Teas: names, temperatures, steep times | `teas.yaml` | firmware, docs copies |
+| Title cards: order, look, timing, chime | `title-sequence.yaml` (images in `title/`) | firmware, `theme.yaml`, docs copies |
 | Pet looks and reactions: animation and motion per pet state | `pets/<id>/pet.yaml` (`states`) | firmware, docs copies |
 | Physical observations | `TODO.md` | README, docs |
 | 3D device look (materials, lights, camera presets) | `web/src/lib/device3d/look.ts` | scene modules, docs copies |
@@ -90,7 +91,9 @@ hold B), are built and host-tested but not yet observed on the device.
   extracted (today: the mascot sheet, the font and the two button images from the UI
   pack, in `ui/themes/sprout/`, and a background composed from Sprites pack tiles). Whether UI pack art may sit in a public
   repo is an open question in `PRD.md` section 15; the owner chose to commit
-  it meanwhile. `CREDITS.md` holds the credit and the licence terms; keep it
+  it meanwhile. `title/` holds the ARDA logo, the agency's mark, used with the
+  owner's permission; it is not covered by the code licence. `CREDITS.md` holds
+  the credit and the licence terms; keep it
   current with every asset added. The project is non-commercial.
 - **Hardware claims:** report hardware behavior as pending unless observed. A
   compile or a passing host test is not an observation. Make no battery life
@@ -157,6 +160,9 @@ Built today:
   sequence of steps without blocking (melody or vibration), `AlertSchedule.h`
   is the repeat rule (plays, gap, until dismissed), `Jingles.h` the data for the
   tea-ready melody and the vibration pattern.
+- `lib/title`: pure, header-only, host-tested. `TitleSequence.h` is the timeline
+  of the title cards (fade in, drop, hold, fade out, then the reveal of the Start
+  Menu, with skip), `TitleTypes.h` the `TitleCardDef` layout.
 - `lib/ui`: pure, header-only, host-tested. `UiTypes.h` is the layout of
   compiled theme data, `UiLayout.h` rectangles, hit testing, focus order, text
   placement and the nine-slice plan. `ButtonHints.h` is what the two buttons do
@@ -167,7 +173,8 @@ Built today:
   generic renderer that draws any theme screen from data, with no layout or input
   logic. It draws the global layout (button labels and notice) over every screen,
   using the words from `setHints`. `UiRenderer::setPetOffset` moves the pet (hop or
-  pace) and redraws its old and new place. `FEATURE_DISPLAY`. Rendering rules:
+  pace) and redraws its old and new place; `UiRenderer::setElementOffset` does the
+  same for any one element (the title card's drop). `FEATURE_DISPLAY`. Rendering rules:
   `docs/rendering.md`.
 - `src/App.{h,cpp}`, `src/Page.h` and `src/screens/*`: the UI controller and the
   pages (Menu, Timer, Tea picker, Demo, About). A page names its theme screen,
@@ -177,7 +184,10 @@ Built today:
   coordinates. `App::onControl` routes controls, taps and button actions: `Home`
   (A+B) goes to the Start Menu from any page, `Back` (hold B) goes to the page's
   `onBack()` and else to the Start Menu, and the app adds the default hint words
-  (`Go Back`, `A+B: Main Menu`). Leaving TimerPage ends its session. It shows the
+  (`Go Back`, `A+B: Main Menu`). It plays the title sequence first, from `begin()`:
+  while it plays, every press or touch goes to `TitlePlayer` as a skip and is not
+  passed on, the app reports busy (no dimming, no update install), and a firmware
+  transfer ends it. Leaving TimerPage ends its session. It shows the
   `updating` screen during an install (motor and tone stopped). `FEATURE_DISPLAY`.
   Idle: after `idle.timeout_s` with no input, and while the page's `busy()` is
   false, `App` dims the screen to `idle.dim_brightness` and sets
@@ -187,6 +197,9 @@ Built today:
   jingle (unless muted) and the vibration pattern, repeated by `AlertSchedule`
   until dismissed or the `alert.plays` limit. Mute silences the speaker only.
   Owned by `TimerPage`.
+- `src/TitlePlayer.{h,cpp}`: turns `TitleSequence` into renderer, backlight and
+  tone calls for the title cards at start: the drop, the fades and the chime
+  (silent while mute is on). Owned by `App`.
 - `src/screens/TimerPage`: the tea timer. It shows the timer screens, starts the
   alert at the end of a steep and handles mute (double-click A on the home screen,
   saved in NVS). It also drives the pet: the state from `petstate::of`, the
@@ -213,6 +226,12 @@ Built today:
   build into `generated_teas.h` (`Teas::TEAS`, `TEA_COUNT`). The stored choices
   are the selected tea index and the mute flag (NVS namespace `teapet`, keys
   `tea` and `mute`).
+- `title-sequence.yaml` (pictures in `title/`) and `scripts/config/title.py`: the
+  title cards shown at start, validated on every build with the theme's own
+  validators and written as `Assets::TITLE_THEME`, `TITLE_CARDS`,
+  `TITLE_CARD_COUNT` and `TITLE_FADE_MS` in `generated_assets.h`. An empty `cards`
+  list or no file turns the sequence off. Adding or changing a card needs no C++
+  or Python change. Reference: `docs/title-sequence.md`.
 - `config.yaml` sections `alert` (repeat gap and number of plays of the alert)
   and `idle` (timeout and dimmed brightness), validated by
   `scripts/config/sections/alert.py` and `idle.py` like the others.

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.8 |
-| Date | 2026-12-19 |
+| Version | 1.9 |
+| Date | 2026-12-21 |
 | Status | Approved for build |
 | Plan | [PROJECT_PLAN.md](PROJECT_PLAN.md) |
 
@@ -77,7 +77,8 @@ inspiration: this one is animated and reacts to the brew.
 
 ## 7. Key user flows / stories
 
-0. **Start Menu.** The device boots to a menu with three buttons: Timer, Demo and
+0. **Start Menu.** The device starts with a short title sequence (title cards such as a
+   logo and credits; any press or touch skips to the next card), then shows a menu with three buttons: Timer, Demo and
    About. B moves the highlight, A opens the highlighted page, and tapping a button on
    the touch screen opens it directly. Pressing A and B together returns to the menu
    from any page (ending a running session); long B goes back one level.
@@ -178,10 +179,11 @@ circle, below the pet.
 | FR-42 | All text and UI use the theme's pixel fonts (the main one, and a smaller one for the notice of FR-48) and UI sprites; pixel art is drawn at integer scale only, except button labels, which are bent along the rim (FR-48) | MVP |
 | FR-43 | Content stays inside the round screen's safe area; button labels (FR-48) may use the rim outside the safe square, inside the visible circle | MVP |
 | FR-44 | After inactivity the screen dims and the pet sleeps; a session in progress never dims below readable | MVP |
-| FR-45 | The device boots to a Start Menu with Timer, Demo and About; B moves the highlight, A opens, a tap opens, and pressing A and B together returns to the menu from any page | MVP |
+| FR-45 | After the title sequence (FR-49) the device shows a Start Menu with Timer, Demo and About; B moves the highlight, A opens, a tap opens, and pressing A and B together returns to the menu from any page | MVP |
 | FR-46 | The Demo page steps through every animation of the active pet with B (next, wrapping), and A plays the current one again, showing its name and position | MVP |
 | FR-47 | The About page has seven views, paged with B (next, wrapping): project name, version, art credit, battery and WiFi state; a QR code, second, that opens the project website; firmware updates (FR-71); memory used and fitted; the chip, screen and sensors, saying whether the motion sensor and clock chip answer; health figures for developers; and the hardware self-test, where A runs the tests in turn and B still pages | MVP |
 | FR-48 | A global layout is shared by every screen: a label curved along the rim beside each physical button (A upper left, B upper right) names its single-press action, and a notice near the bottom lists its double-press, hold and A+B actions in plain words (`Hold B: Go Back`), as many as fit its two lines, A+B last. Both follow the current page and state | MVP |
+| FR-49 | At start a title sequence plays before the Start Menu: title cards listed in `title-sequence.yaml` (text, images and the pet, with their own colours), shown in order with a backlight fade between them. A card may have one element drop in from the top and a chime, which is silent while mute is on. Any press or touch skips to the next card and does nothing else. The build validates the file like a theme (FR-62) and the generic renderer draws the cards (FR-63); adding, changing or removing a card needs no C++ or Python change, and an empty list turns the sequence off | MVP |
 | **UI themes** | | |
 | FR-60 | A theme is a folder `ui/themes/<id>/` holding `theme.yaml`, the font and the UI sprite PNGs, with a credit note | MVP |
 | FR-61 | `theme.yaml` defines named colours, text styles, sprites, the global layout (FR-48) and, for every screen the firmware has, a list of elements (text, pet, sprite, button, QR code) with positions | MVP |
@@ -383,3 +385,4 @@ Assumptions made during planning, to confirm:
 | 1.6 | 2026-12-19 | Owner request: firmware updates over WiFi (FR-70 to FR-74). Releases update themselves from the project site after a button press; wireless upload stays development-only. Answers the open question on WiFi and OTA in releases. FR-47 gains an update view |
 | 1.7 | 2026-12-19 | Owner request: one button rule for every screen, with global actions (A and B together for the Start Menu, long B back one level) and per-screen ones (A main, B next, double A extra). Mute moves to double A; Demo and About lose "previous"; the self-test runs its tests in turn with A. Updated flows 0, 3, 4, 9 and 10, the screen sketch, FR-40 and FR-45 to FR-48 |
 | 1.8 | 2026-12-19 | Owner request: a second About view with a QR code that opens the project website (FR-47, FR-61, flow 10) |
+| 1.9 | 2026-12-21 | Owner request: a title sequence at start, in the style of a handheld game, with cards from `title-sequence.yaml` (new FR-49; FR-45 and flow 0 updated) |

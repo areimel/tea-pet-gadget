@@ -27,11 +27,9 @@ def sized(name, count):
     return f"{name}, {count}" if count else f"nullptr, 0"
 
 
-def emit_theme(t):
-    n = t["id"] + "_"
-    lines = [*fontmod.emit(t["font"], n)]
-    if t["notice_font"]:
-        lines += fontmod.emit(t["notice_font"], f"{n}notice_")
+def emit_art(t, n):
+    """Sprite pixel arrays, `<n>styles[]` and `<n>sprites[]` of a theme-like dict (a theme or the title cards)."""
+    lines = []
     for s in t["sprites"]:
         lines += c_array("uint8_t", f"{n}sprite_{s['name']}_pixels", list(s["pixels"]), 32)
         lines += c_array("uint16_t", f"{n}sprite_{s['name']}_palette", s["palette"], 16, HEX)
@@ -46,6 +44,15 @@ def emit_theme(t):
             lines.append(f"    {{{{{p}_pixels, {p}_palette, {s['w']}, {s['h']}, 1, {len(s['palette'])}}}, "
                          f"{l}, {tp}, {r}, {b}}},")
         lines.append("};")
+    return lines
+
+
+def emit_theme(t):
+    n = t["id"] + "_"
+    lines = [*fontmod.emit(t["font"], n)]
+    if t["notice_font"]:
+        lines += fontmod.emit(t["notice_font"], f"{n}notice_")
+    lines += emit_art(t, n)
     for name, screen in zip(contract.SCREENS, t["screens"]):
         if screen["elements"]:
             lines += [f"inline constexpr UiElement {n}screen_{name}[] = {{",
@@ -76,8 +83,8 @@ def theme_entry(t):
 
 
 def render_ui(base, active, pets):
-    """Validate the themes; returns (lines outside Assets: the Ui enums, lines inside Assets).
-    `active` is the ui.theme id (None: the first theme)."""
+    """Validate the themes; returns (lines outside Assets: the Ui enums, lines inside Assets, the active
+    theme {id, font, fit}: what the title sequence borrows). `active` is the ui.theme id (None: the first)."""
     require_pillow()
     ids = discover(base)
     if active is None:
@@ -96,4 +103,5 @@ def render_ui(base, active, pets):
     body += ["inline constexpr UiTheme THEMES[] = {", *[theme_entry(t) for t in themes], "};",
              f"inline constexpr uint8_t THEME_COUNT = {len(themes)};",
              f"inline constexpr uint8_t ACTIVE_THEME = {ids.index(active)};"]
-    return head, body
+    chosen = themes[ids.index(active)]
+    return head, body, {"id": active, "font": chosen["font"], "fit": fit}

@@ -23,6 +23,7 @@
 class TimerPage : public Page {
  public:
   explicit TimerPage(PageContext& ctx) : ctx_(ctx) {}
+  bool muted() const { return alert_.muted(); }
   void load();  // restore the saved mute state; call once after boot
   Ui::Screen screen() const override;
   ButtonHints hints() const override;

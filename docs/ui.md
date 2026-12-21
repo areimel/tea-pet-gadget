@@ -145,6 +145,10 @@ button and QR code rectangles must lie wholly inside it (all four corners within
 the radius); pets and sprites must lie on the 234x234 canvas. The backgrounds may
 fill the whole canvas. See [rendering.md](rendering.md) for the safe area.
 
+The title cards shown at start are drawn with this same element grammar, in
+`title-sequence.yaml` (text as a literal only, no buttons or QR codes). See
+[title-sequence.md](title-sequence.md).
+
 ## Screens
 
 The firmware has these sixteen, in this order. A theme must define each.
@@ -303,6 +307,8 @@ fit, or a button smaller than its sprite's borders.
    theme and write it as constants of the types in `lib/ui/src/UiTypes.h`
    (`Assets::THEMES`, `Assets::ACTIVE_THEME`). Positions, colours and
    rectangles are already worked out; the firmware parses no YAML or PNG.
+   `scripts/config/title.py` does the same for `title-sequence.yaml`, reusing
+   these validators, and writes the cards as `Assets::TITLE_THEME`.
 3. `UiRenderer` (`lib/display`) draws any screen from that data and redraws
    only the rectangles that changed. It has no layout of its own.
 4. A page (`src/screens/`) names the screen it wants, answers `slotText(slot)`

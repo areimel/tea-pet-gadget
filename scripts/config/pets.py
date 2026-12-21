@@ -5,9 +5,10 @@ from config.core import ConfigError, cstr, fields, integer, is_printable
 from config.pet_states import emit_states, load_states, state_asserts
 from config.sprites import (CANVAS, IDENT, asset_path, c_array, discover_ids, in_file, int_list, open_png,
                             pixels_of, read_yaml, require_pillow, to_palette)
+from config.title import render_title
 from config.ui_emit import render_ui
 
-HEADER = "// Generated from pets/*/pet.yaml and ui/themes/*/. Edit those, not this file."
+HEADER = "// Generated from pets/*/pet.yaml, ui/themes/*/ and title-sequence.yaml. Edit those, not this file."
 
 
 def discover(base):
@@ -124,12 +125,12 @@ def render_assets(base, theme=None):
     pets = [load_pet(base, pet_id) for pet_id in discover(base)]
     if len(pets) > 255:
         raise ConfigError("pets", "at most 255 pets")
-    lines = [HEADER, "#pragma once", '#include "SpriteTypes.h"', '#include "UiTypes.h"', ""]
-    ui_head, ui_body = render_ui(base, theme, pets)
+    lines = [HEADER, "#pragma once", '#include "SpriteTypes.h"', '#include "UiTypes.h"', '#include "TitleTypes.h"', ""]
+    ui_head, ui_body, active = render_ui(base, theme, pets)
     lines += [*ui_head, *state_asserts(), "namespace Assets {"]
     for p in pets:
         lines += emit_pet(p)
     lines += ["inline constexpr PetDef PETS[] = {", *[pet_entry(p) for p in pets], "};",
               f"inline constexpr uint8_t PET_COUNT = {len(pets)};",
-              *ui_body, "} // namespace Assets", ""]
+              *ui_body, *render_title(base, active), "} // namespace Assets", ""]
     return "\n".join(lines)

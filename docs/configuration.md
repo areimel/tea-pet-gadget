@@ -62,6 +62,7 @@ validated on every build with errors that name the file and key path:
 | Pets | `pets/<id>/pet.yaml`, the sprite sheet and the background, and the pet's `states` | [below](#petyaml), [rendering.md](rendering.md) |
 | UI themes: colours, styles, sprites, font, the layout of every screen | `ui/themes/<id>/theme.yaml`, `font.yaml` and PNGs | [ui.md](ui.md) |
 | Teas | `teas.yaml` at the repo root | [below](#teasyaml) |
+| Title cards shown at start | `title-sequence.yaml` at the repo root, pictures in `title/` | [title-sequence.md](title-sequence.md) |
 
 Adding a pet or a theme needs no C++ or Python change. The generated headers
 (`generated_assets.h`, `generated_teas.h`, next to `generated_config.h`) are
@@ -183,9 +184,10 @@ contract as `scripts/config/sections/*.py`:
 
 `ctx` has `board_id`, `board`, `secrets`, `warnings` and `features`. Helpers
 (`fields`, `integer`, `boolean`, `cstr`, `ConfigError`) are in
-`scripts/config/core.py`. Pets, themes and teas are not config sections: they
-are read from their own files by `scripts/config/pets.py`, `ui_theme.py` and
-`teas.py` (see above).
+`scripts/config/core.py`. Pets, themes, teas and the title cards are not config
+sections: they are read from their own files by `scripts/config/pets.py`,
+`ui_theme.py`, `teas.py` and `title.py` (see above and
+[title-sequence.md](title-sequence.md)).
 
 ## Generated defines
 

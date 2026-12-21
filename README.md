@@ -27,6 +27,10 @@ double-click and hold actions.
 - **Idle:** after a while with no button press or touch (set in `config.yaml`),
   the screen dims. On the timer pages the pet sleeps too. The press or touch that
   wakes it does nothing else.
+- **Start:** a title sequence plays before the Start Menu: the ARDA logo with a
+  chime (silent on mute), then the credits. A press skips to the next card. The
+  cards are in [title-sequence.yaml](title-sequence.yaml); see
+  [docs/title-sequence.md](docs/title-sequence.md).
 - **Demo:** A replays the current animation, B plays the next one.
 - **About:** seven views, B for the next one (wrapping): project name, version,
   battery and WiFi; a QR code that opens the project website; the update view
@@ -163,6 +167,7 @@ which writes the committed `web/public/models/<id>.glb`; see
 - [Flashing, updates and releases](docs/flashing-and-ota.md)
 - [Modules](docs/modules.md)
 - [UI themes](docs/ui.md)
+- [Title sequence](docs/title-sequence.md)
 - [Board](docs/boards.md)
 - [Rendering](docs/rendering.md)
 - [Testing](docs/testing.md)

@@ -21,12 +21,26 @@ App::App() : ctx_{renderer_, *this}, timer_(ctx_), picker_(ctx_), demo_(ctx_), i
 
 void App::begin(Display& display, const UiTheme& theme, const PetDef& pet, uint8_t brightness, uint32_t now) {
   theme_ = &theme;
+  display_ = &display;
   brightness_ = brightness;
   idle_.reset(now);
   ctx_.pet = &pet;
   ctx_.tea = TeaPickerPage::load();
   timer_.load();
-  renderer_.begin(display, theme, pet, now);
+  menuUp_ = false;
+  if (Assets::TITLE_CARD_COUNT > 0) {
+    LOG_I("title: %u cards", unsigned(Assets::TITLE_CARD_COUNT));
+    renderer_.begin(display, Assets::TITLE_THEME, pet, now);
+    title_.begin(renderer_, Assets::TITLE_THEME, Assets::TITLE_CARDS, Assets::TITLE_CARD_COUNT,
+                 Assets::TITLE_FADE_MS, brightness, timer_.muted(), now);
+  }
+  if (!title_.active()) enterMenu(now);
+}
+
+void App::enterMenu(uint32_t now) {
+  renderer_.begin(*display_, *theme_, *ctx_.pet, now);
+  menuUp_ = true;
+  idle_.reset(now);
   current_ = PageId::Menu;
   hasPending_ = false;
   LOG_I("page: %s", kPageNames[uint8_t(current_)]);
@@ -92,8 +106,16 @@ void App::setAsleep(bool asleep) {
 }
 
 void App::update(uint32_t now) {
+  if (title_.active()) {
+    if (title_.update(now)) {  // the reveal begins: the Start Menu appears under the fade-up
+      enterMenu(now);
+      LOG_I("title: done");
+    }
+    if (!menuUp_) return;
+  }
   Page& page = *pages_[uint8_t(current_)];
-  setAsleep(idle_.update(now, page.busy()));  // a steep ending while dimmed wakes it too
+  // A steep ending while dimmed wakes it too. The title owns the backlight until it has finished.
+  if (!title_.active()) setAsleep(idle_.update(now, page.busy()));
   page.update(now);
   applyPending(now);
   Page& cur = *pages_[uint8_t(current_)];
@@ -128,6 +150,7 @@ void App::moveFocus() {
 }
 
 void App::onControl(Control control, uint32_t now) {
+  if (title_.active()) return title_.skip(now);
   if (wake(now)) return;
   Page& page = *pages_[uint8_t(current_)];
   switch (control) {
@@ -156,6 +179,7 @@ void App::onControl(Control control, uint32_t now) {
 }
 
 void App::onTouch(int16_t panelX, int16_t panelY, uint32_t now) {
+  if (title_.active()) return title_.skip(now);
   if (wake(now)) return;
   const int x = panelX / Display::ZOOM, y = panelY / Display::ZOOM;
   const UiScreen* s = screen();
@@ -170,6 +194,8 @@ void App::onTouch(int16_t panelX, int16_t panelY, uint32_t now) {
 }
 
 void App::showUpdating(uint32_t now) {
+  title_.finish();
+  if (!menuUp_) enterMenu(now);  // resume() needs the real theme and a page screen
   wake(now);
   board::vibrate(false);  // nothing times these out during the transfer
   board::stopTone();

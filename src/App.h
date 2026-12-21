@@ -5,6 +5,7 @@
 #include "Display.h"
 #include "IdleTimer.h"
 #include "Page.h"
+#include "TitlePlayer.h"
 #include "UiRenderer.h"
 #include "screens/AboutPage.h"
 #include "screens/DemoPage.h"
@@ -26,6 +27,12 @@
 // Idle: after config.yaml `idle.timeout_s` with no input, and while the page is not busy(), the
 // screen dims to `idle.dim_brightness` and PageContext::asleep is set (the pet sleeps). The
 // control or touch that wakes it is not passed on to the page.
+//
+// Title sequence: when the build has title cards (title-sequence.yaml), begin() plays them
+// (TitlePlayer, on the title theme) before the Start Menu. A press or touch skips to the next
+// card and is passed to no page. When the timeline reaches the reveal, the real theme and the
+// Start Menu are shown and the player keeps fading the backlight up over them; idle dimming
+// waits until it has finished. busy() is true meanwhile, and showUpdating() ends it at once.
 class App : public PageHost {
  public:
   App();
@@ -37,7 +44,7 @@ class App : public PageHost {
   void showUpdating(uint32_t now);
   // During a transfer, in place of update(): how far it is, in bytes. Keeps the screen awake.
   void updateProgress(uint32_t now, uint32_t done, uint32_t total);
-  bool busy() const { return pages_[uint8_t(current_)]->busy(); }
+  bool busy() const { return title_.active() || pages_[uint8_t(current_)]->busy(); }
   void resume(uint32_t now);  // the transfer failed: show the previous page again
   UiRenderer::Stats takeStats() { return renderer_.takeStats(); }
 
@@ -50,6 +57,7 @@ class App : public PageHost {
     const char* slotText(uint8_t slot) override { return isSlot(slot, Ui::Slot::Progress) ? progress : ""; }
   };
 
+  void enterMenu(uint32_t now);  // real theme, Start Menu shown; the title (if any) is over
   void switchTo(PageId id, uint32_t now);
   void applyPending(uint32_t now);
   void showScreen(uint32_t now);
@@ -62,6 +70,9 @@ class App : public PageHost {
   const UiScreen* screen() const;
 
   const UiTheme* theme_ = nullptr;
+  Display* display_ = nullptr;
+  TitlePlayer title_;
+  bool menuUp_ = false;  // the real theme and a page screen are in the renderer
   UiRenderer renderer_;
   PageContext ctx_;
   MenuPage menu_;

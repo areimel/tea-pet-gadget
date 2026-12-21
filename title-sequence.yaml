@@ -1,0 +1,68 @@
+# Title sequence: the cards shown at boot before the Start Menu, in this order. The
+# build validates this file (scripts/config/title.py) and compiles it into constants;
+# a mistake fails the build and names the key path. Add, reorder or remove cards here:
+# no code changes are needed. No file, or `cards: []`, turns the sequence off.
+#
+# The cards are drawn like theme screens (see ui/themes/sprout/theme.yaml): the same
+# canvas (234x234, visible circle centre 117,117 radius 116), the same element
+# grammar, and the font and button labels of the active theme. Text must lie wholly
+# inside the circle. Pictures live in the folder title/.
+#
+#   fade_ms  Backlight fade between cards, in milliseconds: integer 0 to 2000,
+#            default 250. 0 is a hard cut.
+#   colors   Named colours, written "#rrggbb" (as in theme.yaml). Required with cards.
+#   styles   Text styles: color (required), outline (a colour name; optional), scale
+#            (integer 1-4, default 1), as in theme.yaml.
+#   sprites  Images in title/ (PNG with transparency), at most 255x255, as in theme.yaml.
+#   cards    0 to 8 cards, shown in this order. Each card has:
+#     background  a colour name, or `pet` for the active pet's background.
+#     hold_ms     how long the card stays after it has appeared: integer 200 to 10000.
+#     elements    1 to 16 elements. Types: `text` (a literal `text` only: a card has no
+#                 value slots, so `bind` is rejected), `sprite` and `pet`. Buttons and
+#                 QR codes are not allowed. Fields as in theme.yaml.
+#     drop        optional. `element` is the index (from 0) of the element that slides
+#                 in from the top, `ms` how long that takes: integer 100 to 3000.
+#     chime       optional. 1 to 16 notes, each [hz, ms], played when the entrance ends
+#                 and silent while mute is on. hz is 0 (a rest) or 100 to 8000; ms is
+#                 10 to 2000.
+# Any button press or touch skips to the next card.
+
+fade_ms: 250
+
+colors:
+  ink: "#4a352a"
+  cream: "#f6f0d8"
+  honey: "#a86400"
+
+styles:
+  text:  { color: ink }
+  label: { color: honey }
+  title: { color: ink, scale: 2 }
+
+sprites:
+  arda: { file: arda_logo.png }
+
+cards:
+  # 1. The logo drops in from the top and settles; the chime plays.
+  - background: cream
+    hold_ms: 1800
+    drop: { element: 0, ms: 900 }
+    chime: [[1047, 90], [2093, 420]]
+    elements:
+      - { type: sprite, at: [33, 66], sprite: arda, scale: 2 }
+      - { type: text, at: [117, 132], align: center, style: text, text: "ADVANCED RESEARCH" }
+      - { type: text, at: [117, 150], align: center, style: text, text: "+ DEVELOPMENT AGENCY" }
+
+  # 2. Credits: labels end at x=84, values start at x=92, rows 16 pixels apart.
+  - background: cream
+    hold_ms: 2600
+    elements:
+      - { type: text, at: [117, 46], align: center, style: title, text: "CREDITS" }
+      - { type: text, at: [84, 92],  align: right, style: label, text: "HARDWARE" }
+      - { type: text, at: [92, 92],  style: text, text: "M5STACK" }
+      - { type: text, at: [84, 108], align: right, style: label, text: "ART" }
+      - { type: text, at: [92, 108], style: text, text: "CUP NOOBLE" }
+      - { type: text, at: [92, 124], style: text, text: "SPROUT LANDS" }
+      - { type: text, at: [84, 140], align: right, style: label, text: "CODE" }
+      - { type: text, at: [92, 140], style: text, text: "M5UNIFIED" }
+      - { type: text, at: [92, 156], style: text, text: "PLATFORMIO" }

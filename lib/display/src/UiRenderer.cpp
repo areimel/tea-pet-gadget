@@ -33,21 +33,33 @@ UiRect cover(const UiRect& a, const UiRect& b) {
 }
 }  // namespace
 
+int UiRenderer::offsetX(int i) const {
+  const bool pet = screen_->elements[i].type == UiElementType::Pet;
+  return elemDx_[i] + (pet ? petDx_ : 0);
+}
+
+int UiRenderer::offsetY(int i) const {
+  const bool pet = screen_->elements[i].type == UiElementType::Pet;
+  return elemDy_[i] + (pet ? petDy_ : 0);
+}
+
 UiRect UiRenderer::rectOf(int i) const {
-  const UiElement& e = screen_->elements[i];
-  const UiRect r = rect(e, pet_);
-  return e.type == UiElementType::Pet ? moved(r, petDx_, petDy_) : r;
+  return moved(rect(screen_->elements[i], pet_), offsetX(i), offsetY(i));
 }
 
 UiRect UiRenderer::drawnRectOf(int i) const {
-  const UiElement& e = screen_->elements[i];
-  const UiRect r = rect(e, pet_);
-  return e.type == UiElementType::Pet ? moved(r, drawnDx_[i], drawnDy_[i]) : r;
+  return moved(rect(screen_->elements[i], pet_), drawnDx_[i], drawnDy_[i]);
 }
 
 void UiRenderer::setPetOffset(int dx, int dy) {
   petDx_ = int8_t(dx < -100 ? -100 : dx > 100 ? 100 : dx);
   petDy_ = int8_t(dy < -100 ? -100 : dy > 100 ? 100 : dy);
+}
+
+void UiRenderer::setElementOffset(int elementIndex, int dx, int dy) {
+  if (!screen_ || elementIndex < 0 || elementIndex >= count()) return;
+  elemDx_[elementIndex] = int16_t(dx < -512 ? -512 : dx > 512 ? 512 : dx);
+  elemDy_[elementIndex] = int16_t(dy < -512 ? -512 : dy > 512 ? 512 : dy);
 }
 
 void UiRenderer::begin(Display& display, const UiTheme& theme, const PetDef& pet, uint32_t nowMs) {
@@ -93,11 +105,10 @@ void UiRenderer::fetch(UiSlotSource& src, uint32_t nowMs) {
 }
 
 bool UiRenderer::changed(int i) const {
-  const UiElement& e = screen_->elements[i];
-  switch (e.type) {
+  if (offsetX(i) != drawnDx_[i] || offsetY(i) != drawnDy_[i]) return true;
+  switch (screen_->elements[i].type) {
     case UiElementType::Text: return strcmp(cur_[i], drawn_[i]) != 0;
-    case UiElementType::Pet:
-      return curFrame_ != drawnFrame_[i] || petDx_ != drawnDx_[i] || petDy_ != drawnDy_[i];
+    case UiElementType::Pet: return curFrame_ != drawnFrame_[i];
     case UiElementType::Button:
       return strcmp(cur_[i], drawn_[i]) != 0 || (i == focus_) != drawnFocus_[i];
     default: return false;
@@ -107,14 +118,17 @@ bool UiRenderer::changed(int i) const {
 void UiRenderer::record(int i) {
   memcpy(drawn_[i], cur_[i], TEXT_LEN);
   drawnFrame_[i] = curFrame_;
-  drawnDx_[i] = petDx_;
-  drawnDy_[i] = petDy_;
+  drawnDx_[i] = int16_t(offsetX(i));
+  drawnDy_[i] = int16_t(offsetY(i));
   drawnFocus_[i] = (i == focus_);
 }
 
-void UiRenderer::show(const UiScreen& screen, UiSlotSource& src, uint32_t nowMs) {
+void UiRenderer::show(const UiScreen& screen, UiSlotSource& src, uint32_t nowMs, int movedElement, int dx, int dy) {
   screen_ = &screen;
   memset(qrText_, 0, sizeof qrText_);  // the old screen's text may be gone
+  memset(elemDx_, 0, sizeof elemDx_);  // a new screen has new elements; the pet offset stays
+  memset(elemDy_, 0, sizeof elemDy_);
+  setElementOffset(movedElement, dx, dy);
   focus_ = firstFocus(screen);
   if (focus_ >= MAX_ELEMENTS) focus_ = -1;
   needFull_ = false;
@@ -156,7 +170,7 @@ void UiRenderer::update(UiSlotSource& src, uint32_t nowMs) {
   };
   for (int i = 0; i < count(); ++i) {
     if (!changed(i)) continue;  // checked at its turn: an earlier redraw may not cover it
-    draw(cover(rectOf(i), drawnRectOf(i)));  // a moved pet also clears where it was
+    draw(cover(rectOf(i), drawnRectOf(i)));  // a moved element also clears where it was
     record(i);
   }
   for (int k = 0; k < OVERLAYS; ++k) {
