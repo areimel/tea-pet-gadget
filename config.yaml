@@ -45,7 +45,8 @@
 #   pets/<id>/pet.yaml          pets (sprites, animations)
 #   ui/themes/<id>/theme.yaml   UI themes; `ui.theme` above picks one
 #   teas.yaml                   the tea presets (name, temp_c, steeps)
-# See docs/configuration.md and docs/ui.md.
+#   title-sequence.yaml         the title cards shown at start
+# See docs/configuration.md, docs/ui.md and docs/title-sequence.md.
 
 project:
   name: Tea Pet Gadget

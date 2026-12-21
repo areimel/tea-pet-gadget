@@ -47,6 +47,13 @@ Some or all art assets in this project are made by Cup Nooble (Sprout Lands), us
 - M5Stack StopWatch (C152) enclosure: `StopWatch.stl` from M5Stack's M5_Hardware repository (https://github.com/m5stack/M5_Hardware, `Products/C152_StopWatch/Structures`), Copyright M5Stack, MIT License.
 - The website builds `web/public/models/stopwatch.glb` from it with `web/scripts/models/` (see `web/models/README.md`); the glass and display discs, materials and colours are ours. The STL itself is downloaded at build time and not committed.
 
+## Title sequence logo
+
+- The ARDA logo (Advanced Research & Development Agency, https://advancedresearch.dev),
+  the project owner's agency, in `title/`. Used with the owner's permission. It is the
+  agency's mark and is not covered by the project's code licence. Details and the
+  changes made to the files are in [title/CREDITS.md](title/CREDITS.md).
+
 ## Open question
 
 The UI pack readme says its assets may not be redistributed, "even if modified," and, unlike the Sprites pack readme, does not mention open-source projects. Whether its sprites may be committed to a public repository is unresolved and is tracked in PRD.md section 15. The question also covers the mascot sheet that the public website shows.

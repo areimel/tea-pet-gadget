@@ -146,6 +146,19 @@ Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 - [ ] About, second view (WEBSITE): on the Website view the code opens the home page
   when scanned with an iPhone and with an Android phone, at normal and at dimmed
   brightness.
+- [ ] Title sequence (build with `title: 2 cards` in the serial log at start): the
+  ARDA logo card, then the credits card, then the Start Menu (`title: done`, then
+  `page: menu`); both cards are readable and inside the round screen.
+- [ ] Title sequence: the logo slides down from above the screen and settles
+  without flicker, tearing or leftover pixels, and is never seen at rest first.
+- [ ] Title sequence: cards change with a smooth fade of the backlight; note
+  whether brightness 0 is fully dark on this panel.
+- [ ] Title sequence: the two-note chime plays when the logo settles, and does
+  not play after muting on the Timer home page and restarting.
+- [ ] Title sequence: a press of A, of B, and a touch each skip to the next card;
+  the press that skips the last card does not open or move anything on the menu.
+- [ ] Title sequence: the screen does not dim while it plays, and the Start Menu
+  is at normal brightness afterwards.
 - [x] About, A single press beeps. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, B single press vibrates briefly. Done 2026-12-12, build `fca3831`, observed by the owner.
 - [x] About, A long press toggles brightness between the configured level and full. Done 2026-12-12, build `fca3831`, observed by the owner.
