@@ -119,7 +119,7 @@ class HostCompileTest(unittest.TestCase):
                 "int main() { return Assets::PETS[0].idle + Assets::THEMES[Assets::ACTIVE_THEME].font.glyphCount; }\n",
                 encoding="utf-8")
             result = subprocess.run(
-                ["g++", "-std=gnu++17", "-fsyntax-only", f"-I{ROOT / 'lib/sprite/src'}", f"-I{ROOT / 'lib/ui/src'}", f"-I{out}",
+                ["g++", "-std=gnu++17", "-fsyntax-only", f"-I{ROOT / 'lib/sprite/src'}", f"-I{ROOT / 'lib/ui/src'}", f"-I{ROOT / 'lib/alert/src'}", f"-I{ROOT / 'lib/title/src'}", f"-I{out}",
                  str(out / "x.cpp")], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 

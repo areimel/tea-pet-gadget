@@ -103,10 +103,12 @@ class HostCompileTest(unittest.TestCase):
                 'static_assert(THEME_COUNT >= 1, "themes");\n'
                 'static_assert(THEMES[ACTIVE_THEME].screenCount == (int)Ui::Screen::Count, "screens");\n'
                 'static_assert(THEMES[ACTIVE_THEME].font.cellH > 0, "font");\n'
-                "int main() { return 0; }\n", encoding="utf-8")
+                'static_assert(TITLE_THEME.screenCount == TITLE_CARD_COUNT, "title cards");\n'
+                "const TitleCardDef* cards = TITLE_CARDS;\n"
+                "int main() { return cards != nullptr || TITLE_THEME.layout.radius > 0; }\n", encoding="utf-8")
             result = subprocess.run(
                 ["g++", "-std=gnu++17", "-fsyntax-only", f"-I{ROOT / 'lib/sprite/src'}",
-                 f"-I{ROOT / 'lib/ui/src'}", f"-I{out}", str(out / "x.cpp")], capture_output=True, text=True)
+                 f"-I{ROOT / 'lib/ui/src'}", f"-I{ROOT / 'lib/alert/src'}", f"-I{ROOT / 'lib/title/src'}", f"-I{out}", str(out / "x.cpp")], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_real_theme_screens_all_validate(self):
