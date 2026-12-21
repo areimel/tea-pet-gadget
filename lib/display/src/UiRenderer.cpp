@@ -123,11 +123,12 @@ void UiRenderer::record(int i) {
   drawnFocus_[i] = (i == focus_);
 }
 
-void UiRenderer::show(const UiScreen& screen, UiSlotSource& src, uint32_t nowMs) {
+void UiRenderer::show(const UiScreen& screen, UiSlotSource& src, uint32_t nowMs, int movedElement, int dx, int dy) {
   screen_ = &screen;
   memset(qrText_, 0, sizeof qrText_);  // the old screen's text may be gone
   memset(elemDx_, 0, sizeof elemDx_);  // a new screen has new elements; the pet offset stays
   memset(elemDy_, 0, sizeof elemDy_);
+  setElementOffset(movedElement, dx, dy);
   focus_ = firstFocus(screen);
   if (focus_ >= MAX_ELEMENTS) focus_ = -1;
   needFull_ = false;

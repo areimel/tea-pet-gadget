@@ -38,7 +38,10 @@ class UiRenderer {
   // What the global layout says about the buttons; drawn by the next show() or update().
   void setHints(const ButtonHints& hints);
   // Draws `screen` completely and pushes the whole canvas once. Focus = first Button.
-  void show(const UiScreen& screen, UiSlotSource& src, uint32_t nowMs);
+  // `movedElement` (if not -1) is drawn at offset (dx, dy) from the start, as if
+  // setElementOffset() had been called before the first draw.
+  void show(const UiScreen& screen, UiSlotSource& src, uint32_t nowMs, int movedElement = -1, int dx = 0,
+            int dy = 0);
   // Redraws and pushes only the rectangles of elements whose content changed.
   void update(UiSlotSource& src, uint32_t nowMs);
 
