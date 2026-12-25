@@ -121,6 +121,17 @@ download mode; see [docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-
   and resume. It shows no double-click, tea picker, hold B in a session, A+B
   during a countdown or dimmed screen, so those stay pending below.
 
+- 2026-12-25, same device (port by-id, chip, flash size and MAC confirmed), env
+  `stopwatch`, build `v0.1.0-58-g0de9820` (title sequence), flashed over USB from
+  `v0.1.0-49-g59871a5`, observed by Claude over USB serial: boots, prints
+  `title: 2 cards`, then `page: menu` and `title: done` about 6 s later, with no
+  restart in two minutes. The upload kept the stored tea (`Oolong (3/6)`) and
+  `mute: off`; no WiFi credentials were stored, so keeping those is still
+  unobserved. `health:` free heap reads 237064 at boot and 224204 at both 60 s and
+  120 s: a single drop of about 13 KB that build `-49` did not show (237124 at
+  60 s); cause not confirmed. No button was pressed, and the screen and the chime
+  were not observed.
+
 ## Pending
 
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
