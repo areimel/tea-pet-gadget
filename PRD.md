@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.9 |
-| Date | 2026-12-21 |
+| Version | 1.10 |
+| Date | 2026-12-26 |
 | Status | Approved for build |
 | Plan | [PROJECT_PLAN.md](PROJECT_PLAN.md) |
 
@@ -20,6 +20,10 @@ watches each infusion, celebrates when the tea is ready and dozes off when ignor
 looks and sounds like a lo-fi Game Boy-era game, and each pet is a folder of data and
 sprites, so adding a pet needs no firmware code. The first pet is Sprout, the Sprout
 Lands mascot.
+
+A desktop app, Tea Pet Studio (`desktop/`), goes with it: it installs the firmware and
+lets people who do not code change the teas, the pet and the look of the screens, then
+builds their version and puts it on the device.
 
 ## 2. Problem & motivation
 
@@ -45,6 +49,8 @@ inspiration: this one is animated and reacts to the brew.
 - Re-skinning the UI is files only: a theme folder `ui/themes/<id>/` holds the colours,
   text styles, UI sprites and the layout of every screen. A wrong `theme.yaml` fails the
   build with the path of the bad key.
+- Someone who does not code can change the teas, the pet and the theme in the desktop
+  app and put the result on their device, without a terminal or a text editor.
 
 ## 4. Non-goals
 
@@ -74,6 +80,9 @@ inspiration: this one is animated and reacts to the brew.
   errors.
 - **Later: other Stopwatch owners** who flash a release from the web installer. Not
   served in v1 beyond keeping the installer working.
+- **Casual makers (desktop app).** Stopwatch owners who want their own teas, pet or
+  colours but do not code. Need forms and a preview instead of YAML, plain error
+  messages, and one button that builds and installs.
 
 ## 7. Key user flows / stories
 
@@ -200,6 +209,17 @@ circle, below the pet.
 | FR-72 | A download is installed only if its size and SHA-256 match the published ones; any failure leaves the running firmware in place. An install does not start on a low battery unless charging | MVP |
 | FR-73 | New firmware that does not start properly is replaced by the previous version at the next restart | MVP |
 | FR-74 | Development builds also accept a password-protected upload over the local network | MVP |
+| **Desktop app (Tea Pet Studio)** | | |
+| FR-80 | The app installs the official release on a connected Stopwatch: it checks the chip first, writes the same separate parts as the web installer, never writes inside saved settings (NVS) and offers a full erase only as an explicit choice | MVP |
+| FR-81 | The app edits the teas: add, remove, reorder, name, temperature and steep times | MVP |
+| FR-82 | The app edits a pet: import a sprite sheet and a background, set the frame size and scale, define animations by picking frames, preview them, and map pet states to an animation and a motion. A new pet is a new folder | MVP |
+| FR-83 | The app edits a theme: colours, text styles and the position of elements on each screen, on a live preview of the round screen with the safe area shown | MVP |
+| FR-84 | The app's rules are the firmware's rules: it checks content with the same validators the build uses and shows their messages beside the field. It holds no second copy of the limits | MVP |
+| FR-85 | The app builds firmware from the user's content on their own computer. It downloads the build tools itself on first use, into its own folder, and shows progress; the user installs nothing by hand | MVP |
+| FR-86 | The app installs the build it made, with the same safety rules as FR-80 | MVP |
+| FR-87 | The user's content can be exported to one file and imported again, so a pet or theme can be shared. The app ships only art that is already in the repository | MVP |
+| FR-88 | A device running a user's own build is not silently replaced by an official update | MVP |
+| FR-89 | Editing title cards, and a 3D preview of the device, in the app | Later |
 
 Example `pets/sprout/pet.yaml` (the `states` block is the planned shape, not final keys):
 
@@ -251,6 +271,9 @@ states:
   dependency for reading PNGs **(assumption)**.
 - **Unity host tests** (`native` env) for the timer session and pet state logic.
 - **Astro web installer** (`web/`): kept, with its copy updated.
+- **Desktop app** (`desktop/`): Electron, React and TypeScript, from the owner's app
+  template. It runs the Python tooling and PlatformIO as they are; the firmware does
+  not change for it. Linux first; Windows and macOS builds are configured and untested.
 
 ```
 teas.yaml ─┐
@@ -335,6 +358,7 @@ Checked by the owner on the device at the end of the build:
 | UI pack licence forbids redistribution "even if modified" | Cannot publish the repo with those sprites | Open question below; keep zips out of git |
 | Serial port can park the board in download mode | Confusing dev loop | Document the recovery; prefer OTA once WiFi is provisioned |
 | Trimming the template breaks CI, tests or the web site | Lost time early | Trim in small commits, run `scripts/check.sh` after each |
+| The desktop app's first build downloads 1 to 2 GB of build tools | A casual user gives up while waiting, or has no room | Say the size before starting, show progress, resume a failed download; installing the official release needs none of it |
 
 Assumptions made during planning, to confirm:
 
@@ -372,6 +396,8 @@ Assumptions made during planning, to confirm:
   lists them and checks that the first two answer (FR-47); it takes no readings.
 - Automatic deep sleep and any battery-life claim.
 - Commercial use (ruled out by the art licence).
+- For the desktop app: a build service in the cloud, signed or notarised installers,
+  and a store of shared packs.
 
 ## Revision history
 | Version | Date | Change |
@@ -386,3 +412,4 @@ Assumptions made during planning, to confirm:
 | 1.7 | 2026-12-19 | Owner request: one button rule for every screen, with global actions (A and B together for the Start Menu, long B back one level) and per-screen ones (A main, B next, double A extra). Mute moves to double A; Demo and About lose "previous"; the self-test runs its tests in turn with A. Updated flows 0, 3, 4, 9 and 10, the screen sketch, FR-40 and FR-45 to FR-48 |
 | 1.8 | 2026-12-19 | Owner request: a second About view with a QR code that opens the project website (FR-47, FR-61, flow 10) |
 | 1.9 | 2026-12-21 | Owner request: a title sequence at start, in the style of a handheld game, with cards from `title-sequence.yaml` (new FR-49; FR-45 and flow 0 updated) |
+| 1.10 | 2026-12-26 | Owner request: a desktop app, Tea Pet Studio, that installs the firmware and lets people who do not code edit teas, pets and themes, then builds and installs their version (new FR-80 to FR-89; overview, goals, personas, tech stack, one risk and out of scope updated). The firmware does not change for it |
