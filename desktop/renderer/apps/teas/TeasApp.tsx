@@ -44,7 +44,7 @@ export default function TeasApp() {
         end={
           <div className="teas-detail">
             <TeaDetail key={selected} doc={doc} index={selected} tea={tea} />
-            <TeaPreview tea={tea} />
+            <TeaPreview tea={tea} index={selected} count={teas.length} />
           </div>
         } />
     );

@@ -42,6 +42,14 @@ describe("docState", () => {
     for (let i = 0; i < MAX_HISTORY + 20; i++) s = run(s, edit(`n${i}`, i));
     expect(s.undo).toHaveLength(MAX_HISTORY);
   });
+  it("remembers which saved text the check was about", () => {
+    let s = run(loaded(), edit("b"), { type: "checked" });
+    expect(s.checkedText).toBe("a: 1\n");
+    s = run(s, { type: "saved", id: "teas", doc: { text: "b", revision: "r2" }, sent: { text: "b", images: {} } });
+    expect(s.checkedText).toBe("a: 1\n");
+    expect(run(s, { type: "checked" }).checkedText).toBe("b");
+    expect(run(s, { type: "load", id: "teas", doc: { text: "c", revision: "r3" } }).checkedText).toBe("c");
+  });
   it("after a save keeps what was typed or picked meanwhile", () => {
     const start = run(loaded(), edit("b"), { type: "image", name: "x.png", image, now: 1 });
     const sent = { text: start.text, images: start.images };

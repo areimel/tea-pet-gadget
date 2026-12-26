@@ -1,4 +1,5 @@
 import { isMap, isScalar, isSeq } from "yaml";
+import { appendToBlank, isBlank } from "./blank";
 import { entriesOf, insertEntry, moveEntry, removeEntry } from "./block";
 import { isPlainObject, open, valueAt } from "./document";
 import { YamlEditError } from "./errors";
@@ -36,6 +37,7 @@ function templateFor(items: unknown[], neighbour: number, value: unknown): unkno
 
 export function insertItem(text: string, seqPath: KeyPath, index: number, value: unknown): string {
   assertWritable(value);
+  if (seqPath.length === 0 && index === 0 && isBlank(text)) return appendToBlank(text, [value]);
   const { at, node, list, expected, src } = openSeq(text, seqPath);
   checkIndex(index, list.length);
   list.splice(index, 0, value);

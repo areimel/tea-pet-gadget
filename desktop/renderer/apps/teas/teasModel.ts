@@ -1,5 +1,6 @@
 /** The teas of a parsed teas.yaml, read defensively, and the text edits on the list. No limits here. */
 import { insertItem, insertKey, moveItem, parse, removeItem, setIn, YamlEditError } from "../../../shared/yaml";
+import { clockText } from "../../../../packages/screen/src";
 import { inputText, valueIn } from "../../content/values";
 
 export interface Tea {
@@ -47,7 +48,7 @@ export function teaSummary(tea: Tea): string {
 /** 90 -> "1:30". Empty for anything that is not a whole number of seconds. */
 export function formatSeconds(value: unknown): string {
   if (typeof value !== "number" || !Number.isInteger(value) || value < 0) return "";
-  return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
+  return clockText(value * 1000);
 }
 
 /** `base`, else "base 2", "base 3", …: the first one no tea has, ignoring case. */
@@ -67,8 +68,6 @@ function parsed(text: string): unknown {
 /** Puts a tea at `index`, creating the list when the file has none. */
 function insertTea(text: string, index: number, tea: unknown): string {
   const value = parsed(text);
-  // A file of comments only has no mapping yet to add the key to.
-  if (value === null) return setIn(`${text}${text && !text.endsWith("\n") ? "\n" : ""}teas:\n`, ["teas"], [tea]);
   const list = valueIn(value, ["teas"]);
   if (list === undefined) return insertKey(text, [], "teas", [tea]);
   if (list === null) return setIn(text, ["teas"], [tea]);

@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parse, YamlEditError } from "../../shared/yaml";
+import { parse, renameKey, YamlEditError } from "../../shared/yaml";
 import {
-  addAnimation, appendFrame, deleteAnimation, moveFrame, removeFrame, renameAnimation, setLoop, setReactionAnimation,
+  addAnimation, appendFrame, deleteAnimation, moveFrame, removeFrame, renameAnimation, setReactionAnimation,
   setReactionMotion,
 } from "../../renderer/apps/pets/petsEdits";
 import { readAnimations, readReaction } from "../../renderer/apps/pets/petsModel";
-import { renameKey } from "../../renderer/apps/pets/yamlRename";
+import { writeValue } from "../../renderer/content/values";
 
 const sprout = readFileSync(resolve(import.meta.dirname, "../../../pets/sprout/pet.yaml"), "utf8");
 const ORDER = ["idle", "brewing", "almost_ready", "tea_ready", "session_done", "sleeping", "poked"];
@@ -52,11 +52,13 @@ describe("frame edits on Sprout", () => {
 });
 
 describe("loop", () => {
+  // The Repeat switch is an optional field: off removes the key, on writes true.
   it("removes the key when off and writes true when on", () => {
-    const off = setLoop(sprout, "idle", false);
+    const path = ["animations", "idle", "loop"];
+    const off = writeValue(sprout, path, "", true);
     expect(changed(sprout, off).added).toEqual(["  idle:   { frames: [5, 6], fps: 2 }"]);
-    expect(setLoop(off, "idle", true)).toBe(sprout);
-    expect(setLoop(sprout, "blink", false)).toBe(sprout);
+    expect(writeValue(off, path, true, true)).toBe(sprout);
+    expect(writeValue(sprout, ["animations", "blink", "loop"], "", true)).toBe(sprout);
   });
 });
 

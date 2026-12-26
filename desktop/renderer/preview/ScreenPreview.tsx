@@ -65,7 +65,8 @@ export function ScreenPreview(p: ScreenPreviewProps) {
   const rectOf = (i: number | null | undefined) => (spec && i !== null && i !== undefined ? elementRect(spec, i, art?.themeSprites) : null);
 
   const report = (type: PreviewPointer["type"]) => (e: PointerEvent<HTMLCanvasElement>) => {
-    if (!p.onPointer) return;
+    // Only the primary button starts anything.
+    if (!p.onPointer || (type === "down" && e.button !== 0)) return;
     // The drag keeps reporting when it leaves the canvas.
     if (type === "down") e.currentTarget.setPointerCapture(e.pointerId);
     const { x, y } = toCanvas(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect());

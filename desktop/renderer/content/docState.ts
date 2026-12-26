@@ -13,6 +13,8 @@ export interface DocState extends Snapshot {
   id: ContentId | null;
   loaded: boolean;
   savedText: string;
+  /** The saved text the checker's last answer is about. */
+  checkedText: string;
   revision: string;
   undo: readonly Snapshot[];
   redo: readonly Snapshot[];
@@ -26,13 +28,15 @@ export type DocAction =
   | { type: "load"; id: ContentId; doc: ContentDoc }
   | { type: "edit"; text: string; mergeKey?: string; now: number }
   | { type: "image"; name: string; image: PickedPng; now: number }
+  /** The checker has answered about the files as saved. */
+  | { type: "checked" }
   | { type: "undo" }
   | { type: "redo" }
   /** `sent` is what was written; the owner may have typed on while it was. */
   | { type: "saved"; id: ContentId; doc: ContentDoc; sent: Snapshot };
 
 export const openState = (id: ContentId | null): DocState => ({
-  id, loaded: false, text: "", savedText: "", revision: "", images: {}, undo: [], redo: [], mergeKey: null, editedAt: 0,
+  id, loaded: false, text: "", savedText: "", checkedText: "", revision: "", images: {}, undo: [], redo: [], mergeKey: null, editedAt: 0,
 });
 
 export const isDirty = (s: DocState): boolean => s.text !== s.savedText || Object.keys(s.images).length > 0;
@@ -57,13 +61,16 @@ export function reduce(s: DocState, a: DocAction): DocState {
       return openState(a.id);
     case "load":
       if (a.id !== s.id) return s;
-      return { ...openState(a.id), loaded: true, text: a.doc.text, savedText: a.doc.text, revision: a.doc.revision };
+      return { ...openState(a.id), loaded: true, text: a.doc.text, savedText: a.doc.text,
+        checkedText: a.doc.text, revision: a.doc.revision };
     case "edit":
       if (!s.loaded || a.text === s.text) return s;
       return push(s, { text: a.text, images: s.images }, a.mergeKey ?? null, a.now);
     case "image":
       if (!s.loaded) return s;
       return push(s, { text: s.text, images: { ...s.images, [a.name]: a.image } }, null, a.now);
+    case "checked":
+      return s.checkedText === s.savedText ? s : { ...s, checkedText: s.savedText };
     case "undo":
       return step(s, "undo");
     case "redo":

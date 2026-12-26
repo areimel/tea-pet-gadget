@@ -1,5 +1,6 @@
 import { type YAMLMap, isMap, isScalar } from "yaml";
 import { entriesOf, insertEntry, removeEntry } from "./block";
+import { appendToBlank, isBlank } from "./blank";
 import { isPlainObject, open, valueAt } from "./document";
 import { YamlEditError } from "./errors";
 import { flowOf, insertFlow, removeFlow } from "./flow";
@@ -34,18 +35,18 @@ function indexOfKey(node: YAMLMap, key: string | number): number {
 }
 
 /** Keeps values that siblings align in one column (`a:   x`, `abc: y`) aligned. */
-function alignment(text: string, node: YAMLMap, key: string): string {
+function alignment(text: string, node: YAMLMap, key: string): string | null {
   const columns = new Set<number>();
   let padded = false;
   for (const pair of node.items) {
     const colon = colonOf(pair);
     const value = pair.value ? rangeOf(pair.value)[0] : -1;
-    if (colon < 0 || value < 0 || lineStart(text, colon) !== lineStart(text, value)) return " ";
+    if (colon < 0 || value < 0 || lineStart(text, colon) !== lineStart(text, value)) return null;
     padded ||= value - colon > 2;
     columns.add(value - rangeOf(pair.key)[0]);
   }
   const [column] = columns;
-  if (!padded || columns.size !== 1 || node.items.length < 2 || column === undefined) return " ";
+  if (!padded || columns.size !== 1 || node.items.length < 2 || column === undefined) return null;
   return " ".repeat(Math.max(1, column - formatScalar(key, false).length - 1));
 }
 
@@ -57,6 +58,7 @@ export function insertKey(
   opts: InsertKeyOptions = {},
 ): string {
   assertWritable(value);
+  if (mapPath.length === 0 && isBlank(text)) return appendToBlank(text, { [key]: value });
   const { at, node, object, expected, src } = openMap(text, mapPath);
   if (Object.prototype.hasOwnProperty.call(object, key))
     throw new YamlEditError("exists", `key already there: ${key}`);
@@ -67,12 +69,33 @@ export function insertKey(
   else if (opts.after !== undefined) index = indexOfKey(node, opts.after) + 1;
   const template = node.items[Math.max(index - 1, 0)]?.value;
   if (!node.flow) {
-    const lines = renderEntry(src, key, value, template, alignment(text, node, key));
+    const lines = renderEntry(src, key, value, template, alignment(text, node, key) ?? " ");
     return verified(insertEntry(text, entriesOf(text, node), index, lines, src.eol), expected);
   }
   const { pad } = flowStyle(src, node, false);
   const entry = `${formatScalar(key, true)}: ${renderFlow(src, value, template)}`;
   return verified(insertFlow(text, flowOf(text, node), index, entry, pad), expected);
+}
+
+/** Renames one key in place: its position, value and comments stay. */
+export function renameKey(text: string, path: KeyPath, to: string): string {
+  const from = path[path.length - 1];
+  if (from === undefined) throw new YamlEditError("unsupported", "cannot rename the document root");
+  if (String(from) === to) return text;
+  const { node, object, expected, src } = openMap(text, path.slice(0, -1));
+  const pair = node.items[indexOfKey(node, from)]!;
+  if (Object.prototype.hasOwnProperty.call(object, to))
+    throw new YamlEditError("exists", `key already there: ${to}`);
+  Object.defineProperty(object, to, { value: object[String(from)], enumerable: true, writable: true, configurable: true });
+  delete object[String(from)];
+  const [start, keyEnd] = rangeOf(pair.key);
+  const written = formatScalar(to, node.flow === true, pair.key);
+  const value = pair.value ? rangeOf(pair.value)[0] : -1;
+  // A column of values that the siblings keep stays a column.
+  const gap = node.flow ? null : alignment(src.text, node, to);
+  const insert = gap !== null && /^:[ \t]+$/.test(text.slice(keyEnd, value)) ? `${written}:${gap}` : null;
+  const out = text.slice(0, start) + (insert ?? written) + text.slice(insert === null ? keyEnd : value);
+  return verified(out, expected);
 }
 
 export function removeKey(text: string, path: KeyPath): string {

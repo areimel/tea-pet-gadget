@@ -102,17 +102,23 @@ describe("edits on the real file", () => {
 
 describe("preview", () => {
   const contract = {
-    screens: ["tea_picker"], slots: ["tea_name", "tea_temp", "tea_index"],
-    slotExamples: { tea_name: "X", tea_temp: "1C", tea_index: "2/6" },
+    screens: ["tea_picker"], slots: ["tea_name", "tea_temp", "tea_index", "tea_steeps", "next_time", "pet_name"],
+    slotExamples: { tea_name: "X", tea_temp: "1C", tea_index: "2/6", tea_steeps: "7 STEEPS", next_time: "9:99", pet_name: "P" },
   } as unknown as Contract;
-  const tea = teasOf(REAL)[0]!;
-  it("fills name and temperature, keeps the examples for the rest", () => {
-    expect(teaPreview(contract, tea)).toEqual({ screen: "tea_picker", slots: { tea_name: "Green", tea_temp: "80C", tea_index: "2/6" } });
+  const teas = teasOf(REAL);
+  it("fills what the tea knows, written as the device writes it", () => {
+    expect(teaPreview(contract, teas[0], 0, teas.length)).toEqual({ screen: "tea_picker", slots: {
+      tea_name: "Green", tea_temp: "80C", tea_index: `1/${teas.length}`, tea_steeps: "6 STEEPS", next_time: "0:15", pet_name: "P",
+    } });
+  });
+  it("keeps the examples for what it cannot fill", () => {
+    const [bare] = readTeas({ teas: [{ name: "A" }] })!;
+    expect(teaPreview(contract, bare, 0, 1)?.slots).toMatchObject({ tea_temp: "", tea_index: "1/1", tea_steeps: "7 STEEPS", next_time: "9:99" });
   });
   it("is hidden when the contract lacks the screen or a slot", () => {
-    expect(teaPreview(null, tea)).toBeNull();
-    expect(teaPreview(contract, undefined)).toBeNull();
-    expect(teaPreview({ ...contract, screens: [] }, tea)).toBeNull();
-    expect(teaPreview({ ...contract, slots: ["tea_name"] }, tea)).toBeNull();
+    expect(teaPreview(null, teas[0], 0, 1)).toBeNull();
+    expect(teaPreview(contract, undefined, 0, 1)).toBeNull();
+    expect(teaPreview({ ...contract, screens: [] }, teas[0], 0, 1)).toBeNull();
+    expect(teaPreview({ ...contract, slots: ["tea_name"] }, teas[0], 0, 1)).toBeNull();
   });
 });

@@ -61,13 +61,15 @@ export function YamlNumberField(p: BoundProps) {
   );
 }
 
+/** With `optional`, off removes the key. */
 export function YamlSwitch(p: BoundProps) {
-  const { value, error, write } = useBoundValue(p.doc, p.path);
+  const { value, error, write } = useBoundValue(p.doc, p.path, p.optional);
   const errorId = useId();
   return (
     <div className="bound-field">
       <Field label={p.label} hint={p.hint}>
-        <Switch label={p.label} checked={value === true} onChange={write} disabled={p.disabled} />
+        <Switch label={p.label} checked={value === true} disabled={p.disabled}
+          onChange={(on) => write(on || (p.optional ? "" : false))} />
       </Field>
       {error && <FieldError id={errorId}>{error}</FieldError>}
     </div>

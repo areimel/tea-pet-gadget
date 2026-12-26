@@ -42,7 +42,7 @@ describe("items", () => {
 });
 
 describe("checkStatus", () => {
-  const base = { validation: null, checking: false, checkError: null, dirty: false };
+  const base = { validation: null, checking: false, checkError: null, dirty: false, sinceCheck: null };
   it("treats missing build tools as a calm note", () => {
     const s = checkStatus({ ...base, validation: { ok: false, errors: [], warnings: [], ran: false } });
     expect([s.tone, s.text]).toEqual(["muted", "Checking needs the build tools: set them up in the Build section"]);

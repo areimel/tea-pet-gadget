@@ -8,4 +8,5 @@ export * from "./pet";
 export * from "./rect";
 export * from "./renderer";
 export * from "./slice";
+export * from "./timerText";
 export * from "./types";

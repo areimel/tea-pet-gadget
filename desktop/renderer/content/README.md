@@ -34,6 +34,12 @@ export default function PetsApp() {
 }
 ```
 
+## Messages after an edit
+
+The checker reads the saved files. Once the text differs from what it read, a message is hidden if
+its place has changed, and every message about a list position is hidden once a list may have
+shifted (its length changed, or two or more places in it did). The status line then asks for a save.
+
 ## Beyond the bound fields
 
 - Lists and other shapes: `doc.edit((t) => insertItem(t, ["teas"], n, tea))`. It returns false (and

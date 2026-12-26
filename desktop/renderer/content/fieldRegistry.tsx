@@ -23,11 +23,11 @@ export function FieldRegistryProvider({ doc, children }: { doc: ContentDocApi; c
       bump();
     };
   }).current;
-  const { validation, contentId } = doc;
+  const { validation, contentId, sinceCheck } = doc;
   const fileName = doc.item?.document;
   const value = useMemo(
-    () => ({ register, ...mapErrors(validation, contentId, new Set(counts.current.keys()), fileName) }),
-    [register, validation, contentId, fileName, version],
+    () => ({ register, ...mapErrors(validation, contentId, new Set(counts.current.keys()), fileName, sinceCheck) }),
+    [register, validation, contentId, fileName, sinceCheck, version],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

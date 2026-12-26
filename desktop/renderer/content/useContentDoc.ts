@@ -9,6 +9,7 @@ import { isDirty, openState, reduce, type DocAction, type DocState, type Pending
 import { pendingUrl } from "./imageCache";
 import { saveContent } from "./saveDoc";
 import { useImageCache } from "./useImageCache";
+import { changesSince, type SinceCheck } from "./staleness";
 
 export interface SectionCommands { save: string; undo: string; redo: string }
 
@@ -43,6 +44,8 @@ export interface ContentDocApi {
   /** Set when the check itself could not run (not the same as `validation.ran === false`). */
   checkError: string | null;
   checking: boolean;
+  /** How the text differs from what `validation` is about; null when it does not. */
+  sinceCheck: SinceCheck | null;
   validate(): Promise<void>;
 }
 
@@ -73,6 +76,7 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
       const result = await window.app.invoke("content:validate");
       if (run !== checkRun.current) return;
       setValidation(result);
+      dispatch({ type: "checked" });
       setCheckError(null);
     } catch (e) {
       if (run !== checkRun.current) return;
@@ -80,7 +84,7 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
       setCheckError(errorMessage(e));
     }
     setChecking(false);
-  }, []);
+  }, [dispatch]);
 
   const reload = useCallback(async () => {
     if (!contentId) return;
@@ -114,13 +118,16 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
     if (!contentId || !current.loaded || isDirty(current) || busy.current) return;
     window.app.invoke("content:read", contentId).then((doc) => {
       const now = stateRef.current;
-      if (now.id === contentId && !isDirty(now) && doc.revision !== now.revision) dispatch({ type: "load", id: contentId, doc });
+      if (now.id !== contentId || isDirty(now) || doc.revision === now.revision) return;
+      dispatch({ type: "load", id: contentId, doc });
+      void validate();
     }, (e: unknown) => console.warn("content:read failed:", e));
   });
 
   const state = stateRef.current.id === contentId ? stateRef.current : openState(contentId);
   const parsed = useMemo(() => (state.loaded ? parse(state.text) : null), [state.loaded, state.text]);
   const dirty = isDirty(state);
+  const sinceCheck = useMemo(() => changesSince(state.checkedText, state.text), [state.checkedText, state.text]);
 
   const edit = useCallback((fn: (text: string) => string, mergeKey?: string) => {
     try {
@@ -166,7 +173,10 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
     setSaving(false);
     setSaveFailed(outcome.kind === "failed");
     if (outcome.kind === "failed") toast("error", `Not saved: ${outcome.message}`);
-    if (outcome.kind === "reload") dispatch({ type: "load", id: contentId, doc: outcome.doc });
+    if (outcome.kind === "reload") {
+      dispatch({ type: "load", id: contentId, doc: outcome.doc });
+      await validate();
+    }
     if (outcome.kind === "saved") {
       cache.invalidate();
       dispatch({ type: "saved", id: contentId, doc: outcome.doc, sent });
@@ -198,6 +208,6 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
       return pending ? pendingUrl(pending) : contentId ? cache.get(contentId, name) : undefined;
     },
     undo, redo, save, reload,
-    validation, checkError, checking, validate,
+    validation, checkError, checking, sinceCheck, validate,
   };
 }

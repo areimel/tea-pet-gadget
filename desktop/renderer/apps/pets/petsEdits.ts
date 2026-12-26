@@ -1,8 +1,7 @@
 /** Every change the editor makes to pet.yaml, as pure `text => text` functions. */
-import { insertItem, insertKey, moveItem, parse, removeItem, removeKey, setIn, YamlEditError } from "../../../shared/yaml";
+import { insertItem, insertKey, moveItem, parse, removeItem, removeKey, renameKey, setIn, YamlEditError } from "../../../shared/yaml";
 import { valueIn, writeValue } from "../../content/values";
 import { readAnimations } from "./petsModel";
-import { renameKey } from "./yamlRename";
 
 const NEW_FPS = 4;
 
@@ -56,13 +55,6 @@ export const removeFrame = (text: string, name: string, index: number): string =
 export function moveFrame(text: string, name: string, from: number, to: number): string {
   if (to < 0 || to >= framesOf(text, name).length) return text;
   return moveItem(text, framesPath(name), from, to);
-}
-
-/** `loop` defaults to false and the stock files leave it out then, so off removes the key. */
-export function setLoop(text: string, name: string, on: boolean): string {
-  const path = ["animations", name, "loop"];
-  if (on) return writeValue(text, path, true);
-  return valueIn(valueOf(text), path) === undefined ? text : removeKey(text, path);
 }
 
 /** "" removes the reaction. A new entry is written in the order of `order` (the contract's states). */
