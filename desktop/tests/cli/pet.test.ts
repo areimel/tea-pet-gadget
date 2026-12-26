@@ -1,6 +1,8 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { ContentStore } from "../../electron/features/engine/contentStore";
+import { BusyError } from "../../electron/features/engine/processLock";
 import { cli, tempDir } from "./helpers";
 
 let data = "";
@@ -88,6 +90,29 @@ describe("pet", () => {
       const r = await run("pet", ...argv);
       expect(r.code, argv.join(" ")).toBe(1);
       expect(r.err).toMatch(/There is no .*\. The .*s are: .*\./);
+    }
+  });
+
+  it("shows a pet whose sheet file is missing", async () => {
+    await rm(join(folder(), "sprites.png"));
+    const shown = await show();
+    expect(shown.sheet).toMatchObject({ name: "sprites.png", width: null, height: null, columns: null, rows: null, missing: true });
+    expect(shown.background).toMatchObject({ width: 234, height: 234 });
+  });
+
+  it("gives a null size for a picture that is not a PNG", async () => {
+    await writeFile(join(folder(), "background.png"), "not a picture");
+    expect((await show()).background).toEqual({ name: "background.png", width: null, height: null });
+  });
+
+  it("fails as busy when a picture cannot be read because the content is locked", async () => {
+    const read = vi.spyOn(ContentStore.prototype, "readImage").mockRejectedValue(new BusyError("saving your content"));
+    try {
+      const r = await run("pet", "show", "bud", "--json");
+      expect(r.code, r.out + r.err).toBe(4);
+      expect(r.out + r.err).toContain('"code":"busy"');
+    } finally {
+      read.mockRestore();
     }
   });
 

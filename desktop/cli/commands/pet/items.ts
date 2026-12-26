@@ -1,7 +1,7 @@
 // A pet as a whole: list, show, its name and sizes, and its two pictures.
 import { readImages } from "../../../shared/edits/pets";
 import { valueIn, writeValue } from "../../../shared/edits/values";
-import type { ContentId } from "../../../shared/ipc/content";
+import type { ContentItem } from "../../../shared/ipc/content";
 import { type Command, type CommandContext, defineCommand, type FlagSpec } from "../../command";
 import { editDoc, editText, NO_CHECK_FLAG, readPng, store } from "../../doc";
 import { failed, usageError } from "../../errors";
@@ -18,12 +18,13 @@ const list = defineCommand({
   text: (rows) => listText("pet", rows),
 });
 
-/** A picture of the pet and its size in pixels, when it can be read. */
-async function picture(ctx: CommandContext, id: ContentId, file: string) {
+/** A picture of the pet and its size in pixels: null when the file is missing or is not a PNG. */
+async function picture(ctx: CommandContext, item: ContentItem, file: string) {
+  if (!item.images.includes(file)) {
+    return { name: file, width: null, height: null, ...(file ? { missing: true } : {}) };
+  }
   const { pngSize } = await import("../../../electron/features/engine/contentRules");
-  const content = await store(ctx);
-  const bytes = file ? await content.readImage(id, file).catch(() => null) : null;
-  const size = bytes && pngSize(bytes);
+  const size = pngSize(await (await store(ctx)).readImage(item.id, file));
   return { name: file, width: size?.width ?? null, height: size?.height ?? null };
 }
 
@@ -37,7 +38,7 @@ const show = defineCommand({
   run: async (ctx) => {
     const { item, slug, value } = await openItem(ctx, "pet");
     const files = readImages(value);
-    const sheet = await picture(ctx, item.id, files.sheet);
+    const sheet = await picture(ctx, item, files.sheet);
     const [frameWidth, frameHeight] = [0, 1].map((i) => valueIn(value, ["sprite", "frame", i]) ?? null);
     const cells = (size: number | null, frame: unknown) =>
       size !== null && typeof frame === "number" && frame > 0 ? Math.floor(size / frame) : null;
@@ -48,7 +49,7 @@ const show = defineCommand({
       frameHeight,
       scale: valueIn(value, ["sprite", "scale"]) ?? null,
       sheet: { ...sheet, columns: cells(sheet.width, frameWidth), rows: cells(sheet.height, frameHeight) },
-      background: await picture(ctx, item.id, files.background),
+      background: await picture(ctx, item, files.background),
       animations: animationList(value),
       reactions: await reactionList(value),
     };
