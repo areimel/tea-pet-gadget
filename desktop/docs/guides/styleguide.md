@@ -1,10 +1,10 @@
 # The styleguide: task guide
 
-The styleguide is a dev-only demo, `renderer/apps/styleguide/`, that shows every token and every component in `renderer/components/common/`, and a palette card for every theme variant, in dark and light, with what each is for and what it is not for. It exists so a developer or an AI agent builds UI from the parts that already exist instead of writing new markup.
+The styleguide is a dev-only section, `renderer/apps/styleguide/`, that shows every token and every component in `renderer/components/common/`, and a palette card for every theme variant, in dark and light, with what each is for and what it is not for. It exists so a developer or an AI agent builds UI from the parts that already exist instead of writing new markup.
 
 It is dev-only. `__STYLEGUIDE__` (set in `vite.config.ts`, false only for `--mode release`) removes it from release builds: `pnpm build:release` (which `pnpm dist`, `dist:win` and `dist:mac` run) builds with the flag off, and `scripts/check-release.mjs` fails the build if `dist-renderer` still holds styleguide code.
 
-Open it from the sheet index (it is the last sheet, so `Ctrl/Cmd+1..8` never move), or with "Go to Styleguide" in the command palette. In `pnpm dev` and plain `pnpm build` it is always there.
+Open it from the sheet index (it is the last sheet, so the numbers of the other sections never move), or with "Go to Styleguide" in the command palette. In `pnpm dev` and plain `pnpm build` it is always there.
 
 ## The rule
 
@@ -16,7 +16,7 @@ Before building or changing UI, read the matching entry in `renderer/apps/styleg
 | --- | --- |
 | `entries/foundations/` | colour, type, spacing, label look, icons; the Palettes sheet shows a card for every theme variant (each theme in soft and hard, light and dark) at once, from `themeVariants()` in `shared/theme.ts`, with `PaletteCard.tsx`; a theme added to `THEMES` appears with no change here |
 | `entries/components/` | one sheet per file in `renderer/components/common/*.tsx`, named after the file |
-| `entries/patterns/` | compositions that are not a common component (none yet; the `patterns` family is there for when the template grows one) |
+| `entries/patterns/` | compositions that are not a common component (none yet; the `patterns` family is there for when one is needed) |
 | `types.ts` | the `CatalogueEntry` and `Specimen` contract |
 | `catalogue.ts` | `import.meta.glob` over `entries/**/*.tsx`; adding a file is all the registration there is |
 | `styleguideModel.ts` | pure: entry checks, family order, index rail, mode frames, scroll spy, contrast table (`tests/apps/styleguideModel.test.ts`) |
@@ -118,23 +118,23 @@ The rail and the sheet numbers (`SG-01`, ...) follow `FAMILIES` in `styleguideMo
 ## Limits
 
 - Hover, focus and pressed states are live only: hover or tab to a specimen to see them. The styleguide has no way to freeze them, and they are not in captures.
-- There is no deep link to one sheet. `deepLinkParse.ts` accepts only a 16-hex record id after `open/<appId>/`, so `app-template://open/styleguide/palettes` is refused. Use the index rail, or the capture recipe below.
+- There is no deep link to one sheet. `deepLinkParse.ts` accepts only a 16-hex record id after `open/<appId>/`, so `tea-pet-studio://open/styleguide/palettes` is refused. Use the index rail, or the capture recipe below.
 - A pre-opened menu closes on an outside click; "Reset specimens" on the sheet reopens it.
 - A real dialog caps at the window height and scrolls its body; an `inline` one sizes by content, so a long body is cropped in the sheet instead.
 
 ## Capture a sheet
 
-All captures go through `scripts/capture.mjs` (its header lists the options and env vars; it needs Xephyr). Build first, then open the styleguide with `--link app-template://open/styleguide` and scroll to the sheet by its anchor, `styleguide-<id>`. The eval's promise is awaited before the screenshot, so the scroll can wait for the screen to mount.
+All captures go through `scripts/capture.mjs` (its header lists the options and env vars; it needs Xephyr). Build first, then open the styleguide with `--link tea-pet-studio://open/styleguide` and scroll to the sheet by its anchor, `styleguide-<id>`. The eval's promise is awaited before the screenshot, so the scroll can wait for the screen to mount.
 
 ```bash
 pnpm exec vite build --configLoader runner && pnpm build:electron
-node scripts/capture.mjs --out /tmp/sheet.png --link app-template://open/styleguide --delay 5000 --eval "new Promise((done) => {
+node scripts/capture.mjs --out /tmp/sheet.png --link tea-pet-studio://open/styleguide --delay 5000 --eval "new Promise((done) => {
   document.getElementById('styleguide-toolbar').scrollIntoView({ block: 'start' });
   setTimeout(() => done('ok'), 600);
 })"
 ```
 
-Swap `styleguide-toolbar` for another sheet's id. The profile is seeded by default (`--empty` for none, `--seed-light` for light mode); click the Both button in the rail from the eval to see both. See `CLAUDE.md` ("Verifying without a person") for the rest.
+Swap `styleguide-toolbar` for another sheet's id. The profile is seeded by default (`--empty` for none, `--seed-light` for light mode); click the Both button in the rail from the eval to see both. See `AGENTS.md` ("Verifying without a person") for the rest.
 
 ## Checklist
 

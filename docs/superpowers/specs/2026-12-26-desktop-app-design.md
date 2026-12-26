@@ -14,7 +14,7 @@ Calls made in the design, not by the owner. Each can be changed:
 - The app lives in `desktop/` in this repository and is named Tea Pet Studio.
 - First version: install the official release, edit teas, pets and themes, build, install the build. Title cards and a 3D preview come later.
 - Linux first. Windows and macOS builds are configured and untested.
-- **A user's own build has firmware updates turned off** (`updates.enabled: false` in the copy of `config.yaml` it is built from; About shows that updates are off). Otherwise one press on the device would replace the user's content with the official release. New firmware for such a device comes from updating the app, rebuilding and installing over USB.
+- **A user's own build has firmware updates turned off** (`updates.enabled: false` in the copy of `config.yaml` it is built from; About shows that updates are off). Otherwise one press on the device would replace the user's content with the official release. Wireless development upload (OTA) is off too: such a build has no `secrets.yaml`, so it could never be on. New firmware for such a device comes from updating the app, rebuilding and installing over USB.
 - A user's build is versioned `<source version>-custom`.
 - The firmware shows the first pet in the list, and has no pet picker yet. The app therefore builds with only the pet the user marked "use on device".
 - A new pet or theme starts as a copy of an existing one, so it is valid from the first moment.
@@ -24,7 +24,7 @@ Calls made in the design, not by the owner. Each can be changed:
 
 ## Approaches
 
-1. **Build on the user's computer (chosen).** The app runs the repository's own generator and PlatformIO. Heavy first use (about 750 MB to download, about 6 GB on disk, both estimates until measured), but no firmware change and one set of rules.
+1. **Build on the user's computer (chosen).** The app runs the repository's own generator and PlatformIO. Heavy first use (about 750 MB to download, an estimate; 6.6 GB on disk after the first build, measured once on Linux), but no firmware change and one set of rules.
 2. **Content pack read by the firmware at run time.** The app would write only a small pack to a data partition. Fast for users, but a new loader, a new partition table and a second implementation of every validator.
 3. **Build in the cloud.** Nothing to install, but it is a network service the project would have to run, which the working agreements rule out.
 

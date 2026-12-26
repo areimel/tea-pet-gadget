@@ -1,8 +1,8 @@
 # Add a theme
 
-The runbook for a new app theme. Follow it in order: pick a palette, write the CSS, run `pnpm theme:check <id>` until it is clean, then look at it. The contrast rules are in code (`renderer/theme/contrastRules.ts`), so most mistakes show up in the report before anyone opens the app.
+The runbook for a new colour theme of the app itself (not a firmware theme in `../ui/themes/`). Follow it in order: pick a palette, write the CSS, run `pnpm theme:check <id>` until it is clean, then look at it. The contrast rules are in code (`renderer/theme/contrastRules.ts`), so most mistakes show up in the report before anyone opens the app.
 
-Examples use the id `slate`. The three themes that exist are Blueprint (`renderer/theme/themes/blueprint.css`), Graphite (`graphite.css`) and Kraft (`kraft.css`); read the one closest to your palette before you start.
+Examples use the id `slate`. The themes that exist are listed in `THEMES` (`shared/theme.ts`), one CSS file each in `renderer/theme/themes/`; read the one closest to your palette before you start.
 
 ## What a theme is
 
@@ -134,19 +134,19 @@ From building the soft variants of the shipped themes.
 The report proves the numbers. It does not show whether the theme looks right.
 
 1. `pnpm dev`, open Settings > Appearance, set the mode and pick the new theme and the style (soft or hard) for light and dark. Cycle the mode with Ctrl/Cmd+Shift+L.
-2. A capture, for a check without a person at the keyboard (see CLAUDE.md, "Verifying without a person"). Seed `settings.json` in a throwaway profile, then capture the Settings sheet or a demo:
+2. A capture, for a check without a person at the keyboard (see `AGENTS.md`, "Verifying without a person"). Seed `settings.json` in a throwaway profile, then capture the Settings screen or a section:
 
 ```bash
 pnpm exec vite build --configLoader runner && pnpm build:electron
 S=$(mktemp -d)
 echo '{"version":1,"values":{"mode":"light","lightTheme":"slate","lightContrast":"soft","darkTheme":"slate","darkContrast":"hard"}}' > $S/settings.json
 APP_CAPTURE=$S/out.png APP_CAPTURE_SIZE=1280x800 APP_CAPTURE_DELAY=4000 \
-  pnpm exec electron --no-sandbox --user-data-dir=$S . app-template://settings
+  pnpm exec electron --no-sandbox --user-data-dir=$S . tea-pet-studio://settings
 ```
 
 Change `mode` and the contrast values and capture again for the other variants. Use a nested display (Xephyr) when you do not want a window on your desktop.
 
-What to check by eye, in all four variants: danger and accent text (an overdue task, a field error), a dialog, field borders and the focus ring, and the theme chips in Settings.
+What to check by eye, in all four variants: danger and accent text (a field error), a dialog, field borders and the focus ring, and the theme chips in Settings.
 
 ## Checklist
 
@@ -158,5 +158,3 @@ What to check by eye, in all four variants: danger and accent text (an overdue t
 - [ ] the licence notice is in `THIRD_PARTY_NOTICES.md`, if the palette has one
 
 One commit, with the subject `Theme: add <Name> (soft and hard, light and dark)` and a body saying where the palette comes from and what you changed from its stock values and why.
-
-The website has its own tokens in `website/src/styles/global.css`; a new app theme does not change it.

@@ -55,6 +55,15 @@ owner has seen the earlier pet screen look right. How the new pages look, touch
 taps, the jingle, the vibration, mute, idle dimming, the pet's reactions and a
 timer session have not been observed. The lists are in [TODO.md](TODO.md).
 
+## Desktop app
+
+Tea Pet Studio, in `desktop/`, is a desktop app for people who do not code. It
+installs the firmware over USB, edits the teas, pets and themes, builds your own
+firmware and installs it. A build of your own does not update itself over WiFi.
+It has not installed anything on a device yet, and nobody has used its editors
+in the running app. See [desktop/README.md](desktop/README.md) and
+[docs/desktop-app.md](docs/desktop-app.md).
+
 ## Hardware
 
 One target: the M5Stack Stopwatch (ESP32-S3, 16 MB flash, 8 MB PSRAM, round
@@ -65,14 +74,14 @@ of that list comes from a third-party reference and is unverified; see
 ## Quick start
 
 ```sh
-python3 -m venv .venv                       # Python 3.10 to 3.14
+python3 -m venv .venv                       # Python 3.11 to 3.14
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pio run -e stopwatch              # build
 .venv/bin/pio device list                   # identify the board before flashing
 .venv/bin/pio run -e stopwatch -t upload    # flash the device you identified
 ```
 
-The pinned platform rejects Python 3.15. On Windows use `.venv\Scripts\pio` and
+The pinned platform rejects Python 3.15, and the pinned Pillow needs 3.11. On Windows use `.venv\Scripts\pio` and
 `.venv\Scripts\pip`. The environment that runs PlatformIO must contain PyYAML
 (`requirements.txt`).
 
@@ -89,6 +98,7 @@ build, the serial log and WiFi.
 .venv/bin/pio run -e stopwatch      # the packaging tests need a firmware build
 bash scripts/check.sh               # native C++ tests, then Python tests
 cd web && npm ci && npm run check && npm test && npm run build
+cd desktop && pnpm install && pnpm typecheck && pnpm test && pnpm build
 ```
 
 Details and CI are in [docs/testing.md](docs/testing.md). Passing tests and
@@ -133,6 +143,8 @@ lib/info                 About page text formats (pure)
 scripts/                 config generator, packaging, checks and their tests
 test/                    native C++ tests
 web/                     Astro site: home, browser installer and makers pages
+desktop/                 Tea Pet Studio, the desktop app
+packages/screen/         draws the screens on a canvas, for the site and the app
 docs/                    reference docs; docs/archive/ is history only
 assets/                  local art packs, gitignored, never committed
 PRD.md, PROJECT_PLAN.md  requirements and task list
@@ -166,6 +178,7 @@ which writes the committed `web/public/models/<id>.glb`; see
 - [Configuration](docs/configuration.md)
 - [Flashing, updates and releases](docs/flashing-and-ota.md)
 - [Modules](docs/modules.md)
+- [Desktop app](docs/desktop-app.md)
 - [UI themes](docs/ui.md)
 - [Title sequence](docs/title-sequence.md)
 - [Board](docs/boards.md)

@@ -7,6 +7,9 @@ The build validates the theme and fails with the path of the mistake. How the
 screen looks on the device is a pending check ([../TODO.md](../TODO.md)): the
 code compiles and the host tests pass, which is not an observation.
 
+The desktop app can edit a theme's colours, text styles, positions and words
+([desktop-app.md](desktop-app.md)); it cannot add elements or change pictures.
+
 ## What a theme is
 
 ```text

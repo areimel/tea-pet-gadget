@@ -15,6 +15,7 @@ those are physical checks tracked in [../TODO.md](../TODO.md).
 | Firmware build | `.venv/bin/pio run -e stopwatch` | tools only |
 | List envs | `python scripts/list_envs.py` | nothing |
 | Site | `cd web && npm ci && npm run check && npm test && npm run build` | Node 22.12 or newer |
+| Desktop app | `cd desktop && pnpm install && pnpm typecheck && pnpm test && pnpm build` | Node 24, pnpm, `.venv` with PyYAML |
 
 `scripts/check.sh` uses `.venv/bin` tools when a virtualenv exists and falls back
 to tools on `PATH` (as in CI). The packaging tests read the build output and
@@ -71,6 +72,8 @@ and `IdleTimer.h` are built that way.
 | `test_ui_layout.py` | The theme's `layout` block: key rules, the visible circle, and elements kept clear of the labels and notice |
 | `test_ui_header.py` | The emitted UI header: enums follow `ui_contract.py`, theme constants, solid backgrounds, and a host compile of the real theme |
 | `test_teas.py` | `teas.yaml` validation (every limit, duplicates, key paths in errors) and the emitted `generated_teas.h`, including a host compile |
+| `test_check_content.py` | `check_content.py`: the JSON and exit codes, errors with file and key path, and that nothing is written |
+| `test_version.py` | The `TEAPET_FIRMWARE_VERSION` override and the `v*` tag match |
 | `test_packaging.py` | Manifest shape, offsets, NVS-overlap guard, checksums, atomic publish, image validation (fixture in `packaging_support.py`) |
 | `test_packaging_secrets.py` | Refusal to package builds with `secrets.yaml` values or OTA, `allow_secrets`, no secret in any packaged `.bin` or `.json` |
 | `test_updates.py` | The `updates` section: shipped values, defaults, `check_hours` and `url` limits, `url` required when enabled, `FEATURE_UPDATE` needs WiFi and the display, no secret needed, and `update_url` in `secrets.yaml` (validated, used only when updates are on) |
@@ -88,6 +91,14 @@ shared fixtures, not tests.
 | `npm test` | `tsx --test tests/*.test.ts`: index validation, the build guard `check-firmware.ts`, paths and hashes |
 | `npm run build` | Verifies a packaged `public/firmware/` if present, then `astro build` |
 
+## Desktop app tests (`desktop/`)
+
+`pnpm test` runs vitest on pure logic (no Electron, DOM, network or serial
+port). `pnpm test:e2e` runs Playwright on the built app and needs Xephyr or
+Xvfb. None of it opens a device. The script `print_contract.py` is run when the
+app's source bundle is built. The shared renderer (`packages/screen`) is tested
+by the site's `npm test`.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on pull requests and pushes to `main`:
@@ -98,6 +109,7 @@ shared fixtures, not tests.
 | `build` | Matrix: `pio run -e <env>` per env, no `secrets.yaml`, so OTA is off |
 | `test` | Builds every env, runs `scripts/check.sh`, then a packaging dry run into a temp directory |
 | `web` | `npm ci`, `check`, `test`, `build` in `web/` |
+| `desktop` | Creates `.venv`, then `pnpm install`, `pnpm test`, `pnpm build:release` in `desktop/` |
 
 Tooling comes from the composite action `.github/actions/setup` (Python 3.12,
 `requirements.txt`, a cache of `~/.platformio`, and optionally Node 22). The
