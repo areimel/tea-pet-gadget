@@ -1,4 +1,4 @@
-// In-app updates. Main asks GitHub for the latest release, tells the page, and on a packaged Linux x64 .deb
+// In-app updates. Main asks GitHub for the repository's releases, picks the app's newest (updateModel.ts), tells the page, and on a packaged Linux x64 .deb
 // install can download (updateDownload.ts verifies it), then install through pkexec + apt-get. The page sends
 // no argument to any of this: the release, its URLs and the file never leave main. Every release fact comes
 // from shared/brand.ts. To cut the feature out, delete the update* files and their index lines.
@@ -24,7 +24,7 @@ const CACHE_FILE = "update-cache.json";
 const PKEXEC = "/usr/bin/pkexec";
 const APT_GET = "/usr/bin/apt-get";
 const FACTS: M.ReleaseFacts = { repo: brand.repo, packageName: brand.packageName };
-const LATEST_URL = `https://api.github.com/repos/${brand.repo}/releases/latest`;
+const RELEASES_URL = `https://api.github.com/repos/${brand.repo}/releases?per_page=${M.RELEASE_PAGE_SIZE}`;
 /** Only these variables reach pkexec: enough for the desktop's password prompt, nothing else. */
 const ENV_KEYS = ["DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS", "XDG_SESSION_TYPE"] as const;
 
@@ -43,7 +43,7 @@ const executable = (p: string): boolean => {
   try { accessSync(p, constants.X_OK); return true; } catch { return false; }
 };
 
-/** The dev stand-in feed: a JSON file holding a "latest release" payload. Ignored in a packaged app. */
+/** The dev stand-in feed: a JSON file holding one release or a list of them. Ignored in a packaged app. */
 const devFeed = (): string | null => (!app.isPackaged && process.env.APP_UPDATE_FEED ? process.env.APP_UPDATE_FEED : null);
 
 function method(): { method: UpdateState["method"]; reason: string | null } {
@@ -74,10 +74,10 @@ function cleanDir(): void {
 
 // ---- check ----
 
-async function fetchLatest(): Promise<M.Release> {
+async function fetchLatest(): Promise<M.Release | null> {
   const feed = devFeed();
-  if (feed) return M.healRelease(JSON.parse(readFileSync(feed, "utf8")), FACTS);
-  return fetchJson(LATEST_URL, (raw) => M.healRelease(raw, FACTS));
+  if (feed) return M.latestRelease([JSON.parse(readFileSync(feed, "utf8"))].flat(), FACTS);
+  return fetchJson(RELEASES_URL, (raw) => M.latestRelease(raw, FACTS));
 }
 
 async function runCheck(manual: boolean): Promise<void> {

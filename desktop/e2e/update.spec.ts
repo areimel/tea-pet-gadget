@@ -1,13 +1,13 @@
 import { expect, test } from "./app";
 
 // The in-app updater. Every e2e profile has autoCheckUpdates off, so no run reaches GitHub;
-// the dev-only APP_UPDATE_FEED stands in for the "latest release" answer (see the `feed` fixture in e2e/app.ts).
+// the dev-only APP_UPDATE_FEED stands in for GitHub's release list (see the `feed` fixture in e2e/app.ts).
 const NOTES = "Added\n- Desktop widgets.\n\nFixed\n- The window keeps its place.";
 const release = (body: string) => ({
-  tag_name: "v0.2.0", name: "0.2.0", prerelease: false, draft: false, published_at: "2026-12-15T10:00:00Z", body,
+  tag_name: "desktop-v0.2.0", name: "0.2.0", prerelease: false, draft: false, published_at: "2026-12-15T10:00:00Z", body,
   assets: [
-    { name: "tea-pet-studio_0.2.0_amd64.deb", size: 103809024, browser_download_url: "https://github.com/areimel/tea-pet-gadget/releases/download/v0.2.0/tea-pet-studio_0.2.0_amd64.deb" },
-    { name: "SHA256SUMS", size: 110, browser_download_url: "https://github.com/areimel/tea-pet-gadget/releases/download/v0.2.0/SHA256SUMS" },
+    { name: "tea-pet-studio_0.2.0_amd64.deb", size: 103809024, browser_download_url: "https://github.com/areimel/tea-pet-gadget/releases/download/desktop-v0.2.0/tea-pet-studio_0.2.0_amd64.deb" },
+    { name: "SHA256SUMS", size: 110, browser_download_url: "https://github.com/areimel/tea-pet-gadget/releases/download/desktop-v0.2.0/SHA256SUMS" },
   ],
 });
 
@@ -15,6 +15,16 @@ test.describe("without a feed", () => {
   test("no chip is shown", async ({ launch }) => {
     const { page } = await launch();
     await expect(page.getByRole("list", { name: "Sheet index" })).toBeVisible();
+    await expect(page.locator(".update-chip")).toHaveCount(0);
+  });
+});
+
+test.describe("with only a firmware release", () => {
+  test.use({ feed: { ...release(NOTES), tag_name: "v9.9.9" } });
+
+  test("no chip is shown", async ({ launch }) => {
+    const { page } = await launch("tea-pet-studio://settings");
+    await expect(page.getByRole("switch", { name: "Check for updates automatically" })).toBeVisible();
     await expect(page.locator(".update-chip")).toHaveCount(0);
   });
 });

@@ -1,6 +1,7 @@
 // Pure parts of update.ts (no electron import, so tests can load them). The GitHub payload is untrusted:
 // healRelease builds a fresh object from checked fields, and only keeps asset URLs that point at this
-// repository's own release downloads.
+// repository's own release downloads. The repository also publishes the firmware (tags vX.Y.Z), so only
+// releases tagged APP_TAG_PREFIX + x.y.z are releases of this app.
 import { VERSION } from "../../shared/settings";
 import type { UpdateMethod, UpdatePhase, UpdateState } from "../../shared/ipc/update";
 
@@ -10,6 +11,14 @@ export const PROGRESS_PUSH_MS = 250;   // about four pushes a second
 export const RELAUNCH_ARM_MS = 2 * 60_000;
 const MAX_URL = 2000;
 
+/** App releases are tagged `desktop-vX.Y.Z`; see docs/guides/updates.md. */
+export const APP_TAG_PREFIX = "desktop-v";
+/**
+ * One page of releases is read, newest first, and no further pages. An app release buried under this many
+ * newer releases (firmware ones included) is not seen, and the app reports that it is up to date.
+ */
+export const RELEASE_PAGE_SIZE = 30;
+
 /** The release as main keeps it. The URLs stay in main: the page only ever gets UpdateRelease. */
 export interface Release { version: string; notes: string; publishedAt: number | null; debUrl: string | null; sumsUrl: string | null; size: number | null }
 export interface ReleaseFacts { repo: string; packageName: string }
@@ -18,6 +27,13 @@ export interface ReleaseFacts { repo: string; packageName: string }
 export function parseVersion(tag: unknown): string | null {
   if (typeof tag !== "string") return null;
   const v = tag.startsWith("v") ? tag.slice(1) : tag;
+  return VERSION.test(v) ? v : null;
+}
+
+/** "desktop-v1.2.3" -> "1.2.3"; a firmware tag or anything else is not an app release: null. */
+export function appTagVersion(tag: unknown): string | null {
+  if (typeof tag !== "string" || !tag.startsWith(APP_TAG_PREFIX)) return null;
+  const v = tag.slice(APP_TAG_PREFIX.length);
   return VERSION.test(v) ? v : null;
 }
 
@@ -56,13 +72,13 @@ function assetUrl(raw: unknown, repo: string): string | null {
   }
 }
 
-/** GET /repos/<repo>/releases/latest -> Release. Throws on a pre-release, a draft, or a shape that is not a release. */
-export function healRelease(raw: unknown, facts: ReleaseFacts): Release {
-  if (typeof raw !== "object" || raw === null) throw new Error("not a release");
+/** One entry of the release list -> Release, or null when it is not a final release of this app. */
+export function healRelease(raw: unknown, facts: ReleaseFacts): Release | null {
+  if (typeof raw !== "object" || raw === null) return null;
   const r = raw as Record<string, unknown>;
-  if (r.prerelease === true || r.draft === true) throw new Error("not a final release");
-  const version = parseVersion(r.tag_name);
-  if (!version) throw new Error("no version");
+  if (r.prerelease === true || r.draft === true) return null;
+  const version = appTagVersion(r.tag_name);
+  if (!version) return null;
   const published = typeof r.published_at === "string" ? Date.parse(r.published_at) : NaN;
   const assets = Array.isArray(r.assets) ? r.assets : [];
   const find = (name: string): { url: string | null; size: number | null } => {
@@ -83,6 +99,20 @@ export function healRelease(raw: unknown, facts: ReleaseFacts): Release {
     version, notes: cleanNotes(r.body), publishedAt: Number.isFinite(published) ? published : null,
     debUrl: deb.url, sumsUrl: sums.url, size: deb.size,
   };
+}
+
+/**
+ * GET /repos/<repo>/releases -> the app release with the highest version, or null when the list has none.
+ * Throws when the answer is not a list.
+ */
+export function latestRelease(raw: unknown, facts: ReleaseFacts): Release | null {
+  if (!Array.isArray(raw)) throw new Error("not a release list");
+  let best: Release | null = null;
+  for (const entry of raw) {
+    const r = healRelease(entry, facts);
+    if (r && (!best || compareVersions(r.version, best.version) > 0)) best = r;
+  }
+  return best;
 }
 
 export interface MethodInput {

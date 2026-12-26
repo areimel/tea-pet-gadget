@@ -11,7 +11,7 @@ import {
 } from "../../electron/features/updateDownloadCore";
 
 const FILE = "electron-app-template_1.2.3_amd64.deb";
-const BASE = `https://github.com/${brand.repo}/releases/download/v1.2.3`;
+const BASE = `https://github.com/${brand.repo}/releases/download/desktop-v1.2.3`;
 const DEB = `${BASE}/${FILE}`;
 const SUMS = `${BASE}/SHA256SUMS`;
 const CDN = "https://release-assets.githubusercontent.com/x/y";

@@ -2,15 +2,23 @@ import { describe, expect, it } from "vitest";
 import * as M from "../../electron/features/updateModel";
 
 const facts = { repo: "me/app", packageName: "my-app" };
-const base = "https://github.com/me/app/releases/download/v1.2.0";
+const base = "https://github.com/me/app/releases/download/desktop-v1.2.0";
 const payload = (over: Record<string, unknown> = {}) => ({
-  tag_name: "v1.2.0", body: "Notes\r\nline", published_at: "2026-12-01T10:00:00Z", prerelease: false, draft: false,
+  tag_name: "desktop-v1.2.0", body: "Notes\r\nline", published_at: "2026-12-01T10:00:00Z", prerelease: false, draft: false,
   assets: [
     { name: "my-app_1.2.0_amd64.deb", browser_download_url: `${base}/my-app_1.2.0_amd64.deb`, size: 5000 },
     { name: "SHA256SUMS", browser_download_url: `${base}/SHA256SUMS`, size: 90 },
   ],
   ...over,
 });
+
+const heal = (over: Record<string, unknown> = {}): M.Release => {
+  const r = M.healRelease(payload(over), facts);
+  if (!r) throw new Error("expected a release");
+  return r;
+};
+const tagged = (tag: string, over: Record<string, unknown> = {}) => payload({ tag_name: tag, assets: [], ...over });
+const firmware = [tagged("v9.0.0"), tagged("v0.1.1")];
 
 describe("versions", () => {
   it("parses x.y.z with an optional v and nothing else", () => {
@@ -30,34 +38,68 @@ describe("versions", () => {
 
 describe("healRelease", () => {
   it("builds a release from the payload", () => {
-    const r = M.healRelease(payload(), facts);
+    const r = heal();
     expect(r).toMatchObject({ version: "1.2.0", notes: "Notes\nline", size: 5000, debUrl: `${base}/my-app_1.2.0_amd64.deb`, sumsUrl: `${base}/SHA256SUMS` });
     expect(r.publishedAt).toBe(Date.parse("2026-12-01T10:00:00Z"));
   });
   it("refuses pre-releases, drafts and bad shapes", () => {
     for (const raw of [payload({ prerelease: true }), payload({ draft: true }), payload({ tag_name: "nightly" }), null, "x", 3]) {
-      expect(() => M.healRelease(raw, facts)).toThrow();
+      expect(M.healRelease(raw, facts)).toBeNull();
     }
   });
   it("returns null URLs for missing or misnamed assets", () => {
-    const r = M.healRelease(payload({ assets: [{ name: "my-app_1.1.0_amd64.deb", browser_download_url: `${base}/x.deb` }] }), facts);
+    const r = heal({ assets: [{ name: "my-app_1.1.0_amd64.deb", browser_download_url: `${base}/x.deb` }] });
     expect(r.debUrl).toBeNull();
     expect(r.sumsUrl).toBeNull();
-    expect(M.healRelease(payload({ assets: "nope" }), facts).debUrl).toBeNull();
+    expect(heal({ assets: "nope" }).debUrl).toBeNull();
   });
   it("drops asset URLs that are not this repository's release downloads", () => {
     for (const url of [
       "http://github.com/me/app/releases/download/v1.2.0/SHA256SUMS", "https://evil.com/me/app/releases/download/v1.2.0/SHA256SUMS",
       "https://github.com/other/app/releases/download/v1.2.0/SHA256SUMS", "https://user:pw@github.com/me/app/releases/download/x/SHA256SUMS", 7,
     ]) {
-      const r = M.healRelease(payload({ assets: [{ name: "SHA256SUMS", browser_download_url: url }] }), facts);
+      const r = heal({ assets: [{ name: "SHA256SUMS", browser_download_url: url }] });
       expect(r.sumsUrl, String(url)).toBeNull();
     }
   });
   it("caps notes and strips control characters", () => {
-    const r = M.healRelease(payload({ body: `a\u0000b\u001b[31m${"x".repeat(9000)}` }), facts);
+    const r = heal({ body: `a\u0000b\u001b[31m${"x".repeat(9000)}` });
     expect(r.notes.length).toBe(M.MAX_NOTES);
     expect(r.notes.startsWith("ab[31m")).toBe(true);
+  });
+});
+
+describe("latestRelease", () => {
+  const pick = (list: unknown[]) => M.latestRelease(list, facts);
+  it("finds nothing in an empty or firmware-only list, which reads as up to date", () => {
+    for (const list of [[], firmware]) {
+      const found = M.newerOrNull(pick(list), "0.1.0");
+      expect(found).toBeNull();
+      expect(M.checkFound(M.initialCore(), found, 5)).toMatchObject({ phase: "idle", release: null, error: null, checkedAt: 5 });
+    }
+  });
+  it("takes the highest app version of a mixed list, whatever the order", () => {
+    const list = [...firmware, tagged("desktop-v1.9.0"), tagged("desktop-v1.10.0"), tagged("desktop-v1.2.0")];
+    expect(pick(list)?.version).toBe("1.10.0");
+    expect(pick([...list].reverse())?.version).toBe("1.10.0");
+  });
+  it("ignores pre-releases, drafts and malformed tags", () => {
+    const bad = [
+      tagged("desktop-v3.0.0", { prerelease: true }), tagged("desktop-v3.0.0", { draft: true }),
+      ...["desktop-3.0.0", "desktop-v3.0", "desktop-v3.0.0-rc1", "desktop-vv3.0.0", "Desktop-v3.0.0", "xdesktop-v3.0.0", "3.0.0"].map((tag) => tagged(tag)),
+      tagged("desktop-v3.0.0", { tag_name: 3 }), null, "x",
+    ];
+    expect(pick(bad)).toBeNull();
+    expect(pick([...bad, tagged("desktop-v1.0.0")])?.version).toBe("1.0.0");
+  });
+  it("sends a release without an installer to the releases page", () => {
+    const r = pick([tagged("desktop-v2.0.0")]);
+    expect(r).toMatchObject({ version: "2.0.0", debUrl: null, sumsUrl: null });
+    const m = M.installMethod({ platform: "linux", arch: "x64", packaged: true, hasPkexec: true, hasApt: true, hasAssets: r?.debUrl != null });
+    expect(m.method).toBe("page");
+  });
+  it("throws when the answer is not a list", () => {
+    for (const raw of [null, {}, payload(), "x"]) expect(() => M.latestRelease(raw, facts)).toThrow();
   });
 });
 
@@ -94,7 +136,7 @@ describe("shouldAutoCheck", () => {
 
 describe("healCache", () => {
   it("round-trips a good file and heals everything else to empty", () => {
-    const release = M.healRelease(payload(), facts);
+    const release = heal();
     expect(M.healCache({ version: 1, checkedAt: 123, release }, facts)).toEqual({ version: 1, checkedAt: 123, release });
     for (const raw of [undefined, null, "x", [], { version: 2, checkedAt: 1, release }, { version: 1 }]) {
       expect(M.healCache(raw, facts)).toEqual({ version: 1, checkedAt: null, release: null });
@@ -108,7 +150,7 @@ describe("healCache", () => {
 });
 
 describe("state transitions", () => {
-  const rel = M.healRelease(payload(), facts);
+  const rel = heal();
   const ctx = { currentVersion: "1.0.0", skippedVersion: null, method: "auto" as const, methodReason: null };
   it("newerOrNull and isFirstSighting", () => {
     expect(M.newerOrNull(rel, "1.0.0")).toBe(rel);
