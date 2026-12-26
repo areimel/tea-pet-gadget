@@ -1,7 +1,7 @@
 import type { FontSpec, PetElementSpec, PetSpec, TextElementSpec } from "./types";
 
-/** Pure layout, the same arithmetic as lib/sprite/src/PixelText.h and
- *  lib/ui/src/UiLayout.h. Canvas pixels; no drawing here. */
+/** Pure layout, the same arithmetic as firmware/lib/sprite/src/PixelText.h and
+ *  firmware/lib/ui/src/UiLayout.h. Canvas pixels; no drawing here. */
 
 export interface Rect {
   x: number;
@@ -91,7 +91,7 @@ export function frameSource(pet: PetSpec, frame: number): Rect {
   return { x: (frame % pet.columns) * w, y: Math.floor(frame / pet.columns) * h, w, h };
 }
 
-/** Text bent along the rim in hard pixels: the same arithmetic as lib/ui/src/ArcText.h. */
+/** Text bent along the rim in hard pixels: the same arithmetic as firmware/lib/ui/src/ArcText.h. */
 export const ArcPixel = { None: 0, Ink: 1, Outline: 2 } as const;
 export type ArcPixel = (typeof ArcPixel)[keyof typeof ArcPixel];
 

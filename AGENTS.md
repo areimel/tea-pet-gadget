@@ -83,7 +83,7 @@ Paths are from the repository root.
 | Art credits and licence terms | `CREDITS.md` | elsewhere |
 | The device's USB id | `desktop/shared/firmware/usbId.ts` (observed: `TODO.md`, `firmware/docs/boards.md`); the udev rule in `desktop/build/` is a copy checked by a test | other code |
 | Desktop IPC channels | `desktop/shared/ipc/*.ts` | handlers or page code |
-| `tea-pet` commands: names, arguments, help | the declarations in `desktop/cli/commands/` | docs copies of the list; `web/src/content/cli-reference.json` and `web/public/llms.txt` are generated (`pnpm docs:cli`) |
+| `tea-pet` commands: names, arguments, help | the declarations in `desktop/cli/commands/` | docs copies of the list; `web/src/content/cli-reference.json` and `web/public/llms.txt` are generated (`pnpm docs:cli` in `desktop/`) |
 | Desktop app identity: name, ids, repository, links | `packages/brand/src/index.ts`, package `@tea-pet/brand` (`desktop/package.json` and `desktop/electron-builder.yml` copies are tested) | other code |
 | The app's private Python and hashed lock files | `desktop/resources/python/` (from `firmware/requirements.txt`) | TypeScript |
 | Screen drawing and timer texts shared by site and app | `packages/screen/` (`@tea-pet/screen`) | `web/`, `desktop/` copies |

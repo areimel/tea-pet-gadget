@@ -113,7 +113,7 @@ test("elementRect of a button, a QR code and a pet", () => {
   assert.equal(elementRect(petEl.spec, petEl.index)?.w, pet.frame[0] * petEl.el.scale);
 });
 
-// The cases of test/test_ui_layout/test_main.cpp.
+// The cases of firmware/test/test_ui_layout/test_main.cpp.
 const sprite = (width: number, height: number, ...slice: [number, number, number, number]): SliceSource => ({
   width,
   height,

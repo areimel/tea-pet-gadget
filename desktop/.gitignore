@@ -4,7 +4,6 @@ dist-electron
 dist-renderer
 release
 .DS_Store
-release
 .claude/worktrees
 test-results/
 playwright-report/

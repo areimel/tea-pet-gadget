@@ -27,7 +27,7 @@ Serial, under the same `esptool-js` sequence) and it draws its PNG previews with
 |---|---|
 | Checking content | `firmware/scripts/check_content.py`, the build's own validators |
 | Screens, slots, element kinds | `firmware/scripts/print_contract.py` |
-| Building | `pio run -e stopwatch`, then `firmware/scripts/package_firmware.py --check-version` |
+| Building | `pio run -d firmware -e stopwatch`, then `firmware/scripts/package_firmware.py --check-version` |
 | Installing | the four parts and `index.json`, as published for the web installer |
 | Drawing previews | [../packages/screen](../packages/screen/README.md), shared with the site |
 

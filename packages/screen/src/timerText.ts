@@ -1,4 +1,4 @@
-/** The firmware's timer texts (lib/timer/src/TimerText.h), as the device writes them. Pure. */
+/** The firmware's timer texts (firmware/lib/timer/src/TimerText.h), as the device writes them. Pure. */
 
 /** "m:ss" from milliseconds, rounded up to the next whole second. Minutes are capped at 99. */
 export function clockText(ms: number): string {

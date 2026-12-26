@@ -123,6 +123,10 @@ neither, the device makes no connection attempt and waits for Improv (the log
 says `wifi: no credentials; provision via Improv`). While credentials are
 configured but not connected, the app retries every 10 s.
 
+Both `secrets.yaml` and `platformio_override.ini` (gitignored) are read from this folder (`firmware/`), not
+from the repository root. Git does not move ignored files, so a copy left at the repository root is silently
+unused (OTA or development WiFi then stays off); move it into `firmware/`.
+
 ## 6. Edit the config
 
 Change `config.yaml` (project name, modules, gesture timing) and rebuild. Keys

@@ -16,7 +16,7 @@ double-click and hold actions.
 - **Timer:** shows the selected tea. A starts a steep, A pauses and resumes,
   double-click A skips to the end of the steep. When a steep ends a tea-ready
   jingle and a vibration play; they repeat until A dismisses them, and A then
-  starts the next steep. The number of repeats is set in `config.yaml`. After
+  starts the next steep. The number of repeats is set in `firmware/config.yaml`. After
   the last steep an all-done screen waits for A. B (before a session) opens the
   tea picker: B next tea, A select (remembered across restarts), hold B back.
   Double-click A on the home screen mutes or unmutes the sound (remembered;
@@ -24,7 +24,7 @@ double-click and hold actions.
 - **The pet:** Sprout watches while tea brews, hops when tea is ready and
   sleeps when nothing runs. Which animation and motion each state uses is the
   `states` block of `firmware/pets/sprout/pet.yaml`.
-- **Idle:** after a while with no button press or touch (set in `config.yaml`),
+- **Idle:** after a while with no button press or touch (set in `firmware/config.yaml`),
   the screen dims. On the timer pages the pet sleeps too. The press or touch that
   wakes it does nothing else.
 - **Start:** a title sequence plays before the Start Menu: the ARDA logo with a
@@ -114,7 +114,10 @@ OTA, updates and display switches, button gesture timing, the alert and idle tim
 which UI theme to use. Invalid entries fail the
 build with the path of the problem. Never put secrets in it: it is embedded in
 published firmware. OTA and development WiFi credentials go in the gitignored
-`firmware/secrets.yaml` (copy `firmware/secrets.example.yaml`). Reference:
+`firmware/secrets.yaml` (copy `firmware/secrets.example.yaml`). The gitignored
+`firmware/secrets.yaml` and `firmware/platformio_override.ini` are read from `firmware/`; git does not
+move ignored files, so a copy left at the repository root is silently unused (OTA or development WiFi
+then stays off) and should be moved into `firmware/`. Reference:
 [firmware/docs/configuration.md](firmware/docs/configuration.md).
 
 ## Repository layout

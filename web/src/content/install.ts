@@ -7,7 +7,7 @@ export const install = {
     "You need an M5Stack Stopwatch, a USB data cable and a Chromium-based browser such as Chrome, Edge or Opera.",
   deviceCaption: "This is the M5Stack Stopwatch the firmware runs on. Drag to turn it.",
   noRelease:
-    "No release has been published yet, so there is nothing to install from this page. To build the firmware yourself, run pio run -e stopwatch from the repository.",
+    "No release has been published yet, so there is nothing to install from this page. To build the firmware yourself, run pio run -d firmware -e stopwatch from the repository.",
   otaNote,
   /** Update this when more behaviors have been observed on hardware. */
   hardwareNote:
@@ -35,7 +35,7 @@ export const install = {
     },
     {
       q: "How do I recover a bad flash?",
-      a: "Reflash from this page and choose to erase the device (the erase option has not been tried on hardware), or run pio run -t erase followed by pio run -t upload.",
+      a: "Reflash from this page and choose to erase the device (the erase option has not been tried on hardware), or run pio run -d firmware -t erase followed by pio run -d firmware -t upload.",
     },
   ],
 };

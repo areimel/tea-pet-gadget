@@ -27,8 +27,8 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 ## Phase 1: Trim and bring-up
 **Goal:** Turn the starter template into a Stopwatch-only project and prove the device boots our firmware, so everything later builds on a known-good base.
 **Done when:**
-- `.venv/bin/pio run -e stopwatch` succeeds and `python scripts/list_envs.py` lists only `stopwatch` (plus `native` for tests).
-- `bash scripts/check.sh` passes, and `npm run check`, `npm test` and `npm run build` pass in `web/`.
+- `.venv/bin/pio run -d firmware -e stopwatch` succeeds and `python firmware/scripts/list_envs.py` lists only `stopwatch` (plus `native` for tests).
+- `bash firmware/scripts/check.sh` passes, and `pnpm check`, `pnpm test` and `pnpm build` pass in `web/`.
 - No BLE HID, macro-clicker or other-board code, config or docs remain (`grep -ri "macro\|ble_hid\|sticks3"` finds nothing outside archived docs).
 - On the device: a test screen is visible, and presses of A and B are logged over serial. Recorded in `TODO.md`.
 
@@ -120,7 +120,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 **Done when:**
 - `docs/adding-a-pet.md` exists and a pet can be added by following it alone.
 - `README.md` (at or under 250 lines), `AGENTS.md`, `docs/` and the YAML comments match the code; `CREDITS.md` lists every asset with source, author and licence.
-- `bash scripts/check.sh` and the `web/` checks pass; the packaged firmware installs from a local build of the web installer (observed, in `TODO.md`).
+- `bash firmware/scripts/check.sh` and the `web/` checks pass; the packaged firmware installs from a local build of the web installer (observed, in `TODO.md`).
 - Every PRD success metric has been checked by the user, and every open question is answered or explicitly deferred.
 
 - [ ] 6.1 Write `docs/adding-a-pet.md` and `docs/teas.md` with worked examples (parallel-safe)
@@ -144,7 +144,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 ## Phase 7: Desktop app (Tea Pet Studio)
 **Goal:** Let someone who does not code install the firmware, change the teas, the pet and the theme, and put their own build on the device, from one desktop app (PRD FR-80 to FR-89). Design: `docs/superpowers/specs/2026-12-26-desktop-app-design.md`.
 **Done when:**
-- `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` pass in `desktop/`; `bash scripts/check.sh` and the `web/` checks still pass; CI runs the desktop checks.
+- `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` pass in `desktop/`; `bash firmware/scripts/check.sh` and the `web/` checks still pass; CI runs the desktop checks.
 - No validation limit, screen list, offset or coordinate is copied into `desktop/`: each comes from its source of truth.
 - On a computer with no Python or PlatformIO: the app installs the tools, builds from edited teas and the build is installed on the device (observed, in `TODO.md`).
 - The official release is installed on the device from the app, and saved settings survive (observed, in `TODO.md`).

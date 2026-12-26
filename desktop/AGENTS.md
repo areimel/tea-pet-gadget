@@ -99,7 +99,7 @@ scripts/                       dev, build, bundle-source, release and theme chec
 - **Tools.** Two levels: `basic` (private Python with PyYAML and Pillow, for
   checking) and `full` (PlatformIO and compilers). They live in the app's folder.
 - **Programs.** Everything the app starts goes through
-  `features/engine/process.ts` with the clean environment of `childEnv.ts`, and
+  `electron/features/engine/process.ts` with the clean environment of `childEnv.ts`, and
   is aborted and awaited on quit.
 
 ## Rules

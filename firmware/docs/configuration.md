@@ -15,7 +15,7 @@ Rules:
 - Unknown keys, duplicate keys and wrong types are errors, reported with the
   path, for example `display.brigthness: unknown field`.
 - Never put secrets in `config.yaml`. It is embedded in the firmware and in the
-  published `firmware/index.json`.
+  published `index.json` (in the repository, `web/public/firmware/index.json`).
 - Keys marked "required" must be present; every other section may be omitted
   and takes its default.
 - A top-level `schema: <path.py>` adds project-specific sections; see

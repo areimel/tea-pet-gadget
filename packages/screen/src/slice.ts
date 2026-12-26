@@ -1,6 +1,6 @@
 import type { Rect } from "./layout";
 
-/** The nine-slice plan, a port of uilayout::ninePlan in lib/ui/src/UiLayout.h. */
+/** The nine-slice plan, a port of uilayout::ninePlan in firmware/lib/ui/src/UiLayout.h. */
 export interface SliceSource {
   width: number;
   height: number;

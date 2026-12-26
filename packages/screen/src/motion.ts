@@ -1,6 +1,6 @@
 import type { PetMotion } from "./types";
 
-/** Movement of the whole pet on top of its animation: a port of lib/pet/src/PetMotion.h,
+/** Movement of the whole pet on top of its animation: a port of firmware/lib/pet/src/PetMotion.h,
  *  whole-number arithmetic included. A test reads the constants out of the header. */
 export const HOP_PERIOD_MS = 600;
 export const HOP_PEAK_PX = 6;
