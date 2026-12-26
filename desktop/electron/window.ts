@@ -5,6 +5,7 @@ import { windowBackground, type Settings } from "../shared/settings";
 import { resolveVariant } from "../shared/theme";
 import { appUrl } from "./features/appProtocol";
 import { displayServer } from "./features/displayServerCore";
+import { allowsSerial, setUpSerialPorts } from "./features/flash/serialPorts";
 import type { DisplayServer, WindowFrameState } from "../shared/ipc/app";
 import { emit } from "./ipc/handle";
 import { log } from "./features/logger";
@@ -192,11 +193,16 @@ export function toggleFullscreen(): void {
   if (w) w.setFullScreen(!w.isFullScreen());
 }
 
-/** Session-wide lockdown, once, before any window: only fullscreen is granted; camera, mic and the rest stay denied. */
+/**
+ * Session-wide lockdown, once, before any window: only fullscreen is granted, and serial to the app's own page
+ * (features/flash/serialPorts.ts narrows that to the device's USB id). Camera, mic and the rest stay denied.
+ */
 export function lockDownSession(): void {
   const ses = session.defaultSession;
-  ses.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === "fullscreen"));
-  ses.setPermissionCheckHandler((_wc, perm) => perm === "fullscreen");
+  const allows = (perm: string, url: string | undefined): boolean => perm === "fullscreen" || allowsSerial(perm, url);
+  ses.setPermissionRequestHandler((_wc, perm, cb, details) => cb(allows(perm, details.requestingUrl)));
+  ses.setPermissionCheckHandler((_wc, perm, origin) => allows(perm, origin));
+  setUpSerialPorts(ses);
 }
 
 /** Per web contents: no navigation away from the app, no new windows, no webviews. */
