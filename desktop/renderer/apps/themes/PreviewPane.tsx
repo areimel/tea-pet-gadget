@@ -22,7 +22,7 @@ interface Props {
 
 export function PreviewPane({ doc, contract, screen, selected, pointer }: Props) {
   const art = useContentArt({ doc });
-  const [zoom, setZoom] = useState(2);
+  const [zoom, setZoom] = useState(() => (window.innerWidth < 1000 ? 1 : 2));   // 1x fits a small window
   const [safe, setSafe] = useState(false);
   const [longest, setLongest] = useState(true);
   const { drag } = pointer;

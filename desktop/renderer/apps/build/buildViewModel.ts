@@ -87,7 +87,8 @@ export function buildModel(s: BuildState, tools: ToolchainState | null, now: num
   const count = s.compiled;
   const settled = s.phase === "done" || s.phase === "idle";
   return {
-    phaseText: PHASE_WORDS[s.phase],
+    // "Ready to build" would contradict the reason shown beside a disabled button.
+    phaseText: s.phase === "idle" && reason !== null ? "Not ready to build yet" : PHASE_WORDS[s.phase],
     running,
     canBuild: !running && reason === null,
     reason,

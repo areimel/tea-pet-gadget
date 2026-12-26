@@ -25,6 +25,11 @@ describe("build panel", () => {
     expect(buildModel(state(), null, 0)).toMatchObject({ canBuild: false, offerSetup: false });
   });
 
+  it("does not call itself ready while something stops a build", () => {
+    expect(buildModel(state(), tools({ level: "basic" }), 0).phaseText).toBe("Not ready to build yet");
+    expect(buildModel(state(), tools(), 0).phaseText).toBe("Ready to build");
+  });
+
   it.each([
     ["preparing", "Preparing"], ["validating", "Checking your content"], ["compiling", "Compiling"], ["packaging", "Packaging"],
   ] as [BuildPhase, string][])("is running while %s", (phase, words) => {

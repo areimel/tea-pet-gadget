@@ -8,6 +8,12 @@
   padding: var(--sp-4); border-left: var(--line-w) solid var(--line);
 }
 .themes-panel > * { flex: none; }
+.themes-panel > .segmented > button { flex: 1; min-width: 0; padding-inline: var(--sp-1); white-space: normal; line-height: 1.1; }
+/* A small window: narrower side columns leave the preview its room. */
+@media (max-width: 999px) {
+  .themes-editor { grid-template-columns: 140px minmax(0, 1fr) 232px; }
+  .themes-stage { padding: var(--sp-2); }
+}
 .themes-preview { display: grid; justify-items: center; gap: var(--sp-3); }
 .themes-preview .hint { text-align: center; }
 .themes-preview-tools { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-4); }

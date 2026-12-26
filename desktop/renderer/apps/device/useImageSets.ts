@@ -34,7 +34,7 @@ export function useImageSets() {
     window.app.invoke("flash:fetch-stock")
       .then(store)
       .catch((e: unknown) => {
-        if (!isSuperseded(e)) setError(`The latest release could not be downloaded. Check your internet connection. (${errorMessage(e)})`);
+        if (!isSuperseded(e)) setError(`The latest release could not be downloaded. ${errorMessage(e)}`);
       })
       .finally(() => setFetching(false));
   }, [store]);
