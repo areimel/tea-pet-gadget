@@ -5,7 +5,7 @@ export const themes: AppDefinition = {
   id: "themes",
   name: "Themes",
   icon: "palette",
-  summary: "Edit the screen themes and title cards",
+  summary: "Recolour and rearrange the screens",
   component: lazy(() => import("./ThemesApp")),
   // Save is a menu accelerator. Undo and redo are handled by the page outside text fields, so typing keeps its own undo.
   commands: [

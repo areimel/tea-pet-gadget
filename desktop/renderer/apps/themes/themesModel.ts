@@ -1,0 +1,82 @@
+/** Reading theme.yaml for the editor. The document can hold anything: nothing here assumes a type. */
+import type { ContentId, ValidationResult } from "../../../shared/ipc/content";
+import { formatKeyPath, type KeyPath } from "../../../shared/yaml";
+import { valueIn } from "../../content/values";
+
+export type Point = [number, number];
+
+/** The screen list's extra entry for the `layout` block. Screen ids are identifiers, so no clash. */
+export const LAYOUT_ENTRY = "@layout";
+
+export const asMap = (v: unknown): Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+
+export const keysAt = (theme: unknown, path: KeyPath): string[] => Object.keys(asMap(valueIn(theme, path)));
+
+/** Screen ids in the file's order. */
+export const screenIds = (theme: unknown): string[] => keysAt(theme, ["screens"]);
+export const colourNames = (theme: unknown): string[] => keysAt(theme, ["colors"]);
+export const styleNames = (theme: unknown): string[] => keysAt(theme, ["styles"]);
+
+export function elementsOf(theme: unknown, screen: string): unknown[] {
+  const list = valueIn(theme, ["screens", screen, "elements"]);
+  return Array.isArray(list) ? list : [];
+}
+
+export const pointOf = (v: unknown): Point | null =>
+  Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number" && Number.isFinite(n)) ? [v[0] as number, v[1] as number] : null;
+
+export const shown = (v: unknown): string =>
+  v === undefined || v === null ? "" : Array.isArray(v) ? v.map(shown).join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v);
+
+/** Friendly names for the screens. A screen not listed here is shown under its id. */
+const SCREEN_NAMES: Readonly<Record<string, string>> = {
+  menu: "Start menu",
+  demo: "Pet animations",
+  about: "About",
+  about_update: "About: updates",
+  about_website: "About: website",
+  about_memory: "About: memory",
+  about_parts: "About: parts",
+  about_health: "About: health",
+  about_test: "About: self-test",
+  timer_home: "Timer start",
+  tea_picker: "Choose a tea",
+  steeping: "Steeping",
+  steep_done: "Tea ready",
+  between: "Between steeps",
+  session_done: "All steeps done",
+  updating: "Updating",
+};
+
+export const screenName = (id: string): string => (Object.hasOwn(SCREEN_NAMES, id) ? (SCREEN_NAMES[id] as string) : id);
+
+const TYPE_NAMES: Readonly<Record<string, string>> = { text: "Text", pet: "Pet", sprite: "Picture", button: "Button", qr: "QR code" };
+
+/** One row of the element list. */
+export function describeElement(element: unknown): { type: string; title: string; detail: string } {
+  const el = asMap(element);
+  const type = typeof el["type"] === "string" ? el["type"] : "";
+  const title = Object.hasOwn(TYPE_NAMES, type) ? (TYPE_NAMES[type] as string) : type || "Unknown";
+  const slot = el["bind"] === undefined ? "" : `shows ${shown(el["bind"])}`;
+  const detail = el["text"] !== undefined ? `"${shown(el["text"])}"`
+    : el["label"] !== undefined ? `"${shown(el["label"])}"`
+    : slot || shown(el["sprite"]);
+  return { type, title, detail };
+}
+
+/** The theme's pictures: sprite name to file name. */
+export const spriteFiles = (theme: unknown): [string, string][] =>
+  Object.entries(asMap(valueIn(theme, ["sprites"]))).flatMap(([name, sprite]) => {
+    const file = asMap(sprite)["file"];
+    return typeof file === "string" ? [[name, file] as [string, string]] : [];
+  });
+
+/** The checker's messages at or below `path` of this file, whether or not a field shows them. */
+export function problemsUnder(result: ValidationResult | null, contentId: ContentId | null, path: KeyPath): string[] {
+  const prefix = formatKeyPath(path);
+  return (result?.errors ?? [])
+    .filter((e) => e.contentId === contentId
+      && (e.keyPath === prefix || e.keyPath.startsWith(`${prefix}.`) || e.keyPath.startsWith(`${prefix}[`)))
+    .map((e) => e.message);
+}

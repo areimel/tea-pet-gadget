@@ -1,9 +1,16 @@
-import { EmptyState } from "../../components/common/EmptyState";
+import { EditorFrame, ItemPicker, useContentDoc, useItemSelection } from "../../content";
+import { ThemeEditor } from "./ThemeEditor";
+import "./themes.css";
+
+const COMMANDS = { save: "themes.save", undo: "themes.undo", redo: "themes.redo" };
 
 export default function ThemesApp() {
+  const selection = useItemSelection("theme");
+  const doc = useContentDoc(selection.selected, COMMANDS);
   return (
-    <div className="app-root themes">
-      <EmptyState icon="palette" title="Screen themes" body="Editing the screen themes and title cards will be here." />
-    </div>
+    <EditorFrame title="Themes" className="themes" doc={doc} commands={COMMANDS}
+      picker={<ItemPicker selection={selection} doc={doc} />}>
+      <ThemeEditor key={doc.contentId ?? ""} doc={doc} />
+    </EditorFrame>
   );
 }
