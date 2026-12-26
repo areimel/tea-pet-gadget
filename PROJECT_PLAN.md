@@ -152,7 +152,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [~] 7.1 Copy the Electron app template into `desktop/`, rebrand it and remove the demos that are not needed — [electron-firmware-editor-app] started 2026-12-26
 - [~] 7.2 Device page: find the Stopwatch, check the chip, install the official release from the project site with the web installer's safety rules — [electron-firmware-editor-app] started 2026-12-26
 - [~] 7.3 Build engine: the tool installer, the workspace of firmware source plus the user's content, validation through the Python validators, the build, and export and import of content — [electron-firmware-editor-app] started 2026-12-26
-- [~] 7.4 Move the site's screen renderer to a package that `web/` and `desktop/` share — [electron-firmware-editor-app] started 2026-12-26
+- [x] 7.4 Move the site's screen renderer to a package that `web/` and `desktop/` share — [electron-firmware-editor-app] `packages/screen/`, imported by relative path; it now parses every theme screen with each element at its YAML index and draws sprites, buttons, any pet state and motion; the site's draw calls for the steeping screen are identical to before; web check, 64 tests and build pass
 - [~] 7.5 Teas editor — [electron-firmware-editor-app] started 2026-12-26
 - [~] 7.6 Pet editor — [electron-firmware-editor-app] started 2026-12-26
 - [~] 7.7 Theme editor with a live preview — [electron-firmware-editor-app] started 2026-12-26

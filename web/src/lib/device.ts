@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
+import { parsePetSpec } from "./screen";
 
 export { formatSteep, steepLabel } from "./deviceText";
 
@@ -31,6 +32,8 @@ export interface PetAnimation {
 export interface Pet {
   id: string;
   name: string;
+  /** Canvas pixels per sprite pixel. */
+  scale: number;
   /** Frame width and height in sprite pixels. */
   frame: [number, number];
   /** Frames across and down the sheet. */
@@ -65,30 +68,9 @@ export function pngSize(png: Uint8Array): [number, number] {
 }
 
 export function parsePet(id: string, text: string, sheet: [number, number]): Pet {
-  const file = `pets/${id}/pet.yaml`;
-  const raw = parse(text) as Record<string, any> | null;
-  const frame = raw?.sprite?.frame;
-  if (typeof raw?.name !== "string") fail(file, "missing name");
-  if (!Array.isArray(frame) || frame.length !== 2 || !frame.every(isCount)) fail(file, "bad sprite.frame");
-  const animations: Record<string, PetAnimation> = {};
-  for (const [name, a] of Object.entries<any>(raw.animations ?? {})) {
-    if (!Array.isArray(a?.frames) || a.frames.length === 0 || !isCount(a.fps))
-      fail(file, `animations.${name} needs frames and fps`);
-    animations[name] = { frames: a.frames, fps: a.fps, loop: a.loop === true };
-  }
-  if (!animations.idle) fail(file, "missing animations.idle");
-  return {
-    id,
-    name: raw.name,
-    frame: frame as [number, number],
-    grid: { columns: sheet[0] / frame[0], rows: sheet[1] / frame[1] },
-    animations,
-    states: Object.fromEntries(
-      Object.entries<any>(raw.states ?? {})
-        .filter(([, state]) => typeof state?.animation === "string" && animations[state.animation])
-        .map(([name, state]) => [name, state.animation]),
-    ),
-  };
+  const pet = parsePetSpec(parse(text), sheet, `pets/${id}/pet.yaml`);
+  const { name, scale, frame, columns, rows, animations, states } = pet;
+  return { id, name, scale, frame, grid: { columns, rows }, animations, states };
 }
 
 /** A repository file as text, for showing the real thing on the page. */

@@ -18,20 +18,26 @@ export function textWidth(n: number, scale: number, font: FontSpec): number {
   return n > 0 ? n * advance(font, scale) - font.spacing * scale : 0;
 }
 
-/** Left edge of the first glyph of `value` in the element's reserved box. */
-export function textX(el: TextElementSpec, value: string, font: FontSpec): number {
-  const scale = el.style.scale;
-  const box = textWidth(el.chars, scale, font);
-  const gap = box - textWidth(value.length, scale, font);
-  // The firmware grows the box by `scale` for an outline and shrinks it back for the glyphs, so the margin cancels.
+/** Left edge of the element's reserved box of glyphs (without the outline margin). */
+export function textBoxX(el: TextElementSpec, font: FontSpec): number {
+  const box = textWidth(el.chars, el.style.scale, font);
   switch (el.align) {
     case "left":
       return el.at[0];
     case "center":
-      return el.at[0] - Math.trunc(box / 2) + Math.trunc(gap / 2);
+      return el.at[0] - Math.trunc(box / 2);
     case "right":
-      return el.at[0] - box + gap;
+      return el.at[0] - box;
   }
+}
+
+/** Left edge of the first glyph of `value` in the element's reserved box. */
+export function textX(el: TextElementSpec, value: string, font: FontSpec): number {
+  const scale = el.style.scale;
+  const gap = textWidth(el.chars, scale, font) - textWidth(value.length, scale, font);
+  const shift = el.align === "left" ? 0 : el.align === "center" ? Math.trunc(gap / 2) : gap;
+  // The firmware grows the box by `scale` for an outline and shrinks it back for the glyphs, so the margin cancels.
+  return textBoxX(el, font) + shift;
 }
 
 /** The glyph's source rectangle in the font sheet, or null when the font lacks it. A lowercase
@@ -41,8 +47,8 @@ export function glyphSource(font: FontSpec, ch: string): Rect | null {
 }
 
 function findGlyph(font: FontSpec, c: string): Rect | null {
-  for (let row = 0; row < font.rows.length; row++) {
-    const col = font.rows[row].indexOf(c);
+  for (const [row, chars] of font.rows.entries()) {
+    const col = chars.indexOf(c);
     if (col >= 0)
       return {
         x: font.origin[0] + font.pitch[0] * col,
@@ -131,7 +137,7 @@ export function arcSample(arc: Arc, x: number, y: number): ArcPixel {
   const ink = (ui: number, vi: number) => {
     if (ui < 0 || vi < 0 || vi >= ch || ui >= text.length * step) return false;
     const cx = ui % step;
-    return cx < cw && arc.inkAt(text[Math.floor(ui / step)], cx, vi);
+    return cx < cw && arc.inkAt(text.charAt(Math.floor(ui / step)), cx, vi);
   };
   const ui = Math.floor(u);
   const vi = Math.floor(v);

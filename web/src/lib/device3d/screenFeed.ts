@@ -1,3 +1,4 @@
+import { STEEPING_HINTS } from "../deviceText";
 import { createScreenRenderer, loadScreenArt, steepSlots, type ScreenSpec } from "../screen";
 import { screen } from "./look";
 
@@ -23,7 +24,10 @@ export async function createScreenFeed(
   const art = await loadScreenArt(spec.art);
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = spec.size * screen.scale;
-  const renderer = createScreenRenderer(canvas.getContext("2d")!, spec, art, { scale: screen.scale });
+  const renderer = createScreenRenderer(canvas.getContext("2d")!, spec, art, {
+    scale: screen.scale,
+    state: "brewing",
+  });
   let current = steeps;
   let ticks = 0;
   let started = 0;
@@ -39,7 +43,7 @@ export async function createScreenFeed(
     frame(nowMs) {
       started ||= nowMs;
       if (ticking) ticks = Math.floor((nowMs - started) / screen.tickMs);
-      const changed = renderer.draw(steepSlots(current, ticks), ticking ? nowMs : 0);
+      const changed = renderer.draw(steepSlots(current, ticks), ticking ? nowMs : 0, STEEPING_HINTS);
       const result = changed || dirty;
       dirty = false;
       return result;

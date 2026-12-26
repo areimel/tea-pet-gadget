@@ -1,5 +1,8 @@
-/** The serialisable description of one firmware screen, read at build time from
- *  ui/themes/<id>/. Plain JSON: safe for define:vars or a data attribute. */
+/** The serialisable description of a firmware screen, its theme and its pet. Plain
+ *  JSON. Coordinates are canvas pixels. */
+
+/** The firmware canvas edge. Fixed by the hardware (docs/rendering.md). */
+export const CANVAS_SIZE = 234;
 
 export interface TextStyleSpec {
   /** "#rrggbb". */
@@ -30,7 +33,49 @@ export interface PetElementSpec {
   scale: number;
 }
 
-export type ElementSpec = TextElementSpec | PetElementSpec;
+export interface SpriteElementSpec {
+  type: "sprite";
+  /** Top-left. */
+  at: [number, number];
+  /** Key into the theme's sprites. */
+  sprite: string;
+  scale: number;
+}
+
+export interface ButtonElementSpec {
+  type: "button";
+  /** Top-left. */
+  at: [number, number];
+  size: [number, number];
+  label: string;
+  style: TextStyleSpec;
+  /** Keys into the theme's sprites: normal and focused look. */
+  sprite: string;
+  focusSprite: string;
+  action: string;
+}
+
+export interface QrElementSpec {
+  type: "qr";
+  /** Top-left. */
+  at: [number, number];
+  /** Side of the square, quiet zone included. */
+  size: number;
+  bind: string;
+}
+
+/** One element of a screen. Its index in `elements` is its index in theme.yaml. */
+export type ElementSpec = TextElementSpec | PetElementSpec | SpriteElementSpec | ButtonElementSpec | QrElementSpec;
+
+/** A theme image; non-zero borders make it a nine-slice. */
+export interface SpriteSpec {
+  /** File name inside the theme folder. */
+  file: string;
+  /** Left, top, right, bottom border in sprite pixels. */
+  slice: [number, number, number, number];
+}
+
+export type PetMotion = "none" | "hop" | "pace";
 
 export interface FontSpec {
   /** Glyph width, height. */
@@ -57,6 +102,8 @@ export interface PetSpec {
   animations: Record<string, PetAnimationSpec>;
   /** Pet state (brewing, ...) to animation name. */
   states: Record<string, string>;
+  /** Pet state to the movement on top of its animation; a state left out has none. */
+  motions?: Record<string, PetMotion>;
 }
 
 export interface ScreenArtUrls {
@@ -66,6 +113,8 @@ export interface ScreenArtUrls {
   font: string;
   /** The notice's font sheet (the same as `font` when the theme names no other). */
   noticeFont: string;
+  /** Theme sprite name to its PNG, for screens with sprites or buttons. */
+  themeSprites?: Record<string, string>;
 }
 
 /** A label bent along the rim beside one physical button. */
@@ -102,17 +151,41 @@ export interface ScreenHints {
   notice: string[];
 }
 
-export interface ScreenSpec {
-  theme: string;
-  screen: string;
-  /** The firmware canvas edge in pixels. */
-  size: number;
+/** What one screen shows. */
+export interface ScreenContent {
   /** "pet" = the pet's background image, else "#rrggbb". */
   background: "pet" | string;
   elements: ElementSpec[];
+}
+
+/** A whole theme.yaml with its fonts. */
+export interface ThemeSpec {
+  name: string;
+  /** Colour name to "#rrggbb". */
+  colors: Record<string, string>;
+  styles: Record<string, TextStyleSpec>;
+  sprites: Record<string, SpriteSpec>;
+  layout: GlobalLayoutSpec;
+  /** Screen name to its content, in the file's order. */
+  screens: Record<string, ScreenContent>;
+  font: FontSpec;
+  noticeFont: FontSpec;
+}
+
+/** Everything the renderer needs to draw one screen. */
+export interface RenderSpec extends ScreenContent {
+  /** The firmware canvas edge in pixels. */
+  size: number;
   layout: GlobalLayoutSpec;
   font: FontSpec;
   noticeFont: FontSpec;
   pet: PetSpec;
+  /** The theme's sprites; may be left out when no element uses one. */
+  sprites?: Record<string, SpriteSpec>;
+}
+
+export interface ScreenSpec extends RenderSpec {
+  theme: string;
+  screen: string;
   art: ScreenArtUrls;
 }
