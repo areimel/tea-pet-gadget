@@ -26,7 +26,9 @@ describe("settings", () => {
     expect(await data("settings", "set", "mode", "dark")).toMatchObject({ changed: false });
     expect(await data("settings", "set", "accent", "#AABBCC")).toMatchObject({ value: "#aabbcc" });
     expect(await data("settings", "set", "accent", "none")).toMatchObject({ value: null });
-    expect(await data("settings", "set", "notifications", "false")).toMatchObject({ value: false });
+    expect(await data("settings", "set", "notifications", "yes")).toMatchObject({ value: true });
+    expect(await data("settings", "set", "notifications", "no")).toMatchObject({ value: false, changed: true });
+    expect(await data("settings", "set", "notifications", "false")).toMatchObject({ value: false, changed: false });
     expect(await data("settings", "get", "mode")).toMatchObject([{ value: "dark" }]);
     expect(JSON.parse(await readFile(file(), "utf8")).values).toMatchObject({ mode: "dark", notifications: false });
     expect((await run("settings", "reset", "--yes")).code).toBe(0);
@@ -41,7 +43,7 @@ describe("settings", () => {
     const value = await run("settings", "set", "mode", "dim");
     expect(value.code).toBe(2);
     expect(value.err).toContain("system, light, dark");
-    expect((await run("settings", "set", "keepOnTop", "yes")).code).toBe(2);
+    expect((await run("settings", "set", "keepOnTop", "maybe")).code).toBe(2);
     expect((await run("settings", "get", "nothing")).code).toBe(2);
     expect(existsSync(file())).toBe(false);
   });

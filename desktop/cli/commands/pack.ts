@@ -8,20 +8,24 @@ import type { ContentId } from "../../shared/ipc/content";
 import { type Command, type CommandContext, defineCommand } from "../command";
 import { type CheckSummary, NO_CHECK_FLAG, check, editText, store } from "../doc";
 import { cancelled, failed, notFound } from "../errors";
+import { outputPath, sentence } from "./editing";
 
 const packExport = defineCommand({
   name: "pack export",
   summary: "Save your own teas, pets, themes and title cards to one zip file.",
-  details: "Only what you changed or added goes in, with the art's credits. Replacing a file that is already there needs --yes.",
+  details: "Only what you changed or added goes in, with the art's credits, so there must be something of your own. "
+    + "Replacing a file that is already there needs --yes.",
   args: [{ name: "file", description: "Where to save the pack (.zip is added if missing)", required: true }],
   examples: ["tea-pet pack export my-teas.zip"],
   changes: "files",
   overwrites: true,
   run: async (ctx) => {
     const typed = ctx.args.required("file");
-    const file = ctx.resolvePath(/\.zip$/i.test(typed) ? typed : `${typed}.zip`);
+    await outputPath(ctx, typed, "file", "<file>");
+    const file = await outputPath(ctx, /\.zip$/i.test(typed) ? typed : `${typed}.zip`, "file", "<file>");
     const content = await store(ctx);
     const items = (await content.list()).filter((i) => i.origin !== "stock").map((i) => i.id);
+    if (items.length === 0) throw failed("You have not changed or added anything yet, so there is nothing to put in a pack.");
     if (!ctx.json) ctx.stderr(`${SAVE_NOTICE.body}\n`);
     const exists = await access(file).then(() => true, () => false);
     if (exists && !(await ctx.confirm(`Replace the file ${file}?`))) throw cancelled();
@@ -29,9 +33,7 @@ const packExport = defineCommand({
     await writeFileAtomic(file, data);
     return { file, items, bytes: data.byteLength, notice: SAVE_NOTICE.body };
   },
-  text: ({ file, items }) => (items.length === 0
-    ? `Saved ${file}. You have not changed or added anything, so it holds nothing of your own.`
-    : `Saved ${items.join(", ")} to ${file}.`),
+  text: ({ file, items }) => `Saved ${items.join(", ")} to ${file}.`,
 });
 
 async function openPack(ctx: CommandContext, typed: string) {
@@ -39,17 +41,20 @@ async function openPack(ctx: CommandContext, typed: string) {
   const info = await stat(file).catch(() => null);
   if (!info?.isFile()) throw notFound(`There is no file at ${file}.`);
   if (info.size > PACK_LIMITS.zipBytes) throw failed("That pack is too large.");
-  return { file, pack: readPack(new Uint8Array(await readFile(file))) };
+  const data = new Uint8Array(await readFile(file));
+  return { file, pack: await sentence(() => readPack(data)) };
 }
 
 interface Imported {
   file: string;
   dryRun: boolean;
+  changed: boolean;
   items: ContentId[];
   /** The items you already have your own version of, which the import replaces. */
   replaces: ContentId[];
-  activePet: string | null;
-  activeTheme: string | null;
+  /** The pet and theme the pack puts in use (folder names). */
+  petInUse: string | null;
+  themeInUse: string | null;
   check: CheckSummary | null;
 }
 
@@ -68,13 +73,13 @@ const packImport = defineCommand({
     const content = await store(ctx);
     const own = (await content.list()).filter((i) => i.origin !== "stock" && pack.items.has(i.id));
     const found = {
-      file, replaces: own.map((i) => i.id), activePet: pack.state.activePet, activeTheme: pack.state.activeTheme,
+      file, replaces: own.map((i) => i.id), petInUse: pack.state.activePet, themeInUse: pack.state.activeTheme,
     };
-    if (ctx.flags.boolean("dry-run")) return { ...found, dryRun: true, items: [...pack.items.keys()], check: null };
-    const items = await importPack(content, pack,
-      (names) => ctx.confirm(`This replaces your own versions of: ${names.join(", ")}. It cannot be undone.`));
+    if (ctx.flags.boolean("dry-run")) return { ...found, dryRun: true, changed: false, items: [...pack.items.keys()], check: null };
+    const items = await sentence(() => importPack(content, pack,
+      (names) => ctx.confirm(`This replaces your own versions of: ${names.join(", ")}. It cannot be undone.`)));
     if (!items) throw cancelled();
-    return { ...found, dryRun: false, items, check: ctx.flags.boolean(NO_CHECK_FLAG.name) ? null : await check(ctx) };
+    return { ...found, dryRun: false, changed: true, items, check: ctx.flags.boolean(NO_CHECK_FLAG.name) ? null : await check(ctx) };
   },
   text: (data) => {
     if (data.dryRun) {
@@ -82,7 +87,7 @@ const packImport = defineCommand({
         + (data.replaces.length > 0 ? `Importing it would replace your own: ${data.replaces.join(", ")}.` : "Importing it would replace nothing of yours.")
         + "\nNothing was changed.";
     }
-    return editText(`Imported ${data.items.join(", ")}.`, { item: data.items[0], changed: true, check: data.check });
+    return editText(`Imported ${data.items.join(", ")}.`, { item: data.items[0], changed: data.changed, check: data.check });
   },
 });
 

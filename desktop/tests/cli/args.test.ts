@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { matchCommand, parseCommand, parseGlobals, suggest } from "../../cli/args";
+import { matchCommand, parseCommand, parseGlobals } from "../../cli/args";
+import { closestOption, guessCommand } from "../../cli/suggest";
 
 const names = ["tea list", "tea add", "tea steep add", "version"];
 const command = {
@@ -26,10 +27,32 @@ describe("matching a command", () => {
       .toEqual({ name: "tea list", rest: ["--data-dir", "/x", "--json"] });
   });
 
-  it("finds nothing for a mistyped name and suggests one", () => {
+  it("finds nothing for a mistyped name", () => {
     expect(matchCommand(["tee", "list"], names)).toBeNull();
-    expect(suggest("tee list", names)).toBe("tea list");
-    expect(suggest("completely different words", names)).toBeUndefined();
+  });
+});
+
+describe("suggestions", () => {
+  const all = [...names, "theme colour set", "content show", "preview"];
+
+  it.each([
+    [["tee", "list"], "tee list", "tea list"],
+    [["theme", "color", "set", "sprout", "ink"], "theme color set", "theme colour set"],
+    [["content", "shwo", "teas"], "content shwo", "content show"],
+    [["tealist"], "tealist", "tea list"],
+    [["tee"], "tee", "tea"],
+    [["tea", "stee", "add"], "tea stee add", "tea steep add"],
+    [["tea", "frobnicate", "Sencha"], "tea frobnicate", undefined],
+    [["completely", "different", "words"], "completely", undefined],
+  ])("reads %j as an attempt at a command", (words, typed, meant) => {
+    expect(guessCommand(words, all)).toEqual(meant === undefined ? { typed } : { typed, meant });
+  });
+
+  it("finds the option that was meant", () => {
+    expect(closestOption("color", ["colour", "outline"])).toBe("colour");
+    expect(closestOption("jsno", ["json", "yes"])).toBe("json");
+    expect(closestOption("x", ["y"])).toBeUndefined();
+    expect(closestOption("frobnicate", ["json", "yes"])).toBeUndefined();
   });
 });
 
@@ -56,6 +79,22 @@ describe("parsing", () => {
     [[], "needs <tea>"],
   ])("refuses %j", (rest, message) => {
     expect(() => parseCommand(command, rest)).toThrow(message);
+  });
+
+  it("takes a lone dash as a value and as an argument", () => {
+    const read = { name: "w", args: [{ name: "from", description: "" }], flags: [{ name: "file", type: "string" as const, description: "" }] };
+    expect(parseCommand(read, ["--file", "-", "-"])).toMatchObject({ flags: { file: "-" }, args: { from: "-" } });
+  });
+
+  it("takes negative numbers with and without a leading digit", () => {
+    expect(parseCommand(command, ["x", "-.5", "--at", "-.25"])).toMatchObject({ args: { seconds: [-0.5] }, flags: { at: -0.25 } });
+  });
+
+  it("accepts another spelling of a flag under its real name", () => {
+    const paint = { name: "p", flags: [{ name: "colour", type: "string" as const, description: "", aliases: ["color"] }] };
+    expect(parseCommand(paint, ["--color", "ink"]).flags).toEqual({ colour: "ink" });
+    expect(parseCommand(paint, ["--color=ink"]).flags).toEqual({ colour: "ink" });
+    expect(() => parseCommand(paint, ["--colr", "ink"])).toThrow("Unknown option '--colr'. Did you mean --colour?");
   });
 
   it("does not demand arguments when help was asked for", () => {

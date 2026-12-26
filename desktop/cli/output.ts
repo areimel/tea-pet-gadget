@@ -9,13 +9,19 @@ export const errorLine = (e: CliError): string =>
 
 export const progressLine = (progress: Progress): string => JSON.stringify({ progress });
 
+const ACRONYMS: Readonly<Record<string, string>> = {
+  id: "ID", ip: "IP", json: "JSON", ota: "OTA", png: "PNG", sha256: "SHA-256", url: "URL", urls: "URLs", usb: "USB",
+};
+
 /** "appVersion" and "app_version" as "App version". */
 export function label(key: string): string {
-  const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase();
+  const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase()
+    .split(" ").map((word) => (Object.hasOwn(ACRONYMS, word) ? ACRONYMS[word] : word)).join(" ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const isEmpty = (x: unknown): boolean => (Array.isArray(x) ? x.length === 0 : isObject(x) && Object.keys(x).length === 0);
 const isSimple = (x: unknown): boolean => x === null || typeof x !== "object";
 
 function simple(x: unknown): string {
@@ -45,7 +51,10 @@ function lines(data: unknown): string[] {
     }
     return data.flatMap((item, i) => (i === 0 ? lines(item) : ["", ...lines(item)]));
   }
-  return Object.entries(data as Record<string, unknown>).flatMap(([key, value]) =>
+  // Empty lists and groups are left out: "Warnings: -" says nothing.
+  const entries = Object.entries(data as Record<string, unknown>).filter(([, value]) => !isEmpty(value));
+  if (entries.length === 0) return ["Nothing to show."];
+  return entries.flatMap(([key, value]) =>
     fitsCell(value) ? [`${label(key)}: ${cell(value)}`] : [`${label(key)}:`, ...lines(value).map((l) => (l ? `  ${l}` : l))]);
 }
 

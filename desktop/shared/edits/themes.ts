@@ -56,6 +56,29 @@ export const screenName = (id: string): string => (Object.hasOwn(SCREEN_NAMES, i
 
 const TYPE_NAMES: Readonly<Record<string, string>> = { text: "Text", pet: "Pet", sprite: "Picture", button: "Button", qr: "QR code" };
 
+export const showsPet = (theme: unknown, screen: string): boolean =>
+  elementsOf(theme, screen).some((element) => asMap(element)["type"] === "pet");
+
+/** The screens with the pet on them, in the order of `order` (the contract's screens), then the theme's own. */
+export function screensWithPet(theme: unknown, order: readonly string[] = []): string[] {
+  const rank = (name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
+  return screenIds(theme).filter((name) => showsPet(theme, name)).sort((a, b) => rank(a) - rank(b));
+}
+
+/** The numbers of the `layout` block that can be changed; each field's path is below its group's. */
+export const LAYOUT_GROUPS: readonly { title: string; path: string[]; fields: { path: (string | number)[]; label: string; hint?: string }[] }[] = [
+  { title: "Both button labels", path: ["layout", "buttons"], fields: [{ path: ["radius"], label: "Distance from centre" }] },
+  ...(["a", "b"] as const).map((key) => ({
+    title: `Button ${key.toUpperCase()} label`, path: ["layout", "buttons", key],
+    fields: [{ path: ["angle"], label: "Angle (degrees)", hint: "Clockwise from 12 o'clock" }],
+  })),
+  { title: "Notice", path: ["layout", "notice"], fields: [
+    { path: ["at", 0], label: "Across (centre)" },
+    { path: ["at", 1], label: "Down (first line)" },
+    { path: ["line_height"], label: "Line spacing" },
+  ] },
+];
+
 /** One row of the element list. */
 export function describeElement(element: unknown): { type: string; title: string; detail: string } {
   const el = asMap(element);

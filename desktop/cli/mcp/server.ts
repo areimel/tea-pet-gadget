@@ -102,7 +102,7 @@ export async function createMcpServer(o: ServerOptions) {
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     const { uri } = request.params;
     if (uri !== GUIDE_URI && uri !== COMMANDS_URI) throw new McpError(ErrorCode.InvalidParams, `There is no resource '${uri}'.`);
-    const guide = await buildGuide({ groups, version: o.version });
+    const guide = await buildGuide({ groups: o.registry, version: o.version });
     return {
       contents: [uri === GUIDE_URI
         ? { uri, mimeType: "text/markdown", text: renderGuideMarkdown(guide) }

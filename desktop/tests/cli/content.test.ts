@@ -24,8 +24,10 @@ describe("content", () => {
   it("lists the stock items on a fresh folder", async () => {
     const { code, result } = await run("content", "list");
     expect(code).toBe(0);
-    expect(result.data.map((i: { id: string }) => i.id)).toEqual(["teas", "title", "pet:sprout", "theme:sprout"]);
+    expect(result.data.map((i: { item: string }) => i.item)).toEqual(["teas", "title", "pet:sprout", "theme:sprout"]);
     expect(result.data.every((i: { origin: string }) => i.origin === "stock")).toBe(true);
+    expect(result.data[0]).toMatchObject({ item: "teas", inUse: true, shippedVersionChanged: false, document: "teas.yaml" });
+    expect(Object.keys(result.data[0])).not.toContain("active");
   });
 
   it("sets one value and keeps everything else byte for byte", async () => {
@@ -40,7 +42,8 @@ describe("content", () => {
   it("keeps text as text and removes optional keys", async () => {
     await run("content", "set", "teas", "teas[1].name", "12");
     expect((await run("content", "get", "teas", "teas[1].name")).result.data.value).toBe("12");
-    await run("content", "set", "pet:sprout", "states.tea_ready.motion", "--remove");
+    const removed = await run("content", "set", "pet:sprout", "states.tea_ready.motion", "--remove");
+    expect(removed.result.data).toMatchObject({ key: "states.tea_ready.motion", keyRemoved: true });
     expect((await run("content", "get", "pet:sprout", "states.tea_ready.motion")).code).toBe(1);
     expect((await run("content", "set", "teas", "teas", "1")).code).toBe(2);
     expect((await run("content", "set", "teas", "teas[0]..x", "1")).code).toBe(2);
@@ -69,9 +72,9 @@ describe("content", () => {
     expect(copy.result.data).toMatchObject({ item: "pet:mint_sprout", name: "Mint sprout" });
     expect((await run("content", "use", "pet:mint_sprout")).result.data.changed).toBe(true);
     expect((await run("content", "reset", "pet:mint_sprout", "--yes")).result.data.deleted).toBe(true);
-    const listed = (await run("content", "list")).result.data as { id: string; active: boolean }[];
-    expect(listed.find((i) => i.id === "pet:mint_sprout")).toBeUndefined();
-    expect(listed.find((i) => i.id === "pet:sprout")?.active).toBe(true);
+    const listed = (await run("content", "list")).result.data as { item: string; inUse: boolean }[];
+    expect(listed.find((i) => i.item === "pet:mint_sprout")).toBeUndefined();
+    expect(listed.find((i) => i.item === "pet:sprout")?.inUse).toBe(true);
   });
 
   it("copies a picture out and back in", async () => {

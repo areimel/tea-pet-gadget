@@ -5,7 +5,7 @@ import type { ContentId } from "../../../shared/ipc/content";
 import { type Command, type CommandContext, defineCommand, type FlagSpec } from "../../command";
 import { editDoc, editText, NO_CHECK_FLAG, readPng, store } from "../../doc";
 import { failed, usageError } from "../../errors";
-import { confirmed, listItems, resolveItem, slugOfItem } from "../editing";
+import { itemRow, listItems, listText, resolveItem, sentence, slugOfItem } from "../editing";
 import { openPet, PET } from "./common";
 import { animationList, reactionList } from "./lists";
 
@@ -15,6 +15,7 @@ const list = defineCommand({
   examples: ["tea-pet pet list"],
   changes: "nothing",
   run: (ctx) => listItems(ctx, "pet"),
+  text: (rows) => listText("pet", rows),
 });
 
 /** A picture of the pet and its size in pixels, when it can be read. */
@@ -23,13 +24,13 @@ async function picture(ctx: CommandContext, id: ContentId, file: string) {
   const content = await store(ctx);
   const bytes = file ? await content.readImage(id, file).catch(() => null) : null;
   const size = bytes && pngSize(bytes);
-  return { file, width: size?.width ?? null, height: size?.height ?? null };
+  return { name: file, width: size?.width ?? null, height: size?.height ?? null };
 }
 
 const show = defineCommand({
   name: "pet show",
   summary: "Show a pet's pictures, sizes, animations and reactions.",
-  details: "Frames are numbered from 0, left to right and top to bottom on the sprite sheet.",
+  details: "Frames are numbered from 0, left to right and top to bottom on the sprite sheet, as they are in the file.",
   args: [PET],
   examples: ["tea-pet pet show sprout", "tea-pet pet show sprout --json"],
   changes: "nothing",
@@ -42,10 +43,8 @@ const show = defineCommand({
     const cells = (size: number | null, frame: unknown) =>
       size !== null && typeof frame === "number" && frame > 0 ? Math.floor(size / frame) : null;
     return {
+      ...itemRow(item),
       pet: slugOfItem(item),
-      name: item.name,
-      origin: item.origin,
-      inUse: item.active,
       frameWidth,
       frameHeight,
       scale: valueIn(value, ["sprite", "scale"]) ?? null,
@@ -74,9 +73,11 @@ const set = defineCommand({
   run: async (ctx) => {
     const given = SETTINGS.filter((s) => ctx.flags.string(s.name) !== undefined);
     if (given.length === 0) throw usageError(`Say what to change: ${SETTINGS.map((s) => `--${s.name}`).join(", ")}.`);
-    const { id } = await openPet(ctx);
-    return editDoc(ctx, id, (text) => given.reduce(
+    if (ctx.flags.string("name")?.trim() === "") throw usageError("The pet needs a name.");
+    const { id, pet } = await openPet(ctx);
+    const result = await editDoc(ctx, id, (text) => given.reduce(
       (out, s) => writeValue(out, s.path, s.type === "number" ? ctx.flags.number(s.name) : ctx.flags.string(s.name)), text));
+    return { ...result, pet };
   },
   text: (data) => editText(`Saved ${data.item}.`, data),
 });
@@ -86,27 +87,27 @@ function replacePicture(which: "sheet" | "background", summary: string, example:
   return defineCommand({
     name: `pet ${which}`,
     summary,
+    details: "The new picture goes into your own copy under the old one's file name, without asking, like Save in "
+      + "the app. 'pet reset' goes back.",
     args: [PET, { name: "png", description: "The PNG picture to use", required: true }],
     flags: [NO_CHECK_FLAG],
     examples: [example],
     changes: "content",
-    destructive: true,
     run: async (ctx) => {
-      const { id, value } = await openPet(ctx);
+      const { id, pet, value } = await openPet(ctx);
       const file = readImages(value)[which];
       const { isContentFileName } = await import("../../../shared/ipc/content");
       if (!isContentFileName(file) || !file.endsWith(".png")) throw failed(`The pet's file names no usable ${which} picture.`);
-      const image = await readPng(ctx, ctx.args.required("png"), file);
-      await confirmed(ctx, `Replace the ${which} picture of ${id}?`);
-      const result = await editDoc(ctx, id, (text) => text, [{ name: file, data: image.data }]);
-      return { ...result, file, width: image.width, height: image.height };
+      const { data, width, height } = await sentence(() => readPng(ctx, ctx.args.required("png"), file));
+      const result = await editDoc(ctx, id, (text) => text, [{ name: file, data }]);
+      return { ...result, pet, image: { name: file, width, height } };
     },
-    text: (data) => editText(`Replaced ${data.file} (${data.width} x ${data.height} pixels).`, data),
+    text: (data) => editText(`Replaced ${data.image.name} (${data.image.width} x ${data.image.height} pixels).`, data),
   });
 }
 
 export const itemsCommands: readonly Command[] = [
   list, show, set,
-  replacePicture("sheet", "Replace a pet's sprite sheet.", "tea-pet pet sheet my_pet frames.png --yes"),
-  replacePicture("background", "Replace the background behind a pet.", "tea-pet pet background my_pet meadow.png --yes"),
+  replacePicture("sheet", "Replace a pet's sprite sheet.", "tea-pet pet sheet my_pet sprites.png"),
+  replacePicture("background", "Replace the background behind a pet.", "tea-pet pet background my_pet background.png"),
 ];

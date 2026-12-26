@@ -20,6 +20,24 @@ describe("exit codes", () => {
   });
 });
 
+describe("file system errors", () => {
+  const fs = (code: string, path?: string, syscall = "open") => Object.assign(new Error(`${code}: raw`), { code, path, syscall });
+
+  it.each([
+    [fs("EACCES", "/nonexistent", "mkdir"), "The data folder /nonexistent/data cannot be written to."],
+    [fs("EROFS", "/nonexistent/data/content"), "The data folder /nonexistent/data cannot be written to."],
+    [fs("EPERM", "/etc/x"), "There is no permission to use /etc/x."],
+    [fs("ENOENT", "/a/b"), "There is no file or folder at /a/b."],
+    [fs("ENOTDIR", "/a/b"), "/a/b cannot be used: part of its path is a file, not a folder."],
+    [fs("EISDIR", undefined, "read"), "a file is a folder, not a file."],
+    [fs("ENOSPC", undefined, "write"), "The disk is full, so a file could not be written."],
+    [fs("ENOENT", "pio", "spawn pio"), "The program pio could not be found."],
+    [fs("EWHAT", "/a"), "EWHAT: raw"],
+  ])("says %s plainly", (error, message) => {
+    expect(toCliError(error, "/nonexistent/data")).toMatchObject({ exitCode: 1, message });
+  });
+});
+
 describe("plain text", () => {
   it("renders objects, lists and tables", () => {
     expect(renderText({ appVersion: "1", ok: true, empty: null })).toBe("App version: 1\nOk: yes\nEmpty: -");
@@ -29,6 +47,9 @@ describe("plain text", () => {
     expect(renderText([])).toBe("Nothing to show.");
     expect(renderText({ tea: { name: "x" } })).toBe("Tea:\n  Name: x");
     expect(renderText(undefined)).toBe("Done.");
+    expect(renderText({ name: "x", warnings: [], extra: {} })).toBe("Name: x");
+    expect(renderText({ ports: [] })).toBe("Nothing to show.");
+    expect(renderText([{ id: 1, url: "u", usbId: "v" }])).toBe("ID  URL  USB ID\n1   u    v");
   });
 });
 

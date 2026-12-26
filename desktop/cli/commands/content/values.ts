@@ -1,9 +1,10 @@
 // One value of an item's file, by key path.
-import { parsedValue, typedNumber, valueIn, writeValue } from "../../../shared/edits/values";
+import { typedNumber, valueIn, writeValue } from "../../../shared/edits/values";
 import { type KeyPath, removeItem, removeKey } from "../../../shared/yaml";
 import { defineCommand } from "../../command";
-import { NO_CHECK_FLAG, editDoc, editText, findItem, store } from "../../doc";
-import { failed, notFound, usageError } from "../../errors";
+import { NO_CHECK_FLAG, editDoc, editText, store } from "../../doc";
+import { notFound, usageError } from "../../errors";
+import { fileValue, findContent } from "../editing";
 import { ITEM_ARG, itemOf, keyPathOf } from "./shared";
 
 const KEY_ARG = { name: "key", description: "Key path, such as teas[0].temp_c or animations.idle.fps", required: true } as const;
@@ -11,7 +12,8 @@ const KEY_ARG = { name: "key", description: "Key path, such as teas[0].temp_c or
 export const get = defineCommand({
   name: "content get",
   summary: "Show one value from an item's file.",
-  details: "The key path is written as the checker's messages write it. Lists count from 0.",
+  details: "The key path is written as the checker's messages write it. Lists count from 0 in a key path, so the "
+    + "first tea is teas[0]; the tea and theme element commands count from 1.",
   args: [ITEM_ARG, KEY_ARG],
   examples: ["tea-pet content get teas teas[0].temp_c", "tea-pet content get pet:sprout animations.idle"],
   changes: "nothing",
@@ -19,16 +21,11 @@ export const get = defineCommand({
     const id = itemOf(ctx);
     const key = ctx.args.required("key");
     const path = keyPathOf(key);
-    await findItem(ctx, id);
+    const { document } = await findContent(ctx, id);
     const { text } = await (await store(ctx)).read(id);
-    let value: unknown;
-    try {
-      value = valueIn(parsedValue(text), path);
-    } catch {
-      throw failed(`${id} could not be read because its file has a mistake. Run 'tea-pet content validate'.`);
-    }
+    const value = valueIn(fileValue(id, document, text), path);
     if (value === undefined) throw notFound(`${id} has nothing at ${key}.`);
-    return { item: id, path: key, value };
+    return { item: id, key, value };
   },
   text: ({ value }) => (value !== null && typeof value === "object" ? JSON.stringify(value, null, 2) : String(value)),
 });
@@ -40,8 +37,18 @@ function stored(typed: string, before: unknown, asText: boolean): unknown {
   return typedNumber(typed);
 }
 
-function removed(text: string, path: KeyPath): string {
-  if (valueIn(parsedValue(text), path) === undefined) return text;
+/** A number or true/false stays what it is: other words would change the kind of value the file holds. */
+function sameKind(key: string, typed: string, before: unknown): void {
+  if (typeof before === "number" && typeof typedNumber(typed) !== "number") {
+    throw usageError(`${key} holds a number, not '${typed}'. Add --as-text to store it as text anyway.`);
+  }
+  if (typeof before === "boolean" && typed !== "true" && typed !== "false") {
+    throw usageError(`${key} holds true or false, not '${typed}'. Add --as-text to store it as text anyway.`);
+  }
+}
+
+function removed(value: unknown, text: string, path: KeyPath): string {
+  if (valueIn(value, path) === undefined) return text;
   const last = path[path.length - 1];
   return typeof last === "number" ? removeItem(text, path.slice(0, -1), last) : removeKey(text, path);
 }
@@ -50,7 +57,7 @@ export const set = defineCommand({
   name: "content set",
   summary: "Change one value in an item's file.",
   details: "Comments and everything else in the file stay as they are. A value that is a number stays a number and "
-    + "text stays text. For a new key, a number or true/false is stored as such; --as-text stores it as text. "
+    + "text stays text; other words for a number or true/false are refused. For a new key, a number or true/false is stored as such; --as-text stores it as text. "
     + "--remove takes an optional key, or one list entry, out of the file.",
   args: [ITEM_ARG, KEY_ARG, { name: "value", description: "The new value (leave it out with --remove)" }],
   flags: [
@@ -71,17 +78,25 @@ export const set = defineCommand({
     const typed = ctx.args.string("value");
     const remove = ctx.flags.boolean("remove");
     if (remove === (typed !== undefined)) throw usageError("Give either a value or --remove.");
+    const { document } = await findContent(ctx, id);
     let value: unknown = null;
+    let keyRemoved = false;
     const result = await editDoc(ctx, id, (text) => {
-      if (typed === undefined) return removed(text, path);
-      const before = valueIn(parsedValue(text), path);
+      const data = fileValue(id, document, text);
+      if (typed === undefined) {
+        const next = removed(data, text, path);
+        keyRemoved = next !== text;
+        return next;
+      }
+      const before = valueIn(data, path);
       if (before !== null && typeof before === "object") {
         throw usageError(`${key} holds a list or a group, not one value. Name a value inside it, or use content write.`);
       }
+      if (!ctx.flags.boolean("as-text")) sameKind(key, typed, before);
       value = stored(typed, before, ctx.flags.boolean("as-text"));
       return writeValue(text, path, value);
     });
-    return { ...result, path: key, value, removed: remove };
+    return { ...result, key, value, keyRemoved };
   },
-  text: (data) => editText(data.removed ? `Removed ${data.path} from ${data.item}.` : `Set ${data.path} in ${data.item}.`, data),
+  text: (data) => editText(data.keyRemoved ? `Removed ${data.key} from ${data.item}.` : `Set ${data.key} in ${data.item}.`, data),
 });

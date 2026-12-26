@@ -40,8 +40,8 @@ const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 describe("preview", () => {
   it("lists the screens, states, themes and pets", async () => {
     const { result } = await run("preview", "list");
-    expect(result.data).toMatchObject({ theme: "sprout", themes: [{ name: "sprout", inUse: true }], pets: [{ name: "sprout", inUse: true }] });
-    expect(result.data.screens).toContainEqual({ id: "menu", name: "Start menu", showsPet: false });
+    expect(result.data).toMatchObject({ theme: "sprout", themes: [{ item: "theme:sprout", theme: "sprout", inUse: true }], pets: [{ item: "pet:sprout", pet: "sprout", name: "Sprout", inUse: true }] });
+    expect(result.data.screens).toContainEqual({ screen: "menu", name: "Start menu", showsPet: false });
     expect(result.data.petStates).toContain("brewing");
   });
 
@@ -87,10 +87,10 @@ describe("preview", () => {
   });
 
   it("draws every screen into a folder", async () => {
-    const screens = (await run("preview", "list")).result.data.screens as { id: string }[];
+    const screens = (await run("preview", "list")).result.data.screens as { screen: string }[];
     const { result } = await run("preview", "all", "--out", "every", "--scale", "1");
     expect(result.data.files).toHaveLength(screens.length);
-    expect((await readdir(join(root, "every"))).sort()).toEqual(screens.map((s) => `${s.id}.png`).sort());
+    expect((await readdir(join(root, "every"))).sort()).toEqual(screens.map((s) => `${s.screen}.png`).sort());
     expect((await run("preview", "all", "--out", "every", "--scale", "1")).code).toBe(2);
   });
 

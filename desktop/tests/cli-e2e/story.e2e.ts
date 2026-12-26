@@ -26,14 +26,14 @@ describe("editing across processes", () => {
     await box.ok(["tea", "steep", "remove", "Mine", "2"]);
     await box.ok(["tea", "move", "Mine", "1"]);
     const list = await box.ok(["tea", "list"]);
-    expect(list[0]).toMatchObject({ number: 1, name: "Mine", temp: 85, steeps: [35, 50] });
+    expect(list[0]).toMatchObject({ number: 1, name: "Mine", tempC: 85, steeps: [35, 50] });
     expect(list).toHaveLength(stock.length + 1);
   });
 
   it("content get and set by key path", async () => {
     await box.ok(["content", "set", "teas", "teas[0].temp_c", "77"]);
     expect((await box.ok(["content", "get", "teas", "teas[0].temp_c"])).value).toBe(77);
-    expect((await box.ok(["tea", "show", "1"])).temp).toBe(77);
+    expect((await box.ok(["tea", "show", "1"])).tempC).toBe(77);
   });
 
   it("pet: duplicate, set, animations, state, use", async () => {

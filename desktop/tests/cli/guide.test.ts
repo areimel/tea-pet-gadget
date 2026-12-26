@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defineCommand } from "../../cli/command";
-import { buildGuide, renderGuideMarkdown, renderGuideText } from "../../cli/guide";
+import { buildGuide, INSTRUCTIONS, renderGuideMarkdown, renderGuideText } from "../../cli/guide";
+import { CONCEPTS, RULES } from "../../cli/guide/frame";
 import { commandHelp, describeCommands } from "../../cli/help";
 import type { Group } from "../../cli/registry";
 import { cli } from "./helpers";
@@ -53,10 +54,37 @@ describe("the guide", () => {
     expect(JSON.parse(JSON.stringify(guide))).toEqual(guide);
   });
 
-  it("names a command in a job only when there is one", async () => {
-    const guide = await buildGuide({ groups });
-    const named = guide.workflows.flatMap((w) => w.steps.flatMap((s) => s.command ?? []));
-    expect(named).toEqual(["status"]);
+  it("shows the real usage line of each command a job names", async () => {
+    const guide = await buildGuide({ groups, workflows: [{ title: "Do", steps: [{ text: "Add it.", command: "thing add" }, { text: "Wait." }] }] });
+    expect(guide.workflows[0].steps).toEqual([
+      { text: "Add it.", command: "thing add", usage: "tea-pet thing add <name> [options]" },
+      { text: "Wait.", command: null, usage: null },
+    ]);
+    expect(renderGuideMarkdown(guide)).toContain("1. Add it. `tea-pet thing add <name> [options]`\n2. Wait.");
+    expect((await buildGuide({ groups })).workflows).toEqual([]);
+  });
+
+  it("refuses a job that names a command which does not exist", async () => {
+    const workflows = [{ title: "Do", steps: [{ text: "Go.", command: "thing fly" }] }];
+    await expect(buildGuide({ groups, workflows })).rejects.toThrow("thing fly");
+  });
+
+  it("names only real commands, in the jobs and in its sentences", async () => {
+    const guide = await buildGuide();            // throws for a job naming a command that is gone
+    const names = guide.groups.flatMap((g) => g.commands.map((c) => c.name));
+    for (const step of guide.workflows.flatMap((w) => w.steps)) expect(step.usage).toContain(`tea-pet ${step.command}`);
+    const prose = [INSTRUCTIONS, ...RULES, ...CONCEPTS.map((c) => c.text)].join("\n");
+    const quoted = [...prose.matchAll(/'([a-z]+(?: [a-z]+)+)(?: --[a-z-]+)?'/g)].map((m) => m[1]);
+    expect(quoted.length).toBeGreaterThan(3);
+    for (const name of quoted) expect(names.some((n) => name === n || name.startsWith(`${n} `)), name).toBe(true);
+  });
+
+  it("shows flags as help does", async () => {
+    const guide = await buildGuide();
+    expect(guide.globalFlags.map((f) => f.display)).toEqual(["--json", "--data-dir <folder>", "-y, --yes", "--verbose", "-h, --help", "--version"]);
+    const markdown = renderGuideMarkdown(guide);
+    expect(markdown).toContain("- `--data-dir <folder>`:");
+    expect(markdown).toContain("- `-y, --yes`:");
   });
 
   it("is printed by the command in each format", async () => {

@@ -11,7 +11,7 @@ export const info = defineCommand({
   summary: "Ask the device what kind of chip and how much storage it has.",
   details: "This restarts the device (into its built-in loader and back), so it asks first or needs --yes. Nothing is written to its storage.",
   flags: PORT_FLAGS,
-  examples: ["tea-pet device info --yes", "tea-pet device info --port /dev/ttyACM0 --yes --json"],
+  examples: ["tea-pet device info", "tea-pet device info --port /dev/ttyACM0 --yes --json"],
   changes: "device",
   destructive: true,
   run: async (ctx) => {

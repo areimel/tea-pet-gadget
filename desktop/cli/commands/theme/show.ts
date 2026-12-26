@@ -5,7 +5,7 @@ import { valueIn } from "../../../shared/edits/values";
 import type { Contract } from "../../../shared/ipc/content";
 import { type Command, defineCommand } from "../../command";
 import { table } from "../../output";
-import { listItems, resolveItem, slugOfItem } from "../editing";
+import { itemRow, listItems, listText, originText, resolveItem, slugOfItem } from "../editing";
 import { contract, openTheme, screenOf, THEME } from "./common";
 
 const list = defineCommand({
@@ -14,6 +14,7 @@ const list = defineCommand({
   examples: ["tea-pet theme list"],
   changes: "nothing",
   run: (ctx) => listItems(ctx, "theme"),
+  text: (rows) => listText("theme", rows),
 });
 
 export function elementList(value: unknown, screen: string, spec: Contract) {
@@ -36,6 +37,8 @@ export function elementList(value: unknown, screen: string, spec: Contract) {
 const show = defineCommand({
   name: "theme show",
   summary: "Show a theme's colours, text styles and screens, or one screen's elements.",
+  details: "Elements are numbered from 1, as the theme element commands take them; key paths (content get and set) "
+    + "count from 0, so element 1 is elements[0].",
   args: [THEME],
   flags: [{ name: "screen", type: "string", description: "Show this screen's elements, with their numbers" }],
   examples: ["tea-pet theme show sprout", "tea-pet theme show sprout --screen menu"],
@@ -43,7 +46,7 @@ const show = defineCommand({
   run: async (ctx) => {
     const item = await resolveItem(ctx, "theme", ctx.args.required("theme"));
     const { value } = await openTheme(ctx);
-    const about = { theme: slugOfItem(item), name: item.name, origin: item.origin, inUse: item.active };
+    const about = { ...itemRow(item), theme: slugOfItem(item) };
     const typed = ctx.flags.string("screen");
     if (typed !== undefined) {
       const screen = screenOf(value, typed);
@@ -77,7 +80,7 @@ const show = defineCommand({
   text: (data) => {
     const cell = (v: unknown) => (v === null || v === "" ? "-" : String(v));
     const rows = (list: readonly object[]) => table(list.map((r) => Object.values(r).map(cell))).map((l) => `  ${l}`);
-    const head = `${data.name} (${data.theme}, ${data.origin}${data.inUse ? ", in use" : ""})`;
+    const head = `${data.name} (${data.theme}, ${originText(data)}${data.inUse ? ", in use" : ""})`;
     if ("elements" in data) {
       return [head, `${data.screenName} (${data.screen}), background ${cell(data.background)}`,
         ...(data.elements ?? []).map((e) => `  ${e.number}. ${e.title} ${e.detail}${e.x === null ? "" : ` at ${e.x}, ${e.y}`}`

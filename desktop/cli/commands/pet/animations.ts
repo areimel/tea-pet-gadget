@@ -52,10 +52,10 @@ const add = defineCommand({
   examples: ["tea-pet pet animation add my_pet wave --frames 20,21,22 --fps 6 --loop true"],
   changes: "content",
   run: async (ctx) => {
-    const { id, value } = await openPet(ctx);
+    const { id, pet, value } = await openPet(ctx);
     const name = newName(ctx.args.required("animation"), animationNames(value));
     const result = await editDoc(ctx, id, (text) => writeFields(ctx, addAnimation(text, name), name));
-    return { ...result, animation: name };
+    return { ...result, pet, animation: name };
   },
   text: (data) => editText(`Added the animation ${data.animation}.`, data),
 });
@@ -70,10 +70,10 @@ const set = defineCommand({
   changes: "content",
   run: async (ctx) => {
     if (FIELDS.every((f) => ctx.flags.string(f.name) === undefined)) throw usageError("Say what to change: --fps, --loop or --frames.");
-    const { id, value } = await openPet(ctx);
+    const { id, pet, value } = await openPet(ctx);
     const name = pick(ctx.args.required("animation"), animationNames(value), "animation");
     const result = await editDoc(ctx, id, (text) => writeFields(ctx, text, name));
-    return { ...result, animation: name };
+    return { ...result, pet, animation: name };
   },
   text: (data) => editText(`Saved the animation ${data.animation}.`, data),
 });
@@ -86,12 +86,12 @@ const rename = defineCommand({
   examples: ["tea-pet pet animation rename my_pet cheer party"],
   changes: "content",
   run: async (ctx) => {
-    const { id, value } = await openPet(ctx);
+    const { id, pet, value } = await openPet(ctx);
     const names = animationNames(value);
     const from = pick(ctx.args.required("animation"), names, "animation");
     const to = newName(ctx.args.required("new-name"), names.filter((n) => n !== from));
     const result = await editDoc(ctx, id, (text) => renameAnimation(text, from, to));
-    return { ...result, animation: to };
+    return { ...result, pet, animation: to };
   },
   text: (data) => editText(`The animation is now called ${data.animation}.`, data),
 });
@@ -105,13 +105,14 @@ const remove = defineCommand({
   changes: "content",
   destructive: true,
   run: async (ctx) => {
-    const { id, value } = await openPet(ctx);
+    const { id, pet, value } = await openPet(ctx);
     const name = pick(ctx.args.required("animation"), animationNames(value), "animation");
+    const removed = animationList(value).find((a) => a.name === name) ?? null;
     await confirmed(ctx, `Delete the animation ${name}?`);
     const result = await editDoc(ctx, id, (text) => deleteAnimation(text, name));
-    return { ...result, animation: name };
+    return { ...result, pet, removed };
   },
-  text: (data) => editText(`Deleted the animation ${data.animation}.`, data),
+  text: (data) => editText(`Deleted the animation ${data.removed?.name}.`, data),
 });
 
 export const animationCommands: readonly Command[] = [list, add, set, rename, remove];

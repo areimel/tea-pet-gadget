@@ -1,10 +1,12 @@
 // Builds the ctx a command runs with.
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import type { Readable } from "node:stream";
+import { finished } from "node:stream/promises";
 import type { Command, CommandContext, Input, Io } from "./command";
 import type { Parsed, Value } from "./args";
 import { onEvent } from "./events";
-import { failed, usageError } from "./errors";
+import { cancelled, failed, usageError } from "./errors";
 import { progressLine, progressText, terminalSafe, writerFor } from "./output";
 
 function input(values: Record<string, Value>, declared: readonly { name: string }[], wrap: (name: string) => string): Input {
@@ -38,9 +40,20 @@ function input(values: Record<string, Value>, declared: readonly { name: string 
   };
 }
 
-async function readStream(stream: NodeJS.ReadableStream): Promise<string> {
+/** Everything on a stream. Ctrl+C stops the reading and closes the stream, so nothing holds the program open. */
+async function readStream(stream: NodeJS.ReadableStream, signal: AbortSignal): Promise<string> {
   const parts: Buffer[] = [];
-  for await (const chunk of stream) parts.push(Buffer.from(chunk as Buffer | string));
+  const keep = (chunk: Buffer | string): void => { parts.push(Buffer.from(chunk)); };
+  stream.on("data", keep);
+  try {
+    await finished(stream as Readable, { signal, writable: false });
+  } catch (e) {
+    if (!signal.aborted) throw e;
+    (stream as Readable).destroy();
+    throw cancelled();
+  } finally {
+    stream.off("data", keep);
+  }
   return Buffer.concat(parts).toString("utf8");
 }
 
@@ -83,9 +96,16 @@ export function createContext({ command, parsed, io, controller, cleanups }: Con
     const { createInterface } = await import("node:readline/promises");
     const lines = createInterface({ input: io.stdin, output: io.stderr });
     lines.on("SIGINT", () => controller.abort());
+    // Ctrl+D closes the input without an answer, which `question` alone would wait on for ever: that is a no.
+    const closed = new AbortController();
+    lines.once("close", () => closed.abort());
     try {
-      const answer = await lines.question(`${terminalSafe(question)} [y/N] `, { signal: controller.signal });
+      const signal = AbortSignal.any([controller.signal, closed.signal]);
+      const answer = await lines.question(`${terminalSafe(question)} [y/N] `, { signal });
       return /^y(es)?$/i.test(answer.trim());
+    } catch (e) {
+      if (closed.signal.aborted && !controller.signal.aborted) return false;
+      throw e;
     } finally {
       lines.close();
     }
@@ -103,7 +123,7 @@ export function createContext({ command, parsed, io, controller, cleanups }: Con
     },
     confirm,
     readInput: async (path) => {
-      if (path === "-") return readStream(io.stdin);
+      if (path === "-") return readStream(io.stdin, controller.signal);
       try {
         return await readFile(resolve(io.cwd, path), "utf8");
       } catch {

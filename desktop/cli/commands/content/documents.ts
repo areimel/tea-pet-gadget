@@ -1,24 +1,26 @@
 // Listing items and reading or replacing their whole documents.
 import { STALE_MESSAGE, writeContent } from "../../../electron/features/engine/contentEdit";
 import { defineCommand } from "../../command";
-import { NO_CHECK_FLAG, check, editText, findItem, store } from "../../doc";
+import { NO_CHECK_FLAG, check, editText, store } from "../../doc";
 import { parse as parseYaml } from "../../../shared/yaml";
 import { CliError, notValid, usageError } from "../../errors";
 import { table } from "../../output";
+import { findContent, itemRow, originText, yamlMistake } from "../editing";
 import { ITEM_ARG, itemOf } from "./shared";
 
 export const list = defineCommand({
   name: "content list",
   summary: "List the teas, title cards, pets and themes.",
   details: "Origin is stock (as shipped), edited (your changed copy) or added (made by you). "
-    + "Active marks the pet and theme that a build uses.",
+    + "In use marks what a build puts on the device: the teas, the title cards, one pet and one theme.",
   examples: ["tea-pet content list", "tea-pet content list --json"],
   changes: "nothing",
-  run: async (ctx) => (await store(ctx)).list(),
+  run: async (ctx) => (await (await store(ctx)).list()).map((i) => (
+    { ...itemRow(i), document: i.document, otherDocuments: i.otherDocuments, images: i.images })),
   text: (items) => table([
-    ["Item", "Name", "Origin", "Active", "Files"],
+    ["Item", "Name", "Origin", "In use", "Files"],
     ...items.map((i) => [
-      i.id, i.name, i.stockChanged ? `${i.origin} (the shipped version changed)` : i.origin, i.active ? "yes" : "no",
+      i.item, i.name, originText(i), i.inUse ? "yes" : "no",
       [i.document, ...i.otherDocuments, ...i.images].join(", "),
     ]),
   ]).join("\n"),
@@ -35,7 +37,7 @@ export const show = defineCommand({
   changes: "nothing",
   run: async (ctx) => {
     const id = itemOf(ctx);
-    const item = await findItem(ctx, id);
+    const item = await findContent(ctx, id);
     const content = await store(ctx);
     const file = ctx.flags.string("file") ?? item.document;
     if (file !== item.document) {
@@ -51,19 +53,18 @@ export const show = defineCommand({
 export const write = defineCommand({
   name: "content write",
   summary: "Replace an item's whole file with new text.",
-  details: "The text comes from a file, or from standard input with '--file -'. With --revision (from content show) "
-    + "the change is refused if the item was changed since. The text is saved even when the check then finds "
-    + "problems; they are listed in the result. content set changes one value and is often easier.",
+  details: "The text comes from a file, or from standard input with '--file -'. Get the text there is now with "
+    + "content show, change it, then write it. It is saved to your own copy without asking, like Save in the app; "
+    + "content reset goes back. --revision takes the revision that 'content show --json' gives: the change is "
+    + "refused if the item was changed since. The text is saved even when the check then finds problems; they are "
+    + "listed in the result. content set changes one value and is often easier.",
   args: [ITEM_ARG],
   flags: [
     { name: "file", type: "string", description: "The file holding the new text, or - for standard input", required: true },
     { name: "revision", type: "string", description: "Refuse the change unless the item still has this revision" },
     NO_CHECK_FLAG,
   ],
-  examples: [
-    "tea-pet content write teas --file teas.yaml",
-    "tea-pet content write pet:sprout --file - --revision 3f2a9c",
-  ],
+  examples: ["tea-pet content write teas --file teas.yaml"],
   changes: "content",
   run: async (ctx) => {
     const id = itemOf(ctx);
@@ -71,11 +72,11 @@ export const write = defineCommand({
     if (!text.trim()) throw usageError("The new text is empty, so nothing was written.");
     // Something that is not YAML at all (the wrong file, a picture) is never the item's file.
     const parsed = parseYaml(text);
-    if (!parsed.ok) throw notValid(`That text is not valid YAML (line ${parsed.line}: ${parsed.message}), so nothing was written.`);
+    if (!parsed.ok) throw notValid(`That text is not valid YAML, so nothing was written: ${yamlMistake(parsed)}`);
     if (parsed.value === null || typeof parsed.value !== "object" || Array.isArray(parsed.value)) {
       throw notValid("That text is not a list of named settings, as every item's file is, so nothing was written.");
     }
-    await findItem(ctx, id);
+    await findContent(ctx, id);
     const content = await store(ctx);
     const current = await content.read(id);
     let revision = current.revision;

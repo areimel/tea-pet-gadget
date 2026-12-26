@@ -107,7 +107,7 @@ export const install = defineCommand({
     { name: "fetch", type: "boolean", description: "Download the latest official release first" },
     ...PORT_FLAGS,
   ],
-  examples: ["tea-pet device install --yes", "tea-pet device install --source local --yes", "tea-pet device install --fetch --erase --yes"],
+  examples: ["tea-pet device install", "tea-pet device install --source local --yes", "tea-pet device install --fetch --erase --yes"],
   changes: "device",
   destructive: true,
   longRunning: true,

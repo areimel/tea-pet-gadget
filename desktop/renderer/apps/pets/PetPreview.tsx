@@ -4,7 +4,7 @@ import { Dropdown } from "../../components/common/Dropdown";
 import { Segmented } from "../../components/common/Segmented";
 import type { ContentDocApi } from "../../content";
 import { ScreenPreview, useContentArt } from "../../preview";
-import { screensWithPet } from "./previewModel";
+import { screensWithPet } from "../../../shared/edits/themes";
 import { stateLabel } from "./reactionLabels";
 
 const screenLabel = (name: string) => name.replace(/_/g, " ");

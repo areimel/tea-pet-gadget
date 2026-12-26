@@ -33,7 +33,7 @@ const set = defineCommand({
     const animation = ctx.flags.string("animation");
     const motion = ctx.flags.string("motion");
     if (animation === undefined && motion === undefined) throw usageError("Say what to change: --animation or --motion.");
-    const { id, value } = await openPet(ctx);
+    const { id, pet, value } = await openPet(ctx);
     const { petStates, petMotions } = await contract();
     const state = pick(ctx.args.required("state"), petStates, "state");
     const next = animation ? pick(animation, animationNames(value), "animation") : animation;
@@ -47,7 +47,7 @@ const set = defineCommand({
       if (move !== undefined && next !== "") out = setReactionMotion(out, state, move);
       return out;
     });
-    return { ...result, state };
+    return { ...result, pet, state };
   },
   text: (data) => editText(`Saved the reaction for ${data.state}.`, data),
 });

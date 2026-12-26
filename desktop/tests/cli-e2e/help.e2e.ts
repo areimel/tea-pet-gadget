@@ -38,6 +38,13 @@ describe("help", () => {
     expect(wrong.filter(Boolean)).toEqual([]);
   });
 
+  it("takes 'help' as a word too", async () => {
+    for (const [asked, flagged] of [["help", "--help"], ["help tea", "tea --help"], ["tea help", "tea --help"], ["help tea add", "tea add --help"]]) {
+      const [a, b] = [await box.run(asked.split(" ")), await box.run(flagged.split(" "))];
+      expect(a).toMatchObject({ code: 0, stderr: "", stdout: b.stdout });
+    }
+  });
+
   it("shows the version", async () => {
     const r = await box.run(["--version"]);
     expect(r).toMatchObject({ code: 0, stderr: "" });

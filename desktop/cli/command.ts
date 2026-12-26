@@ -23,9 +23,14 @@ export interface FlagSpec {
   default?: string | boolean | number;
   choices?: readonly string[];
   required?: boolean;
+  /** One letter that does the same: "y" for -y. */
+  short?: string;
+  /** What help calls the value, as in --data-dir <folder>. Left out, the type. */
+  value?: string;
+  /** Other spellings that are accepted, without the dashes. */
+  aliases?: readonly string[];
 }
 
-/** What running the command modifies. */
 /** What a command changes: the person's content, the device, the tools, the built or saved firmware, the app or
  * its settings, or only a file the person names. */
 export type Changes = "nothing" | "content" | "device" | "tools" | "firmware" | "settings" | "app" | "files";
@@ -83,6 +88,8 @@ export interface CommandContext {
 export interface Command<T = unknown> {
   /** The words that run it: "tea add". */
   name: string;
+  /** Other spellings of the whole name that are accepted; the first word must be the group's. */
+  aliases?: readonly string[];
   /** One sentence. */
   summary: string;
   details?: string;

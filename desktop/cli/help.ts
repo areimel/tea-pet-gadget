@@ -8,6 +8,7 @@ export const PROGRAM = "tea-pet";
 
 export interface CommandDoc {
   name: string;
+  aliases?: string[];
   group: string;
   groupDescription: string;
   summary: string;
@@ -25,6 +26,7 @@ export function describe(command: Command, group: Pick<Group, "name" | "descript
   return {
     name: command.name, group: group.name, groupDescription: group.description, summary: command.summary,
     ...(command.details === undefined ? {} : { details: command.details }),
+    ...(command.aliases === undefined ? {} : { aliases: [...command.aliases] }),
     args: (command.args ?? []).map((a) => ({ ...a })),
     flags: (command.flags ?? []).map((f) => ({ ...f })),
     examples: [...command.examples],
@@ -57,7 +59,8 @@ function note(spec: { description: string; choices?: readonly string[]; default?
   return extra ? `${spec.description} (${extra})` : spec.description;
 }
 
-const flagName = (f: FlagSpec & { short?: string; value?: string }): string =>
+/** How a flag is shown, in help and in the guide. */
+export const flagName = (f: Pick<FlagSpec, "name" | "type" | "short" | "value">): string =>
   `${f.short ? `-${f.short}, ` : ""}--${f.name}${f.type === "boolean" ? "" : ` <${f.value ?? f.type}>`}`;
 
 const flagRows = (flags: readonly FlagSpec[]): string[] =>

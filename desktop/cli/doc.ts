@@ -2,11 +2,12 @@
 // one pure text edit, write against the revision that was read), and the check that follows a change.
 import { readFile, stat } from "node:fs/promises";
 import { basename } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { YamlEditError } from "../shared/yaml";
 import { type ContentId, type ContentItem, type ImageWrite, type ValidationResult, isContentId } from "../shared/ipc/content";
 import type { CommandContext, FlagSpec } from "./command";
 import { useEngine } from "./engine";
-import { failed, notFound, usageError } from "./errors";
+import { busy, failed, notFound, usageError } from "./errors";
 
 /** Declare this on every command that changes content. */
 export const NO_CHECK_FLAG: FlagSpec = {
@@ -16,7 +17,8 @@ export const NO_CHECK_FLAG: FlagSpec = {
 export interface CheckSummary {
   /** False when the checking tools are not installed yet (`tea-pet tools install basic`). */
   ran: boolean;
-  ok: boolean;
+  /** Null when the check did not run: nothing is known about the content. */
+  ok: boolean | null;
   problems: { item: string | null; file: string; where: string; message: string }[];
   warnings: string[];
 }
@@ -24,7 +26,7 @@ export interface CheckSummary {
 export interface EditResult { item: ContentId; changed: boolean; check: CheckSummary | null }
 
 export const summarise = (r: ValidationResult): CheckSummary => ({
-  ran: r.ran, ok: r.ok, warnings: r.warnings,
+  ran: r.ran, ok: r.ran ? r.ok : null, warnings: r.warnings,
   problems: r.errors.map((e) => ({ item: e.contentId, file: e.file, where: e.keyPath, message: e.message })),
 });
 
@@ -57,27 +59,46 @@ export async function check(ctx: CommandContext): Promise<CheckSummary> {
   return summarise(await validateContent());
 }
 
+/** How often a change is made again when another program saved the same item between its read and its write. */
+const TRIES = 25;
+
+/**
+ * Reads the document, edits it and writes it against the revision that was read. The store takes its lock for
+ * the read and for the write separately, so another process can save in between: then both are done again on
+ * what is there now. `edit` may so run more than once.
+ */
+async function rewrite(ctx: CommandContext, id: ContentId, edit: (text: string) => string, images: readonly ImageWrite[]): Promise<boolean> {
+  const content = await store(ctx);
+  await findItem(ctx, id);
+  const { STALE_MESSAGE, writeContent } = await import("../electron/features/engine/contentEdit");
+  for (let attempt = 1; ; attempt++) {
+    const doc = await content.read(id);
+    let next: string;
+    try {
+      next = edit(doc.text);
+    } catch (e) {
+      if (e instanceof YamlEditError) throw failed(`That change could not be made: ${e.message}`);
+      throw e;
+    }
+    if (next === doc.text && images.length === 0) return false;
+    try {
+      await writeContent(content, id, next, doc.revision, images);
+      return true;
+    } catch (e) {
+      if (!(e instanceof Error) || e.message !== STALE_MESSAGE) throw e;
+      if (attempt >= TRIES) throw busy(`${id} kept being changed by something else, so nothing was saved. Try again.`);
+      await sleep(Math.random() * Math.min(20 * attempt, 200), undefined, { signal: ctx.signal });
+    }
+  }
+}
+
 /**
  * One change to an item's document. `edit` gets the file's text and returns the new text (the functions in
  * shared/edits). The change is written even when the check then finds problems, as in the app: the problems
  * are in the result for the person or assistant to fix.
  */
 export async function editDoc(ctx: CommandContext, id: ContentId, edit: (text: string) => string, images: readonly ImageWrite[] = []): Promise<EditResult> {
-  const content = await store(ctx);
-  await findItem(ctx, id);
-  const doc = await content.read(id);
-  let next: string;
-  try {
-    next = edit(doc.text);
-  } catch (e) {
-    if (e instanceof YamlEditError) throw failed(`That change could not be made: ${e.message}`);
-    throw e;
-  }
-  const changed = next !== doc.text || images.length > 0;
-  if (changed) {
-    const { writeContent } = await import("../electron/features/engine/contentEdit");
-    await writeContent(content, id, next, doc.revision, images);
-  }
+  const changed = await rewrite(ctx, id, edit, images);
   const skip = ctx.flags.boolean(NO_CHECK_FLAG.name);
   return { item: id, changed, check: changed && !skip ? await check(ctx) : null };
 }

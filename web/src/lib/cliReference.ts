@@ -13,6 +13,8 @@ export interface CliArg {
 }
 
 export interface CliFlag {
+  /** The flag as the help shows it, such as "-y, --yes" or "--out <file>". */
+  display: string;
   name: string;
   type: string;
   description: string;
@@ -63,8 +65,7 @@ export function example(name: string, part = ""): string {
   return found;
 }
 
-export const flagName = (flag: CliFlag): string =>
-  `--${flag.name}${flag.type === "boolean" ? "" : ` <${flag.type}>`}`;
+export const flagName = (flag: CliFlag): string => flag.display;
 
 /** A description with what else is known about the value. */
 export function note(spec: CliArg | CliFlag): string {

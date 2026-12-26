@@ -1,22 +1,101 @@
-// What the tea, pet and theme commands share: finding an item by what was typed, reading its document, the
-// result of a change, and the duplicate, use and reset commands that pets and themes both have.
+// What the content, tea, pet and theme commands share: finding an item by what was typed, reading its document,
+// the shape of an item and of a change in the results, and the duplicate, use and reset commands that pets and
+// themes both have.
+import { stat } from "node:fs/promises";
+import { extname } from "node:path";
+import { DOCUMENT, kindOf } from "../../electron/features/engine/contentRules";
 import type { ContentId, ContentItem } from "../../shared/ipc/content";
 import { slugFrom } from "../../shared/edits/slug";
-import { parsedValue } from "../../shared/edits/values";
+import { parse } from "../../shared/yaml";
 import { type Command, type CommandContext, defineCommand } from "../command";
-import { NO_CHECK_FLAG, type EditResult, check, editText, findItem, store } from "../doc";
-import { cancelled, failed, notFound, usageError } from "../errors";
+import { NO_CHECK_FLAG, type EditResult, check, editText, store } from "../doc";
+import { cancelled, failed, notFound, notValid, usageError } from "../errors";
+import { table } from "../output";
 
-/** An item's document as data. */
+/** The one wording for something that is not there: it lists what is. */
+export const noSuch = (what: string, typed: string, all: readonly string[]) =>
+  notFound(`There is no ${what} '${typed}'. ${all.length > 0 ? `The ${what}s are: ${all.join(", ")}.` : `There are no ${what}s.`}`);
+
+export const slugOfId = (id: ContentId): string => id.slice(id.indexOf(":") + 1);
+
+export async function findContent(ctx: CommandContext, id: ContentId): Promise<ContentItem> {
+  const items = await (await store(ctx)).list();
+  const found = items.find((i) => i.id === id);
+  if (found) return found;
+  const kind = kindOf(id);
+  throw noSuch(kind, slugOfId(id), items.filter((i) => kindOf(i.id) === kind).map((i) => slugOfId(i.id)));
+}
+
+/** An item as every result names it. */
+export const itemRow = (i: ContentItem) =>
+  ({ item: i.id, name: i.name, origin: i.origin, inUse: i.active, shippedVersionChanged: i.stockChanged });
+
+/** The parser's first line without its own "at line x, column y:", which is said once, in front. */
+export const yamlMistake = (e: { line: number; message: string }): string =>
+  `line ${e.line}: ${e.message.replace(/( at line \d+, column \d+)?[:.]?\s*$/, "")}.`;
+
+const isMap = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** What the commands need to find in each kind of file: the words for it, when it is not there. */
+function missing(id: ContentId, value: unknown): string | null {
+  if (!isMap(value)) return "named settings";
+  const kind = kindOf(id);
+  if (kind === "teas") return "teas" in value && (value.teas === null || Array.isArray(value.teas)) ? null : "list of teas (teas:)";
+  if (kind === "pet") return !isMap(value.sprite) ? "picture settings (sprite:)" : "animations" in value ? null : "animations (animations:)";
+  if (kind !== "theme") return null;
+  if (!isMap(value.screens) || Object.keys(value.screens).length === 0) return "screens (screens:)";
+  return !isMap(value.colors) ? "colours (colors:)" : isMap(value.styles) ? null : "text styles (styles:)";
+}
+
+const howBack = (id: ContentId): string => `Run 'tea-pet content show ${id}' to look at the file, or `
+  + `'tea-pet content reset ${id}' to go back (which deletes an item you added).`;
+
+/** A file of an item as data. Every read of the item's files goes through here, so a broken one is said one way. */
+export function fileValue(id: ContentId, file: string, text: string): unknown {
+  const result = parse(text);
+  if (!result.ok) throw notValid(`${file} of ${id} cannot be read: ${yamlMistake(result)} ${howBack(id)}`);
+  return result.value;
+}
+
+/** The item's document as data, with what the commands look for in it. */
+export function documentValue(id: ContentId, text: string): unknown {
+  const file = DOCUMENT[kindOf(id)];
+  const value = fileValue(id, file, text);
+  const what = missing(id, value);
+  if (what) throw notValid(`${file} of ${id} has no ${what}. ${howBack(id)}`);
+  return value;
+}
+
 export async function readValue(ctx: CommandContext, id: ContentId): Promise<unknown> {
-  const content = await store(ctx);
-  await findItem(ctx, id);
-  const doc = await content.read(id);
+  await findContent(ctx, id);
+  return documentValue(id, (await (await store(ctx)).read(id)).text);
+}
+
+/** Runs a part of the engine, and ends what it says with a full stop, as the command line's messages do. */
+export async function sentence<T>(run: () => T | Promise<T>): Promise<T> {
   try {
-    return parsedValue(doc.text);
+    return await run();
   } catch (e) {
-    throw failed(`The file of ${id} has a mistake in it: ${(e as Error).message}`);
+    if (e instanceof Error && !/[.!?]$/.test(e.message)) e.message += ".";
+    throw e;
   }
+}
+
+/** The file or folder a command is about to write. The wrong kind of thing there is refused before any question. */
+export async function outputPath(ctx: CommandContext, typed: string, wanted: "file" | "folder", flag: string): Promise<string> {
+  const path = ctx.resolvePath(typed);
+  const info = await stat(path).catch(() => null);
+  if (wanted === "file" && (info?.isDirectory() || /[/\\]$/.test(typed))) throw usageError(`${path} is a folder. Give ${flag} a file name.`);
+  if (wanted === "folder" && info && !info.isDirectory()) throw usageError(`${path} is a file. Give ${flag} a folder.`);
+  return path;
+}
+
+/** As `outputPath`, for a picture: what is written is always a PNG, so the name says so. */
+export async function pngPath(ctx: CommandContext, typed: string): Promise<string> {
+  const path = await outputPath(ctx, typed, "file", "--out");
+  if (extname(path) === "") return `${path}.png`;
+  if (extname(path).toLowerCase() !== ".png") throw usageError(`The picture is saved as a PNG, so give --out a name ending in .png, not ${typed}.`);
+  return path;
 }
 
 /** `typed` when it is one of `choices`, else an error that lists them. */
@@ -24,7 +103,7 @@ export function pick(typed: string, choices: readonly string[], what: string): s
   if (choices.includes(typed)) return typed;
   const same = choices.filter((c) => c.toLowerCase() === typed.toLowerCase());
   if (same.length === 1) return same[0];
-  throw notFound(`There is no ${what} '${typed}'. Choose one of: ${choices.join(", ") || "(none)"}.`);
+  throw noSuch(what, typed, choices);
 }
 
 /** A number as people count, from 1. Returns the position from 0. */
@@ -51,7 +130,7 @@ export async function confirmed(ctx: CommandContext, question: string): Promise<
 
 export type Kind = "pet" | "theme";
 
-export const slugOfItem = (item: ContentItem): string => item.id.slice(item.id.indexOf(":") + 1);
+export const slugOfItem = (item: ContentItem): string => slugOfId(item.id);
 
 export async function itemsOf(ctx: CommandContext, kind: Kind): Promise<ContentItem[]> {
   return (await (await store(ctx)).list()).filter((i) => i.id.startsWith(`${kind}:`));
@@ -65,14 +144,23 @@ export async function resolveItem(ctx: CommandContext, kind: Kind, typed: string
   if (found) return found;
   const named = items.filter((i) => i.name.toLowerCase() === wanted.toLowerCase());
   if (named.length === 1) return named[0];
-  const all = items.map(slugOfItem).join(", ");
-  if (named.length > 1) throw usageError(`More than one ${kind} is called '${typed}'. Use one of these: ${all}.`);
-  throw notFound(`There is no ${kind} '${typed}'. The ${kind}s are: ${all}.`);
+  if (named.length > 1) throw usageError(`More than one ${kind} is called '${typed}'. Use one of these: ${items.map(slugOfItem).join(", ")}.`);
+  throw noSuch(kind, typed, items.map(slugOfItem));
 }
 
-export const listItems = async (ctx: CommandContext, kind: Kind) => (await itemsOf(ctx, kind)).map((i) => ({
-  [kind]: slugOfItem(i), name: i.name, origin: i.origin, inUse: i.active, originalUpdated: i.stockChanged,
-}));
+export const listItems = async (ctx: CommandContext, kind: Kind) =>
+  (await itemsOf(ctx, kind)).map((i) => ({ ...itemRow(i), [kind]: slugOfItem(i) }));
+
+/** The people's form of `pet list` and `theme list`. */
+export function listText(kind: Kind, rows: Awaited<ReturnType<typeof listItems>>): string {
+  return table([
+    [kind === "pet" ? "Pet" : "Theme", "Name", "Origin", "In use"],
+    ...rows.map((r) => [slugOfId(r.item), r.name, originText(r), r.inUse ? "yes" : "no"]),
+  ]).join("\n");
+}
+
+export const originText = (r: { origin: string; shippedVersionChanged: boolean }): string =>
+  r.shippedVersionChanged ? `${r.origin} (the shipped version changed)` : r.origin;
 
 /** The result of a change that is not a text edit: checked unless --no-check. */
 export async function changedResult(ctx: CommandContext, item: ContentId, changed: boolean): Promise<EditResult> {
@@ -95,9 +183,11 @@ export function itemCommands(kind: Kind): Command[] {
       const slug = slugFrom(ctx.args.required("new-name"));
       if (!slug) throw usageError("Start the new name with a letter.");
       if ((await itemsOf(ctx, kind)).some((i) => slugOfItem(i) === slug)) throw failed(`There is already a ${kind} called ${slug}.`);
+      await readValue(ctx, from.id);
       const { duplicateContent } = await import("../../electron/features/engine/contentEdit");
-      const id = await duplicateContent(await store(ctx), from.id, slug);
-      return { ...await changedResult(ctx, id, true), [kind]: slug };
+      const id = await sentence(async () => duplicateContent(await store(ctx), from.id, slug));
+      const name = (await findContent(ctx, id)).name;
+      return { ...await changedResult(ctx, id, true), [kind]: slug, from: from.id, name };
     },
     text: (data) => editText(`Made a copy called ${data.item}.`, data),
   });
@@ -114,9 +204,9 @@ export function itemCommands(kind: Kind): Command[] {
         const { setActiveContent } = await import("../../electron/features/engine/contentEdit");
         await setActiveContent(await store(ctx), item.id);
       }
-      return changedResult(ctx, item.id, !item.active);
+      return { ...await changedResult(ctx, item.id, !item.active), [kind]: slugOfItem(item), inUse: true };
     },
-    text: (data) => editText(`${data.item} is used the next time you build.`, data),
+    text: (data) => (data.changed ? editText(`${data.item} is used the next time you build.`, data) : `A build already uses ${data.item}.`),
   });
   const reset = defineCommand({
     name: `${kind} reset`,
@@ -128,12 +218,13 @@ export function itemCommands(kind: Kind): Command[] {
     destructive: true,
     run: async (ctx) => {
       const item = await resolveItem(ctx, kind, ctx.args.required(kind));
+      const name = { [kind]: slugOfItem(item) };
+      if (item.origin === "stock") return { ...await changedResult(ctx, item.id, false), ...name, deleted: false };
       const deleted = item.origin === "added";
-      if (item.origin === "stock") return { ...await changedResult(ctx, item.id, false), deleted };
       await confirmed(ctx, deleted ? `Delete ${item.name} for good?` : `Reset ${item.name} to the original? Your changes to it are lost.`);
       const { resetContent } = await import("../../electron/features/engine/contentEdit");
       await resetContent(await store(ctx), item.id);
-      return { ...await changedResult(ctx, item.id, true), deleted };
+      return { ...await changedResult(ctx, item.id, true), ...name, deleted };
     },
     text: (data) => editText(data.deleted ? `Deleted ${data.item}.` : `${data.item} is back to the original.`, data),
   });

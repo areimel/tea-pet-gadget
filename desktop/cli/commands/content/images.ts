@@ -5,9 +5,10 @@ import { writeFileAtomic } from "../../../electron/features/engine/sourceFs";
 import { valueIn, parsedValue } from "../../../shared/edits/values";
 import { type KeyPath, formatKeyPath } from "../../../shared/yaml";
 import { defineCommand } from "../../command";
-import { NO_CHECK_FLAG, editDoc, editText, findItem, readPng, store } from "../../doc";
-import { cancelled, notFound, usageError } from "../../errors";
+import { NO_CHECK_FLAG, editDoc, editText, readPng, store } from "../../doc";
+import { cancelled, usageError } from "../../errors";
 import { table } from "../../output";
+import { findContent, noSuch, pngPath, sentence } from "../editing";
 import { ITEM_ARG, itemOf } from "./shared";
 
 const NAME_ARG = { name: "name", description: "The picture's file name, such as sprites.png", required: true } as const;
@@ -20,7 +21,7 @@ export const imageList = defineCommand({
   changes: "nothing",
   run: async (ctx) => {
     const id = itemOf(ctx);
-    const item = await findItem(ctx, id);
+    const item = await findContent(ctx, id);
     const content = await store(ctx);
     const images = [];
     for (const name of item.images) {
@@ -36,19 +37,23 @@ export const imageList = defineCommand({
 export const imageGet = defineCommand({
   name: "content image get",
   summary: "Save one of an item's pictures to a file.",
-  details: "Replacing a file that is already there needs --yes.",
+  details: "The name given to --out ends in .png (added when left off). Replacing a file that is already there needs --yes.",
   args: [ITEM_ARG, NAME_ARG],
   flags: [{ name: "out", type: "string", description: "Where to save the picture", required: true }],
-  examples: ["tea-pet content image get pet:sprout sprites.png --out sprites.png"],
+  examples: [
+    "tea-pet content image get pet:sprout sprites.png --out sprites.png",
+    "tea-pet content image get pet:sprout background.png --out background.png",
+    "tea-pet content image get theme:sprout button.png --out button.png",
+  ],
   changes: "files",
   overwrites: true,
   run: async (ctx) => {
     const id = itemOf(ctx);
     const name = ctx.args.required("name");
-    const item = await findItem(ctx, id);
-    if (!item.images.includes(name)) throw notFound(`${id} has no picture called ${name}. It has: ${item.images.join(", ") || "none"}.`);
+    const item = await findContent(ctx, id);
+    if (!item.images.includes(name)) throw noSuch("picture", name, item.images);
     const data = await (await store(ctx)).readImage(id, name);
-    const file = ctx.resolvePath(ctx.flags.required("out"));
+    const file = await pngPath(ctx, ctx.flags.required("out"));
     const exists = await access(file).then(() => true, () => false);
     if (exists && !(await ctx.confirm(`Replace the file ${file}?`))) throw cancelled();
     await writeFileAtomic(file, data);
@@ -68,20 +73,21 @@ function mentions(value: unknown, name: string, at: KeyPath = []): string[] {
 export const imageSet = defineCommand({
   name: "content image set",
   summary: "Add or replace a picture of a pet or theme.",
-  details: "Only the picture is written. The item's file is not changed: a new name is used only once a key in "
-    + "the file names it (content set). Without --as the picture keeps its own file name, made safe.",
+  details: "Only the picture is written, into your own copy, without asking, like Save in the app; content reset "
+    + "goes back. The item's file is not changed: a new name is used only once a key in the file names it "
+    + "(content set). Without --as the picture keeps its own file name, made safe.",
   args: [ITEM_ARG, { name: "png", description: "The PNG picture to copy in", required: true }],
   flags: [{ name: "as", type: "string", description: "The file name to give it inside the item" }, NO_CHECK_FLAG],
   examples: [
-    "tea-pet content image set pet:my_pet new-sheet.png --as sprites.png",
+    "tea-pet content image set pet:my_pet sprites.png",
     "tea-pet content image set theme:my_theme button.png",
   ],
   changes: "content",
   run: async (ctx) => {
     const id = itemOf(ctx);
     if (!/^(pet|theme):/.test(id)) throw usageError("Pictures can only be changed in pets and themes.");
-    const { name, data, width, height } = await readPng(ctx, ctx.args.required("png"), ctx.flags.string("as"));
-    const replaced = (await findItem(ctx, id)).images.includes(name);
+    const { name, data, width, height } = await sentence(() => readPng(ctx, ctx.args.required("png"), ctx.flags.string("as")));
+    const replaced = (await findContent(ctx, id)).images.includes(name);
     const result = await editDoc(ctx, id, (text) => text, [{ name, data }]);
     const { text } = await (await store(ctx)).read(id);
     let referencedBy: string[] = [];

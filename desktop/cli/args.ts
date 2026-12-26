@@ -2,8 +2,9 @@
 import { parseArgs } from "node:util";
 import type { ArgSpec, FlagSpec } from "./command";
 import { usageError } from "./errors";
+import { closestOption } from "./suggest";
 
-export const GLOBAL_FLAGS: readonly (FlagSpec & { short?: string; value?: string })[] = [
+export const GLOBAL_FLAGS: readonly FlagSpec[] = [
   { name: "json", type: "boolean", description: "Print the result as one line of JSON" },
   { name: "data-dir", type: "string", value: "folder", description: "Use another data folder" },
   { name: "yes", type: "boolean", short: "y", description: "Do not ask before deleting or overwriting" },
@@ -46,28 +47,12 @@ export function matchCommand(argv: readonly string[], names: readonly string[]):
   return null;
 }
 
-function distance(a: string, b: string): number {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const next = [i];
-    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    row = next;
-  }
-  return row[b.length];
-}
-
-/** The command name closest to what was typed, when it is close enough to be a typing mistake. */
-export function suggest(typed: string, names: readonly string[]): string | undefined {
-  const scored = names.map((name) => ({ name, score: distance(typed, name) })).sort((a, b) => a.score - b.score);
-  return scored[0] && scored[0].score <= Math.max(2, Math.floor(typed.length / 4)) ? scored[0].name : undefined;
-}
-
 export type Value = string | number | boolean | string[] | number[];
 export interface Parsed { globals: Globals; args: Record<string, Value>; flags: Record<string, Value> }
 
 // parseArgs reads "-5" as an option; a negative number is hidden from it and restored afterwards.
 const HIDDEN = "\u0000";
-const hide = (token: string): string => (/^-\d/.test(token) ? HIDDEN + token : token);
+const hide = (token: string): string => (/^-\.?\d/.test(token) ? HIDDEN + token : token);
 const show = (token: string): string => (token.startsWith(HIDDEN) ? token.slice(1) : token);
 
 function toNumber(text: string, label: string): number {
@@ -81,24 +66,28 @@ function coerce(text: string, spec: { type?: string; choices?: readonly string[]
   return spec.type === "number" ? toNumber(text, label) : text;
 }
 
-function readOptions(argv: readonly string[], specs: readonly (FlagSpec & { short?: string })[]) {
-  const options = Object.fromEntries(specs.map((f) => [f.name, {
-    type: f.type === "boolean" ? "boolean" as const : "string" as const, ...(f.short ? { short: f.short } : {}),
-  }]));
+function readOptions(argv: readonly string[], specs: readonly FlagSpec[]) {
+  const options = Object.fromEntries(specs.flatMap((f) => [f.name, ...(f.aliases ?? [])].map((name) => [name, {
+    type: f.type === "boolean" ? "boolean" as const : "string" as const, ...(f.short && name === f.name ? { short: f.short } : {}),
+  }])));
   const { tokens } = parseArgs({ args: argv.map(hide), options, strict: false, allowPositionals: true, tokens: true });
   const given: Record<string, string | boolean> = {};
   const positionals: string[] = [];
   for (const token of tokens) {
     if (token.kind === "positional") positionals.push(show(token.value));
     if (token.kind !== "option") continue;
-    const spec = specs.find((f) => f.name === token.name);
-    if (!spec) throw usageError(`Unknown option '${token.rawName}'.`);
+    const spec = specs.find((f) => f.name === token.name || f.aliases?.includes(token.name));
+    if (!spec) {
+      const meant = token.rawName.startsWith("--") ? closestOption(token.name, specs.map((f) => f.name)) : undefined;
+      throw usageError(`Unknown option '${token.rawName}'.${meant ? ` Did you mean --${meant}?` : ""}`);
+    }
     if (spec.type === "boolean") {
       if (token.value !== undefined) throw usageError(`${token.rawName} does not take a value.`);
       given[spec.name] = true;
       continue;
     }
-    if (token.value === undefined || (!token.inlineValue && token.value.startsWith("-"))) {
+    // A lone "-" is a value (standard input); anything else starting with "-" is the next option.
+    if (token.value === undefined || (!token.inlineValue && token.value !== "-" && token.value.startsWith("-"))) {
       throw usageError(`${token.rawName} needs a value.`);
     }
     given[spec.name] = show(token.value);

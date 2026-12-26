@@ -14,7 +14,6 @@ const server = defineCommand({
     + "standard input and output and stops when the input ends.",
   examples: ["tea-pet mcp", "tea-pet mcp --data-dir ~/tea-pet-test"],
   changes: "nothing",
-  longRunning: true,
   run: async (ctx) => {
     if (ctx.json) throw usageError("'mcp' speaks its own protocol: leave out --json.");
     const { serve } = await import("../mcp/serve");

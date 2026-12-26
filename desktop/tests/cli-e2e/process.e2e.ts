@@ -30,10 +30,9 @@ describe("processes at the same time", () => {
     expect(names.filter((n) => /^T\d$/.test(n)).sort()).toEqual(added);
   });
 
-  // KNOWN FAULT, skipped as it is a race: cli/doc.ts editDoc reads the file and writes it under two separate
-  // holds of the content lock, so a change made in between ends the command with exit 1, "This has changed
-  // since you opened it" (3 to 6 of 8 in the runs seen). Take the skip off when it is fixed.
-  it.skip("eight adds at once all succeed", async () => {
+  // The read and the write hold the content lock separately, so editDoc (cli/doc.ts) does both again when
+  // another process saved in between.
+  it("eight adds at once all succeed", async () => {
     const { wanted, results } = await addEightAtOnce();
     expect(results.map((r) => r.code)).toEqual(wanted.map(() => 0));
   });

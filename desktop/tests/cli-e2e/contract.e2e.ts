@@ -12,7 +12,7 @@ const NOT_HERE = new Set(["mcp", "update check", "content validate"]);
 
 const WITH_ARGS = [
   "content show teas", "content show title --file CREDITS.md", "content get teas teas[0].temp_c",
-  "content image list pet:sprout", "tea show 1", "tea show Oolong", "pet show sprout", "pet animation list sprout",
+  "content image list pet:sprout", "content list", "tea show 1", "tea show Oolong", "pet show sprout", "pet animation list sprout",
   "pet state list sprout", "theme show sprout", "theme show sprout --screen menu", "theme layout show sprout",
   "firmware show stock", "firmware show local", "settings get mode", "preview list --theme sprout",
   "mcp config --client cursor", "build log --tail 5", "guide --format json",
@@ -70,7 +70,7 @@ describe("--json on failure", () => {
 describe("destructive commands without --yes and without a terminal", () => {
   const REFUSED = [
     "tea remove Green", "tea reset", "content reset teas", "content reset pet:mine", "pet reset mine",
-    "pet animation remove mine cheer", "pet sheet mine new.png", "pet background mine new.png", "theme reset look",
+    "pet animation remove mine cheer", "theme reset look",
     "settings reset", "data reset", "pack import mine.zip", "tools remove", "tools repair",
     "content image get pet:sprout sprites.png --out new.png", "preview menu --out new.png", "pack export mine.zip",
   ];
@@ -92,6 +92,12 @@ describe("destructive commands without --yes and without a terminal", () => {
     expect({ code: r.code, kind: e.error?.code }).toEqual({ code: 2, kind: "usage" });
     expect(e.error.message).toContain("--yes");
     expect(snapshot(box.dir)).toEqual(before);
+  });
+
+  it("changes one's own pictures without asking, like Save in the app", async () => {
+    for (const line of ["pet sheet mine new.png", "pet background mine new.png", "content image set pet:mine new.png"]) {
+      await box.ok(line.split(" "));
+    }
   });
 
   it("refuses device info and device install before any port is opened", async () => {

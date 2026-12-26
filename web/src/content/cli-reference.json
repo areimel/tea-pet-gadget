@@ -8,11 +8,11 @@
   "concepts": [
     {
       "title": "Items",
-      "text": "What can be changed is split into items: 'teas' (the teas and their steep times), 'title' (the title cards shown at start), 'pet:<name>' (a pet) and 'theme:<name>' (the look of the screens). One pet and one theme are active: those go into a build."
+      "text": "What can be changed is split into items: 'teas' (the teas and their steep times), 'title' (the title cards shown at start), 'pet:<name>' (a pet) and 'theme:<name>' (the look of the screens). A build uses your teas, your title cards, and the pet and the theme that are active."
     },
     {
       "title": "Your own copy",
-      "text": "A change is saved to your own copy in the data folder. The files shipped with the app are never changed, so an item can be reset to the original. The app and tea-pet share the data folder; --data-dir chooses another one."
+      "text": "A change is saved to your own copy in the data folder. The files shipped with the app are never changed, so an item that came with it can be reset to the original. Resetting an item you added deletes it. The app and tea-pet share the data folder; --data-dir chooses another one."
     },
     {
       "title": "Results",
@@ -20,11 +20,15 @@
     },
     {
       "title": "Key paths",
-      "text": "One value in an item's file is named by a key path, such as teas[0].temp_c or states.brewing.motion. Lists count from 0. The checker's messages use the same paths."
+      "text": "One value in an item's file is named by a key path, such as teas[0].temp_c or states.brewing.motion. The checker's messages use the same paths."
+    },
+    {
+      "title": "Numbers",
+      "text": "Commands number teas, steeps and theme elements from 1, as the lists show them. Key paths count from 0, exactly as the checker prints them: teas[0].name is the name of the first tea."
     },
     {
       "title": "Checking",
-      "text": "Content is checked with the firmware build's own rules. Each problem names the file and the key path to fix. A change is saved even when the check then finds problems: read them and fix them. Until the checking tools are installed, the result says the check did not run (ran: false)."
+      "text": "Content is checked with the firmware build's own rules. Each problem names the file and the key path to fix. A change is saved even when the check then finds problems: read them and fix them. Until the checking tools are installed, a change is saved unchecked and the result says so (ran: false, ok: null)."
     },
     {
       "title": "Tools",
@@ -41,15 +45,18 @@
       "steps": [
         {
           "text": "Read what is set up and what to do next.",
-          "command": "status"
+          "command": "status",
+          "usage": "tea-pet status [options]"
         },
         {
           "text": "List the items.",
-          "command": "content list"
+          "command": "content list",
+          "usage": "tea-pet content list [options]"
         },
         {
           "text": "List the teas.",
-          "command": "tea list"
+          "command": "tea list",
+          "usage": "tea-pet tea list [options]"
         }
       ]
     },
@@ -58,23 +65,33 @@
       "steps": [
         {
           "text": "Look at what is there now.",
-          "command": "content show"
+          "command": "content show",
+          "usage": "tea-pet content show <item> [options]"
         },
         {
-          "text": "Change it: the tea commands for teas,",
-          "command": "tea set"
+          "text": "To keep a pet or a theme as it is, copy it first and change the copy.",
+          "command": "content duplicate",
+          "usage": "tea-pet content duplicate <item> <name> [options]"
         },
         {
-          "text": "or one value of any item. Copy a pet or theme first to keep the original as it is.",
-          "command": "content set"
+          "text": "Change a tea. Other tea commands add, move, copy and remove teas.",
+          "command": "tea set",
+          "usage": "tea-pet tea set <tea> [options]"
+        },
+        {
+          "text": "Or change one value in any item.",
+          "command": "content set",
+          "usage": "tea-pet content set <item> <key> [value] [options]"
         },
         {
           "text": "Check everything and fix what it reports.",
-          "command": "content validate"
+          "command": "content validate",
+          "usage": "tea-pet content validate [options]"
         },
         {
           "text": "Look at a screen as a picture.",
-          "command": "preview"
+          "command": "preview",
+          "usage": "tea-pet preview <screen> --out <string> [options]"
         }
       ]
     },
@@ -83,23 +100,28 @@
       "steps": [
         {
           "text": "See which tools are installed.",
-          "command": "tools status"
+          "command": "tools status",
+          "usage": "tea-pet tools status [options]"
         },
         {
-          "text": "Install the full tools (once; a large download).",
-          "command": "tools install"
+          "text": "Install the tools at level full (needed once; a large download).",
+          "command": "tools install",
+          "usage": "tea-pet tools install <level> [options]"
         },
         {
           "text": "Build your firmware from your content.",
-          "command": "build run"
+          "command": "build run",
+          "usage": "tea-pet build run [options]"
         },
         {
           "text": "Find the device on USB.",
-          "command": "device ports"
+          "command": "device ports",
+          "usage": "tea-pet device ports [options]"
         },
         {
           "text": "Only when the person asks for it: install on the device.",
-          "command": "device install"
+          "command": "device install",
+          "usage": "tea-pet device install [options]"
         }
       ]
     },
@@ -108,17 +130,19 @@
       "steps": [
         {
           "text": "Save your own items to one file.",
-          "command": "pack export"
+          "command": "pack export",
+          "usage": "tea-pet pack export <file> [options]"
         },
         {
-          "text": "Before bringing a pack in, see what it would replace (--dry-run).",
-          "command": "pack import"
+          "text": "Bring a pack in. With --dry-run it first shows what it would replace.",
+          "command": "pack import",
+          "usage": "tea-pet pack import <file> [options]"
         }
       ]
     }
   ],
   "rules": [
-    "Never run 'device install', use --erase, or run 'tools remove', 'content reset' or 'data reset' unless the person asked for exactly that.",
+    "Never run 'device install' (with or without --erase), 'tools remove', 'content reset' or 'data reset' unless the person asked for exactly that.",
     "Do not add --yes on your own to get past a question: ask the person first.",
     "Prefer --json and read the result.",
     "When a command or the check reports problems, read them and fix the cause. Do not just run it again.",
@@ -160,6 +184,7 @@
   "globalFlags": [
     {
       "name": "json",
+      "display": "--json",
       "type": "boolean",
       "description": "Print the result as one line of JSON",
       "required": false,
@@ -168,6 +193,7 @@
     },
     {
       "name": "data-dir",
+      "display": "--data-dir <folder>",
       "type": "string",
       "description": "Use another data folder",
       "required": false,
@@ -176,6 +202,7 @@
     },
     {
       "name": "yes",
+      "display": "-y, --yes",
       "type": "boolean",
       "description": "Do not ask before deleting or overwriting",
       "required": false,
@@ -184,6 +211,7 @@
     },
     {
       "name": "verbose",
+      "display": "--verbose",
       "type": "boolean",
       "description": "Show warnings and error details",
       "required": false,
@@ -192,6 +220,7 @@
     },
     {
       "name": "help",
+      "display": "-h, --help",
       "type": "boolean",
       "description": "Show how to use a command",
       "required": false,
@@ -200,6 +229,7 @@
     },
     {
       "name": "version",
+      "display": "--version",
       "type": "boolean",
       "description": "Show the version",
       "required": false,
@@ -305,7 +335,7 @@
           "name": "content list",
           "usage": "tea-pet content list [options]",
           "summary": "List the teas, title cards, pets and themes.",
-          "details": "Origin is stock (as shipped), edited (your changed copy) or added (made by you). Active marks the pet and theme that a build uses.",
+          "details": "Origin is stock (as shipped), edited (your changed copy) or added (made by you). In use marks what a build puts on the device: the teas, the title cards, one pet and one theme.",
           "args": [],
           "flags": [],
           "examples": [
@@ -335,6 +365,7 @@
           "flags": [
             {
               "name": "file",
+              "display": "--file <string>",
               "type": "string",
               "description": "Another file of the item, such as CREDITS.md",
               "required": false,
@@ -355,7 +386,7 @@
           "name": "content write",
           "usage": "tea-pet content write <item> --file <string> [options]",
           "summary": "Replace an item's whole file with new text.",
-          "details": "The text comes from a file, or from standard input with '--file -'. With --revision (from content show) the change is refused if the item was changed since. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.",
+          "details": "The text comes from a file, or from standard input with '--file -'. Get the text there is now with content show, change it, then write it. It is saved to your own copy without asking, like Save in the app; content reset goes back. --revision takes the revision that 'content show --json' gives: the change is refused if the item was changed since. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.",
           "args": [
             {
               "name": "item",
@@ -369,6 +400,7 @@
           "flags": [
             {
               "name": "file",
+              "display": "--file <string>",
               "type": "string",
               "description": "The file holding the new text, or - for standard input",
               "required": true,
@@ -377,6 +409,7 @@
             },
             {
               "name": "revision",
+              "display": "--revision <string>",
               "type": "string",
               "description": "Refuse the change unless the item still has this revision",
               "required": false,
@@ -385,6 +418,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -393,8 +427,7 @@
             }
           ],
           "examples": [
-            "tea-pet content write teas --file teas.yaml",
-            "tea-pet content write pet:sprout --file - --revision 3f2a9c"
+            "tea-pet content write teas --file teas.yaml"
           ],
           "changes": "content",
           "destructive": false,
@@ -405,7 +438,7 @@
           "name": "content get",
           "usage": "tea-pet content get <item> <key> [options]",
           "summary": "Show one value from an item's file.",
-          "details": "The key path is written as the checker's messages write it. Lists count from 0.",
+          "details": "The key path is written as the checker's messages write it. Lists count from 0 in a key path, so the first tea is teas[0]; the tea and theme element commands count from 1.",
           "args": [
             {
               "name": "item",
@@ -438,7 +471,7 @@
           "name": "content set",
           "usage": "tea-pet content set <item> <key> [value] [options]",
           "summary": "Change one value in an item's file.",
-          "details": "Comments and everything else in the file stay as they are. A value that is a number stays a number and text stays text. For a new key, a number or true/false is stored as such; --as-text stores it as text. --remove takes an optional key, or one list entry, out of the file.",
+          "details": "Comments and everything else in the file stay as they are. A value that is a number stays a number and text stays text; other words for a number or true/false are refused. For a new key, a number or true/false is stored as such; --as-text stores it as text. --remove takes an optional key, or one list entry, out of the file.",
           "args": [
             {
               "name": "item",
@@ -468,6 +501,7 @@
           "flags": [
             {
               "name": "remove",
+              "display": "--remove",
               "type": "boolean",
               "description": "Take the key out of the file",
               "required": false,
@@ -476,6 +510,7 @@
             },
             {
               "name": "as-text",
+              "display": "--as-text",
               "type": "boolean",
               "description": "Store the value as text even if it looks like a number",
               "required": false,
@@ -484,6 +519,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -505,7 +541,7 @@
           "name": "content reset",
           "usage": "tea-pet content reset <item> [options]",
           "summary": "Put an item back to the shipped version, or delete one you added.",
-          "details": "'content reset teas' brings back the shipped teas. Your changes to the item are lost.",
+          "details": "'content reset teas' brings back the shipped teas. Your changes to the item are lost. This is how one goes back after content write, content set or a replaced picture.",
           "args": [
             {
               "name": "item",
@@ -519,6 +555,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -561,6 +598,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -584,14 +622,24 @@
           "args": [
             {
               "name": "item",
-              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "description": "pet:<name> or theme:<name> (content list shows them)",
               "required": true,
               "variadic": false,
               "type": "string",
               "choices": null
             }
           ],
-          "flags": [],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null
+            }
+          ],
           "examples": [
             "tea-pet content use pet:mint_sprout"
           ],
@@ -659,7 +707,7 @@
           "name": "content image get",
           "usage": "tea-pet content image get <item> <name> --out <string> [options]",
           "summary": "Save one of an item's pictures to a file.",
-          "details": "Replacing a file that is already there needs --yes.",
+          "details": "The name given to --out ends in .png (added when left off). Replacing a file that is already there needs --yes.",
           "args": [
             {
               "name": "item",
@@ -681,6 +729,7 @@
           "flags": [
             {
               "name": "out",
+              "display": "--out <string>",
               "type": "string",
               "description": "Where to save the picture",
               "required": true,
@@ -689,7 +738,9 @@
             }
           ],
           "examples": [
-            "tea-pet content image get pet:sprout sprites.png --out sprites.png"
+            "tea-pet content image get pet:sprout sprites.png --out sprites.png",
+            "tea-pet content image get pet:sprout background.png --out background.png",
+            "tea-pet content image get theme:sprout button.png --out button.png"
           ],
           "changes": "files",
           "destructive": false,
@@ -700,7 +751,7 @@
           "name": "content image set",
           "usage": "tea-pet content image set <item> <png> [options]",
           "summary": "Add or replace a picture of a pet or theme.",
-          "details": "Only the picture is written. The item's file is not changed: a new name is used only once a key in the file names it (content set). Without --as the picture keeps its own file name, made safe.",
+          "details": "Only the picture is written, into your own copy, without asking, like Save in the app; content reset goes back. The item's file is not changed: a new name is used only once a key in the file names it (content set). Without --as the picture keeps its own file name, made safe.",
           "args": [
             {
               "name": "item",
@@ -722,6 +773,7 @@
           "flags": [
             {
               "name": "as",
+              "display": "--as <string>",
               "type": "string",
               "description": "The file name to give it inside the item",
               "required": false,
@@ -730,6 +782,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -738,7 +791,7 @@
             }
           ],
           "examples": [
-            "tea-pet content image set pet:my_pet new-sheet.png --as sprites.png",
+            "tea-pet content image set pet:my_pet sprites.png",
             "tea-pet content image set theme:my_theme button.png"
           ],
           "changes": "content",
@@ -756,7 +809,7 @@
           "name": "tea list",
           "usage": "tea-pet tea list [options]",
           "summary": "List the teas in the order the device shows them.",
-          "details": null,
+          "details": "Teas and steeps count from 1 here; key paths (content get and set) count from 0, so tea 1 is teas[0]. The temperature is tempC in results and temp_c in the file.",
           "args": [],
           "flags": [],
           "examples": [
@@ -772,7 +825,7 @@
           "name": "tea show",
           "usage": "tea-pet tea show <tea> [options]",
           "summary": "Show one tea and its steep times.",
-          "details": null,
+          "details": "Teas and steeps count from 1 here; key paths (content get and set) count from 0, so tea 1 is teas[0]. The temperature is tempC in results and temp_c in the file.",
           "args": [
             {
               "name": "tea",
@@ -797,11 +850,12 @@
           "name": "tea add",
           "usage": "tea-pet tea add [options]",
           "summary": "Add a tea at the end of the list.",
-          "details": "A name another tea already has gets a number after it.",
+          "details": "Without options it adds a tea called \"New tea\" with a starting temperature and one steep, to change with 'tea set'. A name another tea already has gets a number after it.",
           "args": [],
           "flags": [
             {
               "name": "name",
+              "display": "--name <string>",
               "type": "string",
               "description": "The tea's name",
               "required": false,
@@ -810,14 +864,16 @@
             },
             {
               "name": "temp",
+              "display": "--temp <number>",
               "type": "number",
-              "description": "Water temperature in °C",
+              "description": "Water temperature in °C (temp_c in the file, tempC in results)",
               "required": false,
               "default": null,
               "choices": null
             },
             {
               "name": "steeps",
+              "display": "--steeps <string>",
               "type": "string",
               "description": "Steep times in seconds, such as 60,90,120",
               "required": false,
@@ -826,6 +882,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -845,7 +902,7 @@
           "name": "tea set",
           "usage": "tea-pet tea set <tea> [options]",
           "summary": "Change a tea's name, temperature or steep times.",
-          "details": null,
+          "details": "The temperature is tempC in results and temp_c in the file.",
           "args": [
             {
               "name": "tea",
@@ -859,6 +916,7 @@
           "flags": [
             {
               "name": "name",
+              "display": "--name <string>",
               "type": "string",
               "description": "The tea's name",
               "required": false,
@@ -867,14 +925,16 @@
             },
             {
               "name": "temp",
+              "display": "--temp <number>",
               "type": "number",
-              "description": "Water temperature in °C",
+              "description": "Water temperature in °C (temp_c in the file, tempC in results)",
               "required": false,
               "default": null,
               "choices": null
             },
             {
               "name": "steeps",
+              "display": "--steeps <string>",
               "type": "string",
               "description": "Steep times in seconds, such as 60,90,120",
               "required": false,
@@ -883,6 +943,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -917,6 +978,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -925,7 +987,7 @@
             }
           ],
           "examples": [
-            "tea-pet tea remove Sencha --yes"
+            "tea-pet tea remove Black --yes"
           ],
           "changes": "content",
           "destructive": true,
@@ -958,6 +1020,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -991,6 +1054,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1024,6 +1088,7 @@
           "flags": [
             {
               "name": "seconds",
+              "display": "--seconds <number>",
               "type": "number",
               "description": "How long; left out, the last steep's time",
               "required": false,
@@ -1032,6 +1097,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1081,6 +1147,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1122,6 +1189,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1146,6 +1214,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1186,7 +1255,7 @@
           "name": "pet show",
           "usage": "tea-pet pet show <pet> [options]",
           "summary": "Show a pet's pictures, sizes, animations and reactions.",
-          "details": "Frames are numbered from 0, left to right and top to bottom on the sprite sheet.",
+          "details": "Frames are numbered from 0, left to right and top to bottom on the sprite sheet, as they are in the file.",
           "args": [
             {
               "name": "pet",
@@ -1225,6 +1294,7 @@
           "flags": [
             {
               "name": "name",
+              "display": "--name <string>",
               "type": "string",
               "description": "The name shown for the pet",
               "required": false,
@@ -1233,6 +1303,7 @@
             },
             {
               "name": "frame-width",
+              "display": "--frame-width <number>",
               "type": "number",
               "description": "Width of one frame on the sheet, in pixels",
               "required": false,
@@ -1241,6 +1312,7 @@
             },
             {
               "name": "frame-height",
+              "display": "--frame-height <number>",
               "type": "number",
               "description": "Height of one frame on the sheet, in pixels",
               "required": false,
@@ -1249,6 +1321,7 @@
             },
             {
               "name": "scale",
+              "display": "--scale <number>",
               "type": "number",
               "description": "Size on screen, in times the sheet's size",
               "required": false,
@@ -1257,6 +1330,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1277,7 +1351,7 @@
           "name": "pet sheet",
           "usage": "tea-pet pet sheet <pet> <png> [options]",
           "summary": "Replace a pet's sprite sheet.",
-          "details": null,
+          "details": "The new picture goes into your own copy under the old one's file name, without asking, like Save in the app. 'pet reset' goes back.",
           "args": [
             {
               "name": "pet",
@@ -1299,6 +1373,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1307,10 +1382,10 @@
             }
           ],
           "examples": [
-            "tea-pet pet sheet my_pet frames.png --yes"
+            "tea-pet pet sheet my_pet sprites.png"
           ],
           "changes": "content",
-          "destructive": true,
+          "destructive": false,
           "overwrites": false,
           "longRunning": false
         },
@@ -1318,7 +1393,7 @@
           "name": "pet background",
           "usage": "tea-pet pet background <pet> <png> [options]",
           "summary": "Replace the background behind a pet.",
-          "details": null,
+          "details": "The new picture goes into your own copy under the old one's file name, without asking, like Save in the app. 'pet reset' goes back.",
           "args": [
             {
               "name": "pet",
@@ -1340,6 +1415,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1348,10 +1424,10 @@
             }
           ],
           "examples": [
-            "tea-pet pet background my_pet meadow.png --yes"
+            "tea-pet pet background my_pet background.png"
           ],
           "changes": "content",
-          "destructive": true,
+          "destructive": false,
           "overwrites": false,
           "longRunning": false
         },
@@ -1381,6 +1457,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1414,6 +1491,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1447,6 +1525,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1512,6 +1591,7 @@
           "flags": [
             {
               "name": "fps",
+              "display": "--fps <number>",
               "type": "number",
               "description": "Frames per second",
               "required": false,
@@ -1520,6 +1600,7 @@
             },
             {
               "name": "loop",
+              "display": "--loop <string>",
               "type": "string",
               "description": "Repeat (true) or play once (false)",
               "required": false,
@@ -1531,6 +1612,7 @@
             },
             {
               "name": "frames",
+              "display": "--frames <string>",
               "type": "string",
               "description": "All its frames in playing order, such as 0,1,2,1",
               "required": false,
@@ -1539,6 +1621,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1580,6 +1663,7 @@
           "flags": [
             {
               "name": "fps",
+              "display": "--fps <number>",
               "type": "number",
               "description": "Frames per second",
               "required": false,
@@ -1588,6 +1672,7 @@
             },
             {
               "name": "loop",
+              "display": "--loop <string>",
               "type": "string",
               "description": "Repeat (true) or play once (false)",
               "required": false,
@@ -1599,6 +1684,7 @@
             },
             {
               "name": "frames",
+              "display": "--frames <string>",
               "type": "string",
               "description": "All its frames in playing order, such as 0,1,2,1",
               "required": false,
@@ -1607,6 +1693,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1657,6 +1744,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1698,6 +1786,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1763,6 +1852,7 @@
           "flags": [
             {
               "name": "animation",
+              "display": "--animation <string>",
               "type": "string",
               "description": "One of the pet's animations, or \"\" for the same as waiting",
               "required": false,
@@ -1771,6 +1861,7 @@
             },
             {
               "name": "motion",
+              "display": "--motion <string>",
               "type": "string",
               "description": "none, hop or another movement the firmware has",
               "required": false,
@@ -1779,6 +1870,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1820,7 +1912,7 @@
           "name": "theme show",
           "usage": "tea-pet theme show <theme> [options]",
           "summary": "Show a theme's colours, text styles and screens, or one screen's elements.",
-          "details": null,
+          "details": "Elements are numbered from 1, as the theme element commands take them; key paths (content get and set) count from 0, so element 1 is elements[0].",
           "args": [
             {
               "name": "theme",
@@ -1834,6 +1926,7 @@
           "flags": [
             {
               "name": "screen",
+              "display": "--screen <string>",
               "type": "string",
               "description": "Show this screen's elements, with their numbers",
               "required": false,
@@ -1876,6 +1969,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1909,6 +2003,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1942,6 +2037,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -1991,6 +2087,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -2010,7 +2107,7 @@
           "name": "theme style set",
           "usage": "tea-pet theme style set <theme> <style> [options]",
           "summary": "Change a text style's colour, outline or size.",
-          "details": "--outline none and --scale none take the outline or the size out of the style.",
+          "details": "--outline none takes the outline out of the style; --no-scale takes its size out, for the normal size.",
           "args": [
             {
               "name": "theme",
@@ -2032,6 +2129,7 @@
           "flags": [
             {
               "name": "colour",
+              "display": "--colour <string>",
               "type": "string",
               "description": "One of the theme's colour names",
               "required": false,
@@ -2040,6 +2138,7 @@
             },
             {
               "name": "outline",
+              "display": "--outline <string>",
               "type": "string",
               "description": "One of the theme's colour names, or none",
               "required": false,
@@ -2048,14 +2147,25 @@
             },
             {
               "name": "scale",
-              "type": "string",
-              "description": "Size in times, or none for the normal size",
+              "display": "--scale <number>",
+              "type": "number",
+              "description": "Size in times",
+              "required": false,
+              "default": null,
+              "choices": null
+            },
+            {
+              "name": "no-scale",
+              "display": "--no-scale",
+              "type": "boolean",
+              "description": "Back to the normal size",
               "required": false,
               "default": null,
               "choices": null
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -2097,6 +2207,7 @@
           "flags": [
             {
               "name": "background",
+              "display": "--background <string>",
               "type": "string",
               "description": "pet (the pet's picture) or a colour name",
               "required": true,
@@ -2105,6 +2216,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -2124,7 +2236,7 @@
           "name": "theme layout show",
           "usage": "tea-pet theme layout show <theme> [options]",
           "summary": "Show where the button labels and the notice sit on every screen.",
-          "details": "buttons.radius is the distance from the centre; angles are degrees clockwise from 12 o'clock; notice.at.0 and notice.at.1 are the centre across and the first line down.",
+          "details": "The keys: buttons.radius: Both button labels, distance from centre; buttons.a.angle: Button A label, angle (degrees); buttons.b.angle: Button B label, angle (degrees); notice.at.0: Notice, across (centre); notice.at.1: Notice, down (first line); notice.line_height: Notice, line spacing. Angles are degrees clockwise from 12 o'clock.",
           "args": [
             {
               "name": "theme",
@@ -2178,6 +2290,7 @@
           "flags": [
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -2197,7 +2310,7 @@
           "name": "theme element set",
           "usage": "tea-pet theme element set <theme> <screen> <element> [options]",
           "summary": "Change one element's words, style, size or place.",
-          "details": "Which of these an element has differs: 'theme show <theme> --screen <screen>' lists them. Adding and removing elements is not possible.",
+          "details": "Which of these an element has differs: 'theme show <theme> --screen <screen>' lists them. Elements are numbered from 1 there; key paths (content get and set) count from 0. Adding and removing elements is not possible.",
           "args": [
             {
               "name": "theme",
@@ -2227,6 +2340,7 @@
           "flags": [
             {
               "name": "text",
+              "display": "--text <string>",
               "type": "string",
               "description": "The words shown",
               "required": false,
@@ -2235,6 +2349,7 @@
             },
             {
               "name": "style",
+              "display": "--style <string>",
               "type": "string",
               "description": "One of the theme's text styles",
               "required": false,
@@ -2243,6 +2358,7 @@
             },
             {
               "name": "align",
+              "display": "--align <string>",
               "type": "string",
               "description": "left, center or right; none takes it out",
               "required": false,
@@ -2251,7 +2367,8 @@
             },
             {
               "name": "chars",
-              "type": "string",
+              "display": "--chars <number>",
+              "type": "number",
               "description": "Room for characters",
               "required": false,
               "default": null,
@@ -2259,7 +2376,8 @@
             },
             {
               "name": "scale",
-              "type": "string",
+              "display": "--scale <number>",
+              "type": "number",
               "description": "Size in times",
               "required": false,
               "default": null,
@@ -2267,6 +2385,7 @@
             },
             {
               "name": "x",
+              "display": "--x <number>",
               "type": "number",
               "description": "Across, in screen pixels",
               "required": false,
@@ -2275,6 +2394,7 @@
             },
             {
               "name": "y",
+              "display": "--y <number>",
               "type": "number",
               "description": "Down, in screen pixels",
               "required": false,
@@ -2283,6 +2403,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -2333,6 +2454,7 @@
           "flags": [
             {
               "name": "dx",
+              "display": "--dx <number>",
               "type": "number",
               "description": "Pixels to the right (negative: left)",
               "required": false,
@@ -2341,6 +2463,7 @@
             },
             {
               "name": "dy",
+              "display": "--dy <number>",
               "type": "number",
               "description": "Pixels down (negative: up)",
               "required": false,
@@ -2349,6 +2472,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -2374,7 +2498,7 @@
           "name": "pack export",
           "usage": "tea-pet pack export <file> [options]",
           "summary": "Save your own teas, pets, themes and title cards to one zip file.",
-          "details": "Only what you changed or added goes in, with the art's credits. Replacing a file that is already there needs --yes.",
+          "details": "Only what you changed or added goes in, with the art's credits, so there must be something of your own. Replacing a file that is already there needs --yes.",
           "args": [
             {
               "name": "file",
@@ -2412,6 +2536,7 @@
           "flags": [
             {
               "name": "dry-run",
+              "display": "--dry-run",
               "type": "boolean",
               "description": "Only report what would be imported and replaced",
               "required": false,
@@ -2420,6 +2545,7 @@
             },
             {
               "name": "no-check",
+              "display": "--no-check",
               "type": "boolean",
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
@@ -2531,6 +2657,7 @@
           "flags": [
             {
               "name": "no-log",
+              "display": "--no-log",
               "type": "boolean",
               "description": "Do not show the build's log while it runs",
               "required": false,
@@ -2572,6 +2699,7 @@
           "flags": [
             {
               "name": "tail",
+              "display": "--tail <number>",
               "type": "number",
               "description": "Only the last this many lines",
               "required": false,
@@ -2668,6 +2796,7 @@
           "flags": [
             {
               "name": "port",
+              "display": "--port <string>",
               "type": "string",
               "description": "Which port to use, when there are several (see 'device ports')",
               "required": false,
@@ -2676,6 +2805,7 @@
             },
             {
               "name": "any-port",
+              "display": "--any-port",
               "type": "boolean",
               "description": "Allow --port to name a port with another USB id",
               "required": false,
@@ -2684,7 +2814,7 @@
             }
           ],
           "examples": [
-            "tea-pet device info --yes",
+            "tea-pet device info",
             "tea-pet device info --port /dev/ttyACM0 --yes --json"
           ],
           "changes": "device",
@@ -2701,6 +2831,7 @@
           "flags": [
             {
               "name": "source",
+              "display": "--source <string>",
               "type": "string",
               "description": "stock: the official release. local: your own last build",
               "required": false,
@@ -2712,6 +2843,7 @@
             },
             {
               "name": "erase",
+              "display": "--erase",
               "type": "boolean",
               "description": "Erase everything on the device first",
               "required": false,
@@ -2720,6 +2852,7 @@
             },
             {
               "name": "fetch",
+              "display": "--fetch",
               "type": "boolean",
               "description": "Download the latest official release first",
               "required": false,
@@ -2728,6 +2861,7 @@
             },
             {
               "name": "port",
+              "display": "--port <string>",
               "type": "string",
               "description": "Which port to use, when there are several (see 'device ports')",
               "required": false,
@@ -2736,6 +2870,7 @@
             },
             {
               "name": "any-port",
+              "display": "--any-port",
               "type": "boolean",
               "description": "Allow --port to name a port with another USB id",
               "required": false,
@@ -2744,7 +2879,7 @@
             }
           ],
           "examples": [
-            "tea-pet device install --yes",
+            "tea-pet device install",
             "tea-pet device install --source local --yes",
             "tea-pet device install --fetch --erase --yes"
           ],
@@ -2810,6 +2945,7 @@
           "flags": [],
           "examples": [
             "tea-pet settings set mode dark",
+            "tea-pet settings set notifications no",
             "tea-pet settings set accent none"
           ],
           "changes": "settings",
@@ -2878,6 +3014,7 @@
           "flags": [
             {
               "name": "out",
+              "display": "--out <string>",
               "type": "string",
               "description": "The folder to put the installer in",
               "required": true,
@@ -2924,6 +3061,7 @@
           "flags": [
             {
               "name": "theme",
+              "display": "--theme <string>",
               "type": "string",
               "description": "The theme to draw with (default: the one in use)",
               "required": false,
@@ -2944,7 +3082,7 @@
           "name": "preview",
           "usage": "tea-pet preview <screen> --out <string> [options]",
           "summary": "Draw one screen of the device to a PNG picture.",
-          "details": "Draws your theme and pet as they are now, with sample words and values. 'preview list' shows the screens. The same command line always gives the same picture: the animation is at its start unless --frame or --time-ms say otherwise.",
+          "details": "Draws your theme and pet as they are now, with sample words and values. 'preview list' shows the screens. The same command line always gives the same picture: the animation is at its start unless --frame or --time-ms say otherwise. The name given to --out ends in .png (added when left off).",
           "args": [
             {
               "name": "screen",
@@ -2958,6 +3096,7 @@
           "flags": [
             {
               "name": "out",
+              "display": "--out <string>",
               "type": "string",
               "description": "Where to save the picture",
               "required": true,
@@ -2966,6 +3105,7 @@
             },
             {
               "name": "theme",
+              "display": "--theme <string>",
               "type": "string",
               "description": "The theme to draw with (default: the one in use)",
               "required": false,
@@ -2974,6 +3114,7 @@
             },
             {
               "name": "pet",
+              "display": "--pet <string>",
               "type": "string",
               "description": "The pet to draw with (default: the one in use)",
               "required": false,
@@ -2982,6 +3123,7 @@
             },
             {
               "name": "state",
+              "display": "--state <string>",
               "type": "string",
               "description": "The pet's state, such as brewing",
               "required": false,
@@ -2990,6 +3132,7 @@
             },
             {
               "name": "frame",
+              "display": "--frame <number>",
               "type": "number",
               "description": "Which step of the pet's animation, from 0",
               "required": false,
@@ -2998,6 +3141,7 @@
             },
             {
               "name": "time-ms",
+              "display": "--time-ms <number>",
               "type": "number",
               "description": "How long after the animation began, in milliseconds",
               "required": false,
@@ -3006,6 +3150,7 @@
             },
             {
               "name": "scale",
+              "display": "--scale <number>",
               "type": "number",
               "description": "Picture pixels per screen pixel; 2 is the device's own size",
               "required": false,
@@ -3019,6 +3164,7 @@
             },
             {
               "name": "round",
+              "display": "--round",
               "type": "boolean",
               "description": "Cut to the round screen, clear outside",
               "required": false,
@@ -3027,6 +3173,7 @@
             },
             {
               "name": "values",
+              "display": "--values <string>",
               "type": "string",
               "description": "Text to show in place of the samples: time_left=0:05,tea_name=Sencha",
               "required": false,
@@ -3052,6 +3199,7 @@
           "flags": [
             {
               "name": "out",
+              "display": "--out <string>",
               "type": "string",
               "description": "The folder for the pictures; it is made if missing",
               "required": true,
@@ -3060,6 +3208,7 @@
             },
             {
               "name": "theme",
+              "display": "--theme <string>",
               "type": "string",
               "description": "The theme to draw with (default: the one in use)",
               "required": false,
@@ -3068,6 +3217,7 @@
             },
             {
               "name": "pet",
+              "display": "--pet <string>",
               "type": "string",
               "description": "The pet to draw with (default: the one in use)",
               "required": false,
@@ -3076,6 +3226,7 @@
             },
             {
               "name": "scale",
+              "display": "--scale <number>",
               "type": "number",
               "description": "Picture pixels per screen pixel; 2 is the device's own size",
               "required": false,
@@ -3089,6 +3240,7 @@
             },
             {
               "name": "round",
+              "display": "--round",
               "type": "boolean",
               "description": "Cut to the round screen, clear outside",
               "required": false,
@@ -3125,7 +3277,7 @@
           "changes": "nothing",
           "destructive": false,
           "overwrites": false,
-          "longRunning": true
+          "longRunning": false
         },
         {
           "name": "mcp config",
@@ -3136,6 +3288,7 @@
           "flags": [
             {
               "name": "client",
+              "display": "--client <string>",
               "type": "string",
               "description": "The assistant",
               "required": false,
@@ -3172,6 +3325,7 @@
           "flags": [
             {
               "name": "format",
+              "display": "--format <string>",
               "type": "string",
               "description": "How to write it",
               "required": false,

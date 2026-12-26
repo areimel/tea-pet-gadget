@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { playable, readAnimations, readImages, readReaction } from "../../shared/edits/pets";
-import { screensWithPet } from "../../renderer/apps/pets/previewModel";
+import { screensWithPet } from "../../shared/edits/themes";
 import { motionLabel, stateDetail, stateLabel } from "../../renderer/apps/pets/reactionLabels";
 import { frameAt, frameRect, gridOf, MAX_CELLS, zoomFor } from "../../renderer/apps/pets/sheetGrid";
 

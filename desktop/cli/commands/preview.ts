@@ -1,8 +1,10 @@
 // Pictures of the device's screens, so that a change to a theme or pet can be seen without the device.
 import { access, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import type { ContentId } from "../../shared/ipc/content";
 import { defineCommand, type Command, type CommandContext, type FlagSpec } from "../command";
 import { cancelled, failed, usageError } from "../errors";
+import { itemRow, outputPath, pngPath, slugOfId } from "./editing";
 
 const THEME_FLAG: FlagSpec = { name: "theme", type: "string", description: "The theme to draw with (default: the one in use)" };
 const PET_FLAG: FlagSpec = { name: "pet", type: "string", description: "The pet to draw with (default: the one in use)" };
@@ -14,7 +16,7 @@ const ROUND_FLAG: FlagSpec = { name: "round", type: "boolean", description: "Cut
 
 /** The engine and the drawing code, loaded only when a preview command runs. */
 async function load() {
-  const [content, draw, { readContract }, { sourceDir }, { screenIds, screenName }, { SHORT_HINTS }] = await Promise.all([
+  const [content, draw, { readContract }, { sourceDir }, { screenIds, screenName, showsPet }, { SHORT_HINTS }] = await Promise.all([
     import("../preview/content"),
     import("../preview/draw"),
     import("../../electron/features/engine/source"),
@@ -22,7 +24,7 @@ async function load() {
     import("../../shared/edits/themes"),
     import("../../shared/preview/hintsModel"),
   ]);
-  return { ...content, ...draw, contract: () => readContract(sourceDir()), screenIds, screenName, SHORT_HINTS };
+  return { ...content, ...draw, contract: () => readContract(sourceDir()), screenIds, screenName, showsPet, SHORT_HINTS };
 }
 
 const exists = (path: string): Promise<boolean> => access(path).then(() => true, () => false);
@@ -51,10 +53,9 @@ function slotValues(text: string | undefined, known: readonly string[]): Record<
   if (text === undefined) return {};
   return Object.fromEntries(text.split(/,(?=\s*[a-z0-9_]+=)/).map((pair) => {
     const at = pair.indexOf("=");
+    if (at < 0) throw usageError(`--values takes name=text pairs, such as time_left=0:05. '${pair}' is not in that form.`);
     const name = pair.slice(0, at).trim();
-    if (at < 0 || !known.includes(name)) {
-      throw usageError(`--values takes name=text pairs. There is no value called '${at < 0 ? pair : name}'. The names are: ${known.join(", ")}.`);
-    }
+    if (!known.includes(name)) throw usageError(`There is no value '${name}'. The values are: ${known.join(", ")}.`);
     return [name, pair.slice(at + 1)];
   }));
 }
@@ -76,11 +77,13 @@ const list = defineCommand({
     const theme = await p.readTheme(ctx);
     const contract = await p.contract();
     const { items } = await p.chooseItem(ctx, "theme");
-    const named = (kind: string) => items.filter((i) => i.id.startsWith(`${kind}:`))
-      .map((i) => ({ name: i.id.slice(kind.length + 1), title: i.name, inUse: i.active }));
+    const named = (kind: "pet" | "theme") => items.filter((i) => i.id.startsWith(`${kind}:`)).map((i) => {
+      const { item, name, inUse } = itemRow(i);
+      return { item, [kind]: slugOfId(i.id), name, inUse };
+    });
     return {
       theme: theme.slug,
-      screens: p.screenIds(theme.value).map((id) => ({ id, name: p.screenName(id), showsPet: p.showsPet(theme.value, id) })),
+      screens: p.screenIds(theme.value).map((screen) => ({ screen, name: p.screenName(screen), showsPet: p.showsPet(theme.value, screen) })),
       petStates: contract.petStates,
       petMotions: contract.petMotions,
       values: contract.slots,
@@ -89,11 +92,12 @@ const list = defineCommand({
     };
   },
   text: (data) => {
-    const names = (all: { name: string; inUse: boolean }[]) => all.map((i) => (i.inUse ? `${i.name} (in use)` : i.name)).join(", ");
-    const wide = Math.max(...data.screens.map((s) => s.id.length), 0);
+    const names = (all: { item: string; inUse: boolean }[]) =>
+      all.map((i) => `${slugOfId(i.item as ContentId)}${i.inUse ? " (in use)" : ""}`).join(", ");
+    const wide = Math.max(...data.screens.map((s) => s.screen.length), 0);
     return [
       `Screens of the theme ${data.theme} (* shows the pet):`,
-      ...data.screens.map((s) => `  ${s.id.padEnd(wide)}  ${s.showsPet ? "*" : " "} ${s.name}`),
+      ...data.screens.map((s) => `  ${s.screen.padEnd(wide)}  ${s.showsPet ? "*" : " "} ${s.name}`),
       `Pet states: ${data.petStates.join(", ")}`,
       `Pet motions: ${data.petMotions.join(", ")}`,
       `Themes: ${names(data.themes)}`,
@@ -106,7 +110,8 @@ const one = defineCommand({
   name: "preview",
   summary: "Draw one screen of the device to a PNG picture.",
   details: "Draws your theme and pet as they are now, with sample words and values. 'preview list' shows the screens. "
-    + "The same command line always gives the same picture: the animation is at its start unless --frame or --time-ms say otherwise.",
+    + "The same command line always gives the same picture: the animation is at its start unless --frame or --time-ms say otherwise. "
+    + "The name given to --out ends in .png (added when left off).",
   args: [{ name: "screen", description: "The screen's id, such as menu (preview list shows them)", required: true }],
   flags: [
     { name: "out", type: "string", description: "Where to save the picture", required: true },
@@ -125,7 +130,7 @@ const one = defineCommand({
   overwrites: true,
   run: async (ctx) => {
     const screen = ctx.args.required("screen");
-    const out = ctx.resolvePath(ctx.flags.required("out"));
+    const out = await pngPath(ctx, ctx.flags.required("out"));
     const frame = moment(ctx, "frame");
     const timeMs = moment(ctx, "time-ms");
     if (frame !== undefined && timeMs !== undefined) throw usageError("Give --frame or --time-ms, not both.");
@@ -164,7 +169,7 @@ const all = defineCommand({
   changes: "files",
   overwrites: true,
   run: async (ctx) => {
-    const folder = ctx.resolvePath(ctx.flags.required("out"));
+    const folder = await outputPath(ctx, ctx.flags.required("out"), "folder", "--out");
     const p = await load();
     const theme = await p.readTheme(ctx);
     const contract = await p.contract();

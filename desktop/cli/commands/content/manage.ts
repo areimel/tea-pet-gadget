@@ -4,14 +4,16 @@ import { nameFromSlug } from "../../../electron/features/engine/contentRules";
 import { isContentSlug } from "../../../shared/ipc/content";
 import { slugFrom } from "../../../shared/edits/slug";
 import { defineCommand } from "../../command";
-import { NO_CHECK_FLAG, check, editText, findItem, store } from "../../doc";
+import { NO_CHECK_FLAG, check, editText, store } from "../../doc";
 import { CliError, cancelled, notValid, usageError } from "../../errors";
+import { findContent, readValue, sentence, slugOfId } from "../editing";
 import { ITEM_ARG, itemOf, problemLine } from "./shared";
 
 export const reset = defineCommand({
   name: "content reset",
   summary: "Put an item back to the shipped version, or delete one you added.",
-  details: "'content reset teas' brings back the shipped teas. Your changes to the item are lost.",
+  details: "'content reset teas' brings back the shipped teas. Your changes to the item are lost. This is how one "
+    + "goes back after content write, content set or a replaced picture.",
   args: [ITEM_ARG],
   flags: [NO_CHECK_FLAG],
   examples: ["tea-pet content reset teas --yes", "tea-pet content reset pet:my_pet --yes"],
@@ -19,7 +21,7 @@ export const reset = defineCommand({
   destructive: true,
   run: async (ctx) => {
     const id = itemOf(ctx);
-    const item = await findItem(ctx, id);
+    const item = await findContent(ctx, id);
     if (item.origin === "stock") return { item: id, changed: false, deleted: false, check: null };
     const deleted = item.origin === "added";
     const question = deleted
@@ -45,27 +47,37 @@ export const duplicate = defineCommand({
     const typed = ctx.args.required("name");
     const slug = isContentSlug(typed) ? typed : slugFrom(typed);
     if (!slug) throw usageError(`'${typed}' cannot be used as a name. Use letters and digits, starting with a letter.`);
-    await findItem(ctx, from);
-    const item = await duplicateContent(await store(ctx), from, slug);
-    return { item, from, name: nameFromSlug(slug), check: ctx.flags.boolean(NO_CHECK_FLAG.name) ? null : await check(ctx) };
+    await findContent(ctx, from);
+    if (from === "teas" || from === "title") throw usageError("Only a pet or a theme can be copied.");
+    if ((await (await store(ctx)).list()).some((i) => i.id === `${from.slice(0, from.indexOf(":"))}:${slug}`)) {
+      throw new CliError("failed", `There is already a ${from.slice(0, from.indexOf(":"))} called ${slug}.`);
+    }
+    await readValue(ctx, from);
+    const item = await sentence(async () => duplicateContent(await store(ctx), from, slug));
+    return {
+      item, from, name: nameFromSlug(slugOfId(item)), changed: true,
+      check: ctx.flags.boolean(NO_CHECK_FLAG.name) ? null : await check(ctx),
+    };
   },
-  text: (data) => editText(`Copied ${data.from} to ${data.item}.`, { ...data, changed: true }),
+  text: (data) => editText(`Copied ${data.from} to ${data.item}.`, data),
 });
 
 export const use = defineCommand({
   name: "content use",
   summary: "Choose the pet or theme that a build uses.",
-  args: [ITEM_ARG],
+  args: [{ name: "item", description: "pet:<name> or theme:<name> (content list shows them)", required: true }],
+  flags: [NO_CHECK_FLAG],
   examples: ["tea-pet content use pet:mint_sprout"],
   changes: "content",
   run: async (ctx) => {
     const id = itemOf(ctx);
-    const before = await findItem(ctx, id);
+    const before = await findContent(ctx, id);
     if (id === "teas" || id === "title") throw usageError("Only a pet or a theme can be chosen. The teas and title cards are always used.");
     if (!before.active) await setActiveContent(await store(ctx), id);
-    return { item: id, active: true, changed: !before.active };
+    const changed = !before.active;
+    return { item: id, inUse: true, changed, check: changed && !ctx.flags.boolean(NO_CHECK_FLAG.name) ? await check(ctx) : null };
   },
-  text: (data) => (data.changed ? `A build now uses ${data.item}.` : `A build already uses ${data.item}.`),
+  text: (data) => (data.changed ? editText(`A build now uses ${data.item}.`, data) : `A build already uses ${data.item}.`),
 });
 
 export const validate = defineCommand({

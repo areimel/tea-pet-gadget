@@ -8,7 +8,9 @@ type Name = keyof Settings;
 const names = (): Name[] => Object.keys(defaultSettings()) as Name[];
 const themes = THEMES.map((t) => t.id).join(", ");
 const contrasts = CONTRASTS.map((c) => c.id).join(", ");
-const YES_NO = "true, false";
+const YES_NO = "yes, no";
+const YES = ["yes", "true", "on"];
+const NO = ["no", "false", "off"];
 
 /** What each setting takes, in words. A new setting does not compile until it is described here. */
 const ALLOWED: Record<Name, string> = {
@@ -29,7 +31,7 @@ function toName(text: string): Name {
 /** The typed word as the value the app's own check (healSettingsPatch) is given. */
 function parseValue(name: Name, text: string): unknown {
   const fallback = defaultSettings()[name];
-  if (typeof fallback === "boolean") return text === "true" ? true : text === "false" ? false : text;
+  if (typeof fallback === "boolean") return YES.includes(text) ? true : NO.includes(text) ? false : text;
   return fallback === null && text === "none" ? null : text;
 }
 
@@ -69,7 +71,7 @@ const set = defineCommand({
     { name: "name", description: "The setting", required: true },
     { name: "value", description: "The new value; 'none' clears the accent or the skipped version", required: true },
   ],
-  examples: ["tea-pet settings set mode dark", "tea-pet settings set accent none"],
+  examples: ["tea-pet settings set mode dark", "tea-pet settings set notifications no", "tea-pet settings set accent none"],
   changes: "settings",
   run: async (ctx: CommandContext) => {
     const name = toName(ctx.args.required("name"));

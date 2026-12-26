@@ -36,8 +36,6 @@ function note(spec: { description: string; choices: string[] | null; default?: u
   return extra ? `${spec.description} (${extra})` : spec.description;
 }
 
-const flagName = (f: { name: string; type: string }): string => `--${f.name}${f.type === "boolean" ? "" : ` <${f.type}>`}`;
-
 function command(m: Marks, program: string, c: GuideCommand): string[] {
   const part = (title: string, lines: string[]): string[] => (lines.length ? ["", `${title}:`, "", ...lines] : []);
   return [
@@ -49,7 +47,7 @@ function command(m: Marks, program: string, c: GuideCommand): string[] {
     "",
     ...m.block([c.usage]),
     ...part("Arguments", m.rows(c.args.map((a) => [a.variadic ? `${a.name}...` : a.name, note(a)]))),
-    ...part("Options", m.rows(c.flags.map((f) => [flagName(f), note(f)]))),
+    ...part("Options", m.rows(c.flags.map((f) => [f.display, note(f)]))),
     ...part("Example", c.examples.length ? m.block(c.examples.slice(0, 1)) : []),
     "",
     `Changes: ${c.changes}.${c.destructive ? " Needs --yes (or an answer at the question)." : ""}${c.overwrites ? " Replacing a file that is already there needs --yes." : ""}${c.longRunning ? " Can take a long time." : ""}`,
@@ -67,13 +65,13 @@ function render(m: Marks, guide: Guide): string {
     ...guide.concepts.flatMap((c) => ["", m.heading(3, c.title), "", c.text]),
     "", m.heading(2, "Typical jobs"),
     ...guide.workflows.flatMap((w) => ["", m.heading(3, w.title), "", ...w.steps.map((s, i) =>
-      `${i + 1}. ${s.text}${s.command ? ` ${m.code(`${product.command} ${s.command}`)}` : ""}`)]),
+      `${i + 1}. ${s.text}${s.usage ? ` ${m.code(s.usage)}` : ""}`)]),
     "", m.heading(2, "Rules for assistants"), "",
     ...guide.rules.map(m.bullet),
     "", m.heading(2, "Exit codes"), "",
     ...m.rows(guide.exitCodes.map((e) => [String(e.code), e.meaning])),
     "", m.heading(2, "Options for every command"), "",
-    ...m.rows(guide.globalFlags.map((f) => [flagName(f), note(f)])),
+    ...m.rows(guide.globalFlags.map((f) => [f.display, note(f)])),
     "", m.heading(2, "Commands"),
     ...guide.groups.flatMap((g) => [
       "", m.heading(3, `${g.description} (${g.name})`),

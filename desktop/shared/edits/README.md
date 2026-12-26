@@ -27,6 +27,7 @@
 
 ## Themes (`themes.ts`, `elements.ts`, `elementFields.ts`, theme.yaml)
 - `screenIds`, `colourNames`, `styleNames(value): string[]`; `keysAt(value, path)`; `spriteFiles(value)`
+- `showsPet(value, screen)`, `screensWithPet(value, order?)`; `LAYOUT_GROUPS` the editable numbers of `layout`
 - `elementsOf(value, screen): unknown[]`, `describeElement(el): {type,title,detail}`, `screenName(id)`
 - `fieldsFor(contract, el): {position, fields, readOnly}` what may be changed
 - `elementPath(screen, i)`, `atPath(screen, i)`; `backgroundOptions(value)` allowed screen backgrounds

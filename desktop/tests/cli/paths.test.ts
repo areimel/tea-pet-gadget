@@ -16,6 +16,13 @@ describe("the data folder", () => {
   it("can be chosen: the option first, then the variable", () => {
     expect(at("linux", { TEA_PET_DATA_DIR: "/env" })).toBe("/env");
     expect(at("linux", { TEA_PET_DATA_DIR: "/env" }, "sub")).toBe("/w/sub");
+    expect(at("linux", { TEA_PET_DATA_DIR: "rel" })).toBe("/w/rel");
+    expect(at("linux", { TEA_PET_DATA_DIR: "" }, "/x")).toBe("/x");
+  });
+
+  it("is never the usual one when the chosen one is empty", () => {
+    expect(() => at("linux", {}, "")).toThrow("--data-dir is empty");
+    expect(() => at("linux", { TEA_PET_DATA_DIR: "" })).toThrow("TEA_PET_DATA_DIR is empty");
   });
 });
 

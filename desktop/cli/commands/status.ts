@@ -34,8 +34,8 @@ async function content(ctx: CommandContext) {
     teas: teas.ok ? readTeas(teas.value)?.length ?? null : null,
     pets: of("pet:").length,
     themes: of("theme:").length,
-    activePet: of("pet:").find((i) => i.active)?.id.slice("pet:".length) ?? null,
-    activeTheme: of("theme:").find((i) => i.active)?.id.slice("theme:".length) ?? null,
+    petInUse: of("pet:").find((i) => i.active)?.id.slice("pet:".length) ?? null,
+    themeInUse: of("theme:").find((i) => i.active)?.id.slice("theme:".length) ?? null,
     changed: items.filter((i) => i.origin !== "stock").map((i) => ({ item: i.id, origin: i.origin })),
   };
 }
@@ -115,7 +115,7 @@ const status = defineCommand({
       show("Firmware shipped with it", d.bundledFirmware, (v) => v.version),
       `Data folder: ${d.dataFolder}`,
       show("Tools", d.tools, (v) => LEVEL_WORDS[v.level]),
-      show("Content", d.content, (v) => `${count(v.teas, "tea")}, ${count(v.pets, "pet")} (using ${v.activePet ?? "none"}), ${count(v.themes, "theme")} (using ${v.activeTheme ?? "none"})`),
+      show("Content", d.content, (v) => `${count(v.teas, "tea")}, ${count(v.pets, "pet")} (using ${v.petInUse ?? "none"}), ${count(v.themes, "theme")} (using ${v.themeInUse ?? "none"})`),
       show("Your changes", d.content, (v) => v.changed.map((c) => `${c.item} (${c.origin})`).join(", ") || "none"),
       show("Your build", d.build, (v) => (v.lastBuild ? `${v.lastBuild.version}, ${v.upToDate ? "up to date" : "out of date"}` : "nothing built yet")),
       show("Saved firmware", d.firmware, (v) => `official ${v.stock?.version ?? "none"}, yours ${v.local?.version ?? "none"}`),

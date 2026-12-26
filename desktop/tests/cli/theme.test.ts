@@ -34,6 +34,9 @@ describe("theme", () => {
   it("changes colours, styles and backgrounds, keeping comments", async () => {
     await json("theme", "colour", "set", "mine", "ink", "#203040");
     await json("theme", "style", "set", "mine", "text", "--colour", "sky", "--outline", "none", "--scale", "2");
+    await json("theme", "style", "set", "mine", "text", "--no-scale");
+    expect((await show()).styles[0].scale).toBeNull();
+    await json("theme", "style", "set", "mine", "text", "--scale", "2");
     await json("theme", "screen", "set", "mine", "menu", "--background", "cream");
     const theme = await show();
     expect(theme.colours[0].value).toBe("#203040");

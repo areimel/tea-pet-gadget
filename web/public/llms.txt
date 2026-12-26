@@ -12,11 +12,11 @@ Version 0.1.0.
 
 ### Items
 
-What can be changed is split into items: 'teas' (the teas and their steep times), 'title' (the title cards shown at start), 'pet:<name>' (a pet) and 'theme:<name>' (the look of the screens). One pet and one theme are active: those go into a build.
+What can be changed is split into items: 'teas' (the teas and their steep times), 'title' (the title cards shown at start), 'pet:<name>' (a pet) and 'theme:<name>' (the look of the screens). A build uses your teas, your title cards, and the pet and the theme that are active.
 
 ### Your own copy
 
-A change is saved to your own copy in the data folder. The files shipped with the app are never changed, so an item can be reset to the original. The app and tea-pet share the data folder; --data-dir chooses another one.
+A change is saved to your own copy in the data folder. The files shipped with the app are never changed, so an item that came with it can be reset to the original. Resetting an item you added deletes it. The app and tea-pet share the data folder; --data-dir chooses another one.
 
 ### Results
 
@@ -24,11 +24,15 @@ With --json the result is one line: {"ok":true,"data":...} or {"ok":false,"error
 
 ### Key paths
 
-One value in an item's file is named by a key path, such as teas[0].temp_c or states.brewing.motion. Lists count from 0. The checker's messages use the same paths.
+One value in an item's file is named by a key path, such as teas[0].temp_c or states.brewing.motion. The checker's messages use the same paths.
+
+### Numbers
+
+Commands number teas, steeps and theme elements from 1, as the lists show them. Key paths count from 0, exactly as the checker prints them: teas[0].name is the name of the first tea.
 
 ### Checking
 
-Content is checked with the firmware build's own rules. Each problem names the file and the key path to fix. A change is saved even when the check then finds problems: read them and fix them. Until the checking tools are installed, the result says the check did not run (ran: false).
+Content is checked with the firmware build's own rules. Each problem names the file and the key path to fix. A change is saved even when the check then finds problems: read them and fix them. Until the checking tools are installed, a change is saved unchecked and the result says so (ran: false, ok: null).
 
 ### Tools
 
@@ -42,34 +46,35 @@ The tools come in two levels: 'basic' checks content; 'full' also builds firmwar
 
 ### See what is there
 
-1. Read what is set up and what to do next. `tea-pet status`
-2. List the items. `tea-pet content list`
-3. List the teas. `tea-pet tea list`
+1. Read what is set up and what to do next. `tea-pet status [options]`
+2. List the items. `tea-pet content list [options]`
+3. List the teas. `tea-pet tea list [options]`
 
 ### Change something and check it
 
-1. Look at what is there now. `tea-pet content show`
-2. Change it: the tea commands for teas, `tea-pet tea set`
-3. or one value of any item. Copy a pet or theme first to keep the original as it is. `tea-pet content set`
-4. Check everything and fix what it reports. `tea-pet content validate`
-5. Look at a screen as a picture. `tea-pet preview`
+1. Look at what is there now. `tea-pet content show <item> [options]`
+2. To keep a pet or a theme as it is, copy it first and change the copy. `tea-pet content duplicate <item> <name> [options]`
+3. Change a tea. Other tea commands add, move, copy and remove teas. `tea-pet tea set <tea> [options]`
+4. Or change one value in any item. `tea-pet content set <item> <key> [value] [options]`
+5. Check everything and fix what it reports. `tea-pet content validate [options]`
+6. Look at a screen as a picture. `tea-pet preview <screen> --out <string> [options]`
 
 ### Build and install
 
-1. See which tools are installed. `tea-pet tools status`
-2. Install the full tools (once; a large download). `tea-pet tools install`
-3. Build your firmware from your content. `tea-pet build run`
-4. Find the device on USB. `tea-pet device ports`
-5. Only when the person asks for it: install on the device. `tea-pet device install`
+1. See which tools are installed. `tea-pet tools status [options]`
+2. Install the tools at level full (needed once; a large download). `tea-pet tools install <level> [options]`
+3. Build your firmware from your content. `tea-pet build run [options]`
+4. Find the device on USB. `tea-pet device ports [options]`
+5. Only when the person asks for it: install on the device. `tea-pet device install [options]`
 
 ### Keep or share your changes
 
-1. Save your own items to one file. `tea-pet pack export`
-2. Before bringing a pack in, see what it would replace (--dry-run). `tea-pet pack import`
+1. Save your own items to one file. `tea-pet pack export <file> [options]`
+2. Bring a pack in. With --dry-run it first shows what it would replace. `tea-pet pack import <file> [options]`
 
 ## Rules for assistants
 
-- Never run 'device install', use --erase, or run 'tools remove', 'content reset' or 'data reset' unless the person asked for exactly that.
+- Never run 'device install' (with or without --erase), 'tools remove', 'content reset' or 'data reset' unless the person asked for exactly that.
 - Do not add --yes on your own to get past a question: ask the person first.
 - Prefer --json and read the result.
 - When a command or the check reports problems, read them and fix the cause. Do not just run it again.
@@ -88,10 +93,10 @@ The tools come in two levels: 'basic' checks content; 'full' also builds firmwar
 ## Options for every command
 
 - `--json`: Print the result as one line of JSON
-- `--data-dir <string>`: Use another data folder
-- `--yes`: Do not ask before deleting or overwriting
+- `--data-dir <folder>`: Use another data folder
+- `-y, --yes`: Do not ask before deleting or overwriting
 - `--verbose`: Show warnings and error details
-- `--help`: Show how to use a command
+- `-h, --help`: Show how to use a command
 - `--version`: Show the version
 
 ## Commands
@@ -190,7 +195,7 @@ Changes: nothing.
 
 List the teas, title cards, pets and themes.
 
-Origin is stock (as shipped), edited (your changed copy) or added (made by you). Active marks the pet and theme that a build uses.
+Origin is stock (as shipped), edited (your changed copy) or added (made by you). In use marks what a build puts on the device: the teas, the title cards, one pet and one theme.
 
 ```sh
 tea-pet content list [options]
@@ -234,7 +239,7 @@ Changes: nothing.
 
 Replace an item's whole file with new text.
 
-The text comes from a file, or from standard input with '--file -'. With --revision (from content show) the change is refused if the item was changed since. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.
+The text comes from a file, or from standard input with '--file -'. Get the text there is now with content show, change it, then write it. It is saved to your own copy without asking, like Save in the app; content reset goes back. --revision takes the revision that 'content show --json' gives: the change is refused if the item was changed since. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.
 
 ```sh
 tea-pet content write <item> --file <string> [options]
@@ -262,7 +267,7 @@ Changes: content.
 
 Show one value from an item's file.
 
-The key path is written as the checker's messages write it. Lists count from 0.
+The key path is written as the checker's messages write it. Lists count from 0 in a key path, so the first tea is teas[0]; the tea and theme element commands count from 1.
 
 ```sh
 tea-pet content get <item> <key> [options]
@@ -285,7 +290,7 @@ Changes: nothing.
 
 Change one value in an item's file.
 
-Comments and everything else in the file stay as they are. A value that is a number stays a number and text stays text. For a new key, a number or true/false is stored as such; --as-text stores it as text. --remove takes an optional key, or one list entry, out of the file.
+Comments and everything else in the file stay as they are. A value that is a number stays a number and text stays text; other words for a number or true/false are refused. For a new key, a number or true/false is stored as such; --as-text stores it as text. --remove takes an optional key, or one list entry, out of the file.
 
 ```sh
 tea-pet content set <item> <key> [value] [options]
@@ -315,7 +320,7 @@ Changes: content.
 
 Put an item back to the shipped version, or delete one you added.
 
-'content reset teas' brings back the shipped teas. Your changes to the item are lost.
+'content reset teas' brings back the shipped teas. Your changes to the item are lost. This is how one goes back after content write, content set or a replaced picture.
 
 ```sh
 tea-pet content reset <item> [options]
@@ -374,7 +379,11 @@ tea-pet content use <item> [options]
 
 Arguments:
 
-- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+- `item`: pet:<name> or theme:<name> (content list shows them) (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
 
 Example:
 
@@ -442,7 +451,7 @@ Changes: nothing.
 
 Save one of an item's pictures to a file.
 
-Replacing a file that is already there needs --yes.
+The name given to --out ends in .png (added when left off). Replacing a file that is already there needs --yes.
 
 ```sh
 tea-pet content image get <item> <name> --out <string> [options]
@@ -469,7 +478,7 @@ Changes: files. Replacing a file that is already there needs --yes.
 
 Add or replace a picture of a pet or theme.
 
-Only the picture is written. The item's file is not changed: a new name is used only once a key in the file names it (content set). Without --as the picture keeps its own file name, made safe.
+Only the picture is written, into your own copy, without asking, like Save in the app; content reset goes back. The item's file is not changed: a new name is used only once a key in the file names it (content set). Without --as the picture keeps its own file name, made safe.
 
 ```sh
 tea-pet content image set <item> <png> [options]
@@ -488,7 +497,7 @@ Options:
 Example:
 
 ```sh
-tea-pet content image set pet:my_pet new-sheet.png --as sprites.png
+tea-pet content image set pet:my_pet sprites.png
 ```
 
 Changes: content.
@@ -498,6 +507,8 @@ Changes: content.
 #### tea-pet tea list
 
 List the teas in the order the device shows them.
+
+Teas and steeps count from 1 here; key paths (content get and set) count from 0, so tea 1 is teas[0]. The temperature is tempC in results and temp_c in the file.
 
 ```sh
 tea-pet tea list [options]
@@ -514,6 +525,8 @@ Changes: nothing.
 #### tea-pet tea show
 
 Show one tea and its steep times.
+
+Teas and steeps count from 1 here; key paths (content get and set) count from 0, so tea 1 is teas[0]. The temperature is tempC in results and temp_c in the file.
 
 ```sh
 tea-pet tea show <tea> [options]
@@ -535,7 +548,7 @@ Changes: nothing.
 
 Add a tea at the end of the list.
 
-A name another tea already has gets a number after it.
+Without options it adds a tea called "New tea" with a starting temperature and one steep, to change with 'tea set'. A name another tea already has gets a number after it.
 
 ```sh
 tea-pet tea add [options]
@@ -544,7 +557,7 @@ tea-pet tea add [options]
 Options:
 
 - `--name <string>`: The tea's name
-- `--temp <number>`: Water temperature in °C
+- `--temp <number>`: Water temperature in °C (temp_c in the file, tempC in results)
 - `--steeps <string>`: Steep times in seconds, such as 60,90,120
 - `--no-check`: Do not check the content after the change (faster when making several)
 
@@ -560,6 +573,8 @@ Changes: content.
 
 Change a tea's name, temperature or steep times.
 
+The temperature is tempC in results and temp_c in the file.
+
 ```sh
 tea-pet tea set <tea> [options]
 ```
@@ -571,7 +586,7 @@ Arguments:
 Options:
 
 - `--name <string>`: The tea's name
-- `--temp <number>`: Water temperature in °C
+- `--temp <number>`: Water temperature in °C (temp_c in the file, tempC in results)
 - `--steeps <string>`: Steep times in seconds, such as 60,90,120
 - `--no-check`: Do not check the content after the change (faster when making several)
 
@@ -602,7 +617,7 @@ Options:
 Example:
 
 ```sh
-tea-pet tea remove Sencha --yes
+tea-pet tea remove Black --yes
 ```
 
 Changes: content. Needs --yes (or an answer at the question).
@@ -774,7 +789,7 @@ Changes: nothing.
 
 Show a pet's pictures, sizes, animations and reactions.
 
-Frames are numbered from 0, left to right and top to bottom on the sprite sheet.
+Frames are numbered from 0, left to right and top to bottom on the sprite sheet, as they are in the file.
 
 ```sh
 tea-pet pet show <pet> [options]
@@ -824,6 +839,8 @@ Changes: content.
 
 Replace a pet's sprite sheet.
 
+The new picture goes into your own copy under the old one's file name, without asking, like Save in the app. 'pet reset' goes back.
+
 ```sh
 tea-pet pet sheet <pet> <png> [options]
 ```
@@ -840,14 +857,16 @@ Options:
 Example:
 
 ```sh
-tea-pet pet sheet my_pet frames.png --yes
+tea-pet pet sheet my_pet sprites.png
 ```
 
-Changes: content. Needs --yes (or an answer at the question).
+Changes: content.
 
 #### tea-pet pet background
 
 Replace the background behind a pet.
+
+The new picture goes into your own copy under the old one's file name, without asking, like Save in the app. 'pet reset' goes back.
 
 ```sh
 tea-pet pet background <pet> <png> [options]
@@ -865,10 +884,10 @@ Options:
 Example:
 
 ```sh
-tea-pet pet background my_pet meadow.png --yes
+tea-pet pet background my_pet background.png
 ```
 
-Changes: content. Needs --yes (or an answer at the question).
+Changes: content.
 
 #### tea-pet pet duplicate
 
@@ -1143,6 +1162,8 @@ Changes: nothing.
 
 Show a theme's colours, text styles and screens, or one screen's elements.
 
+Elements are numbered from 1, as the theme element commands take them; key paths (content get and set) count from 0, so element 1 is elements[0].
+
 ```sh
 tea-pet theme show <theme> [options]
 ```
@@ -1266,7 +1287,7 @@ Changes: content.
 
 Change a text style's colour, outline or size.
 
---outline none and --scale none take the outline or the size out of the style.
+--outline none takes the outline out of the style; --no-scale takes its size out, for the normal size.
 
 ```sh
 tea-pet theme style set <theme> <style> [options]
@@ -1281,7 +1302,8 @@ Options:
 
 - `--colour <string>`: One of the theme's colour names
 - `--outline <string>`: One of the theme's colour names, or none
-- `--scale <string>`: Size in times, or none for the normal size
+- `--scale <number>`: Size in times
+- `--no-scale`: Back to the normal size
 - `--no-check`: Do not check the content after the change (faster when making several)
 
 Example:
@@ -1322,7 +1344,7 @@ Changes: content.
 
 Show where the button labels and the notice sit on every screen.
 
-buttons.radius is the distance from the centre; angles are degrees clockwise from 12 o'clock; notice.at.0 and notice.at.1 are the centre across and the first line down.
+The keys: buttons.radius: Both button labels, distance from centre; buttons.a.angle: Button A label, angle (degrees); buttons.b.angle: Button B label, angle (degrees); notice.at.0: Notice, across (centre); notice.at.1: Notice, down (first line); notice.line_height: Notice, line spacing. Angles are degrees clockwise from 12 o'clock.
 
 ```sh
 tea-pet theme layout show <theme> [options]
@@ -1370,7 +1392,7 @@ Changes: content.
 
 Change one element's words, style, size or place.
 
-Which of these an element has differs: 'theme show <theme> --screen <screen>' lists them. Adding and removing elements is not possible.
+Which of these an element has differs: 'theme show <theme> --screen <screen>' lists them. Elements are numbered from 1 there; key paths (content get and set) count from 0. Adding and removing elements is not possible.
 
 ```sh
 tea-pet theme element set <theme> <screen> <element> [options]
@@ -1387,8 +1409,8 @@ Options:
 - `--text <string>`: The words shown
 - `--style <string>`: One of the theme's text styles
 - `--align <string>`: left, center or right; none takes it out
-- `--chars <string>`: Room for characters
-- `--scale <string>`: Size in times
+- `--chars <number>`: Room for characters
+- `--scale <number>`: Size in times
 - `--x <number>`: Across, in screen pixels
 - `--y <number>`: Down, in screen pixels
 - `--no-check`: Do not check the content after the change (faster when making several)
@@ -1435,7 +1457,7 @@ Changes: content.
 
 Save your own teas, pets, themes and title cards to one zip file.
 
-Only what you changed or added goes in, with the art's credits. Replacing a file that is already there needs --yes.
+Only what you changed or added goes in, with the art's credits, so there must be something of your own. Replacing a file that is already there needs --yes.
 
 ```sh
 tea-pet pack export <file> [options]
@@ -1694,7 +1716,7 @@ Options:
 Example:
 
 ```sh
-tea-pet device info --yes
+tea-pet device info
 ```
 
 Changes: device. Needs --yes (or an answer at the question).
@@ -1720,7 +1742,7 @@ Options:
 Example:
 
 ```sh
-tea-pet device install --yes
+tea-pet device install
 ```
 
 Changes: device. Needs --yes (or an answer at the question). Can take a long time.
@@ -1892,7 +1914,7 @@ Changes: nothing.
 
 Draw one screen of the device to a PNG picture.
 
-Draws your theme and pet as they are now, with sample words and values. 'preview list' shows the screens. The same command line always gives the same picture: the animation is at its start unless --frame or --time-ms say otherwise.
+Draws your theme and pet as they are now, with sample words and values. 'preview list' shows the screens. The same command line always gives the same picture: the animation is at its start unless --frame or --time-ms say otherwise. The name given to --out ends in .png (added when left off).
 
 ```sh
 tea-pet preview <screen> --out <string> [options]
@@ -1966,7 +1988,7 @@ Example:
 tea-pet mcp
 ```
 
-Changes: nothing. Can take a long time.
+Changes: nothing.
 
 #### tea-pet mcp config
 

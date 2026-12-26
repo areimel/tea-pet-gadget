@@ -1,13 +1,14 @@
 // Runs one command line. Touches no process globals but the ones in `io`, so tests and the MCP server can call it.
-import { leadingWords, matchCommand, parseCommand, parseGlobals, suggest } from "./args";
+import { leadingWords, matchCommand, parseCommand, parseGlobals } from "./args";
 import type { Command, Io } from "./command";
 import { cleanupList, createContext } from "./context";
 import { EXIT, cancelled, toCliError, usageError } from "./errors";
 import { setHost } from "../electron/features/host";
-import { PROGRAM, commandHelp, describe, describeCommands, listHelp } from "./help";
+import { PROGRAM, type CommandDoc, commandHelp, describe, describeCommands, listHelp } from "./help";
 import { nodeHost } from "./host";
 import { errorLine, okLine, renderText, writerFor } from "./output";
 import { GROUPS, type Group } from "./registry";
+import { guessCommand } from "./suggest";
 
 export type CliIo = Io & {
   /** Aborted to cancel the command, as by Ctrl+C. */
@@ -19,27 +20,50 @@ export type CliIo = Io & {
 /** How long a cancelled command gets to finish after its cleanups. */
 const WIND_DOWN_MS = 10_000;
 
+const spellings = (c: Pick<Command, "name" | "aliases">): string[] => [c.name, ...(c.aliases ?? [])];
+
 async function find(argv: readonly string[], groups: readonly Group[]) {
   const first = leadingWords(argv)[0]?.word;
   const group = groups.find((g) => first !== undefined && g.words.includes(first));
   if (!group) return null;
   const commands = await group.load();
-  const match = matchCommand(argv, commands.map((c) => c.name));
-  return match && { group, command: commands.find((c) => c.name === match.name) as Command, rest: match.rest };
+  const match = matchCommand(argv, commands.flatMap(spellings));
+  return match && { group, command: commands.find((c) => spellings(c).includes(match.name)) as Command, rest: match.rest };
+}
+
+/** The command whose name, or another spelling of it, goes on after these words. */
+const longer = (docs: readonly CommandDoc[], start: string): { doc: CommandDoc; spelled: string } | undefined =>
+  docs.flatMap((doc) => spellings(doc).map((spelled) => ({ doc, spelled }))).find((c) => c.spelled.startsWith(`${start} `));
+
+/** `help [command...]` and `<group> help` are other ways to write --help. */
+async function helpSpelling(argv: readonly string[], groups: readonly Group[]): Promise<readonly string[]> {
+  const words = leadingWords(argv);
+  let at = words[0]?.word === "help" ? words[0].at : -1;
+  const last = words.at(-1);
+  if (at < 0 && words.length > 1 && last?.word === "help") {
+    // After a whole command with nothing under it, "help" is that command's argument.
+    const start = words.slice(0, -1).map((w) => w.word).join(" ");
+    if (longer(await describeCommands(groups), start)) at = last.at;
+  }
+  return at < 0 ? argv : ["--help", ...argv.filter((_, i) => i !== at)];
 }
 
 /** The command line names no command: the help asked for, or what is wrong. */
 async function noCommand(argv: readonly string[], groups: readonly Group[]): Promise<string> {
-  const globals = parseGlobals(argv);
-  const typed = leadingWords(argv).map((w) => w.word).join(" ");
+  const words = leadingWords(argv).map((w) => w.word);
   const docs = await describeCommands(groups);
-  if (!typed) return listHelp(docs);
-  if (docs.some((d) => d.name.startsWith(`${typed} `))) {
-    if (globals.help) return listHelp(docs, typed);
+  if (words.length === 0) {
+    parseGlobals(argv);                             // says which option is unknown
+    return listHelp(docs);
+  }
+  const typed = words.join(" ");
+  const group = longer(docs, typed);
+  if (group) {
+    if (parseGlobals(argv).help) return listHelp(docs, group.doc.name.split(" ").slice(0, words.length).join(" "));
     throw usageError(`'${typed}' needs another word after it. Run '${PROGRAM} ${typed} --help' to see them.`);
   }
-  const near = suggest(typed, docs.map((d) => d.name));
-  throw usageError(`Unknown command '${typed}'.${near ? ` Did you mean '${near}'?` : ""} Run '${PROGRAM} --help' to see them all.`);
+  const guess = guessCommand(words, docs.flatMap(spellings));
+  throw usageError(`Unknown command '${guess.typed}'.${guess.meant ? ` Did you mean '${guess.meant}'?` : ""} Run '${PROGRAM} --help' to see them all.`);
 }
 
 async function execute(command: Command, run: Promise<unknown>, signal: AbortSignal, windDown: () => Promise<void>): Promise<unknown> {
@@ -80,10 +104,12 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   io.signal?.addEventListener("abort", forward, { once: true });
   const cleanups = cleanupList((e) => { if (verbose) err(`Cleaning up failed: ${toCliError(e).message}`); });
   let name = "";
+  let dataDir: string | undefined;
   try {
     // `tea-pet --version` is the version command.
     const words = leadingWords(argv);
-    const line = words.length === 0 && before.includes("--version") ? ["version", ...argv] : argv;
+    const asked = words.length === 0 && before.includes("--version") ? ["version", ...argv] : argv;
+    const line = await helpSpelling(asked, groups);
     const found = await find(line, groups);
     if (!found) {
       const text = await noCommand(line, groups);
@@ -98,9 +124,14 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
       out(json ? okLine(doc) : commandHelp(doc));
       return EXIT.ok;
     }
-    setHost(nodeHost({
+    if (parsed.globals.version && name !== "version") {
+      throw usageError(`--version goes on its own: run '${PROGRAM} --version'.`);
+    }
+    const host = nodeHost({
       dataDir: parsed.globals.dataDir, verbose: parsed.globals.verbose, env: io.env, cwd: io.cwd, echo: err,
-    }));
+    });
+    dataDir = host.userData;
+    setHost(host);
     if (controller.signal.aborted) throw cancelled();
     const ctx = createContext({ command, parsed, io, controller, cleanups });
     const data = await execute(command, Promise.resolve().then(() => command.run(ctx)), controller.signal, cleanups.run);
@@ -113,7 +144,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
     return EXIT.ok;
   } catch (e) {
     await cleanups.run();
-    const failure = controller.signal.aborted ? cancelled() : toCliError(e);
+    const failure = controller.signal.aborted ? cancelled() : toCliError(e, dataDir);
     if (json) out(errorLine(failure));
     else {
       err(failure.message);

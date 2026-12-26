@@ -21,10 +21,10 @@ const folder = () => join(data, "content", "pets", "bud");
 
 describe("pet", () => {
   it("lists, shows and copies", async () => {
-    expect(await json("pet", "list")).toEqual([{ pet: "sprout", name: "Sprout", origin: "stock", inUse: true, originalUpdated: false }]);
+    expect(await json("pet", "list")).toEqual([{ item: "pet:sprout", pet: "sprout", name: "Sprout", origin: "stock", inUse: true, shippedVersionChanged: false }]);
     const sprout = await json("pet", "show", "Sprout");
-    expect(sprout).toMatchObject({ pet: "sprout", frameWidth: 32, scale: 3, background: { width: 234, height: 234 } });
-    expect(sprout.sheet).toMatchObject({ file: "sprites.png", columns: sprout.sheet.width / 32 });
+    expect(sprout).toMatchObject({ item: "pet:sprout", pet: "sprout", shippedVersionChanged: false, frameWidth: 32, scale: 3, background: { width: 234, height: 234 } });
+    expect(sprout.sheet).toMatchObject({ name: "sprites.png", columns: sprout.sheet.width / 32 });
     expect((await json("pet", "duplicate", "sprout", "Bud")).pet).toBe("bud");
     expect((await run("pet", "duplicate", "sprout", "Bud")).code).toBe(1);
     expect((await run("pet", "show", "bud")).out).toContain("Bud");
@@ -46,11 +46,11 @@ describe("pet", () => {
   it("replaces pictures under the same file names", async () => {
     const png = join(data, "new.png");
     await writeFile(png, await readFile(join(folder(), "background.png")));
-    expect((await run("pet", "sheet", "bud", png)).code).toBe(2);
-    expect((await json("pet", "sheet", "bud", png, "--yes")).file).toBe("sprites.png");
+    // Like Save in the app: no question is asked about one's own copy.
+    expect(await json("pet", "sheet", "bud", png)).toMatchObject({ item: "pet:bud", pet: "bud", image: { name: "sprites.png", width: 234 } });
     expect((await show()).sheet).toMatchObject({ width: 234, height: 234 });
-    expect((await json("pet", "background", "bud", png, "--yes")).file).toBe("background.png");
-    expect((await run("pet", "sheet", "bud", join(data, "none.png"), "--yes")).code).toBe(1);
+    expect((await json("pet", "background", "bud", png)).image.name).toBe("background.png");
+    expect((await run("pet", "sheet", "bud", join(data, "none.png"))).code).toBe(1);
   });
 
   it("adds, changes, renames and removes animations", async () => {
@@ -64,7 +64,8 @@ describe("pet", () => {
     expect((await json("pet", "animation", "list", "bud")).map((a: { name: string }) => a.name)).toContain("hello");
     expect((await run("pet", "animation", "add", "bud", "idle")).code).toBe(1);
     expect((await run("pet", "animation", "remove", "bud", "hello")).code).toBe(2);
-    await json("pet", "animation", "remove", "bud", "hello", "--yes");
+    expect(await json("pet", "animation", "remove", "bud", "hello", "--yes"))
+      .toMatchObject({ item: "pet:bud", pet: "bud", removed: { name: "hello", frames: [3, 2], fps: 2, loop: false } });
     expect(await animation("hello")).toBeUndefined();
     expect((await reaction("brewing")).animation).toBe("");
   });
@@ -87,7 +88,7 @@ describe("pet", () => {
       ["animation", "set", "bud", "nope", "--fps", "2"]]) {
       const r = await run("pet", ...argv);
       expect(r.code, argv.join(" ")).toBe(1);
-      expect(r.err).toMatch(/There is no .*(The pets are|Choose one of)/);
+      expect(r.err).toMatch(/There is no .*\. The .*s are: .*\./);
     }
   });
 

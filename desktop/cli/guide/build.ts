@@ -3,9 +3,9 @@
 import { GLOBAL_FLAGS } from "../args";
 import type { ArgSpec, Changes, FlagSpec, ValueType } from "../command";
 import { EXIT } from "../errors";
-import { type CommandDoc, commandHelp, describeCommands } from "../help";
+import { type CommandDoc, commandHelp, describeCommands, flagName } from "../help";
 import { GROUPS, type Group } from "../registry";
-import { CONCEPTS, EXIT_MEANINGS, PRODUCT, RULES, WORKFLOWS } from "./frame";
+import { CONCEPTS, EXIT_MEANINGS, type FrameWorkflow, PRODUCT, RULES, WORKFLOWS } from "./frame";
 
 export interface GuideArg {
   name: string;
@@ -18,6 +18,8 @@ export interface GuideArg {
 
 export interface GuideFlag {
   name: string;
+  /** How it is typed, with its short form and its value: "-y, --yes", "--data-dir <folder>". */
+  display: string;
   type: ValueType;
   description: string;
   required: boolean;
@@ -45,7 +47,7 @@ export interface Guide {
   product: { name: string; command: string; description: string };
   version: string;
   concepts: { title: string; text: string }[];
-  workflows: { title: string; steps: { text: string; command: string | null }[] }[];
+  workflows: { title: string; steps: { text: string; command: string | null; usage: string | null }[] }[];
   rules: string[];
   exitCodes: { code: number; name: string; meaning: string }[];
   globalFlags: GuideFlag[];
@@ -58,7 +60,7 @@ const argOf = (a: ArgSpec): GuideArg => ({
 });
 
 const flagOf = (f: FlagSpec): GuideFlag => ({
-  name: f.name, type: f.type, description: f.description, required: f.required === true,
+  name: f.name, display: flagName(f), type: f.type, description: f.description, required: f.required === true,
   default: f.default ?? null, choices: f.choices ? [...f.choices] : null,
 });
 
@@ -73,9 +75,21 @@ const commandOf = (doc: CommandDoc): GuideCommand => ({
 
 const appVersion = (): string => (typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "");
 
-export async function buildGuide(options: { groups?: readonly Group[]; version?: string } = {}): Promise<Guide> {
+/**
+ * The workflows belong to the real commands: with another registry there are none unless given. A step that
+ * names a command which is not there is a mistake in frame.ts, so it stops the build.
+ */
+export async function buildGuide(
+  options: { groups?: readonly Group[]; version?: string; workflows?: readonly FrameWorkflow[] } = {},
+): Promise<Guide> {
   const docs = await describeCommands(options.groups ?? GROUPS);
-  const names = new Set(docs.map((d) => d.name));
+  const byName = new Map(docs.map((d) => [d.name, d]));
+  const step = ({ text, command }: FrameWorkflow["steps"][number]) => {
+    if (command === undefined) return { text, command: null, usage: null };
+    const doc = byName.get(command);
+    if (!doc) throw new Error(`The guide names a command that does not exist: ${command}`);
+    return { text, command, usage: usageOf(doc) };
+  };
   const groups = new Map<string, Guide["groups"][number]>();
   for (const doc of docs) {
     const group = groups.get(doc.group) ?? { name: doc.group, description: doc.groupDescription, commands: [] };
@@ -86,10 +100,7 @@ export async function buildGuide(options: { groups?: readonly Group[]; version?:
     product: { ...PRODUCT },
     version: options.version ?? appVersion(),
     concepts: CONCEPTS.map((c) => ({ ...c })),
-    workflows: WORKFLOWS.map((w) => ({
-      title: w.title,
-      steps: w.steps.map((s) => ({ text: s.text, command: s.command && names.has(s.command) ? s.command : null })),
-    })),
+    workflows: (options.workflows ?? (options.groups ? [] : WORKFLOWS)).map((w) => ({ title: w.title, steps: w.steps.map(step) })),
     rules: [...RULES],
     exitCodes: (Object.keys(EXIT) as (keyof typeof EXIT)[]).map((name) => ({ code: EXIT[name], name, meaning: EXIT_MEANINGS[name] })),
     globalFlags: GLOBAL_FLAGS.map(flagOf),

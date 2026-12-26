@@ -1,12 +1,11 @@
 // What a preview is drawn from: the person's own theme and pet, read from the content store.
 import type { ContentId, ContentItem } from "../../shared/ipc/content";
 import { artFiles, noticeFontName } from "../../shared/preview/artFiles";
-import { asMap, elementsOf } from "../../shared/edits/themes";
 import { errorMessage } from "../../shared/errorMessage";
-import { parse } from "../../shared/yaml";
+import { documentValue, fileValue, noSuch } from "../commands/editing";
 import type { CommandContext } from "../command";
 import { contentId, store } from "../doc";
-import { notFound, notValid } from "../errors";
+import { notValid } from "../errors";
 
 type Store = Awaited<ReturnType<typeof store>>;
 
@@ -22,30 +21,21 @@ export async function chooseItem(ctx: CommandContext, kind: "pet" | "theme"): Pr
   const found = items.find((i) => (id === null ? i.id.startsWith(`${kind}:`) && i.active : i.id === id));
   if (!found) {
     const have = items.filter((i) => i.id.startsWith(`${kind}:`)).map((i) => slug(i.id));
-    throw notFound(`There is no ${id ?? kind}. You have: ${have.join(", ") || "none"}.`);
+    throw noSuch(kind, id === null ? "in use" : slug(id), have);
   }
   return { id: found.id, items };
 }
 
-function parsed(id: ContentId, file: string, text: string): unknown {
-  const result = parse(text);
-  if (!result.ok) throw notValid(`${file} of ${id} cannot be read: line ${result.line}: ${result.message}`);
-  return result.value;
-}
-
 const readYaml = async (content: Store, id: ContentId, file: string): Promise<unknown> =>
-  parsed(id, file, await content.readOther(id, file).catch((e: unknown) => {
+  fileValue(id, file, await content.readOther(id, file).catch((e: unknown) => {
     throw notValid(`${file} of ${id} cannot be opened: ${errorMessage(e)}`);
   }));
 
 export async function readTheme(ctx: CommandContext): Promise<Theme> {
   const { id } = await chooseItem(ctx, "theme");
   const content = await store(ctx);
-  return { id, slug: slug(id), value: parsed(id, "theme.yaml", (await content.read(id)).text) };
+  return { id, slug: slug(id), value: documentValue(id, (await content.read(id)).text) };
 }
-
-export const showsPet = (theme: unknown, screen: string): boolean =>
-  elementsOf(theme, screen).some((element) => asMap(element)["type"] === "pet");
 
 export interface Scene {
   theme: Theme;
@@ -61,7 +51,7 @@ export interface Scene {
 export async function readScene(ctx: CommandContext, theme: Theme): Promise<Scene> {
   const content = await store(ctx);
   const { id } = await chooseItem(ctx, "pet");
-  const pet = { id, slug: slug(id), value: parsed(id, "pet.yaml", (await content.read(id)).text) };
+  const pet = { id, slug: slug(id), value: documentValue(id, (await content.read(id)).text) };
   const notice = noticeFontName(theme.value);
   const fonts = {
     font: await readYaml(content, theme.id, "font.yaml"),
