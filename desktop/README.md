@@ -3,7 +3,8 @@
 A desktop app for the Tea Pet Gadget. It installs the firmware over USB, and it
 lets people who do not code change the teas, the pet and the look of the
 screens, build their own firmware and install that. It also has a
-[command line](#command-line), `tea-pet`.
+[command line](#command-line), `tea-pet`. How to install it is on the
+[Desktop app page](https://areimel.github.io/tea-pet-gadget/studio/) of the website (live once the site is deployed with it).
 
 Built with Electron, React, TypeScript and Vite. The code is MIT licensed. The
 art in the firmware it ships is not: see [../CREDITS.md](../CREDITS.md). Some of
