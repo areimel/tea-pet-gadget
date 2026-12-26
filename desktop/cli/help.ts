@@ -1,0 +1,92 @@
+// Help text and the registry as plain data, both made from the declarations only.
+import { GLOBAL_FLAGS } from "./args";
+import type { ArgSpec, Changes, Command, FlagSpec } from "./command";
+import { table } from "./output";
+import { GROUPS, type Group } from "./registry";
+
+export const PROGRAM = "tea-pet";
+
+export interface CommandDoc {
+  name: string;
+  group: string;
+  groupDescription: string;
+  summary: string;
+  details?: string;
+  args: ArgSpec[];
+  flags: FlagSpec[];
+  examples: string[];
+  changes: Changes;
+  destructive: boolean;
+  longRunning: boolean;
+}
+
+export function describe(command: Command, group: Pick<Group, "name" | "description">): CommandDoc {
+  return {
+    name: command.name, group: group.name, groupDescription: group.description, summary: command.summary,
+    ...(command.details === undefined ? {} : { details: command.details }),
+    args: (command.args ?? []).map((a) => ({ ...a })),
+    flags: (command.flags ?? []).map((f) => ({ ...f })),
+    examples: [...command.examples],
+    changes: command.changes,
+    destructive: command.destructive === true,
+    longRunning: command.longRunning === true,
+  };
+}
+
+/** Every command, in help order. For the docs, the guide and the MCP server. */
+export async function describeCommands(groups: readonly Group[] = GROUPS): Promise<CommandDoc[]> {
+  const loaded = await Promise.all(groups.map(async (g) => (await g.load()).map((c) => describe(c, g))));
+  return loaded.flat();
+}
+
+const indent = (lines: readonly string[]): string[] => lines.map((l) => `  ${l}`);
+const section = (title: string, lines: readonly string[]): string[] => (lines.length ? ["", title, ...indent(lines)] : []);
+
+function argName(a: ArgSpec): string {
+  const name = `${a.name}${a.variadic ? "..." : ""}`;
+  return a.required ? `<${name}>` : `[${name}]`;
+}
+
+function note(spec: { description: string; choices?: readonly string[]; default?: unknown; required?: boolean; type?: string }): string {
+  const extra = [
+    spec.choices ? `one of: ${spec.choices.join(", ")}` : "",
+    spec.default !== undefined && spec.default !== false ? `default: ${String(spec.default)}` : "",
+  ].filter(Boolean).join("; ");
+  return extra ? `${spec.description} (${extra})` : spec.description;
+}
+
+const flagName = (f: FlagSpec & { short?: string; value?: string }): string =>
+  `${f.short ? `-${f.short}, ` : ""}--${f.name}${f.type === "boolean" ? "" : ` <${f.value ?? f.type}>`}`;
+
+const flagRows = (flags: readonly FlagSpec[]): string[] =>
+  table(flags.map((f) => [flagName(f), note(f) + (f.required ? " (needed)" : "")]));
+
+export function commandHelp(doc: CommandDoc): string {
+  const usage = [PROGRAM, doc.name, ...doc.args.map(argName), ...doc.flags.filter((f) => f.required).map((f) => flagName(f)), "[options]"];
+  return [
+    `Usage: ${usage.join(" ")}`,
+    "",
+    doc.summary,
+    ...(doc.details ? ["", doc.details] : []),
+    ...(doc.destructive ? ["", "This deletes or overwrites something: it asks first, or needs --yes."] : []),
+    ...section("Arguments:", table(doc.args.map((a) => [argName(a), note(a)]))),
+    ...section("Options:", flagRows(doc.flags)),
+    ...section("Options for every command:", flagRows(GLOBAL_FLAGS)),
+    ...section("Examples:", doc.examples),
+  ].join("\n");
+}
+
+/** `prefix` is "" for everything, or the first words shared by the commands to list ("tea steep"). */
+export function listHelp(docs: readonly CommandDoc[], prefix = ""): string {
+  const shown = prefix ? docs.filter((d) => d.name === prefix || d.name.startsWith(`${prefix} `)) : docs;
+  const width = Math.max(0, ...shown.map((d) => d.name.length));
+  const groups = [...new Map(shown.map((d) => [d.group, d.groupDescription]))];
+  return [
+    `Usage: ${PROGRAM} ${prefix || "<command>"}${prefix ? " <command>" : ""} [options]`,
+    ...groups.flatMap(([name, description]) => section(`${description}:`, shown
+      .filter((d) => d.group === name).map((d) => `${d.name.padEnd(width)}  ${d.summary}`))),
+    ...(prefix ? [] : section("Options for every command:", flagRows(GLOBAL_FLAGS))),
+    "",
+    `Run '${PROGRAM} <command> --help' for how to use one.`,
+  ].join("\n");
+}
