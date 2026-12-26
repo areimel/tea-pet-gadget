@@ -1,17 +1,17 @@
 // The app's build service: the real trees, tools and image store.
-import { app } from "electron";
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { emit } from "../../ipc/handle";
 import { registerLocalImageSet } from "../flash/imageSets";
+import { host } from "../host";
 import { log } from "../logger";
 import { buildPlanHash } from "./buildPlanHash";
 import { createBuildService, healLastBuild, type BuildService } from "./buildService";
 import { runProcess } from "./process";
+import { tryLock } from "./processLock";
 import { sha256, writeFileAtomic } from "./sourceFs";
 import { pioCommand, pythonPath, toolEnv, toolchainState } from "./toolchain";
 import { runCheck } from "./validate";
-import { contentStore, prepareTree, sourceDir, sourceInfo } from "./workspace";
+import { contentStore, lockFile, prepareTree, sourceDir, sourceInfo } from "./workspace";
 
 let service: BuildService | null = null;
 
@@ -19,7 +19,7 @@ let service: BuildService | null = null;
 export const firmwareToolsKey = (): Promise<string> => readFile(join(sourceDir(), "platformio.ini"), "utf8");
 
 function create(): BuildService {
-  const userData = app.getPath("userData");
+  const userData = host().userData;
   const dir = join(userData, "build");
   const record = join(dir, "last.json");
   const created = createBuildService({
@@ -38,10 +38,12 @@ function create(): BuildService {
     makeOutputDir: async () => { await mkdir(dir, { recursive: true }); return mkdtemp(join(dir, "package-")); },
     removeDir: (path) => rm(path, { recursive: true, force: true }),
     register: registerLocalImageSet,
+    // The same file as the tools: a build and a tools change shut each other out, in any process.
+    lock: (what) => tryLock(lockFile("work"), what),
     readLast: () => readFile(record, "utf8").then((t) => healLastBuild(JSON.parse(t)), () => null).catch(() => null),
     writeLast: (last) => writeFileAtomic(record, JSON.stringify(last)),
-    onState: (state) => emit("build:changed", state),
-    onLines: (lines) => emit("build:log-lines", lines),
+    onState: (state) => host().emit("build:changed", state),
+    onLines: (lines) => host().emit("build:log-lines", lines),
     log: (message) => log.warn("build", message),
   });
   // Called inside the store's lock: the refresh queues behind it and is not awaited here.

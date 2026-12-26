@@ -30,6 +30,7 @@ export interface BuildDeps extends StepDeps {
   onState(state: BuildState): void;
   onLines(lines: string[]): void;
   log(message: string): void;
+  lock?(what: string): Promise<() => void> | (() => void);   // shared with other processes; throws BusyError
   privateDir: string;                       // never shown to the page
   now?(): number;
 }
@@ -68,7 +69,7 @@ export function createBuildService(d: BuildDeps) {
     await refresh();
   })().catch((e: unknown) => d.log(`Could not read the build's starting state: ${String(e)}`));
 
-  async function build(signal: AbortSignal): Promise<void> {
+  async function build(signal: AbortSignal, release: () => void): Promise<void> {
     const { firmwareVersion: version, sourceCommit: commit } = state.workspace;
     try {
       const planHash = await runBuildSteps(d, { version, commit, signal }, { event: dispatch, line });
@@ -76,10 +77,12 @@ export function createBuildService(d: BuildDeps) {
       await d.writeLast(last).catch((e: unknown) => d.log(`Could not save the build's summary: ${String(e)}`));
       await refresh();
       buildLog.flush();
+      release();                                   // before anyone is told it is over
       dispatch({ type: "done" });
     } catch (e) {
       const detail = e instanceof Error ? e.message : String(e);
       if (signal.aborted) {
+        release();
         buildLog.flush();
         dispatch({ type: "cancelled" });
         return;
@@ -87,6 +90,7 @@ export function createBuildService(d: BuildDeps) {
       d.log(`Build failed: ${detail}`);
       line(detail);
       buildLog.flush();
+      release();
       dispatch({ type: "failed", error: BUILD_ERRORS[e instanceof BuildFailure ? e.phase : "preparing"] });
     }
   }
@@ -101,7 +105,7 @@ export function createBuildService(d: BuildDeps) {
     refresh: async (): Promise<void> => { await ready; await refresh(); },
     async state(): Promise<BuildState> { await ready; return state; },
     logLines: (): string[] => buildLog.lines(),
-    /** Resolves once the build is under way, not when it ends. */
+    /** Resolves once the build is under way, not when it ends. Rejects when another process is busy. */
     async start(): Promise<void> {
       if (starting || running) throw new Error(RUNNING_MESSAGE);
       starting = true;
@@ -109,11 +113,18 @@ export function createBuildService(d: BuildDeps) {
         await ready;
         const tools = await d.tools();
         if (closed || tools.level !== "full" || tools.phase !== "idle") throw new Error(NOT_READY_MESSAGE);
+        const release = (await d.lock?.("building the firmware")) ?? (() => {});
         const abort = new AbortController();
-        buildLog.clear();
-        dispatch({ type: "start", at: (d.now ?? Date.now)() });   // the page clears its log on this
-        if (!isBuilding(state.phase)) return;
-        const done = build(abort.signal).finally(() => { running = null; });
+        try {
+          if (closed) throw new Error(NOT_READY_MESSAGE);
+          buildLog.clear();
+          dispatch({ type: "start", at: (d.now ?? Date.now)() });   // the page clears its log on this
+        } catch (e) {
+          release();
+          throw e;
+        }
+        if (!isBuilding(state.phase)) return release();
+        const done = build(abort.signal, release).finally(() => { release(); running = null; });
         running = { abort, done };
       } finally {
         starting = false;

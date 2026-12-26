@@ -1,14 +1,14 @@
-import { app } from "electron";
 import { randomBytes } from "node:crypto";
 import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { host } from "../features/host";
 
 /** Store names are fixed strings in this codebase; the pattern keeps a typo from escaping userData. */
 const NAME = /^[a-z0-9-]+\.json$/;
 
 function storePath(name: string): string {
   if (!NAME.test(name)) throw new Error(`Bad store name: ${name}`);
-  return join(app.getPath("userData"), name);
+  return join(host().userData, name);
 }
 
 /**

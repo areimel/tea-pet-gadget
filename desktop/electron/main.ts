@@ -1,15 +1,13 @@
 import { app, protocol } from "electron";
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { brand } from "../shared/brand";
 import { setupDevCapture } from "./devCapture";
+import { electronHost } from "./electronHost";
 import { deliverDeepLink, markRendererGone, registerDeepLinks } from "./features/deepLink";
 import { argvLink } from "./features/deepLinkParse";
-import { buildService, shutdownBuild } from "./features/engine/build";
-import { createQuitGate, settleWithin } from "./features/engine/lifecycle";
-import { initToolchain, shutdownToolchain } from "./features/engine/toolchain";
-import { shutdownValidation } from "./features/engine/validate";
-import { prepareTree, settleContent, sourceDir } from "./features/engine/workspace";
+import { startEngine, stopEngine } from "./features/engine/engine";
+import { createQuitGate } from "./features/engine/lifecycle";
+import { setHost } from "./features/host";
 import { log } from "./features/logger";
 import { APP_SCHEME_ENTRY, applyDevCsp, registerAppProtocol } from "./features/appProtocol";
 import { initUpdates, relaunchIfRequested, shutdownUpdates } from "./features/update";
@@ -28,18 +26,10 @@ function shutdown(): void {
 
 /** Ends the programs the app started and lets content writes finish. */
 async function windDown(): Promise<void> {
-  const done = await settleWithin([shutdownBuild, shutdownValidation, shutdownToolchain, settleContent]);
+  const done = await stopEngine();
   if (!done) log.warn("main", "Quitting before all work had ended");
 }
 const quitGate = createQuitGate(windDown, () => app.quit());
-
-function startEngine(): void {
-  initToolchain({
-    getProjectDir: () => prepareTree("build"),
-    firmwareKey: () => readFile(join(sourceDir(), "platformio.ini"), "utf8"),
-  });
-  buildService();
-}
 
 function openMainWindow(): void {
   createWindow({ onClosed: markRendererGone });
@@ -49,6 +39,8 @@ setWindowOpener(openMainWindow);   // showWindow() reopens a closed window (macO
 // The product name has spaces and ESP toolchains can fail on such paths, so the data folder is named after the
 // package. Before anything reads userData; --user-data-dir (tests, captures) keeps its own folder.
 if (!app.commandLine.hasSwitch("user-data-dir")) app.setPath("userData", join(app.getPath("appData"), brand.packageName));
+// The engine reads its folders from the host: set it now, before anything logs or reads a file.
+setHost(electronHost());
 if (process.platform === "win32") app.setAppUserModelId(brand.appId);
 protocol.registerSchemesAsPrivileged([APP_SCHEME_ENTRY]); // privileged schemes: once, before ready
 
@@ -89,7 +81,7 @@ if (relaunchX11) {
     const dev = process.env.VITE_DEV_SERVER_URL;
     if (dev) applyDevCsp(dev); else registerAppProtocol();
     registerIpc();
-    startEngine();
+    startEngine({ watch: true });   // watching: the command line may change content while the app is open
     openMainWindow();
     applySettingsToNative();
     const win = getWindow();

@@ -1,11 +1,13 @@
 // The content the editors work on: stock items from the bundled source, replaced by the user's own copies where
 // there are some. Takes its two folders as arguments (no electron import). Changes are in contentEdit.ts.
-import { readFile } from "node:fs/promises";
+import { lstat, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { ContentDoc, ContentId, ContentItem } from "../../../shared/ipc/content";
 import { getIn, parse } from "../../../shared/yaml";
 import { DOCUMENT, STATE_FILE, documentPath, isContentFileName, isFolderItem, itemOfPath, kindOf, slugOf } from "./contentRules";
 import { type ContentState, parseState } from "./contentState";
 import { TXN_DIR, recoverChanges } from "./contentTxn";
+import { type LockOptions, withLock } from "./processLock";
 import { listSourceFiles } from "./source";
 import { insideRoot, sha256, walkFiles } from "./sourceFs";
 
@@ -22,6 +24,9 @@ export interface Snapshot {
   activePet: string | null;                 // resolved: what the build uses
   activeTheme: string | null;
 }
+
+export const CONTENT_LOCK = ".lock";         // inside the content folder
+export const CONTENT_WAIT_MS = 30_000;
 
 const ORDER = { teas: 0, title: 1, pet: 2, theme: 3 } as const;
 const byId = (a: ContentId, b: ContentId): number => ORDER[kindOf(a)] - ORDER[kindOf(b)] || a.localeCompare(b);
@@ -67,17 +72,18 @@ export function resolveActive(kind: "pet" | "theme", items: Map<ContentId, ItemF
 export class ContentStore {
   private queue: Promise<unknown> = Promise.resolve();
   private stockFiles: Promise<string[]> | null = null;
-  private recovered = false;
+  private seen: string | null = null;         // the content as last announced, see contentWatch.ts
   private listeners = new Set<(items: ContentItem[]) => void>();
 
-  constructor(readonly sourceDir: string, readonly contentDir: string) {}
+  constructor(readonly sourceDir: string, readonly contentDir: string, private readonly lockOptions: LockOptions & { waitMs?: number } = {}) {}
 
-  /** Everything that reads or writes the content runs one at a time, in order. */
+  /** Everything that reads or writes the content runs one at a time, in order, in this process and across them. */
   locked<T>(fn: () => Promise<T>): Promise<T> {
-    const run = this.queue.then(async () => {
-      if (!this.recovered) { await recoverChanges(this.contentDir); this.recovered = true; }
+    const run = this.queue.then(() => withLock(join(this.contentDir, CONTENT_LOCK), async () => {
+      // Every time, as another process may have been stopped half way. Holding the lock means nobody is mid-change.
+      await recoverChanges(this.contentDir);
       return fn();
-    });
+    }, { waitMs: CONTENT_WAIT_MS, what: "reading or saving your content", ...this.lockOptions }));
     this.queue = run.catch(() => {});
     return run;
   }
@@ -90,8 +96,31 @@ export class ContentStore {
     return () => this.listeners.delete(listener);
   }
 
+  /** Names, sizes and times of the user's files: cheap, and different after any change. */
+  private async fingerprint(): Promise<string> {
+    const parts: string[] = [];
+    for (const path of await walkFiles(this.contentDir, [TXN_DIR])) {
+      if (path.startsWith(CONTENT_LOCK)) continue;
+      const stat = await lstat(join(this.contentDir, path)).catch(() => null);
+      if (stat) parts.push(`${path} ${stat.size} ${stat.mtimeMs} ${stat.ino}`);
+    }
+    return parts.join("\n");
+  }
+
+  /** Call inside `locked`: takes the content as it is now for the starting point, if there is none yet. */
+  async remember(): Promise<void> {
+    const now = await this.fingerprint();
+    this.seen ??= now;
+  }
+
+  /** Whether the content is no longer what was last announced. */
+  async differs(): Promise<boolean> {
+    return this.seen !== null && this.seen !== (await this.fingerprint());
+  }
+
   /** Call inside `locked`, after a change. */
   async changed(): Promise<void> {
+    this.seen = await this.fingerprint();
     if (this.listeners.size === 0) return;
     const items = await this.describe(await this.snapshot());
     for (const listener of this.listeners) listener(items);

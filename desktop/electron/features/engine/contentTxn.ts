@@ -59,7 +59,7 @@ export async function applyChanges(root: string, changes: readonly Change[]): Pr
   }
 }
 
-/** Undoes whatever an earlier run left unfinished. */
+/** Undoes whatever an earlier run left unfinished. Only while holding the content lock: else it is not unfinished. */
 export async function recoverChanges(root: string): Promise<void> {
   const names = await readdir(join(root, TXN_DIR)).catch(() => []);
   for (const name of names) {

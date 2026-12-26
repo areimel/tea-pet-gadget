@@ -20,6 +20,7 @@ export interface ManagerDeps extends Pick<StageContext, "platform" | "env" | "bo
   firmwareKey?(): Promise<string>; // the shipped platformio.ini's text: a change makes "firmware-tools" due again
   freeBytes?(dir: string): Promise<number>;
   onState(state: ToolchainState): void;
+  lock?(what: string): Promise<() => void> | (() => void);   // shared with other processes; throws BusyError
 }
 
 export function createToolchain(d: ManagerDeps) {
@@ -91,11 +92,24 @@ export function createToolchain(d: ManagerDeps) {
     }
   }
 
-  /** Runs `work` as the one operation; its failure ends up in state.error, not in the promise. */
-  function operate(start: ToolchainEvent, work: (signal: AbortSignal) => Promise<void>): Promise<void> {
+  /**
+   * Runs `work` as the one operation; its failure ends up in state.error, not in the promise. Like a second call
+   * here, another process being busy rejects the promise and leaves the state alone.
+   */
+  function operate(what: string, start: ToolchainEvent, work: (signal: AbortSignal) => Promise<void>): Promise<void> {
     if (running) return Promise.reject(new Error(BUSY_MESSAGE));
     const abort = new AbortController();
     const done_ = (async () => {
+      let release: (() => void) | undefined;
+      if (d.lock) {
+        try {
+          release = await Promise.resolve().then(() => d.lock?.(what));   // later, so `running` is set by now
+        } catch (e) {
+          running = null;
+          throw e;
+        }
+        if (abort.signal.aborted) { release?.(); running = null; return; }
+      }
       let error: string | null = null;
       try {
         await ready;
@@ -108,6 +122,7 @@ export function createToolchain(d: ManagerDeps) {
         }
       }
       await detectLevel().catch(() => undefined);
+      release?.();
       running = null;
       dispatch({ type: "finished", error });
       void measure().catch(() => undefined);
@@ -118,17 +133,17 @@ export function createToolchain(d: ManagerDeps) {
 
   async function cancel(): Promise<void> {
     running?.abort.abort();
-    await running?.done;
+    await running?.done.catch(() => undefined);    // a refusal is for whoever asked
   }
 
   return {
-    install: (target: ToolchainTarget): Promise<void> => operate({ type: "install", target }, (s) => installStages(target, s)),
-    repair: (): Promise<void> => operate({ type: "install", target: "full" }, async (s) => {
+    install: (target: ToolchainTarget): Promise<void> => operate("setting up the build tools", { type: "install", target }, (s) => installStages(target, s)),
+    repair: (): Promise<void> => operate("repairing the build tools", { type: "install", target: "full" }, async (s) => {
       await removeMarkers(paths.markers, ["platformio", "firmware-tools"]);
       await rm(paths.coreDir, { recursive: true, force: true, maxRetries: 3 });
       await installStages("full", s);
     }),
-    remove: (): Promise<void> => operate({ type: "remove" }, async () => {
+    remove: (): Promise<void> => operate("removing the build tools", { type: "remove" }, async () => {
       await removeMarkers(paths.markers, STEPS.full);
       await rm(paths.root, { recursive: true, force: true, maxRetries: 3 });
     }),

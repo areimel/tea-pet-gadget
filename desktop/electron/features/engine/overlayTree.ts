@@ -2,7 +2,10 @@
 import type { ContentStore } from "./contentStore";
 import { CONFIG_FILE, derivedConfig, overlayPlan, syncTree } from "./overlay";
 
-/** Holds the store's lock throughout, so a save during the copy cannot leave a mixed tree. */
+/**
+ * Holds the store's lock throughout, so a save during the copy cannot leave a mixed tree, and two processes never
+ * write a tree at once. Whoever goes on to use the tree holds a lock of its own (the build's, the check's).
+ */
 export function writeTree(store: ContentStore, destDir: string, o: { allPets: boolean }): Promise<string> {
   return store.locked(async () => {
     const { sourceFiles, userFiles, activePet, activeTheme } = await store.snapshot();

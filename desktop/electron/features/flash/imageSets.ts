@@ -1,9 +1,8 @@
-// The image set service wired to the real app: userData, the downloader, the log and the page.
-import { app } from "electron";
+// The image set service wired to the real program: its data folder, the downloader, the log and its events.
 import { join } from "node:path";
 import type { FlashableImageSet } from "../../../shared/firmware/imageSet";
-import { emit } from "../../ipc/handle";
 import { downloadBytes } from "../download";
+import { host } from "../host";
 import { log } from "../logger";
 import { createImageSetService, type ImageSetService } from "./imageSetService";
 
@@ -11,12 +10,12 @@ let service: ImageSetService | null = null;
 
 export function imageSets(): ImageSetService {
   service ??= createImageSetService({
-    root: join(app.getPath("userData"), "firmware"),
+    root: join(host().userData, "firmware"),
     boardId: __PROJECT__.board.id,
     updatesUrl: __PROJECT__.updatesUrl,
     download: downloadBytes,
-    onProgress: (progress) => emit("flash:stock-progress", progress),
-    onLocalChanged: (set) => emit("flash:image-set-changed", set),
+    onProgress: (progress) => host().emit("flash:stock-progress", progress),
+    onLocalChanged: (set) => host().emit("flash:image-set-changed", set),
     onError: (what, error) => log.warn("flash", what, error),
   });
   return service;
