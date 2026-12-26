@@ -1,6 +1,7 @@
 import { app } from "electron";
 import { MENU_ACTIONS } from "../../shared/menuModel";
 import { brand, type LinkKey } from "../../shared/brand";
+import { cliInfo } from "../features/cliInfo";
 import { markRendererReady } from "../features/deepLink";
 import { openLink } from "../features/links";
 import { log } from "../features/logger";
@@ -43,6 +44,7 @@ export function register(): void {
     version: app.getVersion(), platform: process.platform, electron: process.versions.electron,
     chrome: process.versions.chrome, node: process.versions.node, isPackaged: app.isPackaged,
   }));
+  handle("app:cli-info", v.none, () => cliInfo());
   handle("app:ready", v.none, () => { markRendererReady(); });
   handle("menu:set-context", v.args(sanitizeMenuContext), (ctx) => { setMenuContext(ctx); });
   handle("window:set-guard", v.args(v.nullable(v.string({ max: 500 }))), (message) => { setCloseGuard(message); });

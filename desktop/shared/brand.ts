@@ -1,3 +1,6 @@
+// project.website in ../config.yaml (tests/brand.test.ts).
+const WEBSITE = "https://areimel.github.io/tea-pet-gadget";
+
 export const brand = {
   name: "Tea Pet Studio",               // window title, About, home heading
   tagline: "Install and edit your Tea Pet Gadget's firmware",
@@ -10,7 +13,8 @@ export const brand = {
   // The code is MIT; the art is not (CREDITS.md at the repo root).
   copyright: "Copyright © Alec Reimel. Code under the MIT licence; Sprout Lands art by Cup Nooble is non-commercial (see CREDITS.md).",
   links: {
-    website: "https://areimel.github.io/tea-pet-gadget",   // project.website in ../config.yaml (tests/brand.test.ts)
+    website: WEBSITE,
+    cli: `${WEBSITE}/cli/`,                                // the command line page of the website
     issues: "https://github.com/areimel/tea-pet-gadget/issues",
     source: "https://github.com/areimel/tea-pet-gadget",
     releases: "https://github.com/areimel/tea-pet-gadget/releases",

@@ -14,15 +14,17 @@ export interface Launch {
   electron: boolean;
   /** Only when it is not the usual data folder. */
   dataDir?: string;
+  /** Whether `tea-pet` can be run by name. Left out: assumed for the installed Linux package. */
+  onPath?: boolean;
 }
 
 export interface ServerEntry { command: string; args: string[]; env?: Record<string, string> }
 
-export function serverEntry({ dirname, execPath, platform, electron, dataDir }: Launch): ServerEntry {
+export function serverEntry({ dirname, execPath, platform, electron, dataDir, onPath }: Launch): ServerEntry {
   const path = platform === "win32" ? win32 : posix;
   const extra = dataDir ? ["--data-dir", dataDir] : [];
   // The Linux package puts `tea-pet` on the PATH. Elsewhere the program itself is named, which always works.
-  if (platform === "linux" && resolveResources(dirname, platform).packaged) return { command: "tea-pet", args: ["mcp", ...extra] };
+  if (onPath ?? (platform === "linux" && resolveResources(dirname, platform).packaged)) return { command: "tea-pet", args: ["mcp", ...extra] };
   return {
     command: execPath,
     args: [path.join(dirname, "cli.js"), "mcp", ...extra],

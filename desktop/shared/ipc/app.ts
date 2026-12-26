@@ -10,12 +10,24 @@ export type DisplayServer = "wayland" | "x11" | "other";
 export interface LaunchOptions { linuxX11: boolean }
 export interface LaunchInfo extends LaunchOptions { displayServer: DisplayServer }
 /** canKeepOnTop is false on Wayland, where an app cannot keep itself above other windows. */
+export interface CliClientInfo { id: string; label: string; where: string; config: string }
+export interface CliCommandExample { name: string; summary: string; example: string }
+/** How to reach the `tea-pet` command line on this computer, for Settings > Command line. */
+export interface CliInfo {
+  /** What to type to run it: `tea-pet`, or the full command line. */
+  command: string;
+  installedOnPath: boolean;
+  guideCommand: string;
+  clients: CliClientInfo[];
+  firstCommands: CliCommandExample[];
+}
 export interface WindowFrameState { maximized: boolean; fullscreen: boolean; focused: boolean; canKeepOnTop: boolean }
 // tea-pet-studio://home | tea-pet-studio://settings | tea-pet-studio://open/<appId>[/<recordId>]
 // appId matches ^[a-z][a-z0-9-]{0,31}$, recordId is 16 hex characters; the renderer checks appId against its registry.
 
 export const appIpc = {
   "app:info": invoke<[], AppInfo>(),
+  "app:cli-info": invoke<[], CliInfo>(),
   "app:ready": invoke<[], void>(),                       // main then flushes queued app:deep-link
   "app:deep-link": event<DeepLink>(),
   "menu:set-context": invoke<[MenuContext], void>(),

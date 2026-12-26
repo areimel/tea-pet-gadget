@@ -51,6 +51,14 @@
 .settings-note .icon { flex: none; }
 .settings-muted { color: var(--text-muted); font-size: var(--fs-md); }
 
+/* Command line */
+.cli-intro { font-size: var(--fs-md); max-width: 62ch; }
+.cli-stack { display: grid; gap: var(--sp-2); flex: 1; min-width: 0; justify-items: start; }
+.cli-stack > .copy-field { justify-self: stretch; }
+.cli-stack > p { font-size: var(--fs-sm); }
+.cli-examples { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); font-size: var(--fs-md); }
+.cli-examples code { display: block; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-muted); user-select: text; overflow-wrap: anywhere; }
+
 /* About */
 .about-facts, .about-facts dd, .about-list { margin: 0; padding: 0; }
 .about-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-md); }

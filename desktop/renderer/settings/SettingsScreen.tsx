@@ -3,6 +3,7 @@ import { Switch } from "../components/common/Switch";
 import { useSetting } from "../hooks/useSettings";
 import { AboutSection } from "./AboutSection";
 import { AppearanceSection } from "./AppearanceSection";
+import { CliSection } from "./CliSection";
 import { DataSection } from "./DataSection";
 import { X11Field } from "./X11Field";
 import "./settings.css";
@@ -29,6 +30,7 @@ export function SettingsScreen() {
         <AppearanceSection />
         <BehaviourSection />
         <DataSection />
+        <CliSection />
         <AboutSection />
       </div>
     </div>

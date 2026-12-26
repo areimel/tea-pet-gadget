@@ -55,5 +55,6 @@ describe("brand matches the firmware config", () => {
   it("website is project.website of ../config.yaml", () => {
     const config = parse(read("../config.yaml")) as { project: { website: string } };
     expect(brand.links.website).toBe(config.project.website);
+    expect(brand.links.cli).toBe(`${config.project.website}/cli/`);
   });
 });
