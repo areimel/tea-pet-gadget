@@ -63,4 +63,9 @@ export function detailRows(set: FlashableImageSet): DetailRow[] {
   ];
 }
 
-export const GUARD_MESSAGE = "Firmware is being installed. Moving to another section is fine, but closing the app now stops the install halfway.";
+/** Asked before closing or quitting while an install runs. */
+export const INSTALL_HOLD = {
+  title: "Quit during the install?",
+  message: "Firmware is being installed. Quitting now can leave the device without working firmware until you install again.",
+  confirmLabel: "Quit anyway",
+} as const;

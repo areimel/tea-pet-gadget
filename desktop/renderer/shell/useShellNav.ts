@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useReducer, useRef } from "react";
 import { APPS } from "../apps/registry";
 import { useLatest } from "../hooks/useLatest";
-import { fire } from "./ipcSafe";
+import { closeGuard } from "./closeGuard";
 import { leavesSheet, routerReducer, type Route, type RouterAction } from "./router";
 import type { ConfirmOptions } from "./ShellContext";
 
@@ -26,9 +26,8 @@ export function useShellNav(confirm: (o: ConfirmOptions) => Promise<boolean>) {
 
   const setGuard = useCallback((message: string | null) => {
     guard.current = message;
-    fire(() => window.app.invoke("window:set-guard", message), "Setting the close guard");
+    closeGuard.setSheet(message);
   }, []);
 
-  const hasGuard = useCallback(() => guard.current, []);
-  return useMemo(() => ({ route, navigate, setGuard, guardMessage: hasGuard }), [route, navigate, setGuard, hasGuard]);
+  return useMemo(() => ({ route, navigate, setGuard }), [route, navigate, setGuard]);
 }

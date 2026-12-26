@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useAppEvent } from "../hooks/useAppEvent";
 import { useLatest } from "../hooks/useLatest";
+import { askToClose, closeGuard } from "./closeGuard";
 import { fire } from "./ipcSafe";
 import type { RouterAction } from "./router";
 import type { ConfirmOptions } from "./ShellContext";
@@ -8,14 +9,12 @@ import type { ConfirmOptions } from "./ShellContext";
 interface Options {
   navigate(action: RouterAction): void;
   confirm(o: ConfirmOptions): Promise<boolean>;
-  guardMessage(): string | null;
 }
 
 /** Messages from main that are not menu commands: deep links and the close request. */
-export function useShellEvents({ navigate, confirm, guardMessage }: Options): void {
+export function useShellEvents({ navigate, confirm }: Options): void {
   const nav = useLatest(navigate);
   const ask = useLatest(confirm);
-  const guard = useLatest(guardMessage);
 
   useAppEvent("app:deep-link", (link) => nav.current({ type: "deep-link", link }));
 
@@ -23,9 +22,7 @@ export function useShellEvents({ navigate, confirm, guardMessage }: Options): vo
   useEffect(() => { fire(() => window.app.invoke("app:ready"), "Announcing the window"); }, []);
 
   useAppEvent("window:close-requested", () => {
-    const message = guard.current();
-    if (!message) { fire(() => window.app.invoke("window:confirm-close"), "Closing the window"); return; }
-    void ask.current({ title: "Close with unsaved changes?", body: message, confirmLabel: "Close anyway", cancelLabel: "Keep open", danger: true })
+    void askToClose(closeGuard.questions(), ask.current)
       .then((ok) => { if (ok) fire(() => window.app.invoke("window:confirm-close"), "Closing the window"); });
   });
 }

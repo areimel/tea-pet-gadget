@@ -1,9 +1,15 @@
 import { app, protocol } from "electron";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { brand } from "../shared/brand";
 import { setupDevCapture } from "./devCapture";
 import { deliverDeepLink, markRendererGone, registerDeepLinks } from "./features/deepLink";
 import { argvLink } from "./features/deepLinkParse";
+import { buildService, shutdownBuild } from "./features/engine/build";
+import { createQuitGate, settleWithin } from "./features/engine/lifecycle";
+import { initToolchain, shutdownToolchain } from "./features/engine/toolchain";
+import { shutdownValidation } from "./features/engine/validate";
+import { prepareTree, settleContent, sourceDir } from "./features/engine/workspace";
 import { log } from "./features/logger";
 import { APP_SCHEME_ENTRY, applyDevCsp, registerAppProtocol } from "./features/appProtocol";
 import { initUpdates, relaunchIfRequested, shutdownUpdates } from "./features/update";
@@ -18,6 +24,21 @@ import { createWindow, getWindow, handleBeforeQuit, lockDownContents, lockDownSe
 function shutdown(): void {
   shutdownUpdates();
   relaunchIfRequested();   // only after "Restart" in the update flow and a quit nothing held back
+}
+
+/** Ends the programs the app started and lets content writes finish. */
+async function windDown(): Promise<void> {
+  const done = await settleWithin([shutdownBuild, shutdownValidation, shutdownToolchain, settleContent]);
+  if (!done) log.warn("main", "Quitting before all work had ended");
+}
+const quitGate = createQuitGate(windDown, () => app.quit());
+
+function startEngine(): void {
+  initToolchain({
+    getProjectDir: () => prepareTree("build"),
+    firmwareKey: () => readFile(join(sourceDir(), "platformio.ini"), "utf8"),
+  });
+  buildService();
 }
 
 function openMainWindow(): void {
@@ -53,11 +74,12 @@ if (relaunchX11) {
   });
   app.on("web-contents-created", (_e, contents) => lockDownContents(contents));
   app.on("activate", () => { if (!getWindow()) openMainWindow(); });                // macOS dock click
-  app.on("before-quit", (e) => { handleBeforeQuit(e); if (!e.defaultPrevented) shutdown(); });
+  // The close guard is asked first; nothing is stopped until the quit is certain.
+  app.on("before-quit", (e) => { handleBeforeQuit(e); if (!e.defaultPrevented && quitGate(e)) shutdown(); });
   // The app stays alive without a window on macOS only.
   app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
   for (const sig of ["SIGINT", "SIGTERM"] as const) {
-    process.on(sig, () => { shutdown(); app.exit(0); });
+    process.on(sig, () => { void windDown().then(() => { shutdown(); app.exit(0); }); });
   }
   registerDeepLinks(deliverDeepLink);
 
@@ -67,6 +89,7 @@ if (relaunchX11) {
     const dev = process.env.VITE_DEV_SERVER_URL;
     if (dev) applyDevCsp(dev); else registerAppProtocol();
     registerIpc();
+    startEngine();
     openMainWindow();
     applySettingsToNative();
     const win = getWindow();

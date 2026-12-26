@@ -1,7 +1,11 @@
 // The app's one install session, wired to Web Serial, main and esptool-js.
 
+import { closeGuard } from "../../shell/closeGuard";
+import { INSTALL_HOLD } from "./deviceView";
 import { createSession } from "./flashSession";
 import { openEsptoolLink } from "./esptoolDevice";
+
+let held: typeof INSTALL_HOLD | null = null;
 
 export const session = createSession<SerialPort>({
   requestPort: () => navigator.serial.requestPort(),
@@ -11,9 +15,8 @@ export const session = createSession<SerialPort>({
   sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
 });
 
-// Electron keeps the window open when beforeunload is cancelled.
-window.addEventListener("beforeunload", (e) => {
-  if (!session.mustHoldClose()) return;
-  e.preventDefault();
-  e.returnValue = "";
+// Closing or quitting during an install asks first, whichever section is open.
+session.subscribe(() => {
+  const hold = session.get().status === "running" ? INSTALL_HOLD : null;
+  if (hold !== held) closeGuard.setHold((held = hold));
 });

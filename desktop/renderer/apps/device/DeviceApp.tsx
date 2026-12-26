@@ -4,9 +4,9 @@ import { Button } from "../../components/common/Button";
 import { Checkbox } from "../../components/common/Checkbox";
 import { KeyValue, KeyValueList } from "../../components/common/KeyValue";
 import { Segmented } from "../../components/common/Segmented";
-import { useNavigationGuard, useShell } from "../../shell/ShellContext";
+import { useShell } from "../../shell/ShellContext";
 import { session } from "./deviceSession";
-import { GUARD_MESSAGE, canInstall, detailRows, percent, versionText } from "./deviceView";
+import { canInstall, detailRows, percent, versionText } from "./deviceView";
 import { installWithConfirm } from "./flashModel";
 import { InstallStatus } from "./InstallStatus";
 import { useImageSets } from "./useImageSets";
@@ -25,7 +25,6 @@ export default function DeviceApp() {
   const { confirm } = useShell();
   const running = state.status === "running";
   const set = sets[source];
-  useNavigationGuard(running ? GUARD_MESSAGE : null);
 
   const install = () => {
     if (!set) return;

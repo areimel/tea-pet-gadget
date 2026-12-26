@@ -1,5 +1,4 @@
-// ESTIMATES, not measurements: both sizes come from the design note
-// (docs/superpowers/specs/2026-12-26-desktop-app-design.md, "about 750 MB to download, about 6 GB
-// on disk, both estimates until measured"). Replace them with measured values.
+// The download size is still an ESTIMATE (PlatformIO's caches held about 675 MB after an install).
+// The disk size was measured once, on Linux x64, 2026-12-26: 6.6 GB of tools after the first build.
 export const BUILD_TOOLS_DOWNLOAD_ESTIMATE = "about 750 MB";
-export const BUILD_TOOLS_DISK_ESTIMATE = "about 6 GB";
+export const BUILD_TOOLS_DISK_ESTIMATE = "about 7 GB";

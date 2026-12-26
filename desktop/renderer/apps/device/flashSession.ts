@@ -9,8 +9,6 @@ export interface FlashSession {
   subscribe(listener: () => void): () => void;
   /** Ignored while an install is running. */
   start(set: FlashableImageSet, erase: boolean): void;
-  /** True when closing now would cut a write short and no screen is up to ask about it. */
-  mustHoldClose(): boolean;
 }
 
 export function createSession<P>(deps: InstallDeps<P>): FlashSession {
@@ -29,7 +27,5 @@ export function createSession<P>(deps: InstallDeps<P>): FlashSession {
         for (const l of listeners) l();
       });
     },
-    // While the Device section is open its navigation guard asks; after it is left, only this holds.
-    mustHoldClose: () => state.status === "running" && listeners.size === 0,
   };
 }

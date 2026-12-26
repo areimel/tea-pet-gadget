@@ -13,6 +13,9 @@ extraResources:
   # The firmware source builds are made from (scripts/bundle-source.mjs).
   - from: resources/source
     to: source
+  # The tool installer's hashed lock files.
+  - from: resources/python
+    to: python
   - from: THIRD_PARTY_NOTICES.md
     to: THIRD_PARTY_NOTICES.md
   - from: ../CREDITS.md
@@ -43,6 +46,8 @@ deb:
     - libatspi2.0-0
     - libuuid1
     - libsecret-1-0
+  fpm:
+    - build/60-tea-pet-studio.rules=/usr/lib/udev/rules.d/60-tea-pet-studio.rules
 # Windows and macOS targets are configured but untested; build each on its own platform.
 win:
   target:

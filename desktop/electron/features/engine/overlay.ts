@@ -56,8 +56,10 @@ function put(text: string, path: [string, string], value: unknown): string {
  * The stock config.yaml with updates off (an update would replace the user's content with the official release)
  * and the chosen theme. A user's config.yaml is never used: it can name Python to run.
  */
+// Updates off: an official update must not replace the user's content. OTA off: a user's build has no
+// secrets.yaml, so it could never be on, and leaving it asked for makes the checker warn about a password.
 export const derivedConfig = (stock: string, activeTheme: string): string =>
-  put(put(stock, ["updates", "enabled"], false), ["ui", "theme"], activeTheme);
+  put(put(put(stock, ["updates", "enabled"], false), ["ota", "enabled"], false), ["ui", "theme"], activeTheme);
 
 async function pruneEmpty(dir: string, top: boolean): Promise<void> {
   for (const entry of await readdir(dir, { withFileTypes: true })) {

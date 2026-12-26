@@ -1,21 +1,19 @@
 import { app, dialog } from "electron";
 import { readFile, stat } from "node:fs/promises";
 import { basename, extname } from "node:path";
-import { isContentFileName, isContentId, isContentSlug, type PickedPng, type ValidationResult } from "../../shared/ipc/content";
+import { isContentFileName, isContentId, isContentSlug, type PickedPng } from "../../shared/ipc/content";
 import { duplicateContent, resetContent, setActiveContent, writeContent } from "../features/engine/contentEdit";
 import { MAX_IMAGE_BYTES, checkPng, pngFileName } from "../features/engine/contentRules";
 import { exportPack, importPack } from "../features/engine/packStore";
 import { PACK_LIMITS, readPack } from "../features/engine/packZip";
 import { readContract } from "../features/engine/source";
 import { writeFileAtomic } from "../features/engine/sourceFs";
+import { validateContent } from "../features/engine/validate";
 import { contentStore, sourceDir } from "../features/engine/workspace";
 import { confirmReplace, pickOpenFile, pickSaveFile } from "../features/files";
 import { getWindow } from "../window";
 import { emit, handle } from "./handle";
 import { v } from "./validate";
-
-/** Not built yet: replace with the validator that runs scripts/check_content.py. */
-const validateContent = async (): Promise<ValidationResult> => ({ ok: true, errors: [], warnings: [], ran: false });
 
 const MAX_TEXT = 1_000_000;
 const MAX_IMAGES = 32;

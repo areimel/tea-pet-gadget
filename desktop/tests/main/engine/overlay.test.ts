@@ -1,3 +1,4 @@
+import { parse } from "../../../shared/yaml";
 import { existsSync } from "node:fs";
 import { readFile, stat, utimes } from "node:fs/promises";
 import { join } from "node:path";
@@ -34,8 +35,10 @@ describe("overlayPlan", () => {
 });
 
 describe("derivedConfig", () => {
-  it("turns updates off and sets the theme, leaving the rest alone", () => {
-    expect(derivedConfig(CONFIG, "night")).toBe(CONFIG.replace("enabled: true", "enabled: false").replace("theme: sprout", "theme: night"));
+  it("turns updates and OTA off and sets the theme, leaving the rest alone", () => {
+    const made = derivedConfig(CONFIG, "night");
+    expect(parse(made)).toMatchObject({ ok: true, value: { updates: { enabled: false }, ota: { enabled: false }, ui: { theme: "night" } } });
+    expect(made.startsWith(CONFIG.replace("enabled: true", "enabled: false").replace("theme: sprout", "theme: night").trimEnd())).toBe(true);
     expect(derivedConfig("a: 1\n", "night")).toContain("theme: night");
   });
 });

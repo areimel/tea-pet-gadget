@@ -33,7 +33,7 @@ export function AppShell() {
   useTheme();
   const toasts = useToasts();
   const confirm = useConfirm();
-  const { route, navigate, setGuard, guardMessage } = useShellNav(confirm.confirm);
+  const { route, navigate, setGuard } = useShellNav(confirm.confirm);
   const [registry] = useState(createHandlerRegistry);
   const [titleInfo, setTitleInfo] = useState<TitleInfo | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -62,7 +62,7 @@ export function AppShell() {
   useShellCommands({
     registry, commands, activeApp: app, navigate, togglePalette, toggleHelp, openMenu, checkUpdates, commandsEnabled,
   });
-  useShellEvents({ navigate, confirm: confirm.confirm, guardMessage });
+  useShellEvents({ navigate, confirm: confirm.confirm });
 
   const name = app?.name ?? (route.view === "settings" ? "Settings" : "Sheet index");
   useEffect(() => { document.title = route.view === "home" ? brand.name : `${name} - ${brand.name}`; }, [route.view, name]);

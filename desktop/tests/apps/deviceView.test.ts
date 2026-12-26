@@ -33,21 +33,18 @@ describe("device view", () => {
 });
 
 describe("flash session", () => {
-  it("keeps one install running without a listener, and holds the window open meanwhile", async () => {
+  it("keeps one install running without a listener", async () => {
     const { set, parts } = await makeImage();
     const fake = fakeDevice({ parts });
     const session = createSession(fake.deps);
     const leave = session.subscribe(() => {});
     session.start(set, false);
     session.start(set, true);
-    expect(session.mustHoldClose()).toBe(false);
     leave();
-    expect(session.mustHoldClose()).toBe(true);
     await new Promise<void>((done) => {
       const stop = session.subscribe(() => { if (session.get().status !== "running") { stop(); done(); } });
     });
     expect(session.get().status).toBe("done");
-    expect(session.mustHoldClose()).toBe(false);
     expect(fake.log).toEqual(["connect", "write", "close"]);
   });
 });
