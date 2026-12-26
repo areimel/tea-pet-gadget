@@ -1,6 +1,8 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { PassThrough } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { runCli } from "../../cli/run";
 import { BusyError } from "../../electron/features/engine/processLock";
 import { cli, tempDir } from "./helpers";
 
@@ -97,6 +99,45 @@ describe("content", () => {
     expect((await run("content", "reset", "teas", "--yes")).result.data.changed).toBe(true);
     expect(await textOf("teas")).toContain("temp_c: 80");
     expect((await run("content", "reset", "teas")).result.data.changed).toBe(false);
+  });
+
+  /** A check that lasts until Ctrl+C, then rejects as the engine's does. */
+  const cancelDuringCheck = (controller: AbortController) => validateContent.mockImplementationOnce(async () => {
+    controller.abort();
+    throw controller.signal.reason;
+  });
+
+  it.each([true, false])("reports a change as saved when the check after it is cancelled (--json: %s)", async (json) => {
+    await run("content", "reset", "teas", "--yes");
+    const controller = new AbortController();
+    cancelDuringCheck(controller);
+    const argv = ["content", "set", "teas", "teas[0].temp_c", "71", "--data-dir", join(root, "data")];
+    const r = await cli(json ? [...argv, "--json"] : argv, { cwd: root, signal: controller.signal });
+    expect(controller.signal.aborted).toBe(true);
+    expect(r).toMatchObject({ code: 0, err: "" });
+    if (json) {
+      expect(JSON.parse(r.out)).toMatchObject({
+        ok: true, data: { changed: true, check: { ran: false, ok: null, reason: "The check was cancelled." } },
+      });
+    } else expect(r.out).toContain("Saved. Not checked: The check was cancelled.");
+    expect(await textOf("teas")).toContain("temp_c: 71");
+  });
+
+  it("stays cancelled, with nothing saved, when the cancel comes before the write", async () => {
+    await run("content", "reset", "teas", "--yes");
+    const before = await textOf("teas");
+    const controller = new AbortController();
+    const stdin = new PassThrough();                 // never ended: the command is still reading
+    const stdout = new PassThrough();
+    let out = "";
+    stdout.on("data", (c) => { out += String(c); });
+    const running = runCli(["content", "write", "teas", "--file=-", "--yes", "--json", "--data-dir", join(root, "data")], {
+      stdin, stdout, stderr: new PassThrough(), env: {}, cwd: root, signal: controller.signal,
+    });
+    setTimeout(() => controller.abort(), 100);
+    expect(await running).toBe(130);
+    expect(JSON.parse(out)).toMatchObject({ ok: false, error: { code: "cancelled" } });
+    expect(await textOf("teas")).toBe(before);
   });
 
   it("duplicates, uses and resets a copy", async () => {

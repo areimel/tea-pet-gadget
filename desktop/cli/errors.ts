@@ -24,6 +24,12 @@ export const notValid = (message: string, details?: unknown): CliError => new Cl
 export const busy = (message: string): CliError => new CliError("busy", message, EXIT.busy);
 export const cancelled = (message = "Cancelled"): CliError => new CliError("cancelled", message, EXIT.cancelled);
 
+// A cancel normally ends a command with "Cancelled", which says that nothing was done. A command that had
+// already saved its change marks its signal here, and run.ts then reports the result it returns.
+const savedBeforeCancel = new WeakSet<AbortSignal>();
+export const reportDespiteCancel = (signal: AbortSignal): void => { savedBeforeCancel.add(signal); };
+export const reportsDespiteCancel = (signal: AbortSignal): boolean => savedBeforeCancel.has(signal);
+
 const within = (folder: string, path: string): boolean => {
   const to = relative(folder, path);
   return to !== ".." && !to.startsWith(`..${sep}`) && !isAbsolute(to);

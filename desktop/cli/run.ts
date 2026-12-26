@@ -2,7 +2,7 @@
 import { leadingWords, matchCommand, parseCommand, parseGlobals } from "./args";
 import type { Command, Io } from "./command";
 import { cleanupList, createContext } from "./context";
-import { EXIT, cancelled, toCliError, usageError } from "./errors";
+import { EXIT, cancelled, reportsDespiteCancel, toCliError, usageError } from "./errors";
 import { setHost } from "../electron/features/host";
 import { PROGRAM, type CommandDoc, commandHelp, describe, describeCommands, listHelp } from "./help";
 import { nodeHost } from "./host";
@@ -77,11 +77,13 @@ async function execute(command: Command, run: Promise<unknown>, signal: AbortSig
     if (first !== "aborted" && !signal.aborted) return first.data;
     await windDown();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    await Promise.race([
-      run.catch(() => undefined),
-      new Promise<void>((resolve) => { timer = setTimeout(resolve, WIND_DOWN_MS); }),
+    const late = await Promise.race([
+      run.then((data) => ({ data }), () => undefined),
+      new Promise<undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), WIND_DOWN_MS); }),
     ]);
     clearTimeout(timer);
+    // A change that is already saved is reported, or the person would make it a second time.
+    if (late && reportsDespiteCancel(signal)) return late.data;
     throw cancelled();
   } finally {
     signal.removeEventListener("abort", onAbort);

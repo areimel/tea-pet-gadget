@@ -54,6 +54,10 @@ name that does not exist.
 Fail by throwing from `errors.ts`: `usageError` (exit 2), `failed`, `notFound` (1),
 `notValid` (3), `busy` (4). `notValid` and `failed` take details to show.
 
+A cancel (Ctrl+C) ends a command with "Cancelled." and exit 130, and nothing is saved. Once a change is saved
+(`checkAfter`), a cancel during the check does not hide it: the command reports its result and exits with 0,
+and `check` has `ran: false`, `ok: null` and the reason "The check was cancelled.".
+
 ## Rules
 
 - Never import `electron` or `renderer/`, not even indirectly (`tests/cli/boundary.test.ts`).

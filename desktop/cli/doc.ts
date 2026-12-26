@@ -8,7 +8,7 @@ import { type ContentId, type ContentItem, type ImageWrite, type ValidationResul
 import { kindOf } from "../electron/features/engine/contentRules";
 import type { CommandContext, FlagSpec } from "./command";
 import { useEngine } from "./engine";
-import { busy, failed, notFound, toCliError, usageError } from "./errors";
+import { busy, failed, notFound, reportDespiteCancel, toCliError, usageError } from "./errors";
 
 /** Declare this on every command that changes content. */
 export const NO_CHECK_FLAG: FlagSpec = {
@@ -73,21 +73,27 @@ export async function contract() {
 export async function check(ctx: CommandContext): Promise<CheckSummary> {
   await useEngine(ctx);
   const { validateContent } = await import("../electron/features/engine/validate");
+  // A cancel has already stopped the engine: a check started now would not be stopped with it.
+  ctx.signal.throwIfAborted();
   return summarise(await validateContent());
 }
 
 /**
  * The check after a change that is already saved, unless --no-check; null when there was none to make. A check
- * that cannot run must not report the change as failed (it would be made twice), so it says why instead.
+ * that cannot run, or is cancelled, must not report the change as failed (it would be made twice), so it says
+ * why instead. Call this as soon as the change is saved: from here on a cancel does not hide the result.
  */
 export async function checkAfter(ctx: CommandContext, changed: boolean): Promise<CheckSummary | null> {
-  if (!changed || ctx.flags.boolean(NO_CHECK_FLAG.name)) return null;
+  if (!changed) return null;
+  reportDespiteCancel(ctx.signal);
+  if (ctx.flags.boolean(NO_CHECK_FLAG.name)) return null;
   try {
     return await check(ctx);
   } catch (e) {
     const failure = toCliError(e);
-    if (ctx.signal.aborted || failure.code === "cancelled") throw e;
-    return { ran: false, ok: null, reason: failure.message, problems: [], warnings: [] };
+    const stopped = ctx.signal.aborted || failure.code === "cancelled";
+    const reason = stopped ? "The check was cancelled." : failure.message;
+    return { ran: false, ok: null, reason, problems: [], warnings: [] };
   }
 }
 
