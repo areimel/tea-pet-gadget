@@ -140,8 +140,29 @@ the board can stay in ROM download mode; see
   rule. The file downloaded again with the website's `curl -fLO` line matched `SHA256SUMS`, and the firmware
   release `v0.1.0` kept the "Latest" mark. Not observed: installing the package (`apt install` was not run),
   starting the installed app, its updater, and anything on a device.
+- 2026-12-26, branch `feat/monorepo-rebuild` (item 7.18), observer: Claude Code session
+  `electron-desktop-monorepo-architecture`, on the owner's Linux computer. The firmware project was moved into
+  `firmware/`. With the same version string, source path and build time, `firmware.bin` and `firmware.elf` built
+  from `main` and from the branch were byte-identical; the generated headers, compiler defines, package file
+  list, manifest and flash offsets matched. `pnpm check` passed (229 native, 317 Python, 72 site, 1564 app and
+  115 command line tests) and so did the 41 Playwright specs of the app; a fresh clone passed the site and app
+  checks. The app's bundled source kept its 136 paths, and the stock hashes of the Sprout pet and theme equal
+  those computed from `main`. All six site pages were looked at in Chromium at desktop and phone width with no
+  console errors or failed requests, and the 3D device and pet animated. Not observed: any workflow on GitHub
+  (`ci.yml` with its path filters, `release.yml` with the new paths, the new `release-desktop.yml`), a build with
+  `secrets.yaml` or OTA on from the new place, the old released app reading data after an upgrade in its window,
+  Windows and macOS, and anything on a device (nothing was flashed).
 
 ## Pending
+
+Repository layout (item 7.18), for the owner. Nothing below has been observed:
+
+- [ ] The first CI run on GitHub after the merge: the `changes` job picks the right areas, `ci-ok` reports, and the
+  desktop job passes (it failed on `main` since PR #16 because the tests ran before the source was bundled).
+- [ ] `release.yml` on the next firmware tag: builds from `firmware/`, publishes the site with pnpm.
+- [ ] `release-desktop.yml` on the next `desktop-vX.Y.Z` tag: builds the `.deb`, writes `SHA256SUMS`, publishes
+  with firmware keeping the "Latest" mark.
+- [ ] A wireless (OTA) build from `firmware/` with `firmware/secrets.yaml` in place.
 
 Command line (`tea-pet`, build `abfa01e` or later), for the owner. Nothing below has been observed;
 the tests use a fake port and fake tools:
