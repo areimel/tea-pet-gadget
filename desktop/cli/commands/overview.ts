@@ -2,6 +2,7 @@ import { defineCommand, type Command } from "../command";
 import { readSourceInfo } from "../../electron/features/engine/source";
 import { host } from "../../electron/features/host";
 import { brand } from "../../shared/brand";
+import { cancelled } from "../errors";
 
 const version = defineCommand({
   name: "version",
@@ -34,4 +35,23 @@ const links = defineCommand({
   run: async () => Object.entries(brand.links).map(([name, url]) => ({ name, url })),
 });
 
-export const commands: readonly Command[] = [version, dataPath, links];
+const dataReset = defineCommand({
+  name: "data reset",
+  summary: "Put the settings back to their defaults and forget the last update check.",
+  details: "The same as the app's data reset. It does not touch your teas, pets, themes or title cards, the build "
+    + "tools, downloaded or built firmware, or the logs.",
+  examples: ["tea-pet data reset --yes"],
+  changes: "settings",
+  destructive: true,
+  run: async (ctx) => {
+    if (!(await ctx.confirm("Reset the settings and forget the last update check?"))) throw cancelled();
+    const { resetSettings } = await import("../../electron/store/settingsStore");
+    const { removeCache } = await import("../../electron/features/updateFlow");
+    resetSettings();
+    removeCache();
+    return { reset: ["settings", "update check"] };
+  },
+  text: () => "The settings are back to their defaults. Your teas, pets, themes and tools were not touched.",
+});
+
+export const commands: readonly Command[] = [version, dataPath, links, dataReset];
