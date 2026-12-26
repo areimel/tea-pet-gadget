@@ -14,7 +14,7 @@ and `web/`. Commands run from the repository root.
 ## 1. Set up tools
 
 ```sh
-python3 -m venv .venv                        # Python 3.11 to 3.14
+python3 -m venv .venv                        # Python 3.11 to 3.14; if python3 is newer: python3.12 -m venv .venv
 .venv/bin/pip install -r firmware/requirements.txt   # PlatformIO, PyYAML and Pillow
 ```
 

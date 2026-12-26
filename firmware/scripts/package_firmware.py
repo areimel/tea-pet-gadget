@@ -100,7 +100,7 @@ def board_build(project, env, opts, boards, version, core, allow_secrets=False, 
     if check_version and not embeds_version(blobs["firmware.bin"], version):
         raise ValueError(f"{env}: firmware.bin does not embed version {version!r} as its own string. "
                          "Devices would offer themselves the same update forever. Build from a checkout "
-                         "whose `git describe --tags --always` prints exactly that tag")
+                         "whose `git describe --tags --match 'v[0-9]*' --always` prints exactly that tag")
     if len(blobs["boot_app0.bin"]) != BOOT_APP0_SIZE:
         raise ValueError(f"{env}: unexpected boot_app0.bin size")
     if len(blobs["firmware.bin"]) > app_size:

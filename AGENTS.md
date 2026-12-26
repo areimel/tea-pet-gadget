@@ -64,7 +64,7 @@ Paths are from the repository root.
 | Task status and order | `PROJECT_PLAN.md` | commit messages, README |
 | Project name, module switches, gesture timing, alert and idle timing, UI theme | `firmware/config.yaml` | firmware, web copy, generated headers (`generated_config.h` is generated, ignored) |
 | Website address (`project.website`) | `firmware/config.yaml` (`project.website`) | docs copies, firmware (the copy in `packages/brand` is tested) |
-| Version | git tag or `--version`; fallback `git describe --tags --always`, then `0.0.0-dev` | `firmware/config.yaml` |
+| Version | git tag or `--version`; fallback `git describe --tags --match 'v[0-9]*' --always`, then `0.0.0-dev` | `firmware/config.yaml` |
 | Build facts: board, partitions, flash, memory type | `firmware/platformio.ini` | `firmware/boards/boards.yaml` |
 | Board capabilities: label, chip, buttons, display, battery, driver, screen, sensors | `firmware/boards/boards.yaml` | `firmware/platformio.ini` |
 | Bootloader offset | `BOOTLOADER_OFFSET` in `firmware/scripts/firmware_images.py` (0x0 for the ESP32-S3) | elsewhere |

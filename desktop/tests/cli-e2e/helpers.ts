@@ -9,6 +9,9 @@ export const DESKTOP = resolve(import.meta.dirname, "../..");
 export const BUNDLE = join(DESKTOP, "dist-electron", "cli.js");
 export const ELECTRON = join(DESKTOP, "node_modules/electron/dist", process.platform === "win32" ? "electron.exe" : "electron");
 export const hasElectron = existsSync(ELECTRON);
+// `pnpm test:cli` downloads the binary first (install-electron). In CI its absence must fail, not skip the
+// Electron cases without a word.
+if (!hasElectron && process.env.CI) throw new Error(`Electron is not installed at ${ELECTRON}: run install-electron`);
 const GUARD = join(import.meta.dirname, "guard.cjs");
 
 export type Runtime = "node" | "electron";

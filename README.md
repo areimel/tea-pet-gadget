@@ -77,7 +77,7 @@ of that list comes from a third-party reference and is unverified; see
 ## Quick start
 
 ```sh
-python3 -m venv .venv                       # Python 3.11 to 3.14
+python3 -m venv .venv                       # Python 3.11 to 3.14; if python3 is newer: python3.12 -m venv .venv
 .venv/bin/pip install -r firmware/requirements.txt
 .venv/bin/pio run -d firmware -e stopwatch  # build
 .venv/bin/pio device list                   # identify the board before flashing
