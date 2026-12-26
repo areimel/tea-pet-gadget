@@ -141,6 +141,25 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [ ] 6.5 Resolve the UI pack licence question with the user (ask the author, or swap the UI art) before any public release
 - [ ] 6.6 Walk through the PRD success metrics with the user and record the outcome in the Progress log
 
+## Phase 7: Desktop app (Tea Pet Studio)
+**Goal:** Let someone who does not code install the firmware, change the teas, the pet and the theme, and put their own build on the device, from one desktop app (PRD FR-80 to FR-89). Design: `docs/superpowers/specs/2026-12-26-desktop-app-design.md`.
+**Done when:**
+- `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` pass in `desktop/`; `bash scripts/check.sh` and the `web/` checks still pass; CI runs the desktop checks.
+- No validation limit, screen list, offset or coordinate is copied into `desktop/`: each comes from its source of truth.
+- On a computer with no Python or PlatformIO: the app installs the tools, builds from edited teas and the build is installed on the device (observed, in `TODO.md`).
+- The official release is installed on the device from the app, and saved settings survive (observed, in `TODO.md`).
+
+- [~] 7.1 Copy the Electron app template into `desktop/`, rebrand it and remove the demos that are not needed — [electron-firmware-editor-app] started 2026-12-26
+- [~] 7.2 Device page: find the Stopwatch, check the chip, install the official release from the project site with the web installer's safety rules — [electron-firmware-editor-app] started 2026-12-26
+- [~] 7.3 Build engine: the tool installer, the workspace of firmware source plus the user's content, validation through the Python validators, the build, and export and import of content — [electron-firmware-editor-app] started 2026-12-26
+- [~] 7.4 Move the site's screen renderer to a package that `web/` and `desktop/` share — [electron-firmware-editor-app] started 2026-12-26
+- [~] 7.5 Teas editor — [electron-firmware-editor-app] started 2026-12-26
+- [~] 7.6 Pet editor — [electron-firmware-editor-app] started 2026-12-26
+- [~] 7.7 Theme editor with a live preview — [electron-firmware-editor-app] started 2026-12-26
+- [~] 7.8 Desktop checks in CI, `desktop/README.md`, and `AGENTS.md`, `README.md` and `docs/` updated for the app (parallel-safe) — [electron-firmware-editor-app] started 2026-12-26
+- [ ] 7.9 On a real device and a clean computer: install the official release, then build and install an edited version; record in `TODO.md`
+- [ ] 7.10 Build the Windows and macOS installers on those systems and try them; record in `TODO.md`
+
 ---
 
 ## Progress log
