@@ -6,7 +6,6 @@ import { argvTargets } from "./features/deepLinkParse";
 import { log } from "./features/logger";
 import { APP_SCHEME_ENTRY, applyDevCsp, registerAppProtocol } from "./features/appProtocol";
 import { initUpdates, relaunchIfRequested, shutdownUpdates } from "./features/update";
-import { createTray, hasTray } from "./features/tray";
 import { registerIpc } from "./ipc/index";
 import { buildMenu } from "./menu";
 import { getBackend } from "./store/backend";
@@ -27,7 +26,7 @@ function closeStore(): void {
 }
 
 function openMainWindow(): void {
-  createWindow({ canHideToTray: hasTray, onClosed: markRendererGone });
+  createWindow({ onClosed: markRendererGone });
 }
 setWindowOpener(openMainWindow);   // showWindow() reopens a closed window (macOS)
 
@@ -63,7 +62,7 @@ if (relaunchX11) {
   app.on("activate", () => { if (!getWindow()) openMainWindow(); });                // macOS dock click
   app.on("before-quit", (e) => { handleBeforeQuit(e); if (!e.defaultPrevented) shutdown(); });
   app.on("will-quit", closeStore);
-  // The app stays alive without a window on macOS only. With close-to-tray the window is hidden, not closed.
+  // The app stays alive without a window on macOS only.
   app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
   for (const sig of ["SIGINT", "SIGTERM"] as const) {
     process.on(sig, () => { shutdown(); closeStore(); app.exit(0); });
@@ -89,7 +88,6 @@ if (relaunchX11) {
     applySettingsToNative();
     const win = getWindow();
     if (win) setupDevCapture(win);
-    createTray();
     buildMenu();
     initUpdates();
   });

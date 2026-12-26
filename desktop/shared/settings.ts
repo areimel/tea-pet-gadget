@@ -10,7 +10,6 @@ export interface Settings {
   lightContrast: Contrast;   // "soft" or "hard", used while the mode in force is light
   darkContrast: Contrast;
   accent: string | null;     // ^#[0-9a-f]{6}$ override of --accent, null = theme accent
-  closeToTray: boolean;      // default false
   notifications: boolean;    // default true
   keepOnTop: boolean;        // window stays above others; default false (not possible on Wayland)
   autoCheckUpdates: boolean; // look for a newer release at start and once a day; default true
@@ -31,7 +30,7 @@ export function defaultSettings(): Settings {     // theme/mode from brand
     lightTheme: theme, darkTheme: theme,
     mode: brand.defaultMode,
     lightContrast: "hard", darkContrast: "hard",
-    accent: null, closeToTray: false, notifications: true, keepOnTop: false,
+    accent: null, notifications: true, keepOnTop: false,
     autoCheckUpdates: true, skippedVersion: null,
   };
 }
@@ -50,7 +49,6 @@ export function healSettingsPatch(raw: unknown): Partial<Settings> {
   if (isContrast(raw.darkContrast)) out.darkContrast = raw.darkContrast;
   if (raw.accent === null) out.accent = null;
   else if (typeof raw.accent === "string" && HEX.test(raw.accent)) out.accent = raw.accent.toLowerCase();
-  if (typeof raw.closeToTray === "boolean") out.closeToTray = raw.closeToTray;
   if (typeof raw.notifications === "boolean") out.notifications = raw.notifications;
   if (typeof raw.keepOnTop === "boolean") out.keepOnTop = raw.keepOnTop;
   if (typeof raw.autoCheckUpdates === "boolean") out.autoCheckUpdates = raw.autoCheckUpdates;

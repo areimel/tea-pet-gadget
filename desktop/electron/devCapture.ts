@@ -13,7 +13,7 @@ const KEY_GAP_MS = 400;   // a key for a sheet that is still lazy-loading would 
  *   APP_CAPTURE_SIZE=1920x1080  content size of the window
  *   APP_CAPTURE_EVAL=<js>       expression evaluated in the page just before the screenshot; result is logged
  * Renderer console output is echoed to stdout while capturing. The run ends with app.exit, which skips quit
- * guards (unsaved-changes prompts, close-to-tray), so an unattended run never hangs. The screenshot waits for
+ * guards (unsaved-changes prompts), so an unattended run never hangs. The screenshot waits for
  * the last key, so a long key list is never cut short by a short delay.
  */
 export function setupDevCapture(win: BrowserWindow): void {

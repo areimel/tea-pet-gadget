@@ -5,7 +5,7 @@ describe("defaultSettings", () => {
   it("matches the contract defaults", () => {
     expect(defaultSettings()).toEqual({
       lightTheme: "blueprint", darkTheme: "blueprint", mode: "system", lightContrast: "hard", darkContrast: "hard",
-      accent: null, closeToTray: false, notifications: true, keepOnTop: false,
+      accent: null, notifications: true, keepOnTop: false,
       autoCheckUpdates: true, skippedVersion: null,
     });
   });
@@ -18,11 +18,11 @@ describe("healSettings", () => {
   it("reads the stored envelope", () => {
     const raw = {
       version: SETTINGS_VERSION,
-      values: { lightTheme: "kraft", darkTheme: "graphite", lightContrast: "soft", mode: "dark", accent: "#AABBCC", closeToTray: true, notifications: false, keepOnTop: true, autoCheckUpdates: false, skippedVersion: "1.2.3" },
+      values: { lightTheme: "kraft", darkTheme: "graphite", lightContrast: "soft", mode: "dark", accent: "#AABBCC", notifications: false, keepOnTop: true, autoCheckUpdates: false, skippedVersion: "1.2.3" },
     };
     expect(healSettings(raw)).toEqual({
       lightTheme: "kraft", darkTheme: "graphite", lightContrast: "soft", darkContrast: "hard",
-      mode: "dark", accent: "#aabbcc", closeToTray: true, notifications: false, keepOnTop: true,
+      mode: "dark", accent: "#aabbcc", notifications: false, keepOnTop: true,
       autoCheckUpdates: false, skippedVersion: "1.2.3",
     });
   });
@@ -67,12 +67,12 @@ describe("classifySettingsFile", () => {
 
 describe("healSettingsPatch", () => {
   it("keeps valid keys only", () => {
-    expect(healSettingsPatch({ lightTheme: "graphite", darkContrast: "soft", mode: "light", nope: 1, closeToTray: true })).toEqual({
-      lightTheme: "graphite", darkContrast: "soft", mode: "light", closeToTray: true,
+    expect(healSettingsPatch({ lightTheme: "graphite", darkContrast: "soft", mode: "light", nope: 1 })).toEqual({
+      lightTheme: "graphite", darkContrast: "soft", mode: "light",
     });
   });
   it("drops invalid values", () => {
-    expect(healSettingsPatch({ theme: "x", lightTheme: "x", darkContrast: "mid", mode: "auto", accent: "#12345", closeToTray: 1, notifications: "true", keepOnTop: "yes", autoCheckUpdates: "no", skippedVersion: "1.2.3-beta.1" })).toEqual({});
+    expect(healSettingsPatch({ theme: "x", lightTheme: "x", darkContrast: "mid", mode: "auto", accent: "#12345", notifications: "true", keepOnTop: "yes", autoCheckUpdates: "no", skippedVersion: "1.2.3-beta.1" })).toEqual({});
   });
   it("accent: valid hex is lower-cased, null clears, anything else is dropped", () => {
     expect(healSettingsPatch({ accent: "#ABCDEF" })).toEqual({ accent: "#abcdef" });

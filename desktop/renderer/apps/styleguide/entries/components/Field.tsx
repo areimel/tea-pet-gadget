@@ -27,7 +27,7 @@ export const entry = {
   exports: ["Field", "FieldLabel", "FieldError"],
   purpose: "Field puts a label, one control and an optional hint together for controls that have no label of their own (Switch, Segmented, Dropdown, buttons). FieldLabel and FieldError are the two smaller parts the text inputs use inside themselves.",
   useFor: [
-    "Settings rows: Mode, Accent, Close to tray, the editor and terminal pickers, Backup, Reset.",
+    "Settings rows: Mode, Accent, Notifications, Backup, Reset.",
     "Labelled non-text controls in a dialog: Status (Segmented) and Pinned (Switch).",
     "FieldLabel and FieldError when building a new text-like input, so the label and error look like TextField's.",
   ],
@@ -39,7 +39,7 @@ export const entry = {
   snippet: "<Field label=\"Mode\" hint=\"System follows your operating system.\">\n  <Segmented label=\"Mode\" options={MODES} value={mode} onChange={setMode} />\n</Field>",
   specimens: [
     { label: "Plain", render: () => <Field label="Pinned"><Switch checked label="Pin to the top" onChange={noop} /></Field> },
-    { label: "With a hint", render: () => <Field label="Close to tray" hint="Closing the window keeps the app running in the tray."><Switch checked={false} label="Close to tray" onChange={noop} /></Field> },
+    { label: "With a hint", render: () => <Field label="Notifications" hint="Show a system notification when something finishes."><Switch checked={false} label="Notifications" onChange={noop} /></Field> },
     { label: "Wrapping a Segmented", render: () => <Field label="Mode" hint="System follows your operating system."><Segmented label="Mode" options={MODES} value="dark" onChange={noop} /></Field> },
     { label: "Wrapping a Dropdown", minHeight: 150, render: () => <Field label="Editor"><Dropdown label="Editor" buttonText="Visual Studio Code" options={EDITORS} selected="editor" defaultOpen onSelect={noop} /></Field> },
     {

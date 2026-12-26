@@ -11,15 +11,15 @@ export const entry = {
   exports: ["Switch"],
   purpose: "A square on/off toggle for one setting that takes effect at once. Use it where a setting is either on or off, and say what it is in the label beside it.",
   useFor: [
-    "A yes/no setting in Settings, such as Close to tray.",
-    "A flag on a form, such as Close to tray in Settings.",
+    "A yes/no setting in Settings, such as Notifications.",
+    "A flag on a form, such as Notifications in Settings.",
   ],
   notFor: [
     "Choosing between three or more options: use Segmented.",
     "A value on a continuous range: use Slider.",
     "An action that runs once: use Button.",
   ],
-  snippet: "<Switch checked={closeToTray} label=\"Close to tray\"\n  onChange={setCloseToTray} />",
+  snippet: "<Switch checked={notifications} label=\"Notifications\"\n  onChange={setNotifications} />",
   specimens: [
     {
       label: "On",
@@ -39,8 +39,8 @@ export const entry = {
       label: "In a field", wide: true,
       render: () => (
         <div className="styleguide-row">
-          <Field label="Close to tray">
-            <Live initial={true}>{(on, set) => <Switch checked={on} label="Close to tray" onChange={set} />}</Live>
+          <Field label="Notifications">
+            <Live initial={true}>{(on, set) => <Switch checked={on} label="Notifications" onChange={set} />}</Live>
           </Field>
           <Field label="Pinned">
             <Live initial={false}>{(on, set) => <Switch checked={on} label="Pin to the top" onChange={set} />}</Live>

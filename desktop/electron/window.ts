@@ -93,7 +93,7 @@ function followTheme(w: BrowserWindow, onSettings?: (s: Settings) => void): void
   w.once("closed", () => { offSettings(); nativeTheme.removeListener("updated", paint); });
 }
 
-export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: () => void }): BrowserWindow {
+export function createWindow(opts: { onClosed?: () => void }): BrowserWindow {
   const settings = getSettings();
   nativeTheme.themeSource = settings.mode;
   dropGuard(); rendererStuck = false;
@@ -140,7 +140,6 @@ export function createWindow(opts: { canHideToTray: () => boolean; onClosed?: ()
 
   w.on("close", (e) => {
     if (quitting) return;
-    if (getSettings().closeToTray && opts.canHideToTray()) { e.preventDefault(); w.hide(); return; }
     if (guard !== null && !guardConfirmed && !rendererStuck) {
       e.preventDefault();
       quitAfterConfirm = false;                    // this is a window close now, not the quit that was left unanswered

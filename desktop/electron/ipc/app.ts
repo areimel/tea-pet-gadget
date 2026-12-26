@@ -33,7 +33,7 @@ function targetFor(w: Electron.BrowserWindow | null): ActionTarget {
     toggleDevTools: () => c?.toggleDevTools(),
     minimize: () => w?.minimize(), isMaximized: () => w?.isMaximized() ?? false,
     maximize: () => w?.maximize(), unmaximize: () => w?.unmaximize(),
-    close: () => w?.close(),                       // not destroy: the close guard and close-to-tray apply
+    close: () => w?.close(),                       // not destroy: the close guard applies
     quit: () => app.quit(), showAbout: () => app.showAboutPanel(),
   };
 }
