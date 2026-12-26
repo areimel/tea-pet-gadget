@@ -1,13 +1,14 @@
+import { toolchain } from "../features/engine/toolchain";
 import { handle } from "./handle";
-import { notBuilt } from "./notBuilt";
 import { v } from "./validate";
 
 const target = v.oneOf(["basic", "full"] as const);
 
+// install, repair and remove answer when the work has ended; a failure is in the state, not thrown.
 export function register(): void {
-  handle("toolchain:state", v.none, notBuilt("toolchain:state"));
-  handle("toolchain:install", v.args(target), notBuilt("toolchain:install"));
-  handle("toolchain:cancel", v.none, notBuilt("toolchain:cancel"));
-  handle("toolchain:repair", v.none, notBuilt("toolchain:repair"));
-  handle("toolchain:remove", v.none, notBuilt("toolchain:remove"));
+  handle("toolchain:state", v.none, () => toolchain().state());
+  handle("toolchain:install", v.args(target), (t) => toolchain().install(t));
+  handle("toolchain:cancel", v.none, () => toolchain().cancel());
+  handle("toolchain:repair", v.none, () => toolchain().repair());
+  handle("toolchain:remove", v.none, () => toolchain().remove());
 }
