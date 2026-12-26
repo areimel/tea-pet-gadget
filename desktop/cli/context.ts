@@ -3,7 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import type { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
-import type { Command, CommandContext, Input, Io } from "./command";
+import type { Command, CommandContext, Input, Io, Wording } from "./command";
 import type { Parsed, Value } from "./args";
 import { onEvent } from "./events";
 import { cancelled, failed, usageError } from "./errors";
@@ -89,10 +89,19 @@ export function cleanupList(onError: (e: unknown) => void): CleanupList {
   };
 }
 
+/** Who runs the command: typed, unless the MCP server says it is calling for an assistant. */
+export type Caller = { mcp?: boolean };
+
+const TYPED: Wording = { goAhead: "Add --yes to go ahead.", revision: "--revision from 'content show --json'" };
+const OVER_MCP: Wording = {
+  goAhead: "Ask the person, then call it again with yes: true.",
+  revision: "revision from content_show",
+};
+
 export type ContextOptions = {
   command: Command;
   parsed: Parsed;
-  io: Io;
+  io: Io & Caller;
   controller: AbortController;
   cleanups: CleanupList;
 };
@@ -101,11 +110,12 @@ export function createContext({ command, parsed, io, controller, cleanups }: Con
   const { globals } = parsed;
   const stdout = writerFor(io.stdout);
   const stderr = writerFor(io.stderr);
+  const wording = io.mcp ? OVER_MCP : TYPED;
 
   async function confirm(question: string): Promise<boolean> {
     if (globals.yes) return true;
     if (!io.stdin.isTTY || !io.stderr.isTTY) {
-      throw usageError(`${question} Add --yes to go ahead.`);
+      throw usageError(`${question} ${wording.goAhead}`);
     }
     const { createInterface } = await import("node:readline/promises");
     const lines = createInterface({ input: io.stdin, output: io.stderr });
@@ -135,6 +145,7 @@ export function createContext({ command, parsed, io, controller, cleanups }: Con
       else stderr(`${progressText(progress)}\n`);
     },
     confirm,
+    wording,
     readInput: async (path) => {
       if (path === "-") return readStream(io.stdin, controller.signal);
       try {

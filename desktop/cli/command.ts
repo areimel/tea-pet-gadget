@@ -60,6 +60,13 @@ export type Io = {
   cwd: string;
 };
 
+export interface Wording {
+  /** A whole sentence: how to say yes. */
+  goAhead: string;
+  /** Where the revision to give comes from. */
+  revision: string;
+}
+
 export interface CommandContext {
   args: Input;
   flags: Input;
@@ -72,6 +79,8 @@ export interface CommandContext {
   onEvent<E extends EventChannel>(event: E, fn: (payload: PayloadOf<E>) => void): () => void;
   /** True with --yes; asks in a terminal; otherwise a usage error that says to pass --yes. */
   confirm(question: string): Promise<boolean>;
+  /** How this caller gives things, for a message that says what to do next. */
+  wording: Wording;
   /** The text of a file, or of standard input for "-". */
   readInput(pathOrDash: string): Promise<string>;
   /** A path the person typed, made absolute against the folder they are in. */

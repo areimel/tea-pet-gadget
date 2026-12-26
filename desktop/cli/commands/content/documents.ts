@@ -86,7 +86,7 @@ export const write = defineCommand({
     const { origin } = await findContent(ctx, id);
     if (given === undefined && origin !== "stock" && text !== current.text) {
       await confirmed(ctx, `Write over your own ${id}? What is in it now and not in the new text is lost `
-        + "(--revision from 'content show --json' says which text you started from).");
+        + `(${ctx.wording.revision} says which text you started from).`);
     }
     let revision = current.revision;
     try {

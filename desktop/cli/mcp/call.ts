@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { PassThrough } from "node:stream";
 import type { Progress } from "../command";
+import type { Caller } from "../context";
 import { lineSplitter } from "../../electron/features/engine/processCore";
 import { runCli, type CliIo } from "../run";
 
@@ -35,7 +36,8 @@ export async function runCommand(argv: readonly string[], o: CallOptions): Promi
   });
   stdout.on("data", (chunk: Buffer) => lines.push(chunk));
   stderr.on("data", (chunk: Buffer) => o.onStderr(String(chunk)));
-  const code = await runCli(argv, { stdin, stdout, stderr, env: o.env, cwd: o.cwd, registry: o.registry, signal: o.signal });
+  const io: CliIo & Caller = { stdin, stdout, stderr, env: o.env, cwd: o.cwd, registry: o.registry, signal: o.signal, mcp: true };
+  const code = await runCli(argv, io);
   lines.end();
   return outcome ?? { ok: false, error: { code: "failed", message: `The command ended with code ${code} and no result.` } };
 }

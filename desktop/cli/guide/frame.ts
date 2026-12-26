@@ -72,6 +72,9 @@ const askFirst = (marked: string, install: string, info: string): string =>
   `Never run anything that deletes, overwrites or acts on the device or the app (whatever ${marked}) unless the `
   + `person asked for exactly that. That includes ${install}, and ${info}, which restarts the device.`;
 
+/** A change is saved before its check, and a cancelled call may never answer: so look before making it again. */
+const AFTER_A_STOP = "After a change was stopped or cancelled, look at what is there before making it again: it may already be saved.";
+
 export const RULES: readonly string[] = [
   askFirst("asks for --yes", "'device install'", "'device info'"),
   "Do not add --yes on your own to get past a question: ask the person first.",
@@ -99,5 +102,5 @@ How the pieces fit: what can be changed is split into items (teas, title, pet:<n
 The safe order of work: see what is there, change, check, preview, build, install. Each tool is one tea-pet command `
   + `(tea add is the tool tea_add). Give absolute file paths. Tools that delete, overwrite or act on the device need yes: true.
 
-${askFirst("needs yes: true", "device_install", "device_info")} When a check reports problems, fix them rather than retrying. Installing the full tools `
+${askFirst("needs yes: true", "device_install", "device_info")} When a check reports problems, fix them rather than retrying. ${AFTER_A_STOP} Installing the full tools `
   + `and building can take minutes. Read the resource tea-pet://guide for the whole guide.`;

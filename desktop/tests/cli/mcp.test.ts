@@ -34,6 +34,10 @@ const fake = [
     },
   }),
   defineCommand({
+    name: "fake replace", summary: "Replace.", examples: ["tea-pet fake replace"], changes: "nothing", overwrites: true,
+    run: async (ctx) => { if (!(await ctx.confirm("Replace it?"))) throw failed("no"); return { replaced: true }; },
+  }),
+  defineCommand({
     name: "fake take", summary: "Take text.", examples: ["tea-pet fake take"], changes: "nothing",
     flags: [{ name: "file", type: "string", description: "A file, or - for standard input", required: true, stdin: true }],
     run: async (ctx) => ({ text: await ctx.readInput(ctx.flags.required("file")) }),
@@ -71,7 +75,7 @@ describe("the MCP server", () => {
 
   it("lists one tool per command with its hints", async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name)).toEqual(["version", "data_path", "links", "fake_wipe", "fake_break", "fake_draw", "fake_take"]);
+    expect(tools.map((t) => t.name)).toEqual(["version", "data_path", "links", "fake_wipe", "fake_break", "fake_draw", "fake_replace", "fake_take"]);
     const wipe = tools.find((t) => t.name === "fake_wipe");
     expect(wipe?.annotations).toEqual({ readOnlyHint: false, destructiveHint: true });
     expect(wipe?.inputSchema.required).toEqual(["yes"]);
@@ -102,10 +106,21 @@ describe("the MCP server", () => {
       const refused = await call("fake_wipe", args);
       expect(refused.isError).toBe(true);
       expect(errorOf(refused).message).toContain("yes: true");
+      expect(errorOf(refused).message).not.toContain("--yes");
     }
     expect(ran).toEqual([]);
     expect((await call("fake_wipe", { yes: true })).structuredContent).toEqual({ wiped: true });
     expect(ran).toEqual(["wipe"]);
+  });
+
+  it("says how to say yes over MCP when a command asks", async () => {
+    const refused = await call("fake_replace");
+    expect(errorOf(refused).message).toBe("Replace it? Ask the person, then call it again with yes: true.");
+    expect((await call("fake_replace", { yes: true })).structuredContent).toEqual({ replaced: true });
+    // The command line still says it its own way.
+    const typed = await cli(["fake", "replace", "--data-dir", dir], { registry });
+    expect(typed.code).toBe(2);
+    expect(typed.err).toContain("Replace it? Add --yes to go ahead.");
   });
 
   it("reports a failing command, a wrong argument and an unknown tool", async () => {
