@@ -31,3 +31,14 @@ describe("plain text", () => {
     expect(renderText(undefined)).toBe("Done.");
   });
 });
+
+describe("terminal safety", () => {
+  it("shows control characters instead of sending them to a terminal", async () => {
+    const { terminalSafe, writerFor } = await import("../../cli/output");
+    expect(terminalSafe("Mint\u001b[2J\u0007 tea\r\n\tok\u009b")).toBe("Mint\\x1b[2J\\x07 tea\\x0d\n\tok\\x9b");
+    const wrote: string[] = [];
+    writerFor({ write: (t) => wrote.push(t), isTTY: true })("a\u001bb");
+    writerFor({ write: (t) => wrote.push(t) })("a\u001bb");
+    expect(wrote).toEqual(["a\\x1bb", "a\u001bb"]);
+  });
+});

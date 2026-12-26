@@ -5,7 +5,7 @@ import type { Command, CommandContext, Input, Io } from "./command";
 import type { Parsed, Value } from "./args";
 import { onEvent } from "./events";
 import { failed, usageError } from "./errors";
-import { progressLine, progressText } from "./output";
+import { progressLine, progressText, terminalSafe, writerFor } from "./output";
 
 function input(values: Record<string, Value>, declared: readonly { name: string }[], wrap: (name: string) => string): Input {
   const get = (name: string): Value | undefined => {
@@ -72,8 +72,8 @@ export type ContextOptions = {
 
 export function createContext({ command, parsed, io, controller, cleanups }: ContextOptions): CommandContext {
   const { globals } = parsed;
-  const stdout = (text: string): void => { io.stdout.write(text); };
-  const stderr = (text: string): void => { io.stderr.write(text); };
+  const stdout = writerFor(io.stdout);
+  const stderr = writerFor(io.stderr);
 
   async function confirm(question: string): Promise<boolean> {
     if (globals.yes) return true;
@@ -84,7 +84,7 @@ export function createContext({ command, parsed, io, controller, cleanups }: Con
     const lines = createInterface({ input: io.stdin, output: io.stderr });
     lines.on("SIGINT", () => controller.abort());
     try {
-      const answer = await lines.question(`${question} [y/N] `, { signal: controller.signal });
+      const answer = await lines.question(`${terminalSafe(question)} [y/N] `, { signal: controller.signal });
       return /^y(es)?$/i.test(answer.trim());
     } finally {
       lines.close();

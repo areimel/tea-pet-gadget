@@ -60,3 +60,18 @@ export function progressText(progress: Progress): string {
   if (typeof progress.message === "string") return progress.message;
   return Object.entries(progress).map(([k, v]) => `${label(k)}: ${cell(v)}`).join(", ");
 }
+
+// Control characters other than newline and tab: escape sequences that could move the cursor, hide text or
+// retitle a terminal. Names and file text come from content packs, which other people make.
+const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g;
+
+/** Text made safe to show in a terminal: each control character becomes a visible \xNN. */
+export const terminalSafe = (text: string): string =>
+  text.replace(CONTROL, (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, "0")}`);
+
+/**
+ * A writer for one of the command's streams. A terminal gets safe text; a pipe or a file gets the bytes as they
+ * are, so `content show` redirected to a file is still the file.
+ */
+export const writerFor = (stream: { write(text: string): unknown; isTTY?: boolean }): ((text: string) => void) =>
+  (text) => { stream.write(stream.isTTY ? terminalSafe(text) : text); };

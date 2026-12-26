@@ -2,7 +2,8 @@
 import { STALE_MESSAGE, writeContent } from "../../../electron/features/engine/contentEdit";
 import { defineCommand } from "../../command";
 import { NO_CHECK_FLAG, check, editText, findItem, store } from "../../doc";
-import { CliError, usageError } from "../../errors";
+import { parse as parseYaml } from "../../../shared/yaml";
+import { CliError, notValid, usageError } from "../../errors";
 import { table } from "../../output";
 import { ITEM_ARG, itemOf } from "./shared";
 
@@ -68,6 +69,12 @@ export const write = defineCommand({
     const id = itemOf(ctx);
     const text = await ctx.readInput(ctx.flags.required("file"));
     if (!text.trim()) throw usageError("The new text is empty, so nothing was written.");
+    // Something that is not YAML at all (the wrong file, a picture) is never the item's file.
+    const parsed = parseYaml(text);
+    if (!parsed.ok) throw notValid(`That text is not valid YAML (line ${parsed.line}: ${parsed.message}), so nothing was written.`);
+    if (parsed.value === null || typeof parsed.value !== "object" || Array.isArray(parsed.value)) {
+      throw notValid("That text is not a list of named settings, as every item's file is, so nothing was written.");
+    }
     await findItem(ctx, id);
     const content = await store(ctx);
     const current = await content.read(id);

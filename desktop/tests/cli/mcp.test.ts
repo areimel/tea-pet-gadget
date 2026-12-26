@@ -122,7 +122,9 @@ describe("the MCP server", () => {
 
   it("takes text for a command that reads standard input", async () => {
     expect((await call("fake_take", { stdin: "--hello\n" })).structuredContent).toEqual({ text: "--hello\n" });
-    expect(errorOf(await call("fake_take", { file: "-" })).message).toContain("stdin");
+    // Never a path: the text only, so the server cannot be made to read a file of the person's.
+    expect(errorOf(await call("fake_take", { file: "/etc/hostname" })).message).toContain("does not take 'file'");
+    expect(errorOf(await call("fake_take", {})).message).toContain("stdin");
   });
 
   it("serves the guide and the commands as resources", async () => {

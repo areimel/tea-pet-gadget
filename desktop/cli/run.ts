@@ -6,7 +6,7 @@ import { EXIT, cancelled, toCliError, usageError } from "./errors";
 import { setHost } from "../electron/features/host";
 import { PROGRAM, commandHelp, describe, describeCommands, listHelp } from "./help";
 import { nodeHost } from "./host";
-import { errorLine, okLine, renderText } from "./output";
+import { errorLine, okLine, renderText, writerFor } from "./output";
 import { GROUPS, type Group } from "./registry";
 
 export type CliIo = Io & {
@@ -71,8 +71,9 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   const before = end < 0 ? argv : argv.slice(0, end);
   const json = before.includes("--json");
   const verbose = before.includes("--verbose");
-  const out = (text: string): void => { io.stdout.write(`${text}\n`); };
-  const err = (text: string): void => { io.stderr.write(`${text}\n`); };
+  const [toOut, toErr] = [writerFor(io.stdout), writerFor(io.stderr)];
+  const out = (text: string): void => { toOut(`${text}\n`); };
+  const err = (text: string): void => { toErr(`${text}\n`); };
   const controller = new AbortController();
   const forward = (): void => controller.abort();
   if (io.signal?.aborted) forward();

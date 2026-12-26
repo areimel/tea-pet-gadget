@@ -50,10 +50,13 @@ function toolSpec(doc: CommandDoc, name: string): ToolSpec {
     params.push({ key: params.some((p) => p.key === spec.name) ? `flag_${spec.name}` : spec.name, kind: "flag", spec });
   }
   const stdinParam = params.find((p) => /standard input/i.test(p.spec.description))?.key ?? null;
-  const properties: Record<string, JsonSchema> = Object.fromEntries(params.map((p) => [p.key, paramSchema(p)]));
+  // A command that takes its text from a file or standard input gets only the text here: a path would let
+  // whoever steers the assistant copy any file the person can read into their content.
+  const properties: Record<string, JsonSchema> = Object.fromEntries(params.filter((p) => p.key !== stdinParam).map((p) => [p.key, paramSchema(p)]));
   const required = params.filter((p) => p.spec.required && p.key !== stdinParam).map((p) => p.key);
   if (stdinParam) {
-    properties.stdin = { type: "string", description: `The text itself, instead of a file: give it here and leave out ${stdinParam}.` };
+    properties.stdin = { type: "string", description: "The text itself." };
+    if (params.find((p) => p.key === stdinParam)?.spec.required) required.push("stdin");
   }
   if (doc.destructive) {
     properties.yes = { type: "boolean", description: yesDescription(doc) };
@@ -106,15 +109,10 @@ export function toArgv(tool: ToolSpec, input: Record<string, unknown>, dataDir: 
   const given: Record<string, unknown> = { ...input };
   const stdin = given.stdin;
   if (stdinParam) {
-    if (stdin !== undefined) {
-      if (typeof stdin !== "string") throw usageError("'stdin' must be a string.");
-      if (given[stdinParam] !== undefined && given[stdinParam] !== "-") throw usageError(`Give '${stdinParam}' or 'stdin', not both.`);
-      given[stdinParam] = "-";
-    } else if (given[stdinParam] === "-") {
-      throw usageError(`'${stdinParam}' is -, so give the text in 'stdin'.`);
-    } else if (given[stdinParam] === undefined && params.find((p) => p.key === stdinParam)?.spec.required) {
-      throw usageError(`'${doc.name}' needs '${stdinParam}' or 'stdin'.`);
-    }
+    delete given.stdin;
+    if (typeof stdin === "string") given[stdinParam] = "-";
+    else if (stdin !== undefined) throw usageError("'stdin' must be a string.");
+    else if (params.find((p) => p.key === stdinParam)?.spec.required) throw usageError(`'${doc.name}' needs the text in 'stdin'.`);
   }
   const flags: string[] = [];
   const positionals: string[] = [];
