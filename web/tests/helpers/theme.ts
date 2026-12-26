@@ -1,28 +1,17 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parse } from "yaml";
-import { FIRMWARE_ROOT, pngSize, readFirmwareFile, SITE_PET } from "../../src/lib/device";
-import { CANVAS_SIZE, parseLayout, parsePetSpec, parseTheme, type RenderSpec, type SizedImage } from "../../src/lib/screen";
-import { activeThemeId, themeFile } from "../../src/lib/theme";
+import { FIRMWARE_ROOT, pngSize, readSheetSize, SITE_PET } from "../../src/lib/device";
+import { buildSpec, parsePetSpec, parseTheme, type RenderSpec, type SizedImage } from "../../src/lib/screen";
+import { readSceneSource, themeFile } from "../../src/lib/theme";
 
 /** The active theme and the site's pet, loaded the way another consumer of
  *  @tea-pet/screen would: parse the YAML, hand over the objects. */
-const id = activeThemeId();
-const yaml = (path: string) => parse(readFirmwareFile(path)) as unknown;
-export const rawTheme = yaml(themeFile(id, "theme.yaml")) as {
-  screens: Record<string, { elements: { type: string }[] }>;
-};
-const { notice } = parseLayout(rawTheme);
-const sheet = pngSize(readFileSync(resolve(FIRMWARE_ROOT, `pets/${SITE_PET}/sprites.png`)));
-export const pet = parsePetSpec(yaml(`pets/${SITE_PET}/pet.yaml`), sheet);
-export const theme = parseTheme(
-  rawTheme,
-  {
-    font: yaml(themeFile(id, "font.yaml")),
-    noticeFont: notice.font ? yaml(themeFile(id, notice.font)) : undefined,
-  },
-  { petScale: pet.scale },
-);
+const source = readSceneSource();
+const id = source.themeId;
+export const rawTheme = source.theme as { screens: Record<string, { elements: { type: string }[] }> };
+const sheet = readSheetSize(SITE_PET, source.pet);
+export const pet = parsePetSpec(source.pet, sheet);
+export const theme = parseTheme(rawTheme, source.fonts, { petScale: pet.scale });
 
 export const image = (width: number, height: number) => ({ width, height }) as unknown as SizedImage & HTMLImageElement;
 
@@ -34,8 +23,5 @@ export const spriteImages = Object.fromEntries(
 );
 
 export function renderSpec(screen: string): RenderSpec {
-  const content = theme.screens[screen];
-  if (!content) throw new Error(`no screen ${screen}`);
-  const { layout, font, noticeFont, sprites } = theme;
-  return { ...content, size: CANVAS_SIZE, layout, font, noticeFont, sprites, pet };
+  return buildSpec({ theme: rawTheme, fonts: source.fonts, pet: source.pet, sheet, screen });
 }

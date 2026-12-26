@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
-import { CANVAS_SIZE, elementRect, type RenderSpec, type ScreenHints } from "@tea-pet/screen";
+import { buildSpec, CANVAS_SIZE, elementRect, type RenderSpec, type ScreenHints, type ThemeFonts } from "@tea-pet/screen";
 import { hitTest, toCanvas } from "./geometry";
 import { PreviewOverlay } from "./PreviewOverlay";
-import { buildSpec, lastGood, type PreviewFonts } from "../../shared/preview/scene";
+import { lastGood } from "../../shared/preview/scene";
 import { useRendererLoop } from "./useRendererLoop";
 import { useScreenArt, type PreviewImages } from "./useScreenArt";
 import "./preview.css";
@@ -19,7 +19,7 @@ export interface PreviewPointer {
 export interface ScreenPreviewProps {
   /** Parsed theme.yaml, fonts and pet.yaml (see useContentArt). */
   theme: unknown;
-  fonts: PreviewFonts;
+  fonts: ThemeFonts;
   pet: unknown;
   images: PreviewImages;
   screen: string;

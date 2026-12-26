@@ -1,6 +1,6 @@
 // What a preview is drawn from: the person's own theme and pet, read from the content store.
 import type { ContentId, ContentItem } from "../../shared/ipc/content";
-import { artFiles, noticeFontName } from "../../shared/preview/artFiles";
+import { artFiles, noticeFontName } from "@tea-pet/screen/art-files";
 import { errorMessage } from "../../shared/errorMessage";
 import { documentValue, fileValue, resolveItem } from "../commands/editing";
 import type { CommandContext } from "../command";

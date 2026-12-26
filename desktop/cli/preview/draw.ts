@@ -2,8 +2,8 @@
 // library is loaded on first use only, so other commands start fast.
 import { createScreenRenderer, type ScreenArt } from "@tea-pet/screen/renderer";
 import { animationFrame, resolvePetState } from "@tea-pet/screen/pet";
+import { buildSpec } from "@tea-pet/screen/scene";
 import type { RenderSpec, ScreenHints } from "@tea-pet/screen/types";
-import { buildSpec } from "../../shared/preview/scene";
 import { errorMessage } from "../../shared/errorMessage";
 import { notValid } from "../errors";
 import type { Scene } from "./content";

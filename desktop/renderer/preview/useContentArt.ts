@@ -1,4 +1,5 @@
 /** Loads what a preview needs, for the pet and theme in use or the ones named. */
+import { artFiles, noticeFontName, type ThemeFonts } from "@tea-pet/screen";
 import { useEffect, useMemo, useState } from "react";
 import type { ContentId } from "../../shared/ipc/content";
 import { isContentFileName } from "../../shared/ipc/content";
@@ -10,8 +11,6 @@ import { useContentItems } from "../content/useContentItems";
 import { useImageCache } from "../content/useImageCache";
 import { useAppEvent } from "../hooks/useAppEvent";
 import { errorMessage } from "../utils/errorMessage";
-import { artFiles, noticeFontName } from "../../shared/preview/artFiles";
-import type { PreviewFonts } from "../../shared/preview/scene";
 import type { PreviewImages } from "./useScreenArt";
 
 export interface ContentArtOptions {
@@ -22,7 +21,7 @@ export interface ContentArtOptions {
 }
 
 /** Spread into ScreenPreview. */
-export interface ContentArtProps { theme: unknown; fonts: PreviewFonts; pet: unknown; images: PreviewImages }
+export interface ContentArtProps { theme: unknown; fonts: ThemeFonts; pet: unknown; images: PreviewImages }
 
 const parsed = (text: string): unknown => {
   const result = parse(text);

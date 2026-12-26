@@ -6,7 +6,7 @@ const repository =
     : undefined);
 
 export const site = {
-  /** Used when there is no packaged release; firmware/index.json overrides it. */
+  /** Used when there is no packaged release; web/public/firmware/index.json overrides it. */
   project: {
     name: "Tea Pet Gadget",
     tagline: "A tea timer with a pixel pet",

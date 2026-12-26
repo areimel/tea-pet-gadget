@@ -1,4 +1,5 @@
 export * from "./art";
+export * from "./art-files";
 export * from "./layout";
 export * from "./motion";
 export * from "./parse";
@@ -7,6 +8,7 @@ export * from "./parse-pet";
 export * from "./pet";
 export * from "./rect";
 export * from "./renderer";
+export * from "./scene";
 export * from "./slice";
 export * from "./timerText";
 export * from "./types";

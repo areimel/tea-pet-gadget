@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { parse } from "yaml";
 import {
   animationFrame,
   ArcPixel,
@@ -7,6 +8,7 @@ import {
   arcSample,
   glyphSource,
   layoutText,
+  parseLayout,
   petRect,
   steepAt,
   steepSlots,
@@ -15,7 +17,7 @@ import {
   type TextElementSpec,
 } from "../src/lib/screen";
 import { STEEPING_HINTS } from "../src/lib/deviceText";
-import { activeThemeId, parseLayout, readScreen } from "../src/lib/theme";
+import { activeThemeId, readScreen } from "../src/lib/theme";
 
 const spec = readScreen("steeping");
 const texts = spec.elements.filter((e): e is TextElementSpec => e.type === "text");
@@ -100,11 +102,12 @@ layout:
   buttons: {radius: 90, chars: 5, a: {angle: -30, style: k}, b: {angle: 30, style: k}}
   notice: {at: [100, 150], line_height: 12, chars: 10, style: k}
 `;
-  const l = parseLayout(theme);
+  const layoutOf = (text: string) => parseLayout(parse(text));
+  const l = layoutOf(theme);
   assert.deepEqual([l.buttons.radius, l.buttons.b.angle, l.notice.lineHeight], [90, 30, 12]);
-  assert.throws(() => parseLayout(theme.replace("style: k}, b", "style: nope}, b")), /layout\.buttons\.a: unknown style nope/);
-  assert.throws(() => parseLayout(theme.replace("radius: 90", "radius: x")), /layout\.buttons\.radius/);
-  assert.throws(() => parseLayout("colors: {}\n"), /no layout/);
+  assert.throws(() => layoutOf(theme.replace("style: k}, b", "style: nope}, b")), /layout\.buttons\.a: unknown style nope/);
+  assert.throws(() => layoutOf(theme.replace("radius: 90", "radius: x")), /layout\.buttons\.radius/);
+  assert.throws(() => layoutOf("colors: {}\n"), /no layout/);
 });
 
 // A solid 8x14 glyph for every letter, so the geometry can be checked without art.

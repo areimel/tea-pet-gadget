@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
-import { parsePetSpec } from "./screen";
+import { artFiles, parsePetSpec, type PetAnimationSpec } from "./screen";
 
 export { formatSteep, steepLabel } from "./deviceText";
 
@@ -30,11 +30,7 @@ export interface Tea {
   steeps: number[];
 }
 
-export interface PetAnimation {
-  frames: number[];
-  fps: number;
-  loop: boolean;
-}
+export type PetAnimation = PetAnimationSpec;
 
 export interface Pet {
   id: string;
@@ -94,9 +90,16 @@ export function readTeas(firmwareRoot: string = FIRMWARE_ROOT): Tea[] {
   return parseTeas(readFirmwareFile("teas.yaml", firmwareRoot));
 }
 
+/** Width and height of the sprite sheet a parsed pet.yaml names. */
+export function readSheetSize(id: string, pet: unknown, firmwareRoot: string = FIRMWARE_ROOT): [number, number] {
+  const sheet = artFiles(undefined, undefined, undefined, pet).petSheet;
+  if (sheet === null) fail(`pets/${id}/pet.yaml`, "no sprite.sheet");
+  return pngSize(readFileSync(resolve(firmwareRoot, `pets/${id}/${sheet}`)));
+}
+
 export function readPet(id: string, firmwareRoot: string = FIRMWARE_ROOT): Pet {
-  const sheet = pngSize(readFileSync(resolve(firmwareRoot, `pets/${id}/sprites.png`)));
-  return parsePet(id, readFirmwareFile(`pets/${id}/pet.yaml`, firmwareRoot), sheet);
+  const text = readFirmwareFile(`pets/${id}/pet.yaml`, firmwareRoot);
+  return parsePet(id, text, readSheetSize(id, parse(text), firmwareRoot));
 }
 
 /** The first lines of a file that are comments: a YAML file's own header. */

@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createScreenRenderer, elementRect, type ScreenArt, type ScreenContext } from "@tea-pet/screen";
-import { artFiles } from "../../shared/preview/artFiles";
+import { buildSpec, createScreenRenderer, elementRect, type SceneInput, type ScreenArt, type ScreenContext } from "@tea-pet/screen";
 import { hitTest, safeSquare, toCanvas } from "../../renderer/preview/geometry";
-import { buildSpec, lastGood, structureKey, type SceneInput } from "../../shared/preview/scene";
+import { lastGood, structureKey } from "../../shared/preview/scene";
 import { parse } from "../../shared/yaml";
 import { firmwareDir } from "../../scripts/lib/repoPaths.mjs";
 
@@ -76,17 +75,5 @@ describe("scene", () => {
     spec.elements = spec.elements.slice(1);
     expect(renderer.draw({}, 0, hints)).toBe(true);
     expect(calls).toContain("drawImage");
-  });
-});
-
-describe("artFiles", () => {
-  it("reads the file names from the YAML", () => {
-    expect(artFiles(theme, font, noticeFont, pet)).toEqual({
-      font: "font.png", noticeFont: "font_small.png",
-      themeSprites: { button: "button.png", button_focus: "button_focus.png" },
-      petSheet: "sprites.png", background: "background.png",
-    });
-    expect(artFiles({ sprites: { a: {} } }, undefined, undefined, 3)).toEqual(
-      { font: null, noticeFont: null, themeSprites: {}, petSheet: null, background: null });
   });
 });

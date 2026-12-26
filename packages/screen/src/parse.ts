@@ -89,11 +89,14 @@ function parseSprite(data: unknown, where: string, file: string): SpriteSpec {
 const mapValues = <T>(data: unknown, f: (value: unknown, name: string) => T): Record<string, T> =>
   Object.fromEntries(Object.entries(obj(data)).map(([name, value]) => [name, f(value, name)]));
 
+/** A theme's parsed font files: font.yaml and, when the theme names one, the notice's. */
+export interface ThemeFonts { font: unknown; noticeFont?: unknown }
+
 /** The whole theme. `fonts` are the parsed font.yaml and, when layout.notice.font names
  *  one, that parsed file (see parseLayout(theme).notice.font). */
 export function parseTheme(
   data: unknown,
-  fonts: { font: unknown; noticeFont?: unknown },
+  fonts: ThemeFonts,
   options: ParseOptions,
 ): ThemeSpec {
   const file = options.file ?? "theme.yaml";
