@@ -1,0 +1,32 @@
+---
+/* Classes: cli-toc, cli-toc-commands, cli-group */
+import { cli } from "../content/cli";
+import { commandId, reference } from "../lib/cliReference";
+import CliCommand from "./CliCommand.astro";
+
+const t = cli.reference;
+---
+
+<p>{t.text} {reference.version}.</p>
+
+<nav aria-label={t.contents}>
+  <ul class="cli-toc">
+    {reference.groups.map((group) => (
+      <li>
+        <a href={`#group-${group.name}`}>{group.description}</a>
+        <ul class="cli-toc-commands">
+          {group.commands.map((c) => (
+            <li><a href={`#${commandId(c.name)}`}><code>{c.name}</code></a></li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+{reference.groups.map((group) => (
+  <div class="cli-group" id={`group-${group.name}`}>
+    <h3>{group.description}</h3>
+    {group.commands.map((c) => <CliCommand command={c} />)}
+  </div>
+))}

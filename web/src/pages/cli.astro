@@ -1,0 +1,113 @@
+---
+/* Classes: page-intro, lede, section, sign, note, muted, code, steps, cli-steps, cli-table */
+import "../styles/cli.css";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Section from "../components/Section.astro";
+import CliReference from "../components/CliReference.astro";
+import { cli as t, exampleSteps } from "../content/cli";
+import { repoFile } from "../content/site";
+import { withBase } from "../lib/project";
+import { command, example, flagName, reference } from "../lib/cliReference";
+
+const readme = repoFile(t.app.readme);
+const clients = command("mcp config").flags.find((f) => f.name === "client")?.choices ?? [];
+const steps = exampleSteps.map((step) => ({
+  summary: command(step.command).summary,
+  line: example(step.command, step.part),
+}));
+const tables = [
+  {
+    caption: t.codes.exitCaption,
+    headings: t.codes.exitHeadings,
+    rows: reference.exitCodes.map((e) => [String(e.code), e.meaning]),
+  },
+  {
+    caption: t.codes.flagCaption,
+    headings: t.codes.flagHeadings,
+    rows: reference.globalFlags.map((f) => [flagName(f), f.note]),
+  },
+];
+---
+
+<SiteLayout title={t.title}>
+  <div class="page-intro">
+    <h1>{t.intro.heading}</h1>
+    <p class="lede">{t.intro.lede}</p>
+  </div>
+
+  <Section id={t.app.id} title={t.app.title}>
+    <p>{t.app.text}</p>
+    <p>{t.app.platforms}</p>
+    <p class="note">{t.app.observed}</p>
+    {readme && <p><a href={readme}>{t.app.link}</a></p>}
+  </Section>
+
+  <Section id={t.get.id} title={t.get.title}>
+    <p>{t.get.installed}</p>
+    <p>{t.get.source}</p>
+    <pre class="code" tabindex="0"><code>{t.get.commands}</code></pre>
+  </Section>
+
+  <Section id={t.assistant.id} title={t.assistant.title}>
+    <p>{t.assistant.mcp}</p>
+    <pre class="code" tabindex="0"><code>{example("mcp config", "claude-code")}</code></pre>
+    <p>{t.assistant.clients} <code>{clients.join(", ")}</code>. {command("mcp config").details}</p>
+    <p>{t.assistant.shell}</p>
+    <pre class="code" tabindex="0"><code>{example("guide")}</code></pre>
+    <p>{t.assistant.llms} <a href={withBase("llms.txt")}>{t.assistant.llmsLink}</a>.</p>
+  </Section>
+
+  <Section id={t.how.id} title={t.how.title}>
+    {reference.concepts.map((concept) => (
+      <Fragment>
+        <h3>{concept.title}</h3>
+        <p>{concept.text}</p>
+      </Fragment>
+    ))}
+  </Section>
+
+  <Section id={t.example.id} title={t.example.title}>
+    <p>{t.example.text}</p>
+    <ol class="steps cli-steps">
+      {steps.map((step) => (
+        <li>
+          <div>
+            <p>{step.summary}</p>
+            <pre class="code cli-code"><code>{step.line}</code></pre>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="note">{t.example.install}</p>
+  </Section>
+
+  <Section id={t.safety.id} title={t.safety.title}>
+    <p>{t.safety.text}</p>
+    <ul>
+      {reference.rules.map((rule) => <li>{rule}</li>)}
+    </ul>
+  </Section>
+
+  <Section id={t.codes.id} title={t.codes.title}>
+    {tables.map((table) => (
+      <table class="cli-table">
+        <caption>{table.caption}</caption>
+        <thead>
+          <tr>{table.headings.map((h) => <th scope="col">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {table.rows.map(([name, text]) => (
+            <tr>
+              <th scope="row"><code>{name}</code></th>
+              <td>{text}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ))}
+  </Section>
+
+  <Section id={t.reference.id} title={t.reference.title}>
+    <CliReference />
+  </Section>
+</SiteLayout>

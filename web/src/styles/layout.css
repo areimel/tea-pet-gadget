@@ -90,4 +90,7 @@ main {
   main {
     gap: var(--space-6);
   }
+  .site-nav ul {
+    column-gap: var(--space-4);
+  }
 }

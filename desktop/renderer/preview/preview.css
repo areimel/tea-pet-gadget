@@ -1,0 +1,10 @@
+.screen-preview { margin: 0; display: grid; gap: var(--sp-2); justify-items: center; }
+.screen-preview-stage { position: relative; }
+.screen-preview-stage canvas { display: block; image-rendering: pixelated; touch-action: none; }
+.screen-preview-overlay { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.screen-preview-overlay * { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.screen-preview-overlay .preview-outside { fill: var(--bg); fill-opacity: 0.7; }
+.preview-bezel { stroke: var(--control-border); }
+.preview-safe { stroke: var(--control-border); stroke-dasharray: 4 4; }
+.preview-hovered { stroke: var(--accent-text); stroke-dasharray: 3 2; }
+.screen-preview-overlay .preview-selected { stroke: var(--accent-text); stroke-width: 2; }

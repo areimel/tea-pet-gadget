@@ -1,0 +1,6 @@
+allowBuilds:
+  electron: true
+  esbuild: true
+  electron-winstaller: false
+  # Ships prebuilt binaries for every platform; its install script would only compile a fallback.
+  '@serialport/bindings-cpp': false

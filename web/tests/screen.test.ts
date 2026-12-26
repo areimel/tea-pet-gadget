@@ -1,9 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ArcPixel, arcCharDegrees, arcSample, glyphSource, layoutText, petRect, textWidth, textX } from "../src/lib/screen/layout";
-import { animationFrame } from "../src/lib/screen/pet";
-import { steepAt, steepSlots } from "../src/lib/screen/steep";
-import type { TextElementSpec } from "../src/lib/screen/types";
+import {
+  animationFrame,
+  ArcPixel,
+  arcCharDegrees,
+  arcSample,
+  glyphSource,
+  layoutText,
+  petRect,
+  steepAt,
+  steepSlots,
+  textWidth,
+  textX,
+  type TextElementSpec,
+} from "../src/lib/screen";
 import { STEEPING_HINTS } from "../src/lib/deviceText";
 import { activeThemeId, parseLayout, readScreen } from "../src/lib/theme";
 

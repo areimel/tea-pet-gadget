@@ -1,0 +1,3546 @@
+{
+  "product": {
+    "name": "Tea Pet Studio",
+    "command": "tea-pet",
+    "description": "Tea Pet Studio is the desktop app for the Tea Pet Gadget, and tea-pet is its command line. The gadget is an M5Stack Stopwatch running a tea timer for several steeps, with a small pixel pet. With it, people who do not code change the teas, the pet and the look of the screens, build their own firmware (the program the device runs) and install it over USB."
+  },
+  "version": "0.1.0",
+  "concepts": [
+    {
+      "title": "Items",
+      "text": "What can be changed is split into items: 'teas' (the teas and their steep times), 'title' (the title cards shown at start), 'pet:<name>' (a pet) and 'theme:<name>' (the look of the screens). A build uses your teas, your title cards, and the pet and the theme that are active."
+    },
+    {
+      "title": "Your own copy",
+      "text": "A change is saved to your own copy in the data folder. The files shipped with the app are never changed, so an item that came with it can be reset to the original. Resetting an item you added deletes it. The app and tea-pet share the data folder; --data-dir chooses another one."
+    },
+    {
+      "title": "Results",
+      "text": "With --json the result is one line: {\"ok\":true,\"data\":...} or {\"ok\":false,\"error\":{\"code\",\"message\",\"details\"}}. Long tasks print one {\"progress\":...} line per step first. The exit code says how it ended."
+    },
+    {
+      "title": "Key paths",
+      "text": "One value in an item's file is named by a key path, such as teas[0].temp_c or states.brewing.motion. The checker's messages use the same paths."
+    },
+    {
+      "title": "Numbers",
+      "text": "Commands number teas, steeps and theme elements from 1, as the lists show them. Key paths count from 0, exactly as the checker prints them: teas[0].name is the name of the first tea."
+    },
+    {
+      "title": "Checking",
+      "text": "Content is checked with the firmware build's own rules. Each problem names the file and the key path to fix. A change is saved even when the check then finds problems: read them and fix them. Until the checking tools are installed, a change is saved unchecked and the result says so (ran: false, ok: null)."
+    },
+    {
+      "title": "Tools",
+      "text": "The tools come in two levels: 'basic' checks content; 'full' also builds firmware and is a large download."
+    },
+    {
+      "title": "Firmware and the device",
+      "text": "'stock' is the official release. A build makes the 'local' firmware from your content. Installing writes to the device and needs --yes."
+    }
+  ],
+  "workflows": [
+    {
+      "title": "See what is there",
+      "steps": [
+        {
+          "text": "Read what is set up and what to do next.",
+          "command": "status",
+          "usage": "tea-pet status [options]"
+        },
+        {
+          "text": "List the items.",
+          "command": "content list",
+          "usage": "tea-pet content list [options]"
+        },
+        {
+          "text": "List the teas.",
+          "command": "tea list",
+          "usage": "tea-pet tea list [options]"
+        }
+      ]
+    },
+    {
+      "title": "Change something and check it",
+      "steps": [
+        {
+          "text": "Look at what is there now.",
+          "command": "content show",
+          "usage": "tea-pet content show <item> [options]"
+        },
+        {
+          "text": "To keep a pet or a theme as it is, copy it first and change the copy.",
+          "command": "content duplicate",
+          "usage": "tea-pet content duplicate <item> <name> [options]"
+        },
+        {
+          "text": "Change a tea. Other tea commands add, move, copy and remove teas.",
+          "command": "tea set",
+          "usage": "tea-pet tea set <tea> [options]"
+        },
+        {
+          "text": "Or change one value in any item.",
+          "command": "content set",
+          "usage": "tea-pet content set <item> <key> [value] [options]"
+        },
+        {
+          "text": "Check everything and fix what it reports.",
+          "command": "content validate",
+          "usage": "tea-pet content validate [options]"
+        },
+        {
+          "text": "Look at a screen as a picture.",
+          "command": "preview",
+          "usage": "tea-pet preview <screen> --out <string> [options]"
+        }
+      ]
+    },
+    {
+      "title": "Build and install",
+      "steps": [
+        {
+          "text": "See which tools are installed.",
+          "command": "tools status",
+          "usage": "tea-pet tools status [options]"
+        },
+        {
+          "text": "Install the tools at level full (needed once; a large download).",
+          "command": "tools install",
+          "usage": "tea-pet tools install <level> [options]"
+        },
+        {
+          "text": "Build your firmware from your content.",
+          "command": "build run",
+          "usage": "tea-pet build run [options]"
+        },
+        {
+          "text": "Find the device on USB.",
+          "command": "device ports",
+          "usage": "tea-pet device ports [options]"
+        },
+        {
+          "text": "Only when the person asks for it: install on the device.",
+          "command": "device install",
+          "usage": "tea-pet device install [options]"
+        }
+      ]
+    },
+    {
+      "title": "Keep or share your changes",
+      "steps": [
+        {
+          "text": "Save your own items to one file.",
+          "command": "pack export",
+          "usage": "tea-pet pack export <file> [options]"
+        },
+        {
+          "text": "Bring a pack in. With --dry-run it first shows what it would replace.",
+          "command": "pack import",
+          "usage": "tea-pet pack import <file> [options]"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    "Never run anything that deletes, overwrites or acts on the device or the app (whatever asks for --yes) unless the person asked for exactly that. That includes 'device install', and 'device info', which restarts the device.",
+    "Do not add --yes on your own to get past a question: ask the person first.",
+    "Prefer --json and read the result.",
+    "When a command or the check reports problems, read them and fix the cause. Do not just run it again.",
+    "After a change was stopped or cancelled, look at what is there before making it again: it may already be saved.",
+    "Some commands take minutes: installing the full tools and the first build. Let them finish.",
+    "Do not say that something works on the device unless the person has seen it there."
+  ],
+  "exitCodes": [
+    {
+      "code": 0,
+      "name": "ok",
+      "meaning": "Done"
+    },
+    {
+      "code": 1,
+      "name": "failed",
+      "meaning": "It failed"
+    },
+    {
+      "code": 2,
+      "name": "usage",
+      "meaning": "The command was typed wrongly, or needs --yes"
+    },
+    {
+      "code": 3,
+      "name": "notValid",
+      "meaning": "The content is not valid"
+    },
+    {
+      "code": 4,
+      "name": "busy",
+      "meaning": "Something else is using the same data; try again later"
+    },
+    {
+      "code": 130,
+      "name": "cancelled",
+      "meaning": "Cancelled"
+    }
+  ],
+  "globalFlags": [
+    {
+      "name": "json",
+      "display": "--json",
+      "type": "boolean",
+      "description": "Print the result as one line of JSON",
+      "required": false,
+      "default": null,
+      "choices": null,
+      "note": "Print the result as one line of JSON"
+    },
+    {
+      "name": "data-dir",
+      "display": "--data-dir <folder>",
+      "type": "string",
+      "description": "Use another data folder",
+      "required": false,
+      "default": null,
+      "choices": null,
+      "note": "Use another data folder"
+    },
+    {
+      "name": "yes",
+      "display": "-y, --yes",
+      "type": "boolean",
+      "description": "Do not ask before deleting or overwriting",
+      "required": false,
+      "default": null,
+      "choices": null,
+      "note": "Do not ask before deleting or overwriting"
+    },
+    {
+      "name": "verbose",
+      "display": "--verbose",
+      "type": "boolean",
+      "description": "Show warnings and error details",
+      "required": false,
+      "default": null,
+      "choices": null,
+      "note": "Show warnings and error details"
+    },
+    {
+      "name": "help",
+      "display": "-h, --help",
+      "type": "boolean",
+      "description": "Show how to use a command",
+      "required": false,
+      "default": null,
+      "choices": null,
+      "note": "Show how to use a command"
+    },
+    {
+      "name": "version",
+      "display": "--version",
+      "type": "boolean",
+      "description": "Show the version",
+      "required": false,
+      "default": null,
+      "choices": null,
+      "note": "Show the version"
+    }
+  ],
+  "groups": [
+    {
+      "name": "overview",
+      "description": "Where things are",
+      "commands": [
+        {
+          "name": "version",
+          "usage": "tea-pet version [options]",
+          "summary": "Show the app's version and the firmware it was shipped with.",
+          "details": null,
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet version",
+            "tea-pet version --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "data path",
+          "usage": "tea-pet data path [options]",
+          "summary": "Show the folder that holds your teas, pets, themes, settings and tools.",
+          "details": "The app uses the same folder. --data-dir or TEA_PET_DATA_DIR chooses another one.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet data path"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "links",
+          "usage": "tea-pet links [options]",
+          "summary": "Show the project's web addresses.",
+          "details": null,
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet links"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "data reset",
+          "usage": "tea-pet data reset [options]",
+          "summary": "Put the settings back to their defaults and forget the last update check.",
+          "details": "The same as the app's data reset. It does not touch your teas, pets, themes or title cards, the build tools, downloaded or built firmware, or the logs.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet data reset --yes"
+          ],
+          "changes": "settings",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "status",
+      "description": "What is set up and what is not",
+      "commands": [
+        {
+          "name": "status",
+          "usage": "tea-pet status [options]",
+          "summary": "Show what is set up, what has been built, and what to do next.",
+          "details": null,
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet status",
+            "tea-pet status --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "content",
+      "description": "Teas, pets, themes and title cards as files",
+      "commands": [
+        {
+          "name": "content list",
+          "usage": "tea-pet content list [options]",
+          "summary": "List the teas, title cards, pets and themes.",
+          "details": "Origin is stock (as shipped), edited (your changed copy) or added (made by you). In use marks what a build puts on the device: the teas, the title cards, one pet and one theme.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet content list",
+            "tea-pet content list --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content show",
+          "usage": "tea-pet content show <item> [options]",
+          "summary": "Show the text of an item's file.",
+          "details": "Prints the file that can be edited. With --file, prints one of the item's other files, which are read only. With --json the result holds the revision to give to content write.",
+          "args": [
+            {
+              "name": "item",
+              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "file",
+              "display": "--file <string>",
+              "type": "string",
+              "description": "Another file of the item, such as CREDITS.md",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Another file of the item, such as CREDITS.md"
+            }
+          ],
+          "examples": [
+            "tea-pet content show teas",
+            "tea-pet content show pet:sprout --file CREDITS.md"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content write",
+          "usage": "tea-pet content write <item> --file <string> [options]",
+          "summary": "Replace an item's whole file with new text.",
+          "details": "The text comes from a file, or from standard input with '--file -'. Get the text there is now with content show, change it, then write it. It is saved to your own copy; content reset goes back. --revision takes the revision that 'content show --json' gives: the change is refused if the item was changed since. Writing over an item you already changed or added needs --revision or --yes. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.",
+          "args": [
+            {
+              "name": "item",
+              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "file",
+              "display": "--file <string>",
+              "type": "string",
+              "description": "The file holding the new text, or - for standard input",
+              "required": true,
+              "default": null,
+              "choices": null,
+              "note": "The file holding the new text, or - for standard input (needed)"
+            },
+            {
+              "name": "revision",
+              "display": "--revision <string>",
+              "type": "string",
+              "description": "Refuse the change unless the item still has this revision",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Refuse the change unless the item still has this revision"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet content write teas --file teas.yaml"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": true,
+          "longRunning": false
+        },
+        {
+          "name": "content get",
+          "usage": "tea-pet content get <item> <key> [options]",
+          "summary": "Show one value from an item's file.",
+          "details": "The key path is written as the checker's messages write it. Lists count from 0 in a key path, so the first tea is teas[0]; the tea and theme element commands count from 1.",
+          "args": [
+            {
+              "name": "item",
+              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
+            },
+            {
+              "name": "key",
+              "description": "Key path, such as teas[0].temp_c or animations.idle.fps",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "Key path, such as teas[0].temp_c or animations.idle.fps (needed)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet content get teas teas[0].temp_c",
+            "tea-pet content get pet:sprout animations.idle"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content set",
+          "usage": "tea-pet content set <item> <key> [value] [options]",
+          "summary": "Change one value in an item's file.",
+          "details": "Comments and everything else in the file stay as they are. A value that is a number stays a number and text stays text; other words for a number or true/false are refused. For a new key, a number or true/false is stored as such; --as-text stores it as text. --remove takes an optional key, or one list entry, out of the file.",
+          "args": [
+            {
+              "name": "item",
+              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
+            },
+            {
+              "name": "key",
+              "description": "Key path, such as teas[0].temp_c or animations.idle.fps",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "Key path, such as teas[0].temp_c or animations.idle.fps (needed)"
+            },
+            {
+              "name": "value",
+              "description": "The new value (leave it out with --remove)",
+              "required": false,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The new value (leave it out with --remove)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "remove",
+              "display": "--remove",
+              "type": "boolean",
+              "description": "Take the key out of the file",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Take the key out of the file"
+            },
+            {
+              "name": "as-text",
+              "display": "--as-text",
+              "type": "boolean",
+              "description": "Store the value as text even if it looks like a number",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Store the value as text even if it looks like a number"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet content set teas teas[0].temp_c 75",
+            "tea-pet content set pet:sprout states.brewing.motion pace",
+            "tea-pet content set pet:sprout states.tea_ready.motion --remove"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content reset",
+          "usage": "tea-pet content reset <item> [options]",
+          "summary": "Put an item back to the shipped version, or delete one you added.",
+          "details": "'content reset teas' brings back the shipped teas. Your changes to the item are lost. This is how one goes back after content write, content set or a replaced picture.",
+          "args": [
+            {
+              "name": "item",
+              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet content reset teas --yes",
+            "tea-pet content reset pet:my_pet --yes"
+          ],
+          "changes": "content",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content duplicate",
+          "usage": "tea-pet content duplicate <item> <name> [options]",
+          "summary": "Make a copy of a pet or theme under a new name.",
+          "details": "The name may be a folder name (mint_sprout) or a display name (\"Mint sprout\"), which is turned into one.",
+          "args": [
+            {
+              "name": "item",
+              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
+            },
+            {
+              "name": "name",
+              "description": "The new pet's or theme's name",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The new pet's or theme's name (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet content duplicate pet:sprout \"Mint sprout\""
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content use",
+          "usage": "tea-pet content use <item> [options]",
+          "summary": "Choose the pet or theme that a build uses.",
+          "details": null,
+          "args": [
+            {
+              "name": "item",
+              "description": "pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "pet:<name> or theme:<name> (content list shows them) (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet content use pet:mint_sprout"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content validate",
+          "usage": "tea-pet content validate [options]",
+          "summary": "Check all your content with the build's own checker.",
+          "details": "Ends with exit code 3 and lists the problems when something is wrong. Needs the checking tools.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet content validate",
+            "tea-pet content validate --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content contract",
+          "usage": "tea-pet content contract [options]",
+          "summary": "Show what themes and pets may use: screens, value slots, actions, states and limits.",
+          "details": null,
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet content contract --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content image list",
+          "usage": "tea-pet content image list <item> [options]",
+          "summary": "List an item's pictures and their sizes.",
+          "details": null,
+          "args": [
+            {
+              "name": "item",
+              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet content image list pet:sprout"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "content image get",
+          "usage": "tea-pet content image get <item> <name> --out <string> [options]",
+          "summary": "Save one of an item's pictures to a file.",
+          "details": "The name given to --out ends in .png (added when left off). Replacing a file that is already there needs --yes.",
+          "args": [
+            {
+              "name": "item",
+              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
+            },
+            {
+              "name": "name",
+              "description": "The picture's file name, such as sprites.png",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The picture's file name, such as sprites.png (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "out",
+              "display": "--out <string>",
+              "type": "string",
+              "description": "Where to save the picture",
+              "required": true,
+              "default": null,
+              "choices": null,
+              "note": "Where to save the picture (needed)"
+            }
+          ],
+          "examples": [
+            "tea-pet content image get pet:sprout sprites.png --out sprites.png",
+            "tea-pet content image get pet:sprout background.png --out background.png",
+            "tea-pet content image get theme:sprout button.png --out button.png"
+          ],
+          "changes": "files",
+          "destructive": false,
+          "overwrites": true,
+          "longRunning": false
+        },
+        {
+          "name": "content image set",
+          "usage": "tea-pet content image set <item> <png> [options]",
+          "summary": "Add or replace a picture of a pet or theme.",
+          "details": "Only the picture is written, into your own copy, without asking, like Save in the app; content reset goes back. The item's file is not changed: a new name is used only once a key in the file names it (content set). Without --as the picture keeps its own file name, made safe.",
+          "args": [
+            {
+              "name": "item",
+              "description": "teas, title, pet:<name> or theme:<name> (content list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
+            },
+            {
+              "name": "png",
+              "description": "The PNG picture to copy in",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The PNG picture to copy in (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "as",
+              "display": "--as <string>",
+              "type": "string",
+              "description": "The file name to give it inside the item",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The file name to give it inside the item"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet content image set pet:my_pet sprites.png",
+            "tea-pet content image set theme:my_theme button.png"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "tea",
+      "description": "Teas and their steep times",
+      "commands": [
+        {
+          "name": "tea list",
+          "usage": "tea-pet tea list [options]",
+          "summary": "List the teas in the order the device shows them.",
+          "details": "Teas and steeps count from 1 here; key paths (content get and set) count from 0, so tea 1 is teas[0]. The temperature is tempC in results and temp_c in the file.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet tea list",
+            "tea-pet tea list --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea show",
+          "usage": "tea-pet tea show <tea> [options]",
+          "summary": "Show one tea and its steep times.",
+          "details": "Teas and steeps count from 1 here; key paths (content get and set) count from 0, so tea 1 is teas[0]. The temperature is tempC in results and temp_c in the file.",
+          "args": [
+            {
+              "name": "tea",
+              "description": "The tea's name, or its number in 'tea list'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet tea show Oolong",
+            "tea-pet tea show 3"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea add",
+          "usage": "tea-pet tea add [options]",
+          "summary": "Add a tea at the end of the list.",
+          "details": "Without options it adds a tea called \"New tea\" with a starting temperature and one steep, to change with 'tea set'. A name another tea already has gets a number after it.",
+          "args": [],
+          "flags": [
+            {
+              "name": "name",
+              "display": "--name <string>",
+              "type": "string",
+              "description": "The tea's name",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The tea's name"
+            },
+            {
+              "name": "temp",
+              "display": "--temp <number>",
+              "type": "number",
+              "description": "Water temperature in °C (temp_c in the file, tempC in results)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Water temperature in °C (temp_c in the file, tempC in results)"
+            },
+            {
+              "name": "steeps",
+              "display": "--steeps <string>",
+              "type": "string",
+              "description": "Steep times in seconds, such as 60,90,120",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Steep times in seconds, such as 60,90,120"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet tea add --name Sencha --temp 75 --steeps 60,30,90"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea set",
+          "usage": "tea-pet tea set <tea> [options]",
+          "summary": "Change a tea's name, temperature or steep times.",
+          "details": "The temperature is tempC in results and temp_c in the file.",
+          "args": [
+            {
+              "name": "tea",
+              "description": "The tea's name, or its number in 'tea list'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "name",
+              "display": "--name <string>",
+              "type": "string",
+              "description": "The tea's name",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The tea's name"
+            },
+            {
+              "name": "temp",
+              "display": "--temp <number>",
+              "type": "number",
+              "description": "Water temperature in °C (temp_c in the file, tempC in results)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Water temperature in °C (temp_c in the file, tempC in results)"
+            },
+            {
+              "name": "steeps",
+              "display": "--steeps <string>",
+              "type": "string",
+              "description": "Steep times in seconds, such as 60,90,120",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Steep times in seconds, such as 60,90,120"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet tea set Oolong --temp 90",
+            "tea-pet tea set 1 --steeps 20,25,35"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea remove",
+          "usage": "tea-pet tea remove <tea> [options]",
+          "summary": "Remove a tea.",
+          "details": null,
+          "args": [
+            {
+              "name": "tea",
+              "description": "The tea's name, or its number in 'tea list'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet tea remove Black --yes"
+          ],
+          "changes": "content",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea move",
+          "usage": "tea-pet tea move <tea> <position> [options]",
+          "summary": "Move a tea to another place in the list.",
+          "details": null,
+          "args": [
+            {
+              "name": "tea",
+              "description": "The tea's name, or its number in 'tea list'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
+            },
+            {
+              "name": "position",
+              "description": "Its new number, from 1",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "Its new number, from 1 (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet tea move Oolong 1"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea duplicate",
+          "usage": "tea-pet tea duplicate <tea> [options]",
+          "summary": "Copy a tea; the copy goes right after it.",
+          "details": null,
+          "args": [
+            {
+              "name": "tea",
+              "description": "The tea's name, or its number in 'tea list'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet tea duplicate Oolong"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea steep add",
+          "usage": "tea-pet tea steep add <tea> [options]",
+          "summary": "Add a steep after a tea's last one.",
+          "details": null,
+          "args": [
+            {
+              "name": "tea",
+              "description": "The tea's name, or its number in 'tea list'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "seconds",
+              "display": "--seconds <number>",
+              "type": "number",
+              "description": "How long; left out, the last steep's time",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "How long; left out, the last steep's time"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet tea steep add Oolong --seconds 90"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea steep set",
+          "usage": "tea-pet tea steep set <tea> <steep> <seconds> [options]",
+          "summary": "Change the time of one steep.",
+          "details": null,
+          "args": [
+            {
+              "name": "tea",
+              "description": "The tea's name, or its number in 'tea list'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
+            },
+            {
+              "name": "steep",
+              "description": "The steep's number, from 1",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The steep's number, from 1 (needed)"
+            },
+            {
+              "name": "seconds",
+              "description": "How long, in seconds",
+              "required": true,
+              "variadic": false,
+              "type": "number",
+              "choices": null,
+              "note": "How long, in seconds (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet tea steep set Oolong 2 25"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea steep remove",
+          "usage": "tea-pet tea steep remove <tea> <steep> [options]",
+          "summary": "Remove one steep from a tea.",
+          "details": null,
+          "args": [
+            {
+              "name": "tea",
+              "description": "The tea's name, or its number in 'tea list'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
+            },
+            {
+              "name": "steep",
+              "description": "The steep's number, from 1",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The steep's number, from 1 (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet tea steep remove Oolong 7"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tea reset",
+          "usage": "tea-pet tea reset [options]",
+          "summary": "Put back the teas the app came with.",
+          "details": null,
+          "args": [],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet tea reset --yes"
+          ],
+          "changes": "content",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "pet",
+      "description": "Pets",
+      "commands": [
+        {
+          "name": "pet list",
+          "usage": "tea-pet pet list [options]",
+          "summary": "List the pets and which one is used on the device.",
+          "details": null,
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet pet list"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet show",
+          "usage": "tea-pet pet show <pet> [options]",
+          "summary": "Show a pet's pictures, sizes, animations and reactions.",
+          "details": "Frames are numbered from 0, left to right and top to bottom on the sprite sheet, as they are in the file.",
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet pet show sprout",
+            "tea-pet pet show sprout --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet set",
+          "usage": "tea-pet pet set <pet> [options]",
+          "summary": "Change a pet's name, frame size or size on screen.",
+          "details": null,
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "name",
+              "display": "--name <string>",
+              "type": "string",
+              "description": "The name shown for the pet",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The name shown for the pet"
+            },
+            {
+              "name": "frame-width",
+              "display": "--frame-width <number>",
+              "type": "number",
+              "description": "Width of one frame on the sheet, in pixels",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Width of one frame on the sheet, in pixels"
+            },
+            {
+              "name": "frame-height",
+              "display": "--frame-height <number>",
+              "type": "number",
+              "description": "Height of one frame on the sheet, in pixels",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Height of one frame on the sheet, in pixels"
+            },
+            {
+              "name": "scale",
+              "display": "--scale <number>",
+              "type": "number",
+              "description": "Size on screen, in times the sheet's size",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Size on screen, in times the sheet's size"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet set sprout --scale 4",
+            "tea-pet pet set my_pet --name Bud --frame-width 32 --frame-height 32"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet sheet",
+          "usage": "tea-pet pet sheet <pet> <png> [options]",
+          "summary": "Replace a pet's sprite sheet.",
+          "details": "The new picture goes into your own copy under the old one's file name, without asking, like Save in the app. 'pet reset' goes back.",
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            },
+            {
+              "name": "png",
+              "description": "The PNG picture to use",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The PNG picture to use (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet sheet my_pet sprites.png"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet background",
+          "usage": "tea-pet pet background <pet> <png> [options]",
+          "summary": "Replace the background behind a pet.",
+          "details": "The new picture goes into your own copy under the old one's file name, without asking, like Save in the app. 'pet reset' goes back.",
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            },
+            {
+              "name": "png",
+              "description": "The PNG picture to use",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The PNG picture to use (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet background my_pet background.png"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet duplicate",
+          "usage": "tea-pet pet duplicate <pet> <new-name> [options]",
+          "summary": "Make a copy of a pet to change.",
+          "details": null,
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            },
+            {
+              "name": "new-name",
+              "description": "The name of the copy",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The name of the copy (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet duplicate sprout \"My pet\""
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet use",
+          "usage": "tea-pet pet use <pet> [options]",
+          "summary": "Choose the pet that goes on the device at the next build.",
+          "details": null,
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet use sprout"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet reset",
+          "usage": "tea-pet pet reset <pet> [options]",
+          "summary": "Undo your changes to a pet; one you made yourself is deleted.",
+          "details": null,
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet reset sprout --yes"
+          ],
+          "changes": "content",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet animation list",
+          "usage": "tea-pet pet animation list <pet> [options]",
+          "summary": "List a pet's animations.",
+          "details": null,
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet pet animation list sprout"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet animation add",
+          "usage": "tea-pet pet animation add <pet> <animation> [options]",
+          "summary": "Add an animation to a pet.",
+          "details": null,
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            },
+            {
+              "name": "animation",
+              "description": "The animation's name",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The animation's name (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "fps",
+              "display": "--fps <number>",
+              "type": "number",
+              "description": "Frames per second",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Frames per second"
+            },
+            {
+              "name": "loop",
+              "display": "--loop <string>",
+              "type": "string",
+              "description": "Repeat (true) or play once (false)",
+              "required": false,
+              "default": null,
+              "choices": [
+                "true",
+                "false"
+              ],
+              "note": "Repeat (true) or play once (false) (one of: true, false)"
+            },
+            {
+              "name": "frames",
+              "display": "--frames <string>",
+              "type": "string",
+              "description": "All its frames in playing order, such as 0,1,2,1",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "All its frames in playing order, such as 0,1,2,1"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet animation add my_pet wave --frames 20,21,22 --fps 6 --loop true"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet animation set",
+          "usage": "tea-pet pet animation set <pet> <animation> [options]",
+          "summary": "Change an animation's speed, repeat or frames.",
+          "details": "--frames gives the whole list, so it also adds, removes and reorders frames. Frames count from 0 on the sheet.",
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            },
+            {
+              "name": "animation",
+              "description": "The animation's name",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The animation's name (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "fps",
+              "display": "--fps <number>",
+              "type": "number",
+              "description": "Frames per second",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Frames per second"
+            },
+            {
+              "name": "loop",
+              "display": "--loop <string>",
+              "type": "string",
+              "description": "Repeat (true) or play once (false)",
+              "required": false,
+              "default": null,
+              "choices": [
+                "true",
+                "false"
+              ],
+              "note": "Repeat (true) or play once (false) (one of: true, false)"
+            },
+            {
+              "name": "frames",
+              "display": "--frames <string>",
+              "type": "string",
+              "description": "All its frames in playing order, such as 0,1,2,1",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "All its frames in playing order, such as 0,1,2,1"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet animation set my_pet idle --fps 3",
+            "tea-pet pet animation set my_pet idle --frames 5,6,5"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet animation rename",
+          "usage": "tea-pet pet animation rename <pet> <animation> <new-name> [options]",
+          "summary": "Rename an animation; reactions that use it follow.",
+          "details": null,
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            },
+            {
+              "name": "animation",
+              "description": "The animation's name",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The animation's name (needed)"
+            },
+            {
+              "name": "new-name",
+              "description": "Its new name",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "Its new name (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet animation rename my_pet cheer party"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet animation remove",
+          "usage": "tea-pet pet animation remove <pet> <animation> [options]",
+          "summary": "Delete an animation; reactions that use it go back to the same as waiting.",
+          "details": null,
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            },
+            {
+              "name": "animation",
+              "description": "The animation's name",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The animation's name (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet animation remove my_pet wave --yes"
+          ],
+          "changes": "content",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet state list",
+          "usage": "tea-pet pet state list <pet> [options]",
+          "summary": "Show what a pet does in each state.",
+          "details": null,
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet pet state list sprout"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "pet state set",
+          "usage": "tea-pet pet state set <pet> <state> [options]",
+          "summary": "Choose a pet's animation and movement for one state.",
+          "details": "--animation \"\" removes the reaction, so the pet does the same as while waiting. 'pet state list' shows the states.",
+          "args": [
+            {
+              "name": "pet",
+              "description": "The pet's name, as 'pet list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
+            },
+            {
+              "name": "state",
+              "description": "The state, such as brewing",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The state, such as brewing (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "animation",
+              "display": "--animation <string>",
+              "type": "string",
+              "description": "One of the pet's animations, or \"\" for the same as waiting",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "One of the pet's animations, or \"\" for the same as waiting"
+            },
+            {
+              "name": "motion",
+              "display": "--motion <string>",
+              "type": "string",
+              "description": "A movement the firmware has ('content contract' lists them)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "A movement the firmware has ('content contract' lists them)"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pet state set my_pet brewing --animation watch",
+            "tea-pet pet state set my_pet tea_ready --motion hop"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "description": "Screen themes",
+      "commands": [
+        {
+          "name": "theme list",
+          "usage": "tea-pet theme list [options]",
+          "summary": "List the themes and which one is used on the device.",
+          "details": null,
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet theme list"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme show",
+          "usage": "tea-pet theme show <theme> [options]",
+          "summary": "Show a theme's colours, text styles and screens, or one screen's elements.",
+          "details": "Elements are numbered from 1, as the theme element commands take them; key paths (content get and set) count from 0, so element 1 is elements[0].",
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "screen",
+              "display": "--screen <string>",
+              "type": "string",
+              "description": "Show this screen's elements, with their numbers",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Show this screen's elements, with their numbers"
+            }
+          ],
+          "examples": [
+            "tea-pet theme show sprout",
+            "tea-pet theme show sprout --screen menu"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme duplicate",
+          "usage": "tea-pet theme duplicate <theme> <new-name> [options]",
+          "summary": "Make a copy of a theme to change.",
+          "details": null,
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            },
+            {
+              "name": "new-name",
+              "description": "The name of the copy",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The name of the copy (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet theme duplicate sprout \"My theme\""
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme use",
+          "usage": "tea-pet theme use <theme> [options]",
+          "summary": "Choose the theme that goes on the device at the next build.",
+          "details": null,
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet theme use sprout"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme reset",
+          "usage": "tea-pet theme reset <theme> [options]",
+          "summary": "Undo your changes to a theme; one you made yourself is deleted.",
+          "details": null,
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet theme reset sprout --yes"
+          ],
+          "changes": "content",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme colour set",
+          "usage": "tea-pet theme colour set <theme> <name> <value> [options]",
+          "summary": "Change a colour everywhere the theme uses it.",
+          "details": null,
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            },
+            {
+              "name": "name",
+              "description": "The colour's name, such as ink",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The colour's name, such as ink (needed)"
+            },
+            {
+              "name": "value",
+              "description": "The colour as #rrggbb (quote it in a terminal)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The colour as #rrggbb (quote it in a terminal) (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet theme colour set my_theme ink \"#203040\""
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme style set",
+          "usage": "tea-pet theme style set <theme> <style> [options]",
+          "summary": "Change a text style's colour, outline or size.",
+          "details": "--outline none takes the outline out of the style; --no-scale takes its size out, for the normal size.",
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            },
+            {
+              "name": "style",
+              "description": "The text style's name, such as title",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The text style's name, such as title (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "colour",
+              "display": "--colour <string>",
+              "type": "string",
+              "description": "One of the theme's colour names",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "One of the theme's colour names"
+            },
+            {
+              "name": "outline",
+              "display": "--outline <string>",
+              "type": "string",
+              "description": "One of the theme's colour names, or none",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "One of the theme's colour names, or none"
+            },
+            {
+              "name": "scale",
+              "display": "--scale <number>",
+              "type": "number",
+              "description": "Size in times",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Size in times"
+            },
+            {
+              "name": "no-scale",
+              "display": "--no-scale",
+              "type": "boolean",
+              "description": "Back to the normal size",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Back to the normal size"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet theme style set my_theme title --colour sky --scale 3"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme screen set",
+          "usage": "tea-pet theme screen set <theme> <screen> --background <string> [options]",
+          "summary": "Change a screen's background.",
+          "details": null,
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            },
+            {
+              "name": "screen",
+              "description": "The screen, such as menu",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The screen, such as menu (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "background",
+              "display": "--background <string>",
+              "type": "string",
+              "description": "pet (the pet's picture) or a colour name",
+              "required": true,
+              "default": null,
+              "choices": null,
+              "note": "pet (the pet's picture) or a colour name (needed)"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet theme screen set my_theme menu --background cream"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme layout show",
+          "usage": "tea-pet theme layout show <theme> [options]",
+          "summary": "Show where the button labels and the notice sit on every screen.",
+          "details": "The keys: buttons.radius: Both button labels, distance from centre; buttons.a.angle: Button A label, angle (degrees); buttons.b.angle: Button B label, angle (degrees); notice.at.0: Notice, across (centre); notice.at.1: Notice, down (first line); notice.line_height: Notice, line spacing. Angles are degrees clockwise from 12 o'clock.",
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet theme layout show sprout"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme layout set",
+          "usage": "tea-pet theme layout set <theme> <key> <value> [options]",
+          "summary": "Move the button labels or the notice.",
+          "details": null,
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            },
+            {
+              "name": "key",
+              "description": "One of the keys 'theme layout show' lists",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "One of the keys 'theme layout show' lists (needed)"
+            },
+            {
+              "name": "value",
+              "description": "The new number",
+              "required": true,
+              "variadic": false,
+              "type": "number",
+              "choices": null,
+              "note": "The new number (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet theme layout set my_theme buttons.a.angle -50"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme element set",
+          "usage": "tea-pet theme element set <theme> <screen> <element> [options]",
+          "summary": "Change one element's words, style, size or place.",
+          "details": "Which of these an element has differs: 'theme show <theme> --screen <screen>' lists them. Elements are numbered from 1 there; key paths (content get and set) count from 0. Adding and removing elements is not possible.",
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            },
+            {
+              "name": "screen",
+              "description": "The screen, such as menu",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The screen, such as menu (needed)"
+            },
+            {
+              "name": "element",
+              "description": "The element's number in 'theme show --screen'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The element's number in 'theme show --screen' (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "text",
+              "display": "--text <string>",
+              "type": "string",
+              "description": "The words shown",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The words shown"
+            },
+            {
+              "name": "style",
+              "display": "--style <string>",
+              "type": "string",
+              "description": "One of the theme's text styles",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "One of the theme's text styles"
+            },
+            {
+              "name": "align",
+              "display": "--align <string>",
+              "type": "string",
+              "description": "An alignment the firmware has ('content contract' lists them); none takes it out",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "An alignment the firmware has ('content contract' lists them); none takes it out"
+            },
+            {
+              "name": "chars",
+              "display": "--chars <number>",
+              "type": "number",
+              "description": "Room for characters",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Room for characters"
+            },
+            {
+              "name": "scale",
+              "display": "--scale <number>",
+              "type": "number",
+              "description": "Size in times",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Size in times"
+            },
+            {
+              "name": "x",
+              "display": "--x <number>",
+              "type": "number",
+              "description": "Across, in screen pixels",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Across, in screen pixels"
+            },
+            {
+              "name": "y",
+              "display": "--y <number>",
+              "type": "number",
+              "description": "Down, in screen pixels",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Down, in screen pixels"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet theme element set my_theme menu 1 --text \"MY TEA\"",
+            "tea-pet theme element set my_theme menu 2 --x 70 --y 80"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "theme element nudge",
+          "usage": "tea-pet theme element nudge <theme> <screen> <element> [options]",
+          "summary": "Move an element by a few pixels.",
+          "details": null,
+          "args": [
+            {
+              "name": "theme",
+              "description": "The theme's name, as 'theme list' shows it",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
+            },
+            {
+              "name": "screen",
+              "description": "The screen, such as menu",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The screen, such as menu (needed)"
+            },
+            {
+              "name": "element",
+              "description": "The element's number in 'theme show --screen'",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The element's number in 'theme show --screen' (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "dx",
+              "display": "--dx <number>",
+              "type": "number",
+              "description": "Pixels to the right (negative: left)",
+              "required": false,
+              "default": 0,
+              "choices": null,
+              "note": "Pixels to the right (negative: left) (default: 0)"
+            },
+            {
+              "name": "dy",
+              "display": "--dy <number>",
+              "type": "number",
+              "description": "Pixels down (negative: up)",
+              "required": false,
+              "default": 0,
+              "choices": null,
+              "note": "Pixels down (negative: up) (default: 0)"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet theme element nudge my_theme menu 1 --dy -4"
+          ],
+          "changes": "content",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "pack",
+      "description": "Share content as a pack",
+      "commands": [
+        {
+          "name": "pack export",
+          "usage": "tea-pet pack export <file> [options]",
+          "summary": "Save your own teas, pets, themes and title cards to one zip file.",
+          "details": "Only what you changed or added goes in, with the art's credits, so there must be something of your own. Replacing a file that is already there needs --yes.",
+          "args": [
+            {
+              "name": "file",
+              "description": "Where to save the pack (.zip is added if missing)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "Where to save the pack (.zip is added if missing) (needed)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet pack export my-teas.zip"
+          ],
+          "changes": "files",
+          "destructive": false,
+          "overwrites": true,
+          "longRunning": false
+        },
+        {
+          "name": "pack import",
+          "usage": "tea-pet pack import <file> [options]",
+          "summary": "Bring in the teas, pets, themes and title cards from a pack.",
+          "details": "An item you already changed or added is replaced only after you agree (--yes). --dry-run shows what the pack holds and changes nothing.",
+          "args": [
+            {
+              "name": "file",
+              "description": "The pack's zip file",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The pack's zip file (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "dry-run",
+              "display": "--dry-run",
+              "type": "boolean",
+              "description": "Only report what would be imported and replaced",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Only report what would be imported and replaced"
+            },
+            {
+              "name": "no-check",
+              "display": "--no-check",
+              "type": "boolean",
+              "description": "Do not check the content after the change (faster when making several)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
+            }
+          ],
+          "examples": [
+            "tea-pet pack import my-teas.zip --dry-run",
+            "tea-pet pack import my-teas.zip --yes"
+          ],
+          "changes": "content",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "tools",
+      "description": "The tools that check and build firmware",
+      "commands": [
+        {
+          "name": "tools status",
+          "usage": "tea-pet tools status [options]",
+          "summary": "Show which tools for checking and building are set up.",
+          "details": null,
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet tools status",
+            "tea-pet tools status --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "tools install",
+          "usage": "tea-pet tools install <level> [options]",
+          "summary": "Download and set up the tools for checking content (basic) or also for building firmware (full).",
+          "details": "Setting up building downloads about 750 MB and takes about 7 GB of disk space. Checking alone is a small download. It waits until the work is done; Ctrl+C cancels.",
+          "args": [
+            {
+              "name": "level",
+              "description": "basic (check content) or full (also build)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": [
+                "basic",
+                "full"
+              ],
+              "note": "basic (check content) or full (also build) (needed; one of: basic, full)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet tools install basic",
+            "tea-pet tools install full"
+          ],
+          "changes": "tools",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": true
+        },
+        {
+          "name": "tools repair",
+          "usage": "tea-pet tools repair [options]",
+          "summary": "Delete the building tools and download them again.",
+          "details": "Setting up building downloads about 750 MB and takes about 7 GB of disk space.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet tools repair --yes"
+          ],
+          "changes": "tools",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": true
+        },
+        {
+          "name": "tools remove",
+          "usage": "tea-pet tools remove [options]",
+          "summary": "Remove the checking and building tools to free disk space.",
+          "details": "Your teas, pets and themes stay. The tools can be set up again at any time.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet tools remove --yes"
+          ],
+          "changes": "tools",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": true
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "description": "Build your own firmware",
+      "commands": [
+        {
+          "name": "build run",
+          "usage": "tea-pet build run [options]",
+          "summary": "Build your own firmware from your content and wait until it is done.",
+          "details": "Needs the full build tools. The first build takes much longer than later ones. Ctrl+C cancels.",
+          "args": [],
+          "flags": [
+            {
+              "name": "no-log",
+              "display": "--no-log",
+              "type": "boolean",
+              "description": "Do not show the build's log while it runs",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Do not show the build's log while it runs"
+            }
+          ],
+          "examples": [
+            "tea-pet build run",
+            "tea-pet build run --no-log --json"
+          ],
+          "changes": "firmware",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": true
+        },
+        {
+          "name": "build status",
+          "usage": "tea-pet build status [options]",
+          "summary": "Show whether your firmware has been built and is up to date with your content.",
+          "details": null,
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet build status",
+            "tea-pet build status --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "build log",
+          "usage": "tea-pet build log [options]",
+          "summary": "Show the log of the last build made from the command line.",
+          "details": "A build made in the app keeps its log in the app only.",
+          "args": [],
+          "flags": [
+            {
+              "name": "tail",
+              "display": "--tail <number>",
+              "type": "number",
+              "description": "Only the last this many lines",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Only the last this many lines"
+            }
+          ],
+          "examples": [
+            "tea-pet build log",
+            "tea-pet build log --tail 40"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "firmware",
+      "description": "Ready-made and built firmware",
+      "commands": [
+        {
+          "name": "firmware show",
+          "usage": "tea-pet firmware show <source> [options]",
+          "summary": "Show the saved official (stock) firmware or the one you built (local).",
+          "details": null,
+          "args": [
+            {
+              "name": "source",
+              "description": "stock (the official release) or local (your build)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": [
+                "stock",
+                "local"
+              ],
+              "note": "stock (the official release) or local (your build) (needed; one of: stock, local)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet firmware show stock",
+            "tea-pet firmware show local --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "firmware fetch",
+          "usage": "tea-pet firmware fetch [options]",
+          "summary": "Download the newest official firmware, check it and save it.",
+          "details": null,
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet firmware fetch"
+          ],
+          "changes": "firmware",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": true
+        }
+      ]
+    },
+    {
+      "name": "device",
+      "description": "The device on USB",
+      "commands": [
+        {
+          "name": "device ports",
+          "usage": "tea-pet device ports [options]",
+          "summary": "List the serial ports where the device is plugged in.",
+          "details": "Only reads the system's list of ports: nothing is opened and nothing on the device changes.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet device ports",
+            "tea-pet device ports --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "device info",
+          "usage": "tea-pet device info [options]",
+          "summary": "Ask the device what kind of chip and how much storage it has.",
+          "details": "This restarts the device (into its built-in loader and back), so it asks first or needs --yes. Nothing is written to its storage.",
+          "args": [],
+          "flags": [
+            {
+              "name": "port",
+              "display": "--port <string>",
+              "type": "string",
+              "description": "Which port to use, when there are several (see 'device ports')",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Which port to use, when there are several (see 'device ports')"
+            },
+            {
+              "name": "any-port",
+              "display": "--any-port",
+              "type": "boolean",
+              "description": "Allow --port to name a port with another USB id",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Allow --port to name a port with another USB id"
+            }
+          ],
+          "examples": [
+            "tea-pet device info",
+            "tea-pet device info --port /dev/ttyACM0 --yes --json"
+          ],
+          "changes": "device",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "device install",
+          "usage": "tea-pet device install [options]",
+          "summary": "Install firmware on the device over USB.",
+          "details": "The chip, the firmware and the storage size are checked before anything is written. --erase also deletes everything saved on the device, including WiFi details.",
+          "args": [],
+          "flags": [
+            {
+              "name": "source",
+              "display": "--source <string>",
+              "type": "string",
+              "description": "stock: the official release. local: your own last build",
+              "required": false,
+              "default": "stock",
+              "choices": [
+                "stock",
+                "local"
+              ],
+              "note": "stock: the official release. local: your own last build (one of: stock, local; default: stock)"
+            },
+            {
+              "name": "erase",
+              "display": "--erase",
+              "type": "boolean",
+              "description": "Erase everything on the device first",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Erase everything on the device first"
+            },
+            {
+              "name": "fetch",
+              "display": "--fetch",
+              "type": "boolean",
+              "description": "Download the latest official release first",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Download the latest official release first"
+            },
+            {
+              "name": "port",
+              "display": "--port <string>",
+              "type": "string",
+              "description": "Which port to use, when there are several (see 'device ports')",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Which port to use, when there are several (see 'device ports')"
+            },
+            {
+              "name": "any-port",
+              "display": "--any-port",
+              "type": "boolean",
+              "description": "Allow --port to name a port with another USB id",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Allow --port to name a port with another USB id"
+            }
+          ],
+          "examples": [
+            "tea-pet device install",
+            "tea-pet device install --source local --yes",
+            "tea-pet device install --fetch --erase --yes"
+          ],
+          "changes": "device",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": true
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "description": "The app's settings",
+      "commands": [
+        {
+          "name": "settings get",
+          "usage": "tea-pet settings get [name] [options]",
+          "summary": "Show the app's settings, or one of them.",
+          "details": null,
+          "args": [
+            {
+              "name": "name",
+              "description": "The setting; leave it out to see them all",
+              "required": false,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The setting; leave it out to see them all"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet settings get",
+            "tea-pet settings get mode --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "settings set",
+          "usage": "tea-pet settings set <name> <value> [options]",
+          "summary": "Change one of the app's settings.",
+          "details": "An open app picks the change up at once. 'tea-pet settings get' lists the settings and what each takes.",
+          "args": [
+            {
+              "name": "name",
+              "description": "The setting",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The setting (needed)"
+            },
+            {
+              "name": "value",
+              "description": "The new value; 'none' clears the accent or the skipped version",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The new value; 'none' clears the accent or the skipped version (needed)"
+            }
+          ],
+          "flags": [],
+          "examples": [
+            "tea-pet settings set mode dark",
+            "tea-pet settings set notifications no",
+            "tea-pet settings set accent none"
+          ],
+          "changes": "settings",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "settings reset",
+          "usage": "tea-pet settings reset [options]",
+          "summary": "Put every setting back to how it was when the app was installed.",
+          "details": "Your teas, pets, themes and tools are not touched.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet settings reset --yes"
+          ],
+          "changes": "settings",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "update",
+      "description": "Updates to the app",
+      "commands": [
+        {
+          "name": "update check",
+          "usage": "tea-pet update check [options]",
+          "summary": "See whether there is a newer version of the app.",
+          "details": "Asks GitHub for the app's releases and remembers the answer, as the app does.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet update check",
+            "tea-pet update check --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "update skip",
+          "usage": "tea-pet update skip [options]",
+          "summary": "Stop being told about the newer version that is on offer.",
+          "details": "Uses the last check. A later release is offered again.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet update skip"
+          ],
+          "changes": "settings",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "update download",
+          "usage": "tea-pet update download --out <string> [options]",
+          "summary": "Download the newer version's installer and check it, without installing it.",
+          "details": "The installer is a Linux (x64) .deb package. An existing file is never overwritten.",
+          "args": [],
+          "flags": [
+            {
+              "name": "out",
+              "display": "--out <string>",
+              "type": "string",
+              "description": "The folder to put the installer in",
+              "required": true,
+              "default": null,
+              "choices": null,
+              "note": "The folder to put the installer in (needed)"
+            }
+          ],
+          "examples": [
+            "tea-pet update download --out ~/Downloads"
+          ],
+          "changes": "files",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": true
+        },
+        {
+          "name": "update install",
+          "usage": "tea-pet update install [options]",
+          "summary": "Download the newer version of the app, check it and install it.",
+          "details": "Only for an app installed from its .deb package on Linux (x64). The system asks for your password. The app's version is replaced; your teas, pets, themes and settings stay.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet update install",
+            "tea-pet update install --yes"
+          ],
+          "changes": "app",
+          "destructive": true,
+          "overwrites": false,
+          "longRunning": true
+        }
+      ]
+    },
+    {
+      "name": "preview",
+      "description": "Pictures of the device's screens",
+      "commands": [
+        {
+          "name": "preview list",
+          "usage": "tea-pet preview list [options]",
+          "summary": "List the screens that can be drawn, and the pet states, themes and pets to draw them with.",
+          "details": null,
+          "args": [],
+          "flags": [
+            {
+              "name": "theme",
+              "display": "--theme <string>",
+              "type": "string",
+              "description": "The theme to draw with (default: the one in use)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The theme to draw with (default: the one in use)"
+            }
+          ],
+          "examples": [
+            "tea-pet preview list",
+            "tea-pet preview list --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "preview",
+          "usage": "tea-pet preview <screen> --out <string> [options]",
+          "summary": "Draw one screen of the device to a PNG picture.",
+          "details": "Draws your theme and pet as they are now, with sample words and values. 'preview list' shows the screens. The same command line always gives the same picture: the animation is at its start unless --frame or --time-ms say otherwise. The name given to --out ends in .png (added when left off).",
+          "args": [
+            {
+              "name": "screen",
+              "description": "The screen's id, such as menu (preview list shows them)",
+              "required": true,
+              "variadic": false,
+              "type": "string",
+              "choices": null,
+              "note": "The screen's id, such as menu (preview list shows them) (needed)"
+            }
+          ],
+          "flags": [
+            {
+              "name": "out",
+              "display": "--out <string>",
+              "type": "string",
+              "description": "Where to save the picture",
+              "required": true,
+              "default": null,
+              "choices": null,
+              "note": "Where to save the picture (needed)"
+            },
+            {
+              "name": "theme",
+              "display": "--theme <string>",
+              "type": "string",
+              "description": "The theme to draw with (default: the one in use)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The theme to draw with (default: the one in use)"
+            },
+            {
+              "name": "pet",
+              "display": "--pet <string>",
+              "type": "string",
+              "description": "The pet to draw with (default: the one in use)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The pet to draw with (default: the one in use)"
+            },
+            {
+              "name": "state",
+              "display": "--state <string>",
+              "type": "string",
+              "description": "The pet's state, such as brewing",
+              "required": false,
+              "default": "idle",
+              "choices": null,
+              "note": "The pet's state, such as brewing (default: idle)"
+            },
+            {
+              "name": "frame",
+              "display": "--frame <number>",
+              "type": "number",
+              "description": "Which step of the pet's animation, from 0",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Which step of the pet's animation, from 0"
+            },
+            {
+              "name": "time-ms",
+              "display": "--time-ms <number>",
+              "type": "number",
+              "description": "How long after the animation began, in milliseconds",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "How long after the animation began, in milliseconds"
+            },
+            {
+              "name": "scale",
+              "display": "--scale <number>",
+              "type": "number",
+              "description": "Picture pixels per screen pixel; 2 is the device's own size",
+              "required": false,
+              "default": 2,
+              "choices": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "note": "Picture pixels per screen pixel; 2 is the device's own size (one of: 1, 2, 3, 4; default: 2)"
+            },
+            {
+              "name": "round",
+              "display": "--round",
+              "type": "boolean",
+              "description": "Cut to the round screen, clear outside",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Cut to the round screen, clear outside"
+            },
+            {
+              "name": "values",
+              "display": "--values <string>",
+              "type": "string",
+              "description": "Text to show in place of the samples: time_left=0:05,tea_name=Sencha",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Text to show in place of the samples: time_left=0:05,tea_name=Sencha"
+            }
+          ],
+          "examples": [
+            "tea-pet preview menu --out menu.png",
+            "tea-pet preview steeping --state brewing --frame 2 --values time_left=0:05 --round --out steeping.png"
+          ],
+          "changes": "files",
+          "destructive": false,
+          "overwrites": true,
+          "longRunning": false
+        },
+        {
+          "name": "preview all",
+          "usage": "tea-pet preview all --out <string> [options]",
+          "summary": "Draw every screen of a theme to PNG pictures in a folder.",
+          "details": "Each file is named after its screen, such as menu.png. The pet is waiting and the values are samples.",
+          "args": [],
+          "flags": [
+            {
+              "name": "out",
+              "display": "--out <string>",
+              "type": "string",
+              "description": "The folder for the pictures; it is made if missing",
+              "required": true,
+              "default": null,
+              "choices": null,
+              "note": "The folder for the pictures; it is made if missing (needed)"
+            },
+            {
+              "name": "theme",
+              "display": "--theme <string>",
+              "type": "string",
+              "description": "The theme to draw with (default: the one in use)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The theme to draw with (default: the one in use)"
+            },
+            {
+              "name": "pet",
+              "display": "--pet <string>",
+              "type": "string",
+              "description": "The pet to draw with (default: the one in use)",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "The pet to draw with (default: the one in use)"
+            },
+            {
+              "name": "scale",
+              "display": "--scale <number>",
+              "type": "number",
+              "description": "Picture pixels per screen pixel; 2 is the device's own size",
+              "required": false,
+              "default": 2,
+              "choices": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "note": "Picture pixels per screen pixel; 2 is the device's own size (one of: 1, 2, 3, 4; default: 2)"
+            },
+            {
+              "name": "round",
+              "display": "--round",
+              "type": "boolean",
+              "description": "Cut to the round screen, clear outside",
+              "required": false,
+              "default": null,
+              "choices": null,
+              "note": "Cut to the round screen, clear outside"
+            }
+          ],
+          "examples": [
+            "tea-pet preview all --out screens",
+            "tea-pet preview all --theme my_theme --out screens --yes"
+          ],
+          "changes": "files",
+          "destructive": false,
+          "overwrites": true,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "mcp",
+      "description": "Serve the commands to an AI assistant",
+      "commands": [
+        {
+          "name": "mcp",
+          "usage": "tea-pet mcp [options]",
+          "summary": "Serve the commands to an AI assistant over the Model Context Protocol.",
+          "details": "Your assistant starts this itself: see 'tea-pet mcp config' for what to give it. It talks over standard input and output and stops when the input ends.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet mcp",
+            "tea-pet mcp --data-dir ~/tea-pet-test"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
+          "name": "mcp config",
+          "usage": "tea-pet mcp config [options]",
+          "summary": "Show the settings that connect an AI assistant to tea-pet.",
+          "details": "Prints the text to paste into the assistant's MCP settings. No file is written.",
+          "args": [],
+          "flags": [
+            {
+              "name": "client",
+              "display": "--client <string>",
+              "type": "string",
+              "description": "The assistant",
+              "required": false,
+              "default": "generic",
+              "choices": [
+                "claude-code",
+                "claude-desktop",
+                "cursor",
+                "generic"
+              ],
+              "note": "The assistant (one of: claude-code, claude-desktop, cursor, generic; default: generic)"
+            }
+          ],
+          "examples": [
+            "tea-pet mcp config --client claude-code",
+            "tea-pet mcp config --client claude-desktop"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    },
+    {
+      "name": "guide",
+      "description": "A guide for people and AI assistants",
+      "commands": [
+        {
+          "name": "guide",
+          "usage": "tea-pet guide [options]",
+          "summary": "Explain how to use tea-pet, with every command.",
+          "details": "Meant to be read once, by a person or an AI assistant, before using the other commands. With --json and no --format the result is the guide as structured data.",
+          "args": [],
+          "flags": [
+            {
+              "name": "format",
+              "display": "--format <string>",
+              "type": "string",
+              "description": "How to write it",
+              "required": false,
+              "default": null,
+              "choices": [
+                "text",
+                "markdown",
+                "json"
+              ],
+              "note": "How to write it (one of: text, markdown, json)"
+            }
+          ],
+          "examples": [
+            "tea-pet guide",
+            "tea-pet guide --format markdown",
+            "tea-pet guide --format json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        }
+      ]
+    }
+  ]
+}

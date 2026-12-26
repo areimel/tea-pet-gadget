@@ -7,9 +7,7 @@ import { readPet, SITE_PET, type Tea } from "../lib/device";
 import { STEEPING_HINTS as hints } from "../lib/deviceText";
 import { materials } from "../lib/device3d/look";
 import { withBase } from "../lib/project";
-import { arcCharDegrees } from "../lib/screen/layout";
-import { steepSlots } from "../lib/screen/steep";
-import type { KeyLabelSpec } from "../lib/screen/types";
+import { arcCharDegrees, steepSlots, type KeyLabelSpec } from "../lib/screen";
 import { readScreen } from "../lib/theme";
 import PetSprite from "./PetSprite.astro";
 interface Props {
@@ -17,6 +15,8 @@ interface Props {
 }
 const { tea } = Astro.props;
 const screen = readScreen("steeping");
+// Drawn with HTML: only text and the pet; the steeping screen has no other kind.
+const elements = screen.elements.filter((el) => el.type === "pet" || el.type === "text");
 const slots = steepSlots(tea.steeps, 0);
 const brewing = readPet(SITE_PET).states.brewing;
 const { buttons, notice } = screen.layout;
@@ -45,7 +45,7 @@ const colour = (style: { color: string; outline: string | null }) =>
     aria-hidden="true"
   >
     {
-      screen.elements.map((el) =>
+      elements.map((el) =>
         el.type === "pet" ? (
           <PetSprite at={el.at} scale={el.scale} animation={brewing} />
         ) : (

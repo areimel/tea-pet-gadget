@@ -1,0 +1,9 @@
+# Tea Pet Studio: USB access to the M5Stack Stopwatch (Espressif USB-JTAG/serial, 303a:1001).
+# Installed to /usr/lib/udev/rules.d/. The number 60 matters: "uaccess" is applied by 73-seat-late.rules.
+
+# The person logged in at this computer may open the serial port.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", TAG+="uaccess"
+
+# ModemManager must not probe it: its probing disturbs an install.
+SUBSYSTEM=="usb", ATTR{idVendor}=="303a", ATTR{idProduct}=="1001", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", ENV{ID_MM_DEVICE_IGNORE}="1"

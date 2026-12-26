@@ -25,21 +25,35 @@ GATES = [("FEATURE_OTA", "FEATURE_WIFI", "OTA disabled: wifi.enabled is false"),
 HEADER = "// Generated from config.yaml. Edit YAML, not this file."
 
 
+def validate_section(module, data, ctx):
+    """The validated value of one config.yaml section (its default when absent)."""
+    if module.KEY not in data and module.REQUIRED:
+        raise ConfigError(module.KEY, "missing required section")
+    return module.validate(data.get(module.KEY, module.DEFAULT), ctx)
+
+
+def section_features(module, cfg, ctx):
+    return getattr(module, "features", lambda c, x: {})(cfg, ctx)
+
+
+def apply_gates(features, ctx):
+    """Drop each feature whose prerequisite is off, with a warning."""
+    for flag, needs, warning in GATES:
+        if features.get(flag) and not features.get(needs):
+            features[flag] = False
+            ctx.warnings.append(warning)
+
+
 def render(data, ctx, base=Path(".")):
     """Return (header text, {FEATURE_*: bool}) for validated `data`."""
     modules = load_sections(data, base)
     fields(data, [], "", [m.KEY for m in modules] + ["schema"])
     features, validated = {}, []
     for module in modules:
-        if module.KEY not in data and module.REQUIRED:
-            raise ConfigError(module.KEY, "missing required section")
-        cfg = module.validate(data.get(module.KEY, module.DEFAULT), ctx)
+        cfg = validate_section(module, data, ctx)
         validated.append((module, cfg))
-        features.update(getattr(module, "features", lambda c, x: {})(cfg, ctx))
-    for flag, needs, warning in GATES:
-        if features.get(flag) and not features.get(needs):
-            features[flag] = False
-            ctx.warnings.append(warning)
+        features.update(section_features(module, cfg, ctx))
+    apply_gates(features, ctx)
     ctx.features = features
     includes = sorted({inc for m, _ in validated for inc in getattr(m, "INCLUDES", ())})
     lines = [HEADER, "#pragma once", *[f"#include {inc}" for inc in includes], "",

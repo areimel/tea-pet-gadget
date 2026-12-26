@@ -19,6 +19,7 @@ export const site = {
     { label: "Home", path: "" },
     { label: "Install", path: "install/" },
     { label: "Make your own", path: "makers/" },
+    { label: "Command line", path: "cli/" },
   ],
   /** The credit the art's licence asks for. Terms are in CREDITS.md. */
   artCredit: {

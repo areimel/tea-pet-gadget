@@ -186,6 +186,18 @@ idles on the others, except that Demo plays its animations. The timer page sets
 the pet's animation and motion from `pets/<id>/pet.yaml` (`states`) and goes
 back to the idle animation when it is left.
 
+## Outside the firmware
+
+| Module | Role |
+|---|---|
+| `packages/screen` | Draws the firmware's screens on a canvas from theme and pet data, with the arithmetic of `lib/ui`, `lib/sprite`, `lib/pet` and `TimerText.h`. Used by `web/` and `desktop/`; [README](../packages/screen/README.md) |
+| `scripts/check_content.py` | The build's validators over a project, as JSON; writes nothing |
+| `scripts/print_contract.py` | The UI and pet contract as JSON, for editors |
+| `desktop/` | Tea Pet Studio: installs, edits content, builds; [desktop-app.md](desktop-app.md) |
+
+A change to the layout or text arithmetic of the firmware needs the same change
+in `packages/screen`.
+
 ## Dependency direction
 
 `main.cpp` depends on `App`, `board`, `input`, `net` and `core`. `App` owns the

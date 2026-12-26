@@ -2,7 +2,7 @@
 from config import font as fontmod
 from config import ui_contract as contract
 from config.core import ConfigError, cstr
-from config.sprites import c_array, require_pillow
+from config.sprites import c_array, check_count, require_pillow
 from config.ui_theme import discover, load_theme
 
 HEX = "0x{:04X}"
@@ -82,18 +82,28 @@ def theme_entry(t):
             f"     {n}screens, {len(contract.SCREENS)},\n{emit_layout(t['layout'], notice_font)}}},")
 
 
+def resolve_active(ids, active):
+    """The theme id the firmware shows: `active` (ui.theme), or the first theme when None."""
+    if active is None:
+        return ids[0]
+    if active not in ids:
+        raise ConfigError("ui.theme", f"unknown theme {active!r}; available: {', '.join(ids)}")
+    return active
+
+
+def pet_fit(pet):
+    """What theme validation needs to know of a loaded pet: its id, frame size and scale."""
+    return {"id": pet["id"], "w": pet["sheet"]["w"], "h": pet["sheet"]["h"], "scale": pet["scale"]}
+
+
 def render_ui(base, active, pets):
     """Validate the themes; returns (lines outside Assets: the Ui enums, lines inside Assets, the active
     theme {id, font, fit}: what the title sequence borrows). `active` is the ui.theme id (None: the first)."""
     require_pillow()
     ids = discover(base)
-    if active is None:
-        active = ids[0]
-    if active not in ids:
-        raise ConfigError("ui.theme", f"unknown theme {active!r}; available: {', '.join(ids)}")
-    if len(ids) > 255:
-        raise ConfigError("ui/themes", "at most 255 themes")
-    fit = [{"id": p["id"], "w": p["sheet"]["w"], "h": p["sheet"]["h"], "scale": p["scale"]} for p in pets]
+    active = resolve_active(ids, active)
+    check_count(ids, "ui/themes", "theme")
+    fit = [pet_fit(p) for p in pets]
     themes = [load_theme(base, theme_id, fit) for theme_id in ids]
     head = ["namespace Ui {", *enum_lines("Screen", contract.SCREENS), *enum_lines("Slot", contract.SLOTS),
             *enum_lines("Action", contract.ACTIONS), "} // namespace Ui", ""]

@@ -47,6 +47,10 @@ Some or all art assets in this project are made by Cup Nooble (Sprout Lands), us
 - M5Stack StopWatch (C152) enclosure: `StopWatch.stl` from M5Stack's M5_Hardware repository (https://github.com/m5stack/M5_Hardware, `Products/C152_StopWatch/Structures`), Copyright M5Stack, MIT License.
 - The website builds `web/public/models/stopwatch.glb` from it with `web/scripts/models/` (see `web/models/README.md`); the glass and display discs, materials and colours are ours. The STL itself is downloaded at build time and not committed.
 
+## Desktop app
+
+The desktop app (`desktop/`) ships the firmware source it builds from, and so the art above that is in this repository: the Sprout Lands files, under their terms (some are non-commercial only), and the ARDA logo in `title/`. It ships this file beside them, and a content pack exported from it carries a copy. The app's libraries and fonts are in [desktop/THIRD_PARTY_NOTICES.md](desktop/THIRD_PARTY_NOTICES.md).
+
 ## Title sequence logo
 
 - The ARDA logo (Advanced Research & Development Agency, https://advancedresearch.dev),

@@ -5,14 +5,18 @@ self-test and join WiFi. What follows is what the code is written to do; apart
 from one boot of an earlier build, none of it has been observed on a device
 (see [../TODO.md](../TODO.md)).
 
+Without a toolchain of your own, the desktop app can install and build the
+firmware ([desktop-app.md](desktop-app.md)); it has not been tried on a device.
+
 ## 1. Set up tools
 
 ```sh
-python3 -m venv .venv                        # Python 3.10 to 3.14
+python3 -m venv .venv                        # Python 3.11 to 3.14
 .venv/bin/pip install -r requirements.txt    # PlatformIO, PyYAML and Pillow
 ```
 
-The pinned platform rejects Python 3.15 (observed). On Windows the same tools
+The pinned platform rejects Python 3.15 (observed), and the pinned Pillow needs
+3.11 or newer. On Windows the same tools
 are `.venv\Scripts\pio` and `.venv\Scripts\pip`. The generator runs inside
 PlatformIO's own Python, so PyYAML must be installed in the environment that
 provides `pio`. The first build downloads the pinned pioarduino platform

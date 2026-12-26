@@ -16,10 +16,15 @@ SECRET_KEYS = ("ota_password", "wifi_ssid", "wifi_password", "update_url")
 
 
 class ConfigError(ValueError):
-    """A configuration problem, reported with the path of the offending key."""
+    """A configuration problem, reported with the path of the offending key.
 
-    def __init__(self, path, msg):
-        self.path, self.msg = path, msg
+    `file`, `key` and `detail` are the same facts kept apart for machine readers: the project
+    file (None when the raiser did not name it), the key inside it and the bare message."""
+
+    def __init__(self, path, msg, file=None, key=None, detail=None):
+        self.path, self.msg, self.file = path, msg, file
+        self.key = path if key is None else key
+        self.detail = msg if detail is None else detail
         super().__init__(f"{path}: {msg}" if path else msg)
 
 

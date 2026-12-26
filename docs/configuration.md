@@ -194,5 +194,7 @@ sections: they are read from their own files by `scripts/config/pets.py`,
 The pre-build script also defines, per env: `APP_BOARD_ID`, `BOARD_LABEL`,
 `FIRMWARE_VERSION`, `BOARD_DRIVER_M5`, `BOARD_HAS_DISPLAY`, `BOARD_HAS_BATTERY`
 and one `FEATURE_WIFI`/`FEATURE_OTA`/`FEATURE_DISPLAY` flag as 0 or 1.
-`FIRMWARE_VERSION` is `git describe --tags --always`, or `0.0.0-dev` outside a
-git checkout; there is no version in `config.yaml`.
+`FIRMWARE_VERSION` is the environment variable `TEAPET_FIRMWARE_VERSION` when it
+is set (`vX.Y.Z`, optionally with a `-suffix`, at most 40 characters; anything
+else fails the build), else `git describe --tags --always --match 'v[0-9]*'`, or
+`0.0.0-dev` outside a git checkout; there is no version in `config.yaml`.

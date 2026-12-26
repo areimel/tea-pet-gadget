@@ -1,0 +1,53 @@
+---
+/* Classes: cli-command, cli-badges, cli-badge, cli-code, cli-label, cli-params */
+import { cli } from "../content/cli";
+import { commandId, flagName, reference, type CliCommandDoc } from "../lib/cliReference";
+
+interface Props {
+  command: CliCommandDoc;
+}
+const { command: c } = Astro.props;
+const t = cli.reference;
+const params = [
+  { title: t.args, rows: c.args.map((a) => [a.variadic ? `${a.name}...` : a.name, a.note]) },
+  { title: t.flags, rows: c.flags.map((f) => [flagName(f), f.note]) },
+].filter((p) => p.rows.length > 0);
+const badges = [
+  c.changes !== "nothing" && `${t.changes}: ${c.changes}`,
+  c.destructive && t.destructive,
+  c.overwrites && t.overwrites,
+  c.longRunning && t.longRunning,
+].filter((badge): badge is string => Boolean(badge));
+---
+
+<article class="cli-command" id={commandId(c.name)}>
+  <h4><code>{reference.product.command} {c.name}</code></h4>
+  <p>{c.summary}</p>
+  {badges.length > 0 && (
+    <ul class="cli-badges">
+      {badges.map((badge) => <li class="cli-badge">{badge}</li>)}
+    </ul>
+  )}
+  {c.details && <p>{c.details}</p>}
+  <p class="cli-label">{t.usage}</p>
+  <pre class="code cli-code"><code>{c.usage}</code></pre>
+  {params.map((p) => (
+    <Fragment>
+      <p class="cli-label">{p.title}</p>
+      <dl class="cli-params">
+        {p.rows.map(([name, text]) => (
+          <div>
+            <dt><code>{name}</code></dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </Fragment>
+  ))}
+  {c.examples[0] && (
+    <Fragment>
+      <p class="cli-label">{t.example}</p>
+      <pre class="code cli-code"><code>{c.examples[0]}</code></pre>
+    </Fragment>
+  )}
+</article>
