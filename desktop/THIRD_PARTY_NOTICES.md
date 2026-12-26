@@ -26,6 +26,20 @@ Electron is MIT licensed, Copyright (c) Electron contributors and Copyright (c) 
 
 `esptool-js` talks to the gadget over USB. Apache License 2.0, by Espressif Systems; the licence text is in `node_modules/esptool-js/LICENSE`. It depends on `pako` (MIT and Zlib) and `atob-lite` (MIT).
 
+## serialport
+
+`serialport` lets the `tea-pet` command line talk to the gadget over USB. MIT licensed, Copyright 2010 Christopher Williams. Its parts (`@serialport/*`, with the native `@serialport/bindings-cpp` and its prebuilt binaries) are MIT licensed, as are what they use: `debug`, `ms`, `node-gyp-build` and `node-addon-api`.
+
+## @napi-rs/canvas
+
+`@napi-rs/canvas` draws the command line's screen pictures. MIT licensed, Copyright (c) 2020 lynweklm@gmail.com. Its native package for each system (such as `@napi-rs/canvas-linux-x64-gnu`) contains Skia and the libraries it is built with, among them FreeType (FreeType Licence), HarfBuzz, Expat and Brotli (MIT), ICU (ICU Licence), libjpeg-turbo (BSD-3-Clause, IJG and Zlib), libpng (libpng-2.0), libwebp and libjxl (BSD-3-Clause), libavif and libaom (BSD-2-Clause), zlib (Zlib) and Rust crates, some of them MPL-2.0. The Linux package lists them all, with their licences, in its `sbom.cdx.json`.
+
+Portions of this software are copyright The FreeType Project (https://freetype.org). All rights reserved. This software is based in part on the work of the Independent JPEG Group.
+
+## Model Context Protocol SDK
+
+`@modelcontextprotocol/sdk` serves the commands to AI assistants. MIT licensed, Copyright (c) 2024 Anthropic, PBC. The packages it depends on are MIT, ISC, BSD-2-Clause or BSD-3-Clause licensed, among them `zod` (Copyright (c) 2025 Colin McDonnell), `ajv` (Copyright (c) 2015-2021 Evgeny Poberezkin) and `hono` (Copyright (c) 2021 - present, Yusuke Wada and Hono contributors).
+
 ## yaml
 
 `yaml` is ISC licensed, Copyright Eemeli Aro.

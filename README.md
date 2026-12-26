@@ -60,7 +60,9 @@ timer session have not been observed. The lists are in [TODO.md](TODO.md).
 Tea Pet Studio, in `desktop/`, is a desktop app for people who do not code. It
 installs the firmware over USB, edits the teas, pets and themes, builds your own
 firmware and installs it. A build of your own does not update itself over WiFi.
-It has not installed anything on a device yet, and nobody has used its editors
+It also has a command line, `tea-pet`, for developers and AI assistants
+([Command line page](https://areimel.github.io/tea-pet-gadget/cli/)).
+Neither has installed anything on a device yet, and nobody has used the editors
 in the running app. See [desktop/README.md](desktop/README.md) and
 [docs/desktop-app.md](docs/desktop-app.md).
 
@@ -98,7 +100,7 @@ build, the serial log and WiFi.
 .venv/bin/pio run -e stopwatch      # the packaging tests need a firmware build
 bash scripts/check.sh               # native C++ tests, then Python tests
 cd web && npm ci && npm run check && npm test && npm run build
-cd desktop && pnpm install && pnpm typecheck && pnpm test && pnpm build
+cd desktop && pnpm install && pnpm typecheck && pnpm test && pnpm test:cli && pnpm build
 ```
 
 Details and CI are in [docs/testing.md](docs/testing.md). Passing tests and
@@ -142,8 +144,8 @@ lib/timer                tea session state machine and text formats (pure)
 lib/info                 About page text formats (pure)
 scripts/                 config generator, packaging, checks and their tests
 test/                    native C++ tests
-web/                     Astro site: home, browser installer and makers pages
-desktop/                 Tea Pet Studio, the desktop app
+web/                     Astro site: home, browser installer, makers and command line pages
+desktop/                 Tea Pet Studio, the desktop app; desktop/cli is tea-pet
 packages/screen/         draws the screens on a canvas, for the site and the app
 docs/                    reference docs; docs/archive/ is history only
 assets/                  local art packs, gitignored, never committed

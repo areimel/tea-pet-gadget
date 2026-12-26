@@ -125,7 +125,32 @@ the board can stay in ROM download mode; see
     plugged-in Stopwatch (USB `303a:1001`) was listed and selected. No port was opened.
   - The site's checks pass after the renderer moved to `packages/screen`.
 
+- 2026-12-26, same device plugged in, branch `feat/electron-app` at `abfa01e` (the `tea-pet` command
+  line, Linux x64), observed by the build agent in a Claude Code session: `tea-pet device ports`
+  listed the device without opening it. No port was opened and nothing was written.
+
 ## Pending
+
+Command line (`tea-pet`, build `abfa01e` or later), for the owner. Nothing below has been observed;
+the tests use a fake port and fake tools:
+
+- [ ] `device info --yes`: the port opens through `serialport`, the chip and flash size are read, and
+  the watchdog restart returns the device to the app.
+- [ ] `device install --fetch --yes`: the official release is written and verified with `esptool-js`
+  over the serial shim, the device restarts, and the saved WiFi, tea and mute settings survive.
+- [ ] `device install --source local --yes` installs your own build.
+- [ ] `device install --erase --yes` removes the saved settings.
+- [ ] Unplugging the device during a write: the command says so and a second install works.
+- [ ] Ctrl+C during a write: the port is closed and a second install works.
+- [ ] `tools install`, `build run` and `firmware fetch` run for real through the command line.
+- [ ] After installing the `.deb`, `tea-pet` runs from `/usr/bin` with no display, and opens the port
+  without the `dialout` group.
+- [ ] The Windows and macOS wrappers.
+- [ ] A real AI assistant connected with `tea-pet mcp config` uses the tools and asks before `yes`.
+- [ ] `update install` from a terminal: the `pkexec` password prompt and the install.
+- [ ] With the app open and in use, change content, settings, tools and a build with `tea-pet`: the
+  window follows and no unsaved edit is lost.
+- [ ] Settings > Command line: the command shown runs when pasted.
 
 Desktop app (Tea Pet Studio), for the owner:
 

@@ -49,22 +49,24 @@ Calls made in the design, not by the owner. Each can be changed:
 
   | Group | Commands |
   |---|---|
-  | overview | `status`, `version`, `guide`, `data path`, `data reset`, `links` |
-  | content | `content list`, `show`, `write`, `get`, `set`, `reset`, `duplicate`, `use`, `validate`, `contract`; `content image get`, `content image set` |
+  | overview | `version`, `data path`, `data reset`, `links` |
+  | status | `status` |
+  | content | `content list`, `show`, `write`, `get`, `set`, `reset`, `duplicate`, `use`, `validate`, `contract`; `content image list`, `get`, `set` |
   | teas | `tea list`, `add`, `set`, `remove`, `move`, `duplicate`; `tea steep add`, `set`, `remove` |
   | pets and themes | `pet` and `theme`: `list`, `show`, `set`, `duplicate`, `use`, `reset`; pet animations and reactions; theme element moves; pictures by file path |
   | packs | `pack export <file>`, `pack import <file>` |
   | tools | `tools status`, `tools install basic\|full`, `tools repair`, `tools remove` |
   | build | `build run` (waits and streams the log), `build status`, `build log` |
   | firmware | `firmware show stock\|local`, `firmware fetch` |
-  | device | `device ports`, `device info`, `device install --source stock\|local [--erase] [--port P] --yes` |
-  | app | `settings get`, `set`, `reset`; `update check`, `download`, `install`, `skip` |
-  | AI | `preview`, `mcp` |
+  | device | `device ports`, `device info`, `device install --source stock\|local [--fetch] [--erase] [--port P] [--any-port] --yes` |
+  | app | `settings get`, `set`, `reset`; `update check`, `download --out`, `install`, `skip` |
+  | AI | `preview`, `preview list`, `preview all`, `mcp`, `mcp config` |
+  | guide | `guide` |
 
 - **Output.** Plain text by default. `--json` prints one object: `{ "ok": true, "data": ... }` or `{ "ok": false, "error": { "code", "message" } }`; long tasks print one JSON object per line for progress and end with the result. Exit codes: 0 done, 1 failed, 2 wrong usage, 3 content is not valid, 4 busy. Ctrl+C cancels the running service and waits for its programs to end. A command that deletes, overwrites or writes to a device needs `--yes`; with a terminal it asks instead, without one it stops.
 - **One set of rules, still.** The CLI holds no limits, screen lists or coordinates: they come from the validators' messages, the contract, the image set and the YAML, as in the app. A write does not have to pass validation (the app's rule); `content validate` and the result of every write report the validators' messages with their key paths. No command takes a `config.yaml`.
 - **Installing to a device.** `cli/serial/` gives a `serialport` port the Web Serial shape that `esptool-js` expects, so `shared/flash` runs unchanged: chip, image header, flash size and NVS overlap are checked before any write, the four parts stay separate, erase is an explicit flag. The port is chosen by the device's USB id (`shared/firmware/usbId.ts`); if several match, the command stops and lists them unless `--port` names one.
-- **Preview.** `tea-pet preview --screen <name> [--theme <id>] [--pet <id>] [--state <pet state>] --out <file.png>` draws with `packages/screen` on an `@napi-rs/canvas` canvas, the same drawing as the app and the site.
+- **Preview.** `tea-pet preview <screen> [--theme <id>] [--pet <id>] [--state <pet state>] --out <file.png>` draws with `packages/screen` on an `@napi-rs/canvas` canvas, the same drawing as the app and the site.
 - **MCP.** `tea-pet mcp` serves every command as a tool over stdio, with the JSON schema made from the command's argument description and the same `yes` argument on the destructive ones.
 - **Shipping.** `scripts/build-electron.mjs` bundles a third entry, `cli/main.ts`, to `dist-electron/cli.js`. The `.deb` installs a small wrapper script as `/usr/bin/tea-pet`. The release check asserts the bundle is there and that Node mode is not switched off in the binary.
 - **Documentation.** A script writes the command reference (`web/src/content/cli-reference.json`) and `web/public/llms.txt` from the registry; a test fails when they are stale. The website gets a Command line page in its navigation. The app's Settings get a "Command line" section: how to run it, the main commands, the MCP setup text and a link to the page. `desktop/README.md`, `desktop/AGENTS.md`, `docs/desktop-app.md`, the root `AGENTS.md` and `README.md` are updated, with a guide for adding a command.
@@ -79,3 +81,15 @@ Calls made in the design, not by the owner. Each can be changed:
 ## Left to the builders
 
 File layout inside `desktop/cli/`, flag spellings, the wording of help and messages (plain language, sentence case), and test structure. The limits: every source file at or under 300 lines, `cli/` imports `shared/` and the engine but never `electron` or `renderer/`, no fact copied out of its source of truth, hardware behaviour reported as pending until observed.
+
+## As built
+
+Decisions made during the build. The declarations in `desktop/cli/commands/` are the command list; `firmware export` was not built.
+
+- A write that is saved ends with exit code 0 even when the check then finds problems; they are in the result. `content validate` is what ends with 3. Cancelling ends with 130.
+- A command marked `destructive` always confirms. One marked `overwrites` writes a file the person names and confirms only when that file is already there.
+- `device info` restarts the device, so it is destructive too.
+- The engine's services can be started again after a shutdown, because the MCP server runs many commands in one process, one at a time.
+- `build log` covers builds made from the command line only; the app keeps its build log in memory.
+- The app watches the content folder, the settings, the update cache and the work lock, not `content.json` alone.
+- The Host has one-request `openHop` for downloads, not a `download` function.

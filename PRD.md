@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.10 |
+| Version | 1.11 |
 | Date | 2026-12-26 |
 | Status | Approved for build |
 | Plan | [PROJECT_PLAN.md](PROJECT_PLAN.md) |
@@ -220,6 +220,11 @@ circle, below the pet.
 | FR-87 | The user's content can be exported to one file and imported again, so a pet or theme can be shared. The app ships only art that is already in the repository | MVP |
 | FR-88 | A device running a user's own build is not silently replaced by an official update | MVP |
 | FR-89 | Editing title cards, and a 3D preview of the device, in the app | Later |
+| FR-90 | The app has a command line, `tea-pet`, installed with it, that does everything the app's window does (content, tools, build, firmware, install, packs, settings, the app's own update), so an AI assistant or a developer can use the app without the window. It needs no display and nothing else installed | MVP |
+| FR-91 | The command line and the window are one app: the same engine, validators, bundled source and data folder. Either may be used while the other is open without losing a change, and the window shows what the command line changed | MVP |
+| FR-92 | Every command can answer in JSON with a fixed envelope and exit codes, and never asks a question when there is no terminal. A command that deletes, replaces or writes to the device does nothing without an explicit yes | MVP |
+| FR-93 | For AI assistants: one guide that explains the tool and lists every command, a server for the Model Context Protocol offering the same commands as tools, and any device screen drawn to a picture so an edit can be seen | MVP |
+| FR-94 | The commands are described in one place; the help, the guide, the assistant tools, the website's reference and the app's own help are made from it | MVP |
 
 Example `pets/sprout/pet.yaml` (the `states` block is the planned shape, not final keys):
 
@@ -413,3 +418,4 @@ Assumptions made during planning, to confirm:
 | 1.8 | 2026-12-19 | Owner request: a second About view with a QR code that opens the project website (FR-47, FR-61, flow 10) |
 | 1.9 | 2026-12-21 | Owner request: a title sequence at start, in the style of a handheld game, with cards from `title-sequence.yaml` (new FR-49; FR-45 and flow 0 updated) |
 | 1.10 | 2026-12-26 | Owner request: a desktop app, Tea Pet Studio, that installs the firmware and lets people who do not code edit teas, pets and themes, then builds and installs their version (new FR-80 to FR-89; overview, goals, personas, tech stack, one risk and out of scope updated). The firmware does not change for it |
+| 1.11 | 2026-12-26 | Owner request: a command line for the desktop app, so users and developers can use it with AI assistants, with every feature of the app available from it (new FR-90 to FR-94). The firmware does not change for it |

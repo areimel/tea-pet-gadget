@@ -1,14 +1,15 @@
 # Tea Pet Studio: rules for working on the app
 
 The desktop app in `desktop/`. The repository's rules in `../AGENTS.md` apply
-too. What the app does for a user is in `README.md`; how it relates to the
-firmware is in `../docs/desktop-app.md`; the design is in
-`../docs/superpowers/specs/2026-12-26-desktop-app-design.md`. The code wins over
-all of them.
+too. What the app and its command line do for a user is in `README.md`; how they
+relate to the firmware is in `../docs/desktop-app.md`; the designs are
+`../docs/superpowers/specs/2026-12-26-desktop-app-design.md` and
+`...-desktop-cli-design.md`. The code wins over all of them.
 
 Terms: **main** is the Node side (`electron/`). The **page** is `renderer/`,
 sandboxed and untrusted. The **preload** (`electron/preload.ts`) is the only
-bridge and exposes `window.app`.
+bridge and exposes `window.app`. **`tea-pet`** is the command line (`cli/`): a
+second program on the same engine, with no window.
 
 ## Setup and checks
 
@@ -18,9 +19,12 @@ tests compare against PyYAML). Then `pnpm install` and `pnpm dev`.
 
 Before every commit: `pnpm typecheck && pnpm test`, and check the exit status
 itself (do not pipe it through `tail` or `grep`). `pnpm build` checks types and
-bundles both sides. `pnpm test:e2e` needs Xephyr or Xvfb. CI (`desktop` job in
-`../.github/workflows/ci.yml`) runs the tests and the release build. There is no
-lint or format script: two spaces, double quotes, semicolons.
+bundles both sides and `cli.js`. `pnpm test:cli` runs the built command line as a
+real process. After changing a command or the guide run `pnpm docs:cli` and commit
+the website's two files; a test fails when they are stale. `pnpm test:e2e` needs
+Xephyr or Xvfb. CI (`desktop` job in `../.github/workflows/ci.yml`) runs the tests
+and the release build. There is no lint or format script: two spaces, double
+quotes, semicolons.
 
 No test may use a real network, run a long process or open a serial port. Never
 flash, erase or open a device unless the owner asked for that device.
@@ -28,19 +32,30 @@ flash, erase or open a device unless the owner asked for that device.
 ## Architecture
 
 ```text
+cli/                           tea-pet (cli/README.md): main, run, registry
+  commands/                    one declaration per command, a file or folder per group
+  mcp/ guide/ preview/ serial/ MCP server, guide, PNG drawing, serialport shim
+  host.ts paths.ts engine.ts   the Node host, the data folder, engine start and stop
 electron/
   main.ts window.ts menu.ts    lifecycle, window and close guard, native menu
   preload.ts                   window.app.{invoke,on,...}
+  electronHost.ts              the app's Host
   ipc/                         handle.ts (handle, emit), validate.ts (v.*),
                                one register file per part, index.ts
-  features/engine/             content store and packs, overlay (the build tree),
-                               validation, toolchain, build, process runner
+  features/host.ts             Host: what the engine gets from the program it is in
+  features/engine/             engine.ts (start, stop), content store and packs,
+                               overlay (the build tree), validation, toolchain,
+                               build, process runner, processLock, contentWatch
   features/flash/              official release, image sets, serial permission
-  features/                    downloads, network, updates, logging, dialogs
+  features/                    downloads, network, updates (updateFlow.ts is shared
+                               with cli/), logging, dialogs
   store/                       settings, window state, launch options (JSON)
 shared/                        both sides; never imports electron or React
   ipc/                         channel declarations: the contract
   firmware/                    image set checks, partitions, the USB id
+  edits/                       tea, pet and theme edits (edits/README.md)
+  flash/                       install sequence, esptool-js link, watchdog reset
+  preview/                     the scene of a screen preview (preview/README.md)
   yaml/                        pure text-to-text YAML edits
   brand.ts                     name, ids, repository, links
 renderer/
@@ -48,7 +63,8 @@ renderer/
   content/ preview/            the editing model and screen preview (see content/README.md)
   shell/ settings/ components/common/ theme/ hooks/
 resources/python/              pinned Python (pins.json) and hashed lock files
-scripts/                       dev, build, bundle-source, release and theme checks
+scripts/                       dev, build, bundle-source, release and theme checks,
+                               cli-docs (the website's reference)
 ```
 
 - **Build.** The bundled source (`resources/source/`, tracked files only) is
@@ -58,7 +74,8 @@ scripts/                       dev, build, bundle-source, release and theme chec
 - **Install.** The official release and a local build are one kind of image set
   (`index.json` and four parts). Main downloads, verifies and caches; the page
   talks to the device over Web Serial with `esptool-js` and checks the set
-  against the chip before writing.
+  against the chip before writing. `tea-pet` runs the same sequence
+  (`shared/flash/`) over `serialport` (`cli/serial/`).
 - **Tools.** Two levels: `basic` (private Python with PyYAML and Pillow, for
   checking) and `full` (PlatformIO and compilers). They live in the app's folder.
 - **Programs.** Everything the app starts goes through
@@ -71,6 +88,9 @@ scripts/                       dev, build, bundle-source, release and theme chec
   `event`; handle it in `electron/ipc/<part>.ts` with a validator for every
   argument. Never add a channel that takes a path, a URL or a command from the
   page. Guide: `docs/guides/add-an-ipc-channel.md`.
+- **The command line keeps up.** A new app feature (an IPC channel) gets the
+  matching `tea-pet` command in the same change; only channels about the window
+  are left out. Guide: `docs/guides/add-a-cli-command.md`.
 - **The editing model**, three rules (`renderer/content/README.md`): the file
   text is the only state (each change is a pure `(text) => text` from
   `shared/yaml`); nothing is written until Save; the editors hold no limits.
@@ -88,7 +108,13 @@ scripts/                       dev, build, bundle-source, release and theme chec
 - **Files** at or under 300 lines. Something used three times becomes a shared
   helper. Branching logic goes in a pure module with a test in `tests/`.
 - **Layering.** `shared/` imports neither `electron` nor React; `electron/`
-  never imports from `renderer/`.
+  never imports from `renderer/`. `cli/`, and everything it loads, imports neither
+  `electron` nor `renderer/`: in Node mode `require("electron")` fails
+  (`tests/cli/boundary.test.ts`, `tests/main/hostBoundary.test.ts`). Heavy imports
+  in a command (engine wiring, esptool, serial, canvas) go inside `run`.
+- **Host seam.** Engine wiring reads folders, events and the network from
+  `host()`, never from `app` or `net`. Add what it needs to `Host` and to both
+  hosts (`electron/electronHost.ts`, `cli/host.ts`).
 
 ## Concurrency
 
@@ -96,6 +122,23 @@ scripts/                       dev, build, bundle-source, release and theme chec
   callers ignore it. Check again after every `await` before changing state.
 - Content changes hold the store's lock and are all or nothing.
 - A dialog or `await` in main can outlive the window: check `getWindow()`.
+
+### Two processes
+
+The app and `tea-pet` work on one user data folder at the same time. Locks are
+files naming their process (`processLock.ts`); a dead holder's lock is cleared.
+
+| Lock | Held for | A second process |
+|---|---|---|
+| `content/.lock` | each content read or write | waits, then `BusyError` |
+| `locks/check.lock` | a content check | waits, then `BusyError` |
+| `locks/settings.lock` | re-reading and writing settings | waits briefly |
+| `locks/work.lock` | a whole build or tools change | is refused at once |
+
+`BusyError` is exit code 4 in `tea-pet`. The app (`startEngine({ watch: true })`,
+`initUpdates`) watches for content, settings, the update check, tools and builds
+changed outside it; a command does not watch. Anything new that both write needs
+a lock, and a watcher if the app caches it.
 
 ## Add a section
 
@@ -105,9 +148,9 @@ uses `useContentDoc` and `EditorFrame` from `renderer/content/`.
 
 ## Guides
 
-`docs/guides/`: `add-an-app.md`, `add-an-ipc-channel.md`, `add-a-command.md`,
-`add-a-theme.md` (the app's colours, not the firmware's), `styleguide.md`,
-`updates.md`.
+`docs/guides/`: `add-an-app.md`, `add-an-ipc-channel.md`, `add-a-command.md`
+(shortcuts and menus), `add-a-cli-command.md`, `add-a-theme.md` (the app's
+colours, not the firmware's), `styleguide.md`, `updates.md`.
 
 ## Verifying without a person
 
@@ -115,6 +158,11 @@ Build first (`pnpm exec vite build --configLoader runner && pnpm build:electron`
 then `node scripts/capture.mjs --out shot.png --seed --delay 4000 --link
 tea-pet-studio://open/teas`. The script's header lists the options. It runs in a
 nested display. This shows the first paint; it is not a person using the app.
+
+The command line needs no display: `pnpm build:electron`, then
+`node dist-electron/cli.js <command> --data-dir <a temporary folder>` (without
+`--data-dir` it works on the real app's data). Never run `device info` or
+`device install` without the owner asking; both restart the device.
 
 `CHANGELOG.md` and `THIRD_PARTY_NOTICES.md` are bundled into the app and parsed
 for Settings > About: keep their `##` headings.

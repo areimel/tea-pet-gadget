@@ -5,7 +5,21 @@ installs the firmware and lets people edit its content and build their own.
 This page is what someone working on the firmware needs to know. The firmware
 does not change for the app, and the app has no rules of its own about content.
 
-Nothing here has been tried on a device; see [../TODO.md](../TODO.md).
+Nothing here has been installed on a device; see [../TODO.md](../TODO.md).
+
+## The command line
+
+The app ships a command line, `tea-pet`, run by the app's own binary in Node mode
+(see [../desktop/README.md](../desktop/README.md#command-line)). It is the same
+engine, not a second one: the same bundled source, the same validators and
+contract, the same build and the same install checks, on the same user data
+folder. So everything on this page holds for it too: a build made with it differs
+in the same ways, and it takes no `config.yaml` from a user or a pack. It holds
+no limits, screen lists or coordinates of its own.
+
+It differs in how it reaches the device (the `serialport` package in place of Web
+Serial, under the same `esptool-js` sequence) and it draws its PNG previews with
+[../packages/screen](../packages/screen/README.md) in Node.
 
 ## What the app runs
 

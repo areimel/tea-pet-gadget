@@ -1,6 +1,8 @@
 # Update notices and the updater
 
-The app can tell the user that a newer release of the app exists and, on a Linux `.deb` install, download, check and install it. This guide says how it works, how to cut a release, how to try it without one, and how to remove it. The code is `electron/features/update*.ts` (main) and `renderer/shell/Update*.tsx` (the page).
+The app can tell the user that a newer release of the app exists and, on a Linux `.deb` install, download, check and install it. This guide says how it works, how to cut a release, how to try it without one, and how to remove it. The code is `electron/features/update*.ts` (main), `renderer/shell/Update*.tsx` (the page) and `cli/commands/update.ts` (`tea-pet update`).
+
+`updateFlow.ts` is the one updater flow for the app and the command line: asking GitHub, the cached answer, the download with its checksum, and the `pkexec` install. It holds no state and imports no `electron`. `update.ts` keeps the app's state, timer, notification and events, and watches the cache for a check made by the command line. `tea-pet` trusts nothing saved in the user's folder for a download or install: it looks the release up again and checks the file in one process.
 
 ## Tag scheme
 
@@ -87,7 +89,7 @@ An unpackaged run is never `auto`, so this shows the chip, the notes and the `pa
 
 Delete, then run `pnpm typecheck && pnpm test`:
 
-1. Files: `electron/features/update.ts`, `updateModel.ts`, `updateDownload.ts`, `updateDownloadCore.ts`; `electron/ipc/update.ts`; `shared/ipc/update.ts`; `renderer/hooks/useUpdate.ts`; `renderer/shell/UpdateBadge.tsx`, `UpdateDialog.tsx`, `updateViewModel.ts`, `update.css`; `tests/main/updateModel.test.ts`, `tests/main/updateDownload.test.ts`, `tests/updateViewModel.test.ts`.
+1. Files: `electron/features/update.ts`, `updateFlow.ts`, `updateModel.ts`, `updateDownload.ts`, `updateDownloadCore.ts`; `electron/ipc/update.ts`; `shared/ipc/update.ts`; `renderer/hooks/useUpdate.ts`; `renderer/shell/UpdateBadge.tsx`, `UpdateDialog.tsx`, `updateViewModel.ts`, `update.css`; `tests/main/updateModel.test.ts`, `tests/main/updateDownload.test.ts`, `tests/updateViewModel.test.ts`. For the command line: `cli/commands/update.ts`, `tests/cli/update.test.ts`, the `update` group in `cli/registry.ts` and the `removeCache` call in `cli/commands/overview.ts` (`data reset`), then `pnpm docs:cli`.
 2. `shared/ipc/index.ts`: the `updateIpc` import, the `update` entry in `IPC_PARTS` and the `...updateIpc` spread. `electron/ipc/index.ts`: the `update` import and its place in the list.
 3. `electron/main.ts`: the import of `initUpdates`, `relaunchIfRequested`, `shutdownUpdates`; the `initUpdates()` call; and in `shutdown()` the `shutdownUpdates()` and `relaunchIfRequested()` lines. `electron/ipc/data.ts`: the `clearUpdateCache` import and call.
 4. `renderer/main.tsx`: the `./shell/update.css` import. `renderer/shell/AppShell.tsx`: `useUpdate`, `updateOpen`, `openUpdate`, `checkUpdates`, the `UpdateDialog` line, `!updateOpen` in `commandsEnabled`, and the `update` and `onUpdate` props. `TitleBar.tsx`: the two props and `<UpdateBadge />`. `ShellContext.tsx`: `openUpdate` in `ShellApi`. `useShellCommands.ts`: `checkUpdates` (option, handler, dependency).
@@ -101,7 +103,7 @@ An existing `update-cache.json` in a user's data folder is left behind, harmless
 
 ## Not covered
 
-- Never run by a person or a machine for this app: a check against the live repository, the download of a real release, the `pkexec` password prompt and the `apt-get install`, the restart into the new version, the native notification, and the dialog on a real screen. The logic has unit tests (`tests/main/updateModel.test.ts`, `tests/main/updateDownload.test.ts`, `tests/updateViewModel.test.ts`).
+- Never run by a person or a machine for this app (`tea-pet update` included): a check against the live repository, the download of a real release, the `pkexec` password prompt and the `apt-get install`, the restart into the new version, the native notification, and the dialog on a real screen. The logic has unit tests (`tests/main/updateModel.test.ts`, `tests/main/updateDownload.test.ts`, `tests/updateViewModel.test.ts`).
 - There is no workflow that builds or publishes an app release; the steps above are manual.
 - Windows and macOS only open the releases page. There is no `electron-updater`, no signing and no delta update.
 - The only integrity check is the sha256 from the `SHA256SUMS` of the same release. It catches a damaged or swapped download, not a release published by someone who controls the repository.

@@ -10,10 +10,12 @@ reacting to the timer from `pets/sprout/` data, dimming and sleeping when idle, 
 updates, self-test), WiFi provisioning over Improv Serial, development OTA and updates from the project site
 (release builds). The website also shows a 3D preview of the device with the pet running on its screen. A
 desktop app, Tea Pet Studio (`desktop/`), installs the firmware over USB, edits teas, pets and themes and
-builds a user's own firmware; its screen renderer, `packages/screen/`, is shared with the website. Everything
-else is planned: see `PROJECT_PLAN.md`. The alert, mute, idle, pet, title sequence, OTA and update paths, and
-the standard buttons (A+B, hold B), are built and host-tested but not yet observed on the device; neither is
-anything the app installs on a device, and its editors have not been used by a person in the running app.
+builds a user's own firmware, from its window or its command line, `tea-pet`; its screen renderer,
+`packages/screen/`, is shared with the website. Everything else is planned: see `PROJECT_PLAN.md`. The alert,
+mute, idle, pet, title sequence, OTA and update paths, and the standard buttons (A+B, hold B), are built and
+host-tested but not yet observed on the device; neither is anything the app or `tea-pet` installs on a device
+(`tea-pet` has only listed a plugged-in one), and the editors have not been used by a person in the running
+app.
 
 ## Working agreements
 
@@ -61,6 +63,7 @@ anything the app installs on a device, and its editors have not been used by a p
 | Art credits and licence terms | `CREDITS.md` | elsewhere |
 | The device's USB id | `desktop/shared/firmware/usbId.ts` (observed: `TODO.md`, `docs/boards.md`); the udev rule in `desktop/build/` is a copy checked by a test | other code |
 | Desktop IPC channels | `desktop/shared/ipc/*.ts` | handlers or page code |
+| `tea-pet` commands: names, arguments, help | the declarations in `desktop/cli/commands/` | docs copies of the list; `web/src/content/cli-reference.json` and `web/public/llms.txt` are generated (`pnpm docs:cli`) |
 | Desktop app identity: name, ids, repository, links | `desktop/shared/brand.ts` (`package.json` and `electron-builder.yml` copies are tested) | other code |
 | The app's private Python and hashed lock files | `desktop/resources/python/` (from `requirements.txt`) | TypeScript |
 | Screen drawing and timer texts shared by site and app | `packages/screen/` | `web/`, `desktop/` copies |
@@ -212,7 +215,7 @@ Built today:
   `index.json` and its own `src/content/*.ts` copy. At build time, through `src/lib/device.ts`, it also reads
   `teas.yaml` and the site pet's `pet.yaml` and art. It does not duplicate `config.yaml`, teas or pet data.
 - `packages/screen/`: draws the firmware's screens on a canvas from parsed theme and pet objects (the same
-  layout, font and timer texts as the firmware), for the site and the app; no dependencies.
+  layout, font and timer texts as the firmware), for the site, the app and `tea-pet preview`; no dependencies.
   `web/src/lib/theme.ts` reads the active theme from `ui/themes/<id>/`; `web/src/lib/screen/` re-exports the
   package and adds the steeping countdown. `web/src/components/DeviceScreen.astro` takes its layout from the
   same reader.
@@ -220,8 +223,10 @@ Built today:
   `scripts/print_contract.py` (the UI and pet contract as JSON) serve the desktop app.
 - `desktop/`: the Electron app. Sections Device, Teas, Pets, Themes, Build. It ships the tracked firmware
   source, keeps the user's edits apart from it, and builds with updates and OTA off, only the chosen pet, and
-  a `-custom` version. It never takes a `config.yaml` from a user or a pack. Its rules: `desktop/AGENTS.md`;
-  its relation to the firmware: `docs/desktop-app.md`.
+  a `-custom` version. It never takes a `config.yaml` from a user or a pack. `desktop/cli/` is `tea-pet`, the
+  same engine without a window (under the app's binary in Node mode), sharing the app's user data folder; the
+  engine gets its folders and events from a `Host` (`electron/features/host.ts`), never from Electron. Its
+  rules: `desktop/AGENTS.md`; its relation to the firmware: `docs/desktop-app.md`.
 - `web/src/lib/device3d/`: the three.js viewer. `look.ts` holds the scene's materials, lights, tone mapping
   and camera presets; `viewer.ts` builds the renderer and scene, `model.ts` loads the GLB, `screenFeed.ts`
   draws the screen texture, and `registry.ts` and `input.ts` are its API and gestures.
@@ -238,7 +243,7 @@ Planned, not yet existing (see `PROJECT_PLAN.md` for order and "done when"): emo
 pet picker, remembering the pet, touch shortcuts (tap the pet for `poked`, tap the timer to start or pause;
 `poked` is defined in `states` but nothing triggers it yet), and a second pet (chicken or cow). Do not
 describe these as existing until they are built. Hold A is reserved for the pet picker; nothing else may use
-it. The app also has no title card editor, 3D preview or buttons for its content packs.
+it. The app also has no title card editor or 3D preview.
 
 ## Build and validation
 
@@ -255,8 +260,9 @@ contain PyYAML and Pillow for the pre-build generator (on this machine that was 
   integration.
 - Web changes: `npm ci`, `npm run check`, `npm test` and `npm run build` in `web/`. A change in
   `packages/screen/` is a web and a desktop change.
-- Desktop changes: `pnpm install`, `pnpm typecheck`, `pnpm test` and `pnpm build` in `desktop/` (Node 24;
-  needs `.venv` with PyYAML).
+- Desktop changes: `pnpm install`, `pnpm typecheck`, `pnpm test`, `pnpm test:cli` and `pnpm build` in
+  `desktop/` (Node 24; needs `.venv` with PyYAML). After changing a `tea-pet` command or its guide, run
+  `pnpm docs:cli` there and commit the two generated web files.
 - Web model changes: after editing `web/models/<id>/model.yaml` or the pipeline, run `npm run models` in
   `web/` (or `npx tsx scripts/models/build-model.ts <id>`) and commit the regenerated
   `web/public/models/<id>.glb` with the change.

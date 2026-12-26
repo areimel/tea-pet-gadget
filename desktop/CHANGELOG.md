@@ -9,3 +9,6 @@
 - Build: set up the build tools once, check your content and build your own firmware
 - Save your content to a file and load it again, to keep a copy or to share it
 - Themes of the app, settings and update notices
+- A command line, `tea-pet`, for developers and AI assistants: edit content, build and install without the window
+- AI assistants can connect to it over MCP or read its guide, and it draws the device's screens as pictures
+- Settings has a Command line section that shows how to run it
