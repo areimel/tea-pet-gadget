@@ -57,22 +57,21 @@ jobs:
       # the update-from-website feature (FEATURE_UPDATE) holds no secret and stays on.
       - name: Build every board
         run: |
-          for env in $(python scripts/list_envs.py | python -c "import json,sys;print(' '.join(json.load(sys.stdin)))"); do
-            pio run -e "$env"
+          for env in $(python firmware/scripts/list_envs.py | python -c "import json,sys;print(' '.join(json.load(sys.stdin)))"); do
+            pio run -d firmware -e "$env"
           done
-      - run: bash scripts/check.sh
+      - run: bash firmware/scripts/check.sh
       - name: Package the validated firmware build
-        run: python scripts/package_firmware.py --version "$VERSION" --check-version --output web/public/firmware
+        run: python firmware/scripts/package_firmware.py --version "$VERSION" --check-version --output web/public/firmware
       - name: Build the site with the release bundle
         working-directory: web
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           SITE_URL: https://${{ github.repository_owner }}.github.io
         run: |
-          npm ci
-          npm run check
-          npm test
-          npm run build
+          pnpm check
+          pnpm test
+          pnpm build
       - name: Stage Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
