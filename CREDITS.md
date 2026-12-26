@@ -2,6 +2,8 @@
 
 Some or all art assets in this project are made by Cup Nooble (Sprout Lands), used under the free Basic pack licences. The project's code licence (see LICENSE) does not cover these assets.
 
+The art paths below (`pets/`, `ui/`, `title/`) are relative to the firmware project: the `firmware/` folder in the repository, and the top folder in the copy shipped with Tea Pet Studio and in exported packs.
+
 ## Sprout Lands - Sprites - Basic pack
 
 - Author: Cup Nooble
@@ -31,8 +33,8 @@ Some or all art assets in this project are made by Cup Nooble (Sprout Lands), us
 
 - The downloaded zip files live in `assets/`, which is gitignored and never committed.
 - Only the individual frames the firmware uses are stored in the repo. Each folder carrying them has its own credit note.
-- Carried today: the mascot sheet and a composed background (`firmware/pets/sprout/`), and the font sheet and two button images (`firmware/ui/themes/sprout/`). Each file's source and any modification is in that folder's `CREDITS.md`. The small notice font (`firmware/ui/themes/sprout/font_small.png`) is this project's own, not pack art.
-- The website in `web/` publishes the mascot sheet and the composed background. At build time `web/scripts/sync-device-assets.ts` copies them from `firmware/pets/sprout/` into `web/public/device/`, which is gitignored. The site footer carries the credit line. The site does not use the UI pack's font or button images.
+- Carried today: the mascot sheet and a composed background (`pets/sprout/`), and the font sheet and two button images (`ui/themes/sprout/`). Each file's source and any modification is in that folder's `CREDITS.md`. The small notice font (`ui/themes/sprout/font_small.png`) is this project's own, not pack art.
+- The website in `web/` publishes the mascot sheet and the composed background. At build time `web/scripts/sync-device-assets.ts` copies them from `pets/sprout/` into `web/public/device/`, which is gitignored. The site footer carries the credit line. The site does not use the UI pack's font or button images.
 - This project is non-commercial.
 
 ## Website fonts
@@ -49,14 +51,14 @@ Some or all art assets in this project are made by Cup Nooble (Sprout Lands), us
 
 ## Desktop app
 
-The desktop app (`desktop/`) ships the firmware source it builds from, and so the art above that is in this repository: the Sprout Lands files, under their terms (some are non-commercial only), and the ARDA logo in `firmware/title/`. It ships this file beside them, and a content pack exported from it carries a copy. The app's libraries and fonts are in [desktop/THIRD_PARTY_NOTICES.md](desktop/THIRD_PARTY_NOTICES.md).
+The desktop app (`desktop/`) ships the firmware source it builds from, and so the art above that is in this repository: the Sprout Lands files, under their terms (some are non-commercial only), and the ARDA logo in `title/`. It ships this file beside them, and a content pack exported from it carries a copy. The app's libraries and fonts are in `desktop/THIRD_PARTY_NOTICES.md`.
 
 ## Title sequence logo
 
 - The ARDA logo (Advanced Research & Development Agency, https://advancedresearch.dev),
-  the project owner's agency, in `firmware/title/`. Used with the owner's permission. It is the
+  the project owner's agency, in `title/`. Used with the owner's permission. It is the
   agency's mark and is not covered by the project's code licence. Details and the
-  changes made to the files are in [firmware/title/CREDITS.md](firmware/title/CREDITS.md).
+  changes made to the files are in `title/CREDITS.md`.
 
 ## Open question
 

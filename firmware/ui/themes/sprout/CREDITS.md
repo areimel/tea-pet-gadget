@@ -14,4 +14,4 @@ by its code licence.
   Colours are unchanged.
 
 Assets - From: Sprout Lands - By: Cup Nooble. Non-commercial use only. Licence
-terms are in [CREDITS.md](../../../../CREDITS.md).
+terms are in [CREDITS.md](../../../CREDITS.md).

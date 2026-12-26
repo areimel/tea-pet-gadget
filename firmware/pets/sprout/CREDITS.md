@@ -7,4 +7,4 @@
   `Objects/Basic_Grass_Biom_things.png`).
 
 Assets - From: Sprout Lands - By: Cup Nooble. Non-commercial use only. Licence
-terms for both packs are in [CREDITS.md](../../../CREDITS.md).
+terms for both packs are in [CREDITS.md](../../CREDITS.md).

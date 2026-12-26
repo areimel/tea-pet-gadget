@@ -8,19 +8,24 @@ import { dirname, join } from "node:path";
 
 export const DISPLAY_NUM = process.env.APP_CAPTURE_DISPLAY || "77";
 const SCREEN = process.env.APP_CAPTURE_SCREEN || "1680x1000";
-// brand.ts is TypeScript and this file runs under plain node (and Playwright's CJS loader, so no import.meta),
-// so the name is read from it as text, found by walking up from the working directory.
+// The brand (packages/brand) is TypeScript and this file runs under plain node (and Playwright's CJS loader, so no
+// import.meta), so the names are read from it as text, found by walking up from the working directory.
+const BRAND_FILE = join("packages", "brand", "src", "index.ts");
 function readBrand() {
   for (let dir = process.cwd(), prev = ""; dir !== prev; prev = dir, dir = dirname(dir)) {
-    const file = join(dir, "shared", "brand.ts");
+    const file = join(dir, BRAND_FILE);
     if (existsSync(file)) return readFileSync(file, "utf8");
   }
-  return "";
+  throw new Error(`cannot find ${BRAND_FILE} above ${process.cwd()}: run this from inside the repository`);
 }
 const BRAND = readBrand();
-const field = (key) => BRAND.match(new RegExp(`${key}:\\s*"([^"]+)"`))?.[1];
-export const PREFIX = field("packageName") || "app";
-const TITLE = `${field("name") || "App"} test windows`;
+function field(key) {
+  const value = BRAND.match(new RegExp(`\\b${key}:\\s*"([^"]+)"`))?.[1];
+  if (!value) throw new Error(`no ${key} in ${BRAND_FILE}`);
+  return value;
+}
+export const PREFIX = field("packageName");
+const TITLE = `${field("name")} test windows`;
 const SOCKET = `/tmp/.X11-unix/X${DISPLAY_NUM}`;
 const LOCK = join(tmpdir(), `${PREFIX}-capture-${DISPLAY_NUM}.lock`);
 // The server only admits clients holding this cookie (no "-ac"), so other local users cannot draw on or read the

@@ -14,8 +14,8 @@ const desktop = resolve(import.meta.dirname, "..");
 /** Shipped from the repository root; everything else comes from firmware/. */
 const ROOT_FILES = ["CREDITS.md", "LICENSE"];
 
-// What `pio run -e stopwatch` and scripts/package_firmware.py read, as paths in the bundle. An entry ending in "/"
-// is a whole folder.
+// What `pio run -e stopwatch` and scripts/package_firmware.py read. These are paths in the bundle (in the repo:
+// `pio run -d firmware` and firmware/scripts/package_firmware.py). An entry ending in "/" is a whole folder.
 export const ALLOWED = [
   "platformio.ini", "config.yaml", "teas.yaml", "title-sequence.yaml", "requirements.txt", ...ROOT_FILES,
   "title/", "boards/", "pets/", "ui/", "scripts/", "src/", "lib/",
