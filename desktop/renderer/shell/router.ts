@@ -25,8 +25,11 @@ export function routerReducer(_route: Route, action: RouterAction, appIds: reado
   }
 }
 
-/** True when moving between the two routes leaves the sheet that is on screen (so a navigation guard applies). */
+/**
+ * True when moving between the two routes leaves what is on screen (so a navigation guard applies): another sheet,
+ * or a named record in this one, which replaces the item being edited.
+ */
 export function leavesSheet(from: Route, to: Route): boolean {
-  if (from.view === "app" && to.view === "app") return from.appId !== to.appId;
+  if (from.view === "app" && to.view === "app") return from.appId !== to.appId || to.recordId !== null;
   return from.view !== to.view;
 }

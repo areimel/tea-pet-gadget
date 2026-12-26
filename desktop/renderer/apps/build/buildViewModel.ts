@@ -1,6 +1,7 @@
 import type { BuildPhase, BuildState } from "../../../shared/ipc/build";
 import type { ContentId, ValidationError } from "../../../shared/ipc/content";
 import type { ToolchainState } from "../../../shared/ipc/toolchain";
+import { itemLabel, itemRoute, type SectionId } from "../../content/itemRoute";
 
 const PHASE_WORDS: Record<BuildPhase, string> = {
   idle: "Ready to build",
@@ -25,7 +26,6 @@ export function elapsedText(ms: number): string {
   return h ? `${h}:${two(m)}:${two(total % 60)}` : `${m}:${two(total % 60)}`;
 }
 
-export type SectionId = "teas" | "pets" | "themes";
 export interface ProblemGroup {
   key: string;
   title: string;
@@ -38,12 +38,8 @@ export interface ProblemGroup {
 
 function groupOf(id: ContentId | null): Omit<ProblemGroup, "lines"> {
   if (id === null) return { key: "other", title: "Other", section: null, recordId: null };
-  if (id === "teas") return { key: id, title: "Teas", section: "teas", recordId: null };
-  if (id === "title") return { key: id, title: "Title cards", section: null, recordId: null };
-  const slug = id.slice(id.indexOf(":") + 1);
-  return id.startsWith("pet:")
-    ? { key: id, title: `Pet: ${slug}`, section: "pets", recordId: slug }
-    : { key: id, title: `Theme: ${slug}`, section: "themes", recordId: slug };
+  const route = itemRoute(id);
+  return { key: id, title: itemLabel(id), section: route?.appId ?? null, recordId: route?.recordId ?? null };
 }
 
 export function problemGroups(errors: readonly ValidationError[]): ProblemGroup[] {
@@ -70,6 +66,8 @@ export interface BuildModel {
   firstBuildNote: string | null;
   result: "ready" | "changed" | null;
   problems: ProblemGroup[];
+  /** The checker's notes that do not stop a build, shown with the details. */
+  warnings: string[];
   error: string | null;
 }
 
@@ -98,6 +96,7 @@ export function buildModel(s: BuildState, tools: ToolchainState | null, now: num
     firstBuildNote: s.firstBuild ? "The first build takes longer." : null,
     result: settled && s.upToDate ? "ready" : s.phase === "done" ? "changed" : null,
     problems: running ? [] : problemGroups(s.validation?.errors ?? []),
+    warnings: running ? [] : s.validation?.warnings ?? [],
     error: s.phase === "failed" ? s.error : null,
   };
 }

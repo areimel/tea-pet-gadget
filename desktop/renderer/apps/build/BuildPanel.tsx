@@ -2,7 +2,8 @@ import { Button } from "../../components/common/Button";
 import { FieldError } from "../../components/common/Field";
 import { Spinner } from "../../components/common/Spinner";
 import { StatusDot } from "../../components/common/StatusDot";
-import type { BuildModel, SectionId } from "./buildViewModel";
+import type { SectionId } from "../../content/itemRoute";
+import type { BuildModel } from "./buildViewModel";
 import { ProblemList } from "./ProblemList";
 
 interface Props {

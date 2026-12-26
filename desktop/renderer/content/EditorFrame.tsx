@@ -8,7 +8,8 @@ import { Toolbar } from "../components/common/Toolbar";
 import { useHint, useShell } from "../shell/ShellContext";
 import { cx } from "../utils/cx";
 import { errorMessage } from "../utils/errorMessage";
-import { FieldRegistryProvider, useBannerErrors } from "./fieldRegistry";
+import { Banner } from "./Banner";
+import { FieldRegistryProvider } from "./fieldRegistry";
 import { checkStatus } from "./statusLine";
 import type { ContentDocApi, SectionCommands } from "./useContentDoc";
 import "./content.css";
@@ -18,21 +19,10 @@ interface Props {
   doc: ContentDocApi;
   /** The same ids given to useContentDoc, for the tooltips. */
   commands: SectionCommands;
-  /** An ItemPicker, for pets and themes. */
+  /** An ItemPicker. */
   picker?: ReactNode;
   className?: string;
   children: ReactNode;
-}
-
-function Banner({ warnings }: { warnings: string[] }) {
-  const errors = useBannerErrors();
-  if (errors.length === 0 && warnings.length === 0) return null;
-  return (
-    <ul className="editor-banner" aria-label="Problems">
-      {errors.map((text, i) => <li key={`e${i}`} className="editor-banner-error">{text}</li>)}
-      {warnings.map((text, i) => <li key={`w${i}`}>{text}</li>)}
-    </ul>
-  );
 }
 
 function Body({ doc, children }: { doc: ContentDocApi; children: ReactNode }) {

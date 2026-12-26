@@ -3,9 +3,13 @@
 .editor-check { font-size: var(--fs-sm); color: var(--tone-text); }
 .editor-picker { padding: var(--sp-2) var(--sp-5); border-bottom: var(--line-w) solid var(--line); }
 .editor-banner {
-  margin: 0; padding: var(--sp-2) var(--sp-5); list-style: none; max-height: 30%; overflow: auto;
+  padding: var(--sp-2) var(--sp-5); max-height: 30%; overflow: auto;
   border-bottom: var(--line-w) solid var(--line); font-size: var(--fs-sm); white-space: pre-line;
 }
+.editor-banner ul { margin: 0; padding: 0; list-style: none; }
+.editor-banner-other { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); }
+.editor-banner summary { cursor: pointer; }
+.editor-banner details ul { overflow-wrap: anywhere; }
 .editor-banner-error { color: var(--danger-text); }
 .editor-body { flex: 1; min-height: 0; overflow: auto; }
 .editor-wait { display: grid; place-items: center; padding: var(--sp-7); }

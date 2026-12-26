@@ -138,7 +138,7 @@ Desktop app (Tea Pet Studio), for the owner:
 - [ ] Use each editor once in the running app: add a tea; replace a pet picture through the file
   dialog; drag a theme element; save; see a validator message beside its field.
 - [ ] Use the Build and Device sections in the running app.
-- [ ] Export and import a content pack (no screen calls these yet).
+- [ ] Save content to a file and load it again from the Build section, with the real file dialogs.
 - [ ] Install the `.deb`; USB access works without the `dialout` group.
 - [ ] Quit during a build and during a tool install.
 - [ ] Windows and macOS builds.

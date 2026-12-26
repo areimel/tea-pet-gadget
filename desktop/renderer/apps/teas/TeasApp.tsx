@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "../../components/common/Button";
 import { EmptyState } from "../../components/common/EmptyState";
 import { SplitPane } from "../../components/common/SplitPane";
-import { EditorFrame, useContentDoc } from "../../content";
+import { EditorFrame, ItemPicker, useContentDoc } from "../../content";
 import { useShell } from "../../shell/ShellContext";
 import { TeaDetail } from "./TeaDetail";
 import { TeaList } from "./TeaList";
@@ -50,5 +50,7 @@ export default function TeasApp() {
     );
   };
 
-  return <EditorFrame title="Teas" doc={doc} commands={COMMANDS}>{body()}</EditorFrame>;
+  return (
+    <EditorFrame title="Teas" doc={doc} commands={COMMANDS} picker={<ItemPicker doc={doc} />}>{body()}</EditorFrame>
+  );
 }

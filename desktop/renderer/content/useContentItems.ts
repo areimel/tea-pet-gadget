@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ContentId, ContentItem, Contract } from "../../shared/ipc/content";
 import { useAppEvent } from "../hooks/useAppEvent";
+import { useShell } from "../shell/ShellContext";
 import { errorMessage } from "../utils/errorMessage";
 import { itemsOfKind, selectedItem, type ItemKind } from "./items";
 
@@ -30,10 +31,14 @@ export interface ItemSelection {
   error: string | null;
 }
 
-/** Which pet or theme is being edited. Starts on the one in use. */
+/** Which pet or theme is being edited. Starts on the one the route names, else the one in use. */
 export function useItemSelection(kind: ItemKind): ItemSelection {
   const { items, error, refresh } = useContentItems();
-  const [chosen, select] = useState<ContentId | null>(null);
+  const { route } = useShell();
+  const wanted: ContentId | null = route.view === "app" && route.recordId ? `${kind}:${route.recordId}` : null;
+  const [chosen, select] = useState<ContentId | null>(wanted);
+  // Each navigation makes a new route, so opening the same record again selects it again.
+  useEffect(() => { if (wanted) select(wanted); }, [route]);
   const own = itemsOfKind(items, kind);
   const current = selectedItem(own, chosen);
   // Pin the default, so "Use on device" or a change elsewhere does not move the editor to another item.

@@ -1,7 +1,6 @@
 import { Button } from "../../components/common/Button";
-import type { ProblemGroup, SectionId } from "./buildViewModel";
-
-const SECTION_NAMES: Record<SectionId, string> = { teas: "Teas", pets: "Pets", themes: "Themes" };
+import { SECTION_NAMES, type SectionId } from "../../content/itemRoute";
+import type { ProblemGroup } from "./buildViewModel";
 
 export function ProblemList({ groups, onOpen }: { groups: ProblemGroup[]; onOpen(section: SectionId, recordId: string | null): void }) {
   if (!groups.length) return null;

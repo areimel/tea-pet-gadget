@@ -1,4 +1,11 @@
 # Changelog
 
 ## 0.1.0 - 2026-12-26
-- First version of Tea Pet Studio: the Device, Teas, Pets, Themes and Build sections (not built yet), themes, settings and update notices
+- First version of Tea Pet Studio
+- Device: find a Stopwatch over USB and install the official release or your own build
+- Teas: edit names, water temperatures and steep times, with a preview, and reset to the original
+- Pets: change pictures, animations and reactions, copy a pet and choose the one on the device
+- Themes: change colours and text styles, and move things on each screen
+- Build: set up the build tools once, check your content and build your own firmware
+- Save your content to a file and load it again, to keep a copy or to share it
+- Themes of the app, settings and update notices

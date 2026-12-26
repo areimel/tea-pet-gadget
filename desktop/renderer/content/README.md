@@ -15,7 +15,7 @@ const COMMANDS = { save: "pets.save", undo: "pets.undo", redo: "pets.redo" };
 
 export default function PetsApp() {
   const selection = useItemSelection("pet");           // teas: skip this, pass "teas" below
-  const doc = useContentDoc(selection.selected, COMMANDS); // exactly once per section
+  const doc = useContentDoc(selection.selected, COMMANDS); // exactly once per section (teas: picker without selection)
   const art = useContentArt({ doc });                  // the active theme, this pet as edited
   const { contract } = useContract();
   return (

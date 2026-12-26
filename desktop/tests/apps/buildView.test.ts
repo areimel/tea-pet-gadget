@@ -64,7 +64,8 @@ describe("build panel", () => {
   });
 
   it("lists validation problems once the run is over", () => {
-    const validation = { ok: false, errors: [problem("teas", "teas.yaml")], warnings: [], ran: true };
+    const validation = { ok: false, errors: [problem("teas", "teas.yaml")], warnings: ["note"], ran: true };
+    expect(buildModel(state({ phase: "failed", validation }), tools(), 0).warnings).toEqual(["note"]);
     expect(buildModel(state({ phase: "failed", validation }), tools(), 0).problems).toHaveLength(1);
     expect(buildModel(state({ phase: "validating", validation }), tools(), 0).problems).toEqual([]);
   });

@@ -13,24 +13,24 @@ import type { ItemSelection } from "./useContentItems";
 
 const ORIGIN = { stock: "Original", edited: "Changed by you", added: "Made by you" } as const;
 
-/** Which pet or theme, with Duplicate, Use on device and Reset or Delete. */
-export function ItemPicker({ selection, doc }: { selection: ItemSelection; doc: ContentDocApi }) {
+/**
+ * Which pet or theme, with Duplicate, Use on device and Reset or Delete. Without `selection` there is one item,
+ * the one `doc` holds (the teas): its badges and Reset only.
+ */
+export function ItemPicker({ selection, doc }: { selection?: ItemSelection; doc: ContentDocApi }) {
   const { toast, confirm } = useShell();
   const [copyName, setCopyName] = useState<string | null>(null);
-  const noun = selection.kind;
-  const item = selection.items.find((i) => i.id === selection.selected);
-  if (!item) return <p className="hint">{selection.error ?? `Looking for ${noun}s`}</p>;
+  const item = selection ? selection.items.find((i) => i.id === selection.selected) : doc.item;
+  if (!item) return selection ? <p className="hint">{selection.error ?? `Looking for ${selection.kind}s`}</p> : null;
 
   const mayLeave = async () => !doc.dirty || confirm({
     title: "Drop your unsaved changes?", body: `"${item.name}" has changes that are not saved.`,
     confirmLabel: "Drop changes", cancelLabel: "Keep editing", danger: true,
   });
-  const choose = async (id: ContentId) => { if (id !== item.id && (await mayLeave())) selection.select(id); };
-
   const run = async (action: () => Promise<unknown>) => {
     try {
       await action();
-      await selection.refresh();
+      await selection?.refresh();
       return true;
     } catch (e) {
       toast("error", errorMessage(e));
@@ -59,22 +59,27 @@ export function ItemPicker({ selection, doc }: { selection: ItemSelection; doc: 
     });
   };
 
-  const duplicate = (slug: string) => run(async () => {
+  const duplicate = async (slug: string) => selection !== undefined && run(async () => {
     const id = await window.app.invoke("content:duplicate", item.id, slug);
     await selection.refresh();
     selection.select(id);
   });
 
-  const options = selection.items.map((i) => ({ value: i.id, label: i.active ? `${i.name} (on device)` : i.name }));
+  const choose = async (id: ContentId) => { if (id !== item.id && (await mayLeave())) selection?.select(id); };
   return (
     <div className="item-picker">
-      <Dropdown label={`Choose a ${noun}`} options={options} selected={item.id} buttonText={item.name} onSelect={(id) => void choose(id)} />
+      {selection && (
+        <Dropdown label={`Choose a ${selection.kind}`} selected={item.id} buttonText={item.name} onSelect={(id) => void choose(id)}
+          options={selection.items.map((i) => ({ value: i.id, label: i.active ? `${i.name} (on device)` : i.name }))} />
+      )}
       <Badge variant="quiet">{ORIGIN[item.origin]}</Badge>
-      {item.active && <Badge variant="solid">On device</Badge>}
+      {selection && item.active && <Badge variant="solid">On device</Badge>}
       {item.stockChanged && <Badge title="The original has been updated since you changed this one. Reset to get the new version.">Original updated</Badge>}
       <span className="btn-row item-picker-actions">
-        <Button variant="quiet" icon="copy" onClick={() => void mayLeave().then((ok) => { if (ok) setCopyName(`${item.name} copy`); })}>Duplicate</Button>
-        <Button variant="quiet" icon="check" disabled={item.active} onClick={() => void useOnDevice()}>Use on device</Button>
+        {selection && <>
+          <Button variant="quiet" icon="copy" onClick={() => void mayLeave().then((ok) => { if (ok) setCopyName(`${item.name} copy`); })}>Duplicate</Button>
+          <Button variant="quiet" icon="check" disabled={item.active} onClick={() => void useOnDevice()}>Use on device</Button>
+        </>}
         <Button variant="quiet" icon={item.origin === "added" ? "trash" : "refresh"} disabled={item.origin === "stock"}
           onClick={() => void reset()}>{item.origin === "added" ? "Delete" : "Reset to original"}</Button>
       </span>

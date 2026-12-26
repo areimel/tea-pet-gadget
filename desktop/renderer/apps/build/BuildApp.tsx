@@ -3,6 +3,7 @@ import { useShell } from "../../shell/ShellContext";
 import { BuildLog } from "./BuildLog";
 import { BuildPanel } from "./BuildPanel";
 import { buildModel, isRunning } from "./buildViewModel";
+import { SharePanel } from "./SharePanel";
 import { SourcePanel } from "./SourcePanel";
 import { ToolsPanel } from "./ToolsPanel";
 import { toolsModel } from "./toolsViewModel";
@@ -19,6 +20,7 @@ export default function BuildApp() {
   const now = useNow(running);
   const call = useCall();
   const toolsAction = useToolsActions(tools.value);
+  const model = build.value ? buildModel(build.value, tools.value, now) : null;
 
   return (
     <div className="app-root build">
@@ -31,9 +33,9 @@ export default function BuildApp() {
         </section>
         <section>
           <SectionHead title="Build" />
-          {build.value ? (
+          {model ? (
             <BuildPanel
-              model={buildModel(build.value, tools.value, now)}
+              model={model}
               onBuild={() => call(() => window.app.invoke("build:start"))}
               onCancel={() => call(() => window.app.invoke("build:cancel"))}
               onSetUp={() => toolsAction("setup-full")}
@@ -41,7 +43,11 @@ export default function BuildApp() {
               onOpenDevice={() => navigate({ type: "open", appId: "device" })}
             />
           ) : <Waiting id="build-load" error={build.error} onRetry={build.reload} />}
-          <BuildLog lines={build.lines} />
+          <BuildLog lines={build.lines} warnings={model?.warnings} />
+        </section>
+        <section>
+          <SectionHead title="Share your content" />
+          <SharePanel />
         </section>
         {build.value && (
           <section>

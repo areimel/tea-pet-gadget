@@ -29,7 +29,8 @@ describe("routerReducer", () => {
 describe("leavesSheet", () => {
   const notes: Route = { view: "app", appId: "notes", recordId: null };
   it("is false when the same app stays open (a deep link to another record)", () => {
-    expect(leavesSheet(notes, { ...notes, recordId: "r2" })).toBe(false);
+    expect(leavesSheet(notes, { ...notes, recordId: "r2" })).toBe(true);   // it replaces the open item
+    expect(leavesSheet(notes, { ...notes, recordId: null })).toBe(false);
   });
   it("is true for another app, home or settings", () => {
     expect(leavesSheet(notes, { view: "app", appId: "tasks", recordId: null })).toBe(true);

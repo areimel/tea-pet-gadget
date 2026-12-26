@@ -7,4 +7,8 @@ export const build: AppDefinition = {
   icon: "hammer",
   summary: "Build your own firmware and install it",
   component: lazy(() => import("./BuildApp")),
+  commands: [
+    { id: "build.saveContent", label: "Save my content to a file", group: "Build" },
+    { id: "build.loadContent", label: "Load content from a file", group: "Build" },
+  ],
 };

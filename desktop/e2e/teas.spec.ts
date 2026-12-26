@@ -1,4 +1,4 @@
-import { expect, invokeIn, test } from "./app";
+import { expect, invokeIn, openApp, test } from "./app";
 import { contentItems, expectSaved, hasUserFile, sectionLink, stockFile, userText } from "./studio";
 
 const rows = ".teas-list .list-row-title";
@@ -54,4 +54,44 @@ test("a save over a newer file asks which to keep", async ({ launch, profile }) 
   await page.getByRole("dialog", { name: "This file changed elsewhere" }).getByRole("button", { name: "Save mine" }).click();
   await expect.poll(() => userText(profile, "teas.yaml")).toContain("name: Sencha");
   await expectSaved(page);
+});
+
+test("labels a changed list and puts the original back", async ({ launch, profile }) => {
+  const { page } = await launch(sectionLink("teas"));
+  const picker = page.locator(".item-picker");
+  const reset = page.getByRole("button", { name: "Reset to original" });
+  await expect(picker).toContainText("Original", { ignoreCase: true });
+  await expect(reset).toBeDisabled();
+
+  const name = page.getByRole("textbox", { name: "Name" });
+  await name.fill("Sencha");
+  await name.press("Tab");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expectSaved(page);
+  await expect(picker).toContainText("Changed by you", { ignoreCase: true });
+
+  await reset.click();
+  await page.getByRole("dialog", { name: "Reset \"Teas\" to the original?" }).getByRole("button", { name: "Reset" }).click();
+  await expect(page.locator(rows).first()).toContainText("Green");
+  await expect(picker).toContainText("Original", { ignoreCase: true });
+  expect(hasUserFile(profile, "teas.yaml")).toBe(false);
+});
+
+// The checker needs the build tools, which no test installs: main's answer is replaced.
+test("names another item's problem in one line and opens that item", async ({ launch }) => {
+  const { app, page } = await launch(sectionLink("teas"));
+  await invokeIn(page, "content:duplicate", "pet:sprout", "mochi");
+  await app.evaluate(({ ipcMain }) => {
+    const pet = { file: "pets/mochi/pet.yaml", contentId: "pet:mochi", keyPath: "sprite.scale", message: "is too big" };
+    ipcMain.removeHandler("content:validate");
+    ipcMain.handle("content:validate", () => ({ ok: false, ran: true, warnings: [], errors: [pet, { ...pet, keyPath: "name" }] }));
+  });
+  await openApp(page, "build");
+  await openApp(page, "teas");
+  const banner = page.getByRole("group", { name: "Problems" });
+  await expect(banner.getByRole("listitem")).toHaveCount(1);
+  await expect(banner).toContainText("There is also a problem in Pet: Mochi");
+  await expect(banner).not.toContainText("sprite.scale");
+  await banner.getByRole("button", { name: "Open Pets" }).click();
+  await expect(page.locator(".item-picker")).toContainText("Mochi");
 });

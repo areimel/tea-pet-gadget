@@ -4,6 +4,7 @@ export { EditorFrame } from "./EditorFrame";
 export { errorsFor, mapErrors } from "./errorMap";
 export { useFieldError } from "./fieldRegistry";
 export { ItemPicker } from "./ItemPicker";
+export { itemLabel, itemRoute, SECTION_NAMES, type SectionId } from "./itemRoute";
 export { changesSince, type SinceCheck } from "./staleness";
 export { slugFrom, type ItemKind } from "./items";
 export { type ContentDocApi, type SectionCommands, useContentDoc } from "./useContentDoc";

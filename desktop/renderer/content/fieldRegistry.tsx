@@ -46,6 +46,8 @@ export function useFieldError(path: KeyPath): string | undefined {
   return byField.get(key);
 }
 
-export function useBannerErrors(): string[] {
-  return useRegistry().banner;
+/** What is not beside a field: this item's other messages, and which other items have problems. */
+export function useBanner(): Pick<MappedErrors, "banner" | "elsewhere"> {
+  const { banner, elsewhere } = useRegistry();
+  return { banner, elsewhere };
 }

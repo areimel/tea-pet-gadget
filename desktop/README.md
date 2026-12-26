@@ -28,13 +28,15 @@ Much of the app has not been tried by a person or on a device. Read
   possible yet. A new theme is a copy of an existing one.
 - **Build.** Set up the tools (once), then build your own firmware. It shows
   progress, a log and any problems with your content.
+- **Share.** In the Build section, save the teas, pets and themes you changed or
+  made to one file, and load such a file again. The art that comes with the app
+  is for non-commercial use, and the file carries its credits.
 
 Nothing is written until you press Save. Saving checks the content with the
 build's own rules once the checking tools are set up, and shows each problem
 beside its field. "Reset to original" puts an item back.
 
-Not built: a title card editor, a 3D preview, and buttons for exporting and
-importing content packs (the code for packs exists; no screen calls it).
+Not built: a title card editor and a 3D preview.
 
 A firmware you build yourself does not update itself over WiFi. To get new
 firmware features, update the app, build again and install over USB. What else

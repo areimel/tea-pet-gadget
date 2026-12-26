@@ -99,8 +99,10 @@ CREDITS.md       the art's credits and terms
 Importing is all or nothing and asks before replacing the user's own items.
 Unsafe paths, unknown files, `config.yaml`, duplicate entries and oversized packs
 are refused (limits in `desktop/electron/features/engine/packZip.ts`). A pack
-cannot carry title pictures. The export and import code exists in the app's main
-process; no screen calls it yet.
+cannot carry title pictures. The Build section saves and loads packs ("Share your
+content"), and both are also commands of that section. No editor is open there
+(leaving an editor with unsaved changes asks first), so loading cannot overwrite
+unsaved edits.
 
 ## Installing
 
