@@ -8,8 +8,9 @@ import {
 } from "../../shared/edits/petsEdits";
 import { readAnimations, readReaction } from "../../shared/edits/pets";
 import { writeValue } from "../../shared/edits/values";
+import { firmwareDir } from "../../scripts/lib/repoPaths.mjs";
 
-const sprout = readFileSync(resolve(import.meta.dirname, "../../../pets/sprout/pet.yaml"), "utf8");
+const sprout = readFileSync(resolve(firmwareDir, "pets/sprout/pet.yaml"), "utf8");
 const ORDER = ["idle", "brewing", "almost_ready", "tea_ready", "session_done", "sleeping", "poked"];
 
 const value = (text: string): unknown => {

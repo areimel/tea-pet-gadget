@@ -7,8 +7,9 @@ import { checkImageSet } from "../../shared/firmware/checkImageSet";
 import { PART_NAMES, type ImagePart, type PartName } from "../../shared/firmware/imageSet";
 import { flashLayout, parsePartitions } from "../../shared/firmware/partitions";
 import { S3 } from "./helpers";
+import { firmwareDir } from "../../scripts/lib/repoPaths.mjs";
 
-const build = resolve(__dirname, "../../../.pio/build/stopwatch");
+const build = resolve(firmwareDir, ".pio/build/stopwatch");
 const packages = join(process.env.PLATFORMIO_CORE_DIR ?? join(homedir(), ".platformio"), "packages");
 
 // Found as resolve_boot_app0 in scripts/package_firmware.py does.

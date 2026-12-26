@@ -14,8 +14,8 @@ second program on the same engine, with no window.
 ## Setup and checks
 
 Node 24, the pnpm version pinned in `package.json`, and the repository's `.venv`
-with PyYAML (the source bundle runs `scripts/print_contract.py`, and the YAML
-tests compare against PyYAML). Then `pnpm install` and `pnpm dev`.
+with PyYAML (the source bundle runs `../firmware/scripts/print_contract.py`, and
+the YAML tests compare against PyYAML). Then `pnpm install` and `pnpm dev`.
 
 Before every commit: `pnpm typecheck && pnpm test`, and check the exit status
 itself (do not pipe it through `tail` or `grep`). `pnpm build` checks types and
@@ -67,10 +67,14 @@ scripts/                       dev, build, bundle-source, release and theme chec
                                cli-docs (the website's reference)
 ```
 
-- **Build.** The bundled source (`resources/source/`, tracked files only) is
+- **Build.** The bundled source (`resources/source/`, tracked files only: the
+  contents of `../firmware/` plus the root's `CREDITS.md` and `LICENSE`) is
   copied to a tree under the user data folder, the user's items are laid over
   it, `scripts/check_content.py` runs on it, then `pio run` and
   `scripts/package_firmware.py`. The firmware is not changed for the app.
+  Users' saved edits mirror the bundle's paths, so its layout does not change:
+  `tests/fixtures/bundle-files.txt` lists it, updated only when firmware files
+  are added or removed.
 - **Install.** The official release and a local build are one kind of image set
   (`index.json` and four parts). Main downloads, verifies and caches; the page
   talks to the device over Web Serial with `esptool-js` and checks the set
@@ -97,7 +101,8 @@ scripts/                       dev, build, bundle-source, release and theme chec
 - **No copies of the Python's facts.** No validation limit, screen or slot list,
   coordinate, offset, URL or chip name is typed into TypeScript. They come from
   the validators' messages, `content:contract`, `__PROJECT__` (from
-  `config.yaml` and `boards/boards.yaml`), the image set or the YAML.
+  `../firmware/config.yaml` and `../firmware/boards/boards.yaml`), the image set
+  or the YAML.
 - **Never take a `config.yaml`** from a user or a pack: it can name a `schema:`
   Python module that the checker and the build execute.
 - **Hardware claims.** A passing test is not an observation. Say pending.

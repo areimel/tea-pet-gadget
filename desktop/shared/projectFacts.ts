@@ -1,5 +1,5 @@
 /**
- * Facts about the firmware project this app belongs to, read from ../config.yaml and ../boards/boards.yaml at
+ * Facts about the firmware project this app belongs to, read from ../firmware/config.yaml and ../firmware/boards/boards.yaml at
  * build time (scripts/lib/projectConfig.mjs) and compiled into both sides as `__PROJECT__`.
  */
 export interface ProjectFacts {

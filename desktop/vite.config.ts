@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => ({
   },
   server: {
     port: Number(process.env.APP_DEV_PORT) || 5173, strictPort: true,
-    // This app and the shared packages only. Never the repo root: it holds secrets.yaml.
+    // This app and the shared packages only. Never the repo root: firmware/secrets.yaml is under it.
     fs: { allow: [resolve(import.meta.dirname), resolve(import.meta.dirname, "../packages")] },
   },
   test: { root: resolve(import.meta.dirname), include: ["tests/**/*.test.ts"] },

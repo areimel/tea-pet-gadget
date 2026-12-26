@@ -3,10 +3,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
+import { firmwareDir } from "./repoPaths.mjs";
 
 const BOARD_ID = "stopwatch";
-const repo = resolve(import.meta.dirname, "..", "..", "..");
-const read = (file) => parse(readFileSync(resolve(repo, file), "utf8"));
+const read = (file) => parse(readFileSync(resolve(firmwareDir, file), "utf8"));
 
 function text(value, path) {
   if (typeof value !== "string" || !value) throw new Error(`Missing ${path}`);

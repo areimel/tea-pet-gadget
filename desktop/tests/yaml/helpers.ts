@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { firmwareDir } from "../../scripts/lib/repoPaths.mjs";
 import { type KeyPath, getIn } from "../../shared/yaml";
 
-export const repo = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
-export const read = (file: string): string => readFileSync(resolve(repo, file), "utf8");
+/** A file of the firmware project. */
+export const read = (file: string): string => readFileSync(resolve(firmwareDir, file), "utf8");
 
 export const FILES = [
   "teas.yaml",

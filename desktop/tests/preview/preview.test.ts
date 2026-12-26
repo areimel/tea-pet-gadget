@@ -6,9 +6,10 @@ import { artFiles } from "../../shared/preview/artFiles";
 import { hitTest, safeSquare, toCanvas } from "../../renderer/preview/geometry";
 import { buildSpec, lastGood, structureKey, type SceneInput } from "../../shared/preview/scene";
 import { parse } from "../../shared/yaml";
+import { firmwareDir } from "../../scripts/lib/repoPaths.mjs";
 
 const repo = (path: string): unknown => {
-  const r = parse(readFileSync(resolve(import.meta.dirname, "../../..", path), "utf8"));
+  const r = parse(readFileSync(resolve(firmwareDir, path), "utf8"));
   if (!r.ok) throw new Error(r.message);
   return r.value;
 };

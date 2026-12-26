@@ -1,17 +1,23 @@
 // Writes resources/source/: the firmware source a build needs, from files git tracks only, plus source.json and
 // contract.json. The packaged app ships that folder; development reads it in place.
+// The bundle is the firmware/ folder without that prefix, plus ROOT_FILES. Users' saved edits mirror its paths,
+// so the layout is a compatibility contract with released apps (tests/fixtures/bundle-files.txt).
 //   node scripts/bundle-source.mjs   (also run by build-electron.mjs, so by dev, build and dist)
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { firmwareDir, repoDir } from "./lib/repoPaths.mjs";
 
 const desktop = resolve(import.meta.dirname, "..");
-const repo = resolve(desktop, "..");
 
-// What `pio run -e stopwatch` and scripts/package_firmware.py read. An entry ending in "/" is a whole folder.
+/** Shipped from the repository root; everything else comes from firmware/. */
+const ROOT_FILES = ["CREDITS.md", "LICENSE"];
+
+// What `pio run -e stopwatch` and scripts/package_firmware.py read, as paths in the bundle. An entry ending in "/"
+// is a whole folder.
 export const ALLOWED = [
-  "platformio.ini", "config.yaml", "teas.yaml", "title-sequence.yaml", "requirements.txt", "CREDITS.md", "LICENSE",
+  "platformio.ini", "config.yaml", "teas.yaml", "title-sequence.yaml", "requirements.txt", ...ROOT_FILES,
   "title/", "boards/", "pets/", "ui/", "scripts/", "src/", "lib/",
 ];
 const SKIPPED = ["scripts/tests/"];
@@ -40,26 +46,35 @@ export function selectFiles(tracked) {
   return files;
 }
 
-const git = (...args) => execFileSync("git", args, { cwd: repo, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+const git = (args, cwd = repoDir) => execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+
+/** What git tracks that may be shipped, as paths in the bundle. Run inside firmware/, git leaves its name off. */
+export function trackedFiles() {
+  const list = (cwd, paths) => git(["ls-files", "-z", "--", ...paths], cwd).split("\0").filter(Boolean);
+  const firmware = list(firmwareDir, ["."]).filter((f) => !ROOT_FILES.includes(f));
+  return [...firmware, ...list(repoDir, ROOT_FILES)];
+}
+
+const sourcePath = (file) => join(ROOT_FILES.includes(file) ? repoDir : firmwareDir, file);
 
 function python() {
-  const venv = join(repo, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+  const venv = join(repoDir, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
   return existsSync(venv) ? venv : "python3";
 }
 
 export function bundleSource(out = join(desktop, "resources", "source")) {
-  const files = selectFiles(git("ls-files", "-z", "--", ...ALLOWED).split("\0").filter(Boolean));
+  const files = selectFiles(trackedFiles());
   const stage = `${out}.new`;
   rmSync(stage, { recursive: true, force: true });
   for (const file of files) {
-    const from = join(repo, file);
+    const from = sourcePath(file);
     if (!lstatSync(from).isFile()) throw new Error(`Refusing to bundle ${file}: not a regular file`);
     mkdirSync(dirname(join(stage, file)), { recursive: true });
     copyFileSync(from, join(stage, file));
   }
   const info = {
-    version: git("describe", "--tags", "--match", "v[0-9]*", "--always").trim(),
-    commit: git("rev-parse", "HEAD").trim(),
+    version: git(["describe", "--tags", "--match", "v[0-9]*", "--always"]).trim(),
+    commit: git(["rev-parse", "HEAD"]).trim(),
   };
   writeFileSync(join(stage, "source.json"), `${JSON.stringify(info, null, 2)}\n`);
   // The bundled copy of the script, so the contract describes exactly the bundled source.

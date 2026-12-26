@@ -7,8 +7,9 @@ import { teaPreview } from "../../renderer/apps/teas/teasPreview";
 import { writeValue } from "../../shared/edits/values";
 import type { Contract } from "../../shared/ipc/content";
 import { parse } from "../../shared/yaml";
+import { firmwareDir } from "../../scripts/lib/repoPaths.mjs";
 
-const REAL = readFileSync(resolve(import.meta.dirname, "../../../teas.yaml"), "utf8");
+const REAL = readFileSync(resolve(firmwareDir, "teas.yaml"), "utf8");
 const LINES = REAL.split("\n");
 const HEADER = LINES.slice(0, LINES.indexOf("teas:"));
 

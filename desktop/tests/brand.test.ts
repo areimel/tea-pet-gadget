@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { brand } from "../shared/brand";
+import { firmwareDir } from "../scripts/lib/repoPaths.mjs";
 
 const read = (file: string): string => readFileSync(resolve(__dirname, "..", file), "utf8");
 const pkg = JSON.parse(read("package.json")) as Record<string, unknown> & { repository: { url: string } };
@@ -52,8 +53,8 @@ describe("brand matches electron-builder.yml", () => {
 });
 
 describe("brand matches the firmware config", () => {
-  it("website is project.website of ../config.yaml", () => {
-    const config = parse(read("../config.yaml")) as { project: { website: string } };
+  it("website is project.website of firmware/config.yaml", () => {
+    const config = parse(readFileSync(resolve(firmwareDir, "config.yaml"), "utf8")) as { project: { website: string } };
     expect(brand.links.website).toBe(config.project.website);
     expect(brand.links.cli).toBe(`${config.project.website}/cli/`);
   });

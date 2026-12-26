@@ -73,8 +73,8 @@ pictures of the screens. It ships inside the app and needs no window.
 
 - To develop: Node 24, pnpm (the version pinned in `package.json`) and a Python
   with PyYAML at the repository's `.venv` (see [../README.md](../README.md)).
-  `pnpm dev` and `pnpm build` bundle the firmware source and run
-  `scripts/print_contract.py`.
+  `pnpm dev` and `pnpm build` bundle the firmware source (`../firmware/`) and run
+  its `scripts/print_contract.py`.
 - To use the installed app: it downloads its own Python and PlatformIO. It does
   not touch your `~/.platformio`. It needs an internet connection for that and
   for the official release. Building tools are a large download (about 750 MB,
@@ -105,7 +105,7 @@ Before a commit run `pnpm typecheck && pnpm test` and check the exit status.
 | `pnpm docs:cli` | Regenerate the website's command reference and `llms.txt` |
 | `pnpm build` | Type check, page bundle, main-process and command-line bundles |
 | `pnpm build:electron` | Bundle the firmware source, main process and command line |
-| `pnpm bundle:source` | Write `resources/source/` from the files git tracks |
+| `pnpm bundle:source` | Write `resources/source/` from the tracked files of `../firmware/`, plus `CREDITS.md` and `LICENSE` |
 | `pnpm build:release` | As `build` without the styleguide, then check it did not leak and the command line runs in Node mode |
 | `pnpm dist` | `build:release`, then a Linux x64 `.deb` in `release/` |
 | `pnpm dist:win`, `pnpm dist:mac` | NSIS installer, dmg (never run) |
