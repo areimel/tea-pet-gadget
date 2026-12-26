@@ -1,0 +1,17 @@
+/* The Teas editor: the list pane, the form, the steep boxes and the preview. */
+.teas-list { display: grid; gap: var(--sp-2); padding: var(--sp-3) 0; align-content: start; }
+.teas-actions { display: flex; align-items: center; gap: var(--sp-1); padding: 0 var(--sp-3); }
+.teas-actions .btn { margin-right: auto; }
+.teas-list > .field-error, .teas-note { padding: 0 var(--sp-3); }
+.teas-list .field-error { white-space: pre-line; }
+.teas-list .list-row-secondary .field-error { display: block; white-space: normal; }
+.teas-detail { display: grid; gap: var(--sp-5); max-width: 640px; padding: var(--sp-5); align-content: start; }
+.teas-steeps { display: grid; gap: var(--sp-3); margin: 0; padding: 0; border: 0; min-width: 0; justify-items: start; }
+.teas-steeps legend { padding: 0; margin-bottom: var(--sp-2); }
+.teas-steep-list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.teas-steep { display: grid; gap: var(--sp-1); width: 120px; align-content: start; }
+.teas-steep-row { display: flex; align-items: flex-start; gap: var(--sp-1); }
+.teas-steep-row .bound-field { flex: 1; }
+.teas-steep-row input { width: 100%; min-width: 0; }
+.teas-preview { display: grid; gap: var(--sp-2); justify-items: start; }
+.teas-preview figure { margin: 0; }
