@@ -128,6 +128,12 @@ the board can stay in ROM download mode; see
 - 2026-12-26, same device plugged in, branch `feat/electron-app` at `abfa01e` (the `tea-pet` command
   line, Linux x64), observed by the build agent in a Claude Code session: `tea-pet device ports`
   listed the device without opening it. No port was opened and nothing was written.
+- 2026-12-26, no device involved, same branch at `5ae1ba7` (Linux x64), observed by the build agent in a
+  Claude Code session, on a temporary data folder: `tea-pet tools install full` set up the tools
+  (170 s, 3.5 GB), `build run` built `v0.1.0-104-g6f26e9e-custom` from edited teas (79 s; a rebuild
+  14 s) with four parts at the expected offsets, `firmware fetch` saved the official `v0.1.0`, and
+  `content validate` reported a too-long tea name at `teas[0].name` with exit code 3. The build was
+  not installed on a device.
 
 ## Pending
 
