@@ -3,28 +3,15 @@
 // themes both have.
 import { stat } from "node:fs/promises";
 import { extname } from "node:path";
-import { DOCUMENT, kindOf } from "../../electron/features/engine/contentRules";
-import type { ContentId, ContentItem } from "../../shared/ipc/content";
+import { DOCUMENT, isFolderItem, kindOf, nameFromSlug } from "../../electron/features/engine/contentRules";
+import { type ContentId, type ContentItem, isContentSlug } from "../../shared/ipc/content";
 import { slugFrom } from "../../shared/edits/slug";
 import { parse } from "../../shared/yaml";
 import { type Command, type CommandContext, defineCommand } from "../command";
-import { NO_CHECK_FLAG, type EditResult, check, editText, store } from "../doc";
-import { cancelled, failed, notFound, notValid, usageError } from "../errors";
+import { confirmed } from "../context";
+import { NO_CHECK_FLAG, checkAfter, editText, findContent, noSuch, slugOfId, store } from "../doc";
+import { failed, notValid, usageError } from "../errors";
 import { table } from "../output";
-
-/** The one wording for something that is not there: it lists what is. */
-export const noSuch = (what: string, typed: string, all: readonly string[]) =>
-  notFound(`There is no ${what} '${typed}'. ${all.length > 0 ? `The ${what}s are: ${all.join(", ")}.` : `There are no ${what}s.`}`);
-
-export const slugOfId = (id: ContentId): string => id.slice(id.indexOf(":") + 1);
-
-export async function findContent(ctx: CommandContext, id: ContentId): Promise<ContentItem> {
-  const items = await (await store(ctx)).list();
-  const found = items.find((i) => i.id === id);
-  if (found) return found;
-  const kind = kindOf(id);
-  throw noSuch(kind, slugOfId(id), items.filter((i) => kindOf(i.id) === kind).map((i) => slugOfId(i.id)));
-}
 
 /** An item as every result names it. */
 export const itemRow = (i: ContentItem) =>
@@ -71,16 +58,6 @@ export async function readValue(ctx: CommandContext, id: ContentId): Promise<unk
   return documentValue(id, (await (await store(ctx)).read(id)).text);
 }
 
-/** Runs a part of the engine, and ends what it says with a full stop, as the command line's messages do. */
-export async function sentence<T>(run: () => T | Promise<T>): Promise<T> {
-  try {
-    return await run();
-  } catch (e) {
-    if (e instanceof Error && !/[.!?]$/.test(e.message)) e.message += ".";
-    throw e;
-  }
-}
-
 /** The file or folder a command is about to write. The wrong kind of thing there is refused before any question. */
 export async function outputPath(ctx: CommandContext, typed: string, wanted: "file" | "folder", flag: string): Promise<string> {
   const path = ctx.resolvePath(typed);
@@ -124,10 +101,6 @@ export function numberList(typed: string, flag: string): number[] {
   return parts.map(Number);
 }
 
-export async function confirmed(ctx: CommandContext, question: string): Promise<void> {
-  if (!(await ctx.confirm(question))) throw cancelled();
-}
-
 export type Kind = "pet" | "theme";
 
 export const slugOfItem = (item: ContentItem): string => slugOfId(item.id);
@@ -162,15 +135,68 @@ export function listText(kind: Kind, rows: Awaited<ReturnType<typeof listItems>>
 export const originText = (r: { origin: string; shippedVersionChanged: boolean }): string =>
   r.shippedVersionChanged ? `${r.origin} (the shipped version changed)` : r.origin;
 
-/** The result of a change that is not a text edit: checked unless --no-check. */
-export async function changedResult(ctx: CommandContext, item: ContentId, changed: boolean): Promise<EditResult> {
-  const skip = ctx.flags.boolean(NO_CHECK_FLAG.name);
-  return { item, changed, check: changed && !skip ? await check(ctx) : null };
+/** The pet or theme named by the command's argument, with its document as data. */
+export async function openItem(ctx: CommandContext, kind: Kind) {
+  const item = await resolveItem(ctx, kind, ctx.args.required(kind));
+  return { id: item.id, slug: slugOfItem(item), item, value: await readValue(ctx, item.id) };
 }
+
+/** A pet's or theme's result also names it under "pet" or "theme". */
+const named = (id: ContentId) => (isFolderItem(id) ? { [kindOf(id)]: slugOfId(id) } : {});
+
+/** Back to the shipped version, or deletes an item the person added. */
+export async function resetItem(ctx: CommandContext, id: ContentId) {
+  const item = await findContent(ctx, id);
+  const changed = item.origin !== "stock";
+  const deleted = item.origin === "added";
+  if (changed) {
+    await confirmed(ctx, deleted
+      ? `Delete ${item.name} (${id})? It cannot be brought back.`
+      : `Throw away your changes to ${item.name} (${id}) and go back to the shipped version?`);
+    const { resetContent } = await import("../../electron/features/engine/contentEdit");
+    await resetContent(await store(ctx), id);
+  }
+  return { item: id, ...named(id), changed, deleted, check: await checkAfter(ctx, changed) };
+}
+
+export const resetText = (data: Awaited<ReturnType<typeof resetItem>>): string =>
+  editText(data.deleted ? `Deleted ${data.item}.` : `${data.item} is back to the shipped version.`, data);
+
+export async function duplicateItem(ctx: CommandContext, from: ContentId, typed: string) {
+  const slug = isContentSlug(typed) ? typed : slugFrom(typed);
+  if (!slug) throw usageError(`'${typed}' cannot be used as a name. Use letters and digits, starting with a letter.`);
+  await findContent(ctx, from);
+  if (!isFolderItem(from)) throw usageError("Only a pet or a theme can be copied.");
+  const kind = kindOf(from) as Kind;
+  if ((await itemsOf(ctx, kind)).some((i) => slugOfItem(i) === slug)) throw failed(`There is already a ${kind} called ${slug}.`);
+  await readValue(ctx, from);
+  const { duplicateContent } = await import("../../electron/features/engine/contentEdit");
+  const item = await duplicateContent(await store(ctx), from, slug);
+  return { item, ...named(item), from, name: nameFromSlug(slug), changed: true, check: await checkAfter(ctx, true) };
+}
+
+export const duplicateText = (data: Awaited<ReturnType<typeof duplicateItem>>): string =>
+  editText(`Copied ${data.from} to ${data.item}.`, data);
+
+/** Makes a pet or theme the one a build uses. */
+export async function useItem(ctx: CommandContext, id: ContentId) {
+  const item = await findContent(ctx, id);
+  if (!isFolderItem(id)) throw usageError("Only a pet or a theme can be chosen. The teas and title cards are always used.");
+  const changed = !item.active;
+  if (changed) {
+    const { setActiveContent } = await import("../../electron/features/engine/contentEdit");
+    await setActiveContent(await store(ctx), id);
+  }
+  return { item: id, ...named(id), inUse: true, changed, check: await checkAfter(ctx, changed) };
+}
+
+export const useText = (data: Awaited<ReturnType<typeof useItem>>): string =>
+  (data.changed ? editText(`A build now uses ${data.item}.`, data) : `A build already uses ${data.item}.`);
 
 /** duplicate, use and reset for one kind, as the app's picker above the pet and theme editors. */
 export function itemCommands(kind: Kind): Command[] {
   const arg = { name: kind, description: `The ${kind}'s name, as '${kind} list' shows it`, required: true };
+  const idOf = async (ctx: CommandContext) => (await resolveItem(ctx, kind, ctx.args.required(kind))).id;
   const duplicate = defineCommand({
     name: `${kind} duplicate`,
     summary: `Make a copy of a ${kind} to change.`,
@@ -178,18 +204,8 @@ export function itemCommands(kind: Kind): Command[] {
     flags: [NO_CHECK_FLAG],
     examples: [`tea-pet ${kind} duplicate sprout "My ${kind}"`],
     changes: "content",
-    run: async (ctx) => {
-      const from = await resolveItem(ctx, kind, ctx.args.required(kind));
-      const slug = slugFrom(ctx.args.required("new-name"));
-      if (!slug) throw usageError("Start the new name with a letter.");
-      if ((await itemsOf(ctx, kind)).some((i) => slugOfItem(i) === slug)) throw failed(`There is already a ${kind} called ${slug}.`);
-      await readValue(ctx, from.id);
-      const { duplicateContent } = await import("../../electron/features/engine/contentEdit");
-      const id = await sentence(async () => duplicateContent(await store(ctx), from.id, slug));
-      const name = (await findContent(ctx, id)).name;
-      return { ...await changedResult(ctx, id, true), [kind]: slug, from: from.id, name };
-    },
-    text: (data) => editText(`Made a copy called ${data.item}.`, data),
+    run: async (ctx) => duplicateItem(ctx, await idOf(ctx), ctx.args.required("new-name")),
+    text: duplicateText,
   });
   const use = defineCommand({
     name: `${kind} use`,
@@ -198,15 +214,8 @@ export function itemCommands(kind: Kind): Command[] {
     flags: [NO_CHECK_FLAG],
     examples: [`tea-pet ${kind} use sprout`],
     changes: "content",
-    run: async (ctx) => {
-      const item = await resolveItem(ctx, kind, ctx.args.required(kind));
-      if (!item.active) {
-        const { setActiveContent } = await import("../../electron/features/engine/contentEdit");
-        await setActiveContent(await store(ctx), item.id);
-      }
-      return { ...await changedResult(ctx, item.id, !item.active), [kind]: slugOfItem(item), inUse: true };
-    },
-    text: (data) => (data.changed ? editText(`${data.item} is used the next time you build.`, data) : `A build already uses ${data.item}.`),
+    run: async (ctx) => useItem(ctx, await idOf(ctx)),
+    text: useText,
   });
   const reset = defineCommand({
     name: `${kind} reset`,
@@ -216,17 +225,8 @@ export function itemCommands(kind: Kind): Command[] {
     examples: [`tea-pet ${kind} reset sprout --yes`],
     changes: "content",
     destructive: true,
-    run: async (ctx) => {
-      const item = await resolveItem(ctx, kind, ctx.args.required(kind));
-      const name = { [kind]: slugOfItem(item) };
-      if (item.origin === "stock") return { ...await changedResult(ctx, item.id, false), ...name, deleted: false };
-      const deleted = item.origin === "added";
-      await confirmed(ctx, deleted ? `Delete ${item.name} for good?` : `Reset ${item.name} to the original? Your changes to it are lost.`);
-      const { resetContent } = await import("../../electron/features/engine/contentEdit");
-      await resetContent(await store(ctx), item.id);
-      return { ...await changedResult(ctx, item.id, true), ...name, deleted };
-    },
-    text: (data) => editText(data.deleted ? `Deleted ${data.item}.` : `${data.item} is back to the original.`, data),
+    run: async (ctx) => resetItem(ctx, await idOf(ctx)),
+    text: resetText,
   });
   return [duplicate, use, reset];
 }

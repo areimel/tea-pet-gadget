@@ -1,12 +1,13 @@
-import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { access, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cli } from "./helpers";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { ContentStore } from "../../electron/features/engine/contentStore";
+import { BusyError } from "../../electron/features/engine/processLock";
+import { cli, tempDir } from "./helpers";
 
 let root: string;
-beforeAll(async () => { root = await mkdtemp(join(tmpdir(), "tea-pet-preview-")); });
+beforeAll(async () => { root = await tempDir("tea-pet-preview-"); });
 afterAll(async () => { await rm(root, { recursive: true, force: true }); });
 
 const run = async (...argv: string[]) => {
@@ -38,6 +39,16 @@ async function pixels(png: Buffer) {
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 describe("preview", () => {
+  it("says busy, not 'not valid', when the content is in use", async () => {
+    for (const method of ["readImage", "readOther"] as const) {
+      const spy = vi.spyOn(ContentStore.prototype, method).mockRejectedValueOnce(new BusyError("reading or saving your content"));
+      const r = await run("preview", "menu", "--out", "busy.png");
+      spy.mockRestore();
+      expect(r.code, method).toBe(4);
+      expect(r.result.error.code).toBe("busy");
+    }
+  });
+
   it("lists the screens, states, themes and pets", async () => {
     const { result } = await run("preview", "list");
     expect(result.data).toMatchObject({ theme: "sprout", themes: [{ item: "theme:sprout", theme: "sprout", inUse: true }], pets: [{ item: "pet:sprout", pet: "sprout", name: "Sprout", inUse: true }] });

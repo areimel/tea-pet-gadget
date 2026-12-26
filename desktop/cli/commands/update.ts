@@ -1,7 +1,10 @@
 // Updates to the app itself. Nothing saved in the data folder is trusted here: a download or install looks the
 // release up again and checks the file against the release's published checksum, all in one process.
 import { defineCommand, type Command, type CommandContext } from "../command";
+import { confirmed } from "../context";
 import { cancelled, failed } from "../errors";
+import { formatBytes } from "../../shared/formatBytes";
+import { outputPath } from "./editing";
 import { brand } from "../../shared/brand";
 
 /** This copy, as the updater sees it. */
@@ -21,6 +24,7 @@ async function lookUp(ctx: CommandContext) {
   } catch (e) {
     throw failed(`Could not check for updates. ${e instanceof Error ? e.message : ""}`.trim());
   }
+  ctx.signal.throwIfAborted();   // the lookup cannot be cancelled, so Ctrl+C is acted on here
   return { flow, M, copy, release };
 }
 
@@ -30,13 +34,13 @@ type Found = Awaited<ReturnType<typeof lookUp>>;
 async function fetchInstaller(ctx: CommandContext, { flow, M, release }: Found, dir: string) {
   if (!release?.debUrl || !release.sumsUrl) throw failed(`This release has no installer file. See ${brand.links.releases}.`);
   let last = 0;
+  ctx.signal.throwIfAborted();   // a signal that has already fired never reaches the listener below
   const job = flow.downloadDeb({ version: release.version, debUrl: release.debUrl, sumsUrl: release.sumsUrl }, dir, {
     onProgress: (received, total) => {
       const now = Date.now();
       if (!M.shouldPushProgress(now, last, received, total)) return;
       last = now;
-      const mb = (n: number) => (n / 1024 / 1024).toFixed(1);
-      ctx.emitProgress({ message: `Downloaded ${mb(received)}${total ? ` of ${mb(total)}` : ""} MB`, received, total });
+      ctx.emitProgress({ message: `Downloaded ${formatBytes(received)}${total ? ` of ${formatBytes(total)}` : ""}`, received, total });
     },
     onVerifying: () => ctx.emitProgress({ message: "Checking the download." }),
   });
@@ -112,7 +116,7 @@ const download = defineCommand({
   changes: "files",
   longRunning: true,
   run: async (ctx: CommandContext) => {
-    const out = ctx.resolvePath(ctx.flags.required("out"));
+    const out = await outputPath(ctx, ctx.flags.required("out"), "folder", "--out");
     const found = await lookUp(ctx);
     const { release, flow, copy } = found;
     if (!release) return { downloaded: false, currentVersion: copy.version, version: null, file: null, sha256: null };
@@ -155,7 +159,7 @@ const install = defineCommand({
     if (!release) return { installed: false, currentVersion: copy.version, version: null };
     const method = flow.methodFor(release, copy.packaged);
     if (method.method !== "auto") throw failed(`${method.reason}. Get version ${release.version} from ${brand.links.releases}.`);
-    if (!(await ctx.confirm(`Install Tea Pet Studio ${release.version} in place of ${copy.version}?`))) throw cancelled();
+    await confirmed(ctx, `Install Tea Pet Studio ${release.version} in place of ${copy.version}?`);
     const { tmpdir } = await import("node:os");
     const { removeDownloadDir } = await import("../../electron/features/updateDownload");
     const { DOWNLOAD_MESSAGES } = await import("../../electron/features/updateDownloadCore");

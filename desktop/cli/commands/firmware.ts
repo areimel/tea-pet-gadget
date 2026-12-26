@@ -1,7 +1,7 @@
 import { defineCommand, type Command } from "../command";
 import { cancelled } from "../errors";
 import type { FlashableImageSet, ImageSource } from "../../shared/firmware/imageSet";
-import { megabytes } from "./tools/report";
+import { formatBytes } from "../../shared/formatBytes";
 
 const service = async () => (await import("../../electron/features/flash/imageSets")).imageSets();
 
@@ -30,7 +30,7 @@ function text(d: Described): string {
   if (!d.available) return `No ${d.source} firmware yet. ${HOW[d.source]}`;
   return [
     `${d.source === "stock" ? "Official" : "Your own"} firmware ${d.version} for ${d.board} (${d.chipFamily}), saved ${d.createdAt}.`,
-    ...d.parts.map((p) => `  0x${p.offset.toString(16).padStart(6, "0")}  ${p.name}  ${megabytes(p.size)}  ${p.sha256}`),
+    ...d.parts.map((p) => `  0x${p.offset.toString(16).padStart(6, "0")}  ${p.name}  ${formatBytes(p.size)}  ${p.sha256}`),
   ].join("\n");
 }
 
@@ -59,9 +59,11 @@ const fetchCommand = defineCommand({
       const tenth = total > 0 ? Math.floor((received / total) * 10) : 0;
       if (tenth <= said) return;
       said = tenth;
-      ctx.emitProgress({ message: `Downloading ${megabytes(received)} of ${megabytes(total)}`, received, total });
+      ctx.emitProgress({ message: `Downloading ${formatBytes(received)} of ${formatBytes(total)}`, received, total });
     });
     const images = await service();
+    // The download takes no abort signal: once begun it runs to its end (Ctrl+C stops waiting for it, and
+    // the program ends with it unfinished), so the only thing that can be done is not to start it.
     if (ctx.signal.aborted) throw cancelled();
     return describe("stock", await images.fetchStock());
   },

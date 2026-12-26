@@ -1,3 +1,6 @@
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { runCli, type CliIo } from "../../cli/run";
 
@@ -14,3 +17,6 @@ export async function cli(argv: string[], extra: Partial<CliIo> & { input?: stri
   const code = await runCli(argv, { stdin, stdout, stderr, env: {}, cwd: "/tmp", ...rest });
   return { code, out, err };
 }
+
+/** A new folder under the temporary one; the test removes it. */
+export const tempDir = (prefix: string): Promise<string> => mkdtemp(join(tmpdir(), prefix));

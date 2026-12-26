@@ -1,17 +1,24 @@
 // The app's build service: the real trees, tools and image store.
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { isBuilding } from "../../../shared/buildPhases";
 import { registerLocalImageSet } from "../flash/imageSets";
 import { host } from "../host";
 import { log } from "../logger";
 import { buildPlanHash } from "./buildPlanHash";
-import { createBuildService, healLastBuild, type BuildService } from "./buildService";
+import { createBuildService, healLastBuild, type BuildService, type LastBuild } from "./buildService";
 import { runProcess } from "./process";
 import { tryLock } from "./processLock";
 import { sha256, writeFileAtomic } from "./sourceFs";
 import { pioCommand, pythonPath, toolEnv, toolchainState } from "./toolchain";
 import { runCheck } from "./validate";
 import { contentStore, lockFile, prepareTree, sourceDir, sourceInfo } from "./workspace";
+
+/** Where the last build's summary and the packaging folders are. */
+export const buildDir = (): string => join(host().userData, "build");
+
+export const readLastBuild = (): Promise<LastBuild | null> =>
+  readFile(join(buildDir(), "last.json"), "utf8").then((t) => healLastBuild(JSON.parse(t)), () => null).catch(() => null);
 
 let service: BuildService | null = null;
 let unsubscribe: (() => void) | null = null;
@@ -21,8 +28,7 @@ export const firmwareToolsKey = (): Promise<string> => readFile(join(sourceDir()
 
 function create(): BuildService {
   const userData = host().userData;
-  const dir = join(userData, "build");
-  const record = join(dir, "last.json");
+  const dir = buildDir();
   const created = createBuildService({
     envName: __PROJECT__.board.id,
     privateDir: userData,
@@ -41,8 +47,8 @@ function create(): BuildService {
     register: registerLocalImageSet,
     // The same file as the tools: a build and a tools change shut each other out, in any process.
     lock: (what) => tryLock(lockFile("work"), what),
-    readLast: () => readFile(record, "utf8").then((t) => healLastBuild(JSON.parse(t)), () => null).catch(() => null),
-    writeLast: (last) => writeFileAtomic(record, JSON.stringify(last)),
+    readLast: readLastBuild,
+    writeLast: (last) => writeFileAtomic(join(dir, "last.json"), JSON.stringify(last)),
     onState: (state) => host().emit("build:changed", state),
     onLines: (lines) => host().emit("build:log-lines", lines),
     log: (message) => log.warn("build", message),
@@ -55,6 +61,12 @@ function create(): BuildService {
 export function buildService(): BuildService {
   service ??= create();
   return service;
+}
+
+/** Repairing or removing the tools under a running build would break it halfway. */
+export async function refuseDuringBuild(): Promise<void> {
+  if (!isBuilding((await buildService().state()).phase)) return;
+  throw Object.assign(new Error("A build is running. Cancel it or wait for it to finish first."), { code: "busy" });
 }
 
 export async function shutdownBuild(): Promise<void> {

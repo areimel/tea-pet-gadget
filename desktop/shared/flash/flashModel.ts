@@ -68,6 +68,14 @@ export interface InstallDeps<Port = unknown> {
 /** "ESP32-S3", "esp32s3" and "ESP32 S3" are the same chip. */
 export const normalizeChip = (name: string): string => name.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
+/** What a person should see after an install, or do when the device could not be restarted for them. */
+export function successText(restarted: boolean): string {
+  const expect = "You should see the opening pictures and then the Start Menu on the device's screen.";
+  return restarted
+    ? `${expect} If the screen stays dark, press the power button briefly.`
+    : `The device could not be restarted from here: press the power button briefly. ${expect}`;
+}
+
 export function portProblem(outcome: PortOutcome): string {
   if (outcome === "none") return "No device was found. Plug it in with a USB cable that carries data (some cables only charge), then press Install again.";
   if (outcome === "several") return "More than one device was found. Unplug the others, leave only your device connected, then press Install again.";

@@ -48,7 +48,7 @@ export async function createMcpServer(o: ServerOptions) {
       name: t.name,
       description: toolDescription(t),
       inputSchema: t.inputSchema,
-      annotations: { readOnlyHint: t.doc.changes === "nothing" && !t.doc.destructive, destructiveHint: t.doc.destructive },
+      annotations: { readOnlyHint: t.doc.changes === "nothing" && !t.doc.destructive, destructiveHint: t.doc.destructive || t.doc.overwrites },
     })),
   }));
 

@@ -1,10 +1,12 @@
 // Pictures of the device's screens, so that a change to a theme or pet can be seen without the device.
-import { access, mkdir } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { ContentId } from "../../shared/ipc/content";
 import { defineCommand, type Command, type CommandContext, type FlagSpec } from "../command";
-import { cancelled, failed, usageError } from "../errors";
-import { itemRow, outputPath, pngPath, slugOfId } from "./editing";
+import { confirmReplace } from "../context";
+import { contract, slugOfId } from "../doc";
+import { failed, usageError } from "../errors";
+import { itemRow, outputPath, pngPath } from "./editing";
 
 const THEME_FLAG: FlagSpec = { name: "theme", type: "string", description: "The theme to draw with (default: the one in use)" };
 const PET_FLAG: FlagSpec = { name: "pet", type: "string", description: "The pet to draw with (default: the one in use)" };
@@ -16,27 +18,18 @@ const ROUND_FLAG: FlagSpec = { name: "round", type: "boolean", description: "Cut
 
 /** The engine and the drawing code, loaded only when a preview command runs. */
 async function load() {
-  const [content, draw, { readContract }, { sourceDir }, { screenIds, screenName, showsPet }, { SHORT_HINTS }] = await Promise.all([
+  const [content, draw, { screenIds, screenName, showsPet }, { SHORT_HINTS }] = await Promise.all([
     import("../preview/content"),
     import("../preview/draw"),
-    import("../../electron/features/engine/source"),
-    import("../../electron/features/engine/workspace"),
     import("../../shared/edits/themes"),
     import("../../shared/preview/hintsModel"),
   ]);
-  return { ...content, ...draw, contract: () => readContract(sourceDir()), screenIds, screenName, showsPet, SHORT_HINTS };
+  return { ...content, ...draw, screenIds, screenName, showsPet, SHORT_HINTS };
 }
-
-const exists = (path: string): Promise<boolean> => access(path).then(() => true, () => false);
 
 /** Writes the pictures, after one question when some of the files are already there. */
 async function save(ctx: CommandContext, files: readonly { file: string; data: Uint8Array }[]): Promise<void> {
-  const taken: string[] = [];
-  for (const { file } of files) if (await exists(file)) taken.push(file);
-  if (taken.length > 0) {
-    const what = taken.length === 1 ? `the file ${taken[0]}` : `${taken.length} files in ${dirname(taken[0] as string)}`;
-    if (!(await ctx.confirm(`Replace ${what}?`))) throw cancelled();
-  }
+  await confirmReplace(ctx, files.map((f) => f.file));
   const { writeFileAtomic } = await import("../../electron/features/engine/sourceFs");
   for (const { file, data } of files) {
     try {
@@ -75,7 +68,7 @@ const list = defineCommand({
   run: async (ctx) => {
     const p = await load();
     const theme = await p.readTheme(ctx);
-    const contract = await p.contract();
+    const firmware = await contract();
     const { items } = await p.chooseItem(ctx, "theme");
     const named = (kind: "pet" | "theme") => items.filter((i) => i.id.startsWith(`${kind}:`)).map((i) => {
       const { item, name, inUse } = itemRow(i);
@@ -84,9 +77,9 @@ const list = defineCommand({
     return {
       theme: theme.slug,
       screens: p.screenIds(theme.value).map((screen) => ({ screen, name: p.screenName(screen), showsPet: p.showsPet(theme.value, screen) })),
-      petStates: contract.petStates,
-      petMotions: contract.petMotions,
-      values: contract.slots,
+      petStates: firmware.petStates,
+      petMotions: firmware.petMotions,
+      values: firmware.slots,
       themes: named("theme"),
       pets: named("pet"),
     };
@@ -139,17 +132,17 @@ const one = defineCommand({
     const theme = await p.readTheme(ctx);
     const screens = p.screenIds(theme.value);
     if (!screens.includes(screen)) throw usageError(`There is no screen '${screen}'. The screens are: ${screens.join(", ")}.`);
-    const contract = await p.contract();
+    const firmware = await contract();
     const state = ctx.flags.required("state");
-    if (!contract.petStates.includes(state)) throw usageError(`There is no pet state '${state}'. The states are: ${contract.petStates.join(", ")}.`);
-    const values = slotValues(ctx.flags.string("values"), contract.slots);
+    if (!firmware.petStates.includes(state)) throw usageError(`There is no pet state '${state}'. The states are: ${firmware.petStates.join(", ")}.`);
+    const values = slotValues(ctx.flags.string("values"), firmware.slots);
 
     const scene = await p.readScene(ctx, theme);
     const paint = await p.screenPainter(scene);
     const picture = await paint({
       screen, state, frame, timeMs, scale: ctx.flags.number("scale") as number,
-      slots: { ...contract.slotExamples, ...values }, hints: p.SHORT_HINTS,
-      circle: ctx.flags.boolean("round") ? contract.circle : undefined,
+      slots: { ...firmware.slotExamples, ...values }, hints: p.SHORT_HINTS,
+      circle: ctx.flags.boolean("round") ? firmware.circle : undefined,
     });
     await save(ctx, [{ file: out, data: picture.data }]);
     return { file: out, width: picture.side, height: picture.side, screen, theme: theme.slug, pet: scene.pet.slug, state };
@@ -172,7 +165,7 @@ const all = defineCommand({
     const folder = await outputPath(ctx, ctx.flags.required("out"), "folder", "--out");
     const p = await load();
     const theme = await p.readTheme(ctx);
-    const contract = await p.contract();
+    const firmware = await contract();
     const scene = await p.readScene(ctx, theme);
     const paint = await p.screenPainter(scene);
     const files: { screen: string; file: string; data: Uint8Array }[] = [];
@@ -181,8 +174,8 @@ const all = defineCommand({
       // Screen ids come from the theme's file: one that is not a plain name must not leave the folder.
       if (!/^[A-Za-z0-9_-]+$/.test(screen)) throw failed(`The screen '${screen}' cannot be used as a file name.`);
       const picture = await paint({
-        screen, state: "idle", scale: ctx.flags.number("scale") as number, slots: contract.slotExamples, hints: p.SHORT_HINTS,
-        circle: ctx.flags.boolean("round") ? contract.circle : undefined,
+        screen, state: "idle", scale: ctx.flags.number("scale") as number, slots: firmware.slotExamples, hints: p.SHORT_HINTS,
+        circle: ctx.flags.boolean("round") ? firmware.circle : undefined,
       });
       side = picture.side;
       files.push({ screen, file: join(folder, `${screen}.png`), data: picture.data });

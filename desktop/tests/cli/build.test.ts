@@ -1,12 +1,11 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { waitForEnd } from "../../cli/commands/build/wait";
-import { cli } from "./helpers";
+import { cli, tempDir } from "./helpers";
 
 let data = "";
-beforeAll(async () => { data = await mkdtemp(join(tmpdir(), "tea-pet-build-")); });
+beforeAll(async () => { data = await tempDir("tea-pet-build-"); });
 afterAll(async () => { await rm(data, { recursive: true, force: true }); });
 
 const run = (...argv: string[]) => cli([...argv, "--data-dir", data]);

@@ -13,9 +13,16 @@ describe("JSON lines", () => {
 
 describe("exit codes", () => {
   it("maps errors", () => {
-    expect(toCliError(new Error("broke"))).toMatchObject({ code: "failed", exitCode: 1, message: "broke" });
+    expect(toCliError(new Error("broke"))).toMatchObject({ code: "failed", exitCode: 1, message: "broke." });
     expect(toCliError(Object.assign(new Error("In use"), { code: "busy" }))).toMatchObject({ code: "busy", exitCode: 4 });
     expect(toCliError(busy("x"))).toBeInstanceOf(CliError);
+  });
+
+  it("ends every message as a sentence, once", () => {
+    for (const [given, shown] of [["No end", "No end."], ["Ends.", "Ends."], ["Asks?", "Asks?"], ['Says "no."', 'Says "no."'], ["(detail)", "(detail)."]]) {
+      expect(toCliError(new Error(given)).message).toBe(shown);
+    }
+    expect(toCliError(usageError("Typed wrongly"))).toMatchObject({ message: "Typed wrongly.", code: "usage", exitCode: 2 });
     expect([usageError("x").exitCode, notValid("x").exitCode, busy("x").exitCode]).toEqual([2, 3, 4]);
   });
 });
@@ -32,7 +39,7 @@ describe("file system errors", () => {
     [fs("EISDIR", undefined, "read"), "a file is a folder, not a file."],
     [fs("ENOSPC", undefined, "write"), "The disk is full, so a file could not be written."],
     [fs("ENOENT", "pio", "spawn pio"), "The program pio could not be found."],
-    [fs("EWHAT", "/a"), "EWHAT: raw"],
+    [fs("EWHAT", "/a"), "EWHAT: raw."],
   ])("says %s plainly", (error, message) => {
     expect(toCliError(error, "/nonexistent/data")).toMatchObject({ exitCode: 1, message });
   });

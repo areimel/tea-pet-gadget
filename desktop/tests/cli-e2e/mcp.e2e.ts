@@ -51,7 +51,11 @@ describe.each(runtimes)("mcp over stdio in %s", (runtime) => {
 
   it("takes the text of content write in stdin", async () => {
     const shown = await call("content_show", { item: "teas" });
-    const r = await call("content_write", { item: "teas", stdin: shown.structuredContent.text.replace("White", "Spoken") });
+    const stdin = shown.structuredContent.text.replace("White", "Spoken");
+    // The teas are one's own by now (one was removed), so writing over them takes a revision or yes.
+    const unasked = await call("content_write", { item: "teas", stdin });
+    expect(unasked.isError).toBe(true);
+    const r = await call("content_write", { item: "teas", stdin, revision: shown.structuredContent.revision });
     expect(r.isError).toBeFalsy();
     expect((await call("tea_show", { tea: "Spoken" })).isError).toBeFalsy();
   });

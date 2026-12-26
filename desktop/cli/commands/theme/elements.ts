@@ -4,16 +4,16 @@ import { atPath, elementPath, moveElement, nudgeElement } from "../../../shared/
 import { asMap, elementsOf, pointOf, styleNames } from "../../../shared/edits/themes";
 import { parsedValue, valueIn, writeValue } from "../../../shared/edits/values";
 import { type ArgSpec, type Command, type CommandContext, defineCommand, type FlagSpec } from "../../command";
-import { editDoc, editText, type EditResult, NO_CHECK_FLAG } from "../../doc";
+import { contract, editDoc, editText, type EditResult, NO_CHECK_FLAG } from "../../doc";
 import { failed, usageError } from "../../errors";
-import { pick, position } from "../editing";
-import { contract, openTheme, SCREEN, screenOf, THEME } from "./common";
+import { openItem, pick, position } from "../editing";
+import { SCREEN, screenOf, THEME } from "./common";
 
 const ELEMENT: ArgSpec = { name: "element", description: "The element's number in 'theme show --screen'", required: true };
 const FIELDS: readonly FlagSpec[] = [
   { name: "text", type: "string", description: "The words shown" },
   { name: "style", type: "string", description: "One of the theme's text styles" },
-  { name: "align", type: "string", description: "left, center or right; none takes it out" },
+  { name: "align", type: "string", description: "An alignment the firmware has ('content contract' lists them); none takes it out" },
   { name: "chars", type: "number", description: "Room for characters" },
   { name: "scale", type: "number", description: "Size in times" },
   { name: "x", type: "number", description: "Across, in screen pixels" },
@@ -21,7 +21,7 @@ const FIELDS: readonly FlagSpec[] = [
 ];
 
 async function openElement(ctx: CommandContext) {
-  const { id, theme, value } = await openTheme(ctx);
+  const { id, slug: theme, value } = await openItem(ctx, "theme");
   const screen = screenOf(value, ctx.args.required("screen"));
   const elements = elementsOf(value, screen);
   const index = position(ctx.args.required("element"), elements.length, "element");

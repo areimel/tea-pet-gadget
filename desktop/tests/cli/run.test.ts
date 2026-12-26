@@ -126,10 +126,10 @@ describe("running", () => {
       ctx.onCleanup(async () => { order.push(2); });
       throw busy("In use");
     });
-    expect(await cli(["t", "go"], { registry })).toEqual({ code: 4, out: "", err: "In use\n" });
+    expect(await cli(["t", "go"], { registry })).toEqual({ code: 4, out: "", err: "In use.\n" });
     expect(order).toEqual([2, 1]);
     const bad = await cli(["t", "go"], { registry: fake(async () => { throw notValid("Not valid", ["teas.0: too hot"]); }) });
-    expect(bad).toMatchObject({ code: 3, err: "Not valid\nteas.0: too hot\n" });
+    expect(bad).toMatchObject({ code: 3, err: "Not valid.\nteas.0: too hot\n" });
   });
 
   it("asks for --yes when nobody can be asked", async () => {

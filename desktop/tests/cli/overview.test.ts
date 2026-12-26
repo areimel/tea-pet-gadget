@@ -1,12 +1,11 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cli } from "./helpers";
+import { cli, tempDir } from "./helpers";
 
 let dir: string;
-beforeAll(async () => { dir = await mkdtemp(join(tmpdir(), "cli-reset-")); });
+beforeAll(async () => { dir = await tempDir("cli-reset-"); });
 afterAll(async () => { await rm(dir, { recursive: true, force: true }); });
 
 describe("data reset", () => {

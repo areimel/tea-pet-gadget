@@ -74,7 +74,7 @@ The tools come in two levels: 'basic' checks content; 'full' also builds firmwar
 
 ## Rules for assistants
 
-- Never run 'device install' (with or without --erase), 'tools remove', 'content reset' or 'data reset' unless the person asked for exactly that.
+- Never run anything that deletes, overwrites or acts on the device or the app (whatever asks for --yes) unless the person asked for exactly that. That includes 'device install', and 'device info', which restarts the device.
 - Do not add --yes on your own to get past a question: ask the person first.
 - Prefer --json and read the result.
 - When a command or the check reports problems, read them and fix the cause. Do not just run it again.
@@ -239,7 +239,7 @@ Changes: nothing.
 
 Replace an item's whole file with new text.
 
-The text comes from a file, or from standard input with '--file -'. Get the text there is now with content show, change it, then write it. It is saved to your own copy without asking, like Save in the app; content reset goes back. --revision takes the revision that 'content show --json' gives: the change is refused if the item was changed since. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.
+The text comes from a file, or from standard input with '--file -'. Get the text there is now with content show, change it, then write it. It is saved to your own copy; content reset goes back. --revision takes the revision that 'content show --json' gives: the change is refused if the item was changed since. Writing over an item you already changed or added needs --revision or --yes. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.
 
 ```sh
 tea-pet content write <item> --file <string> [options]
@@ -261,7 +261,7 @@ Example:
 tea-pet content write teas --file teas.yaml
 ```
 
-Changes: content.
+Changes: content. Replacing something that is already there needs --yes.
 
 #### tea-pet content get
 
@@ -472,7 +472,7 @@ Example:
 tea-pet content image get pet:sprout sprites.png --out sprites.png
 ```
 
-Changes: files. Replacing a file that is already there needs --yes.
+Changes: files. Replacing something that is already there needs --yes.
 
 #### tea-pet content image set
 
@@ -1129,7 +1129,7 @@ Arguments:
 Options:
 
 - `--animation <string>`: One of the pet's animations, or "" for the same as waiting
-- `--motion <string>`: none, hop or another movement the firmware has
+- `--motion <string>`: A movement the firmware has ('content contract' lists them)
 - `--no-check`: Do not check the content after the change (faster when making several)
 
 Example:
@@ -1408,7 +1408,7 @@ Options:
 
 - `--text <string>`: The words shown
 - `--style <string>`: One of the theme's text styles
-- `--align <string>`: left, center or right; none takes it out
+- `--align <string>`: An alignment the firmware has ('content contract' lists them); none takes it out
 - `--chars <number>`: Room for characters
 - `--scale <number>`: Size in times
 - `--x <number>`: Across, in screen pixels
@@ -1473,7 +1473,7 @@ Example:
 tea-pet pack export my-teas.zip
 ```
 
-Changes: files. Replacing a file that is already there needs --yes.
+Changes: files. Replacing something that is already there needs --yes.
 
 #### tea-pet pack import
 
@@ -1942,7 +1942,7 @@ Example:
 tea-pet preview menu --out menu.png
 ```
 
-Changes: files. Replacing a file that is already there needs --yes.
+Changes: files. Replacing something that is already there needs --yes.
 
 #### tea-pet preview all
 
@@ -1968,7 +1968,7 @@ Example:
 tea-pet preview all --out screens
 ```
 
-Changes: files. Replacing a file that is already there needs --yes.
+Changes: files. Replacing something that is already there needs --yes.
 
 ### Serve the commands to an AI assistant (mcp)
 

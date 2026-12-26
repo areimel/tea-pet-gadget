@@ -1,8 +1,7 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { cli } from "./helpers";
+import { cli, tempDir } from "./helpers";
 
 // No tools are installed in a temporary folder, so nothing is checked. Faked here because the engine's checker
 // cannot be used again once a command has stopped it, and these tests run many commands in one process.
@@ -11,7 +10,7 @@ vi.mock("../../electron/features/engine/validate", async (original) => ({ ...awa
 
 // One process keeps one content store, so the "second computer" is the same folder after a reset.
 let root: string;
-beforeAll(async () => { root = await mkdtemp(join(tmpdir(), "tea-pet-pack-")); });
+beforeAll(async () => { root = await tempDir("tea-pet-pack-"); });
 afterAll(async () => { await rm(root, { recursive: true, force: true }); });
 
 const run = async (...argv: string[]) => {

@@ -10,6 +10,8 @@ export interface CliArg {
   required: boolean;
   variadic: boolean;
   choices: string[] | null;
+  /** The description with whether it is needed, its choices and its default. */
+  note: string;
 }
 
 export interface CliFlag {
@@ -21,6 +23,7 @@ export interface CliFlag {
   required: boolean;
   default: string | boolean | number | null;
   choices: string[] | null;
+  note: string;
 }
 
 export interface CliCommandDoc {
@@ -66,14 +69,3 @@ export function example(name: string, part = ""): string {
 }
 
 export const flagName = (flag: CliFlag): string => flag.display;
-
-/** A description with what else is known about the value. */
-export function note(spec: CliArg | CliFlag): string {
-  const fallback = "default" in spec ? spec.default : null;
-  const extra = [
-    spec.required ? "needed" : "",
-    spec.choices ? `one of: ${spec.choices.join(", ")}` : "",
-    fallback !== null && fallback !== false ? `default: ${fallback}` : "",
-  ].filter(Boolean);
-  return extra.length ? `${spec.description} (${extra.join("; ")})` : spec.description;
-}

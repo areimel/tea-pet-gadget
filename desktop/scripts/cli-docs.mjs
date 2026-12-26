@@ -7,7 +7,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { projectDefine, projectFacts } from "./lib/projectConfig.mjs";
+import { nodeBundle } from "./lib/nodeBundle.mjs";
+import { projectFacts } from "./lib/projectConfig.mjs";
 
 const desktop = fileURLToPath(new URL("..", import.meta.url));
 
@@ -40,12 +41,7 @@ async function generate() {
     await build({
       stdin: { contents: 'export { buildGuide, renderGuideMarkdown } from "./cli/guide";', resolveDir: desktop, loader: "ts" },
       outfile,
-      bundle: true,
-      platform: "node",
-      format: "cjs",
-      target: "node22",
-      external: ["electron", "serialport", "@serialport/*", "@napi-rs/canvas"],
-      define: { ...projectDefine(), __APP_VERSION__: JSON.stringify(version) },
+      ...nodeBundle(version),
       logLevel: "warning",
     });
     const { buildGuide, renderGuideMarkdown } = createRequire(import.meta.url)(outfile);

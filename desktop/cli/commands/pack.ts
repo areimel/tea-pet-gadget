@@ -1,14 +1,15 @@
 // Packs: your content in one zip file, to keep or to share. The same export and import as the app's.
-import { access, readFile, stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { PACK_LIMITS, readPack } from "../../electron/features/engine/packZip";
 import { exportPack, importPack } from "../../electron/features/engine/packStore";
 import { writeFileAtomic } from "../../electron/features/engine/sourceFs";
 import { SAVE_NOTICE } from "../../shared/edits/notice";
 import type { ContentId } from "../../shared/ipc/content";
 import { type Command, type CommandContext, defineCommand } from "../command";
-import { type CheckSummary, NO_CHECK_FLAG, check, editText, store } from "../doc";
+import { confirmReplace } from "../context";
+import { type CheckSummary, NO_CHECK_FLAG, checkAfter, editText, store } from "../doc";
 import { cancelled, failed, notFound } from "../errors";
-import { outputPath, sentence } from "./editing";
+import { outputPath } from "./editing";
 
 const packExport = defineCommand({
   name: "pack export",
@@ -27,8 +28,7 @@ const packExport = defineCommand({
     const items = (await content.list()).filter((i) => i.origin !== "stock").map((i) => i.id);
     if (items.length === 0) throw failed("You have not changed or added anything yet, so there is nothing to put in a pack.");
     if (!ctx.json) ctx.stderr(`${SAVE_NOTICE.body}\n`);
-    const exists = await access(file).then(() => true, () => false);
-    if (exists && !(await ctx.confirm(`Replace the file ${file}?`))) throw cancelled();
+    await confirmReplace(ctx, [file]);
     const data = await exportPack(content);
     await writeFileAtomic(file, data);
     return { file, items, bytes: data.byteLength, notice: SAVE_NOTICE.body };
@@ -42,7 +42,7 @@ async function openPack(ctx: CommandContext, typed: string) {
   if (!info?.isFile()) throw notFound(`There is no file at ${file}.`);
   if (info.size > PACK_LIMITS.zipBytes) throw failed("That pack is too large.");
   const data = new Uint8Array(await readFile(file));
-  return { file, pack: await sentence(() => readPack(data)) };
+  return { file, pack: readPack(data) };
 }
 
 interface Imported {
@@ -76,10 +76,10 @@ const packImport = defineCommand({
       file, replaces: own.map((i) => i.id), petInUse: pack.state.activePet, themeInUse: pack.state.activeTheme,
     };
     if (ctx.flags.boolean("dry-run")) return { ...found, dryRun: true, changed: false, items: [...pack.items.keys()], check: null };
-    const items = await sentence(() => importPack(content, pack,
-      (names) => ctx.confirm(`This replaces your own versions of: ${names.join(", ")}. It cannot be undone.`)));
+    const items = await importPack(content, pack,
+      (names) => ctx.confirm(`This replaces your own versions of: ${names.join(", ")}. It cannot be undone.`));
     if (!items) throw cancelled();
-    return { ...found, dryRun: false, changed: true, items, check: ctx.flags.boolean(NO_CHECK_FLAG.name) ? null : await check(ctx) };
+    return { ...found, dryRun: false, changed: true, items, check: await checkAfter(ctx, true) };
   },
   text: (data) => {
     if (data.dryRun) {
@@ -87,7 +87,7 @@ const packImport = defineCommand({
         + (data.replaces.length > 0 ? `Importing it would replace your own: ${data.replaces.join(", ")}.` : "Importing it would replace nothing of yours.")
         + "\nNothing was changed.";
     }
-    return editText(`Imported ${data.items.join(", ")}.`, { item: data.items[0], changed: data.changed, check: data.check });
+    return editText(`Imported ${data.items.join(", ")}.`, data);
   },
 });
 

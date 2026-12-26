@@ -32,6 +32,9 @@ export interface ImageStore {
   load(source: ImageSource): Promise<LoadedSet | null>;
 }
 
+/** Where a saved set's files are: <root>/<source>/<set id>. */
+export const setFolder = (root: string, source: ImageSource, id: string): string => join(root, source, id);
+
 export function createImageStore(o: { root: string; boardId: string; fs?: StoreFs; now?: () => number }): ImageStore {
   const fs = o.fs ?? nodeStoreFs;
   const now = o.now ?? Date.now;
@@ -60,7 +63,7 @@ export function createImageStore(o: { root: string; boardId: string; fs?: StoreF
   async function install(source: ImageSource, index: Uint8Array, { set, data }: VerifiedSet): Promise<FlashableImageSet> {
     const base = join(o.root, source);
     const temp = join(base, `.new-${randomUUID()}`);
-    const target = join(base, set.id);
+    const target = setFolder(o.root, source, set.id);
     const old = join(base, `.old-${randomUUID()}`);
     const at = now();
     try {

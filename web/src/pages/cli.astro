@@ -7,7 +7,7 @@ import CliReference from "../components/CliReference.astro";
 import { cli as t, exampleSteps } from "../content/cli";
 import { repoFile } from "../content/site";
 import { withBase } from "../lib/project";
-import { command, example, flagName, note, reference } from "../lib/cliReference";
+import { command, example, flagName, reference } from "../lib/cliReference";
 
 const readme = repoFile(t.app.readme);
 const clients = command("mcp config").flags.find((f) => f.name === "client")?.choices ?? [];
@@ -24,7 +24,7 @@ const tables = [
   {
     caption: t.codes.flagCaption,
     headings: t.codes.flagHeadings,
-    rows: reference.globalFlags.map((f) => [flagName(f), note(f)]),
+    rows: reference.globalFlags.map((f) => [flagName(f), f.note]),
   },
 ];
 ---

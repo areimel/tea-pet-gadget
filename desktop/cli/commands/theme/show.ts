@@ -4,9 +4,10 @@ import { asMap, backgroundOptions, colourNames, describeElement, elementsOf, poi
 import { valueIn } from "../../../shared/edits/values";
 import type { Contract } from "../../../shared/ipc/content";
 import { type Command, defineCommand } from "../../command";
+import { contract } from "../../doc";
 import { table } from "../../output";
-import { itemRow, listItems, listText, originText, resolveItem, slugOfItem } from "../editing";
-import { contract, openTheme, screenOf, THEME } from "./common";
+import { itemRow, listItems, listText, openItem, originText } from "../editing";
+import { screenOf, THEME } from "./common";
 
 const list = defineCommand({
   name: "theme list",
@@ -44,9 +45,8 @@ const show = defineCommand({
   examples: ["tea-pet theme show sprout", "tea-pet theme show sprout --screen menu"],
   changes: "nothing",
   run: async (ctx) => {
-    const item = await resolveItem(ctx, "theme", ctx.args.required("theme"));
-    const { value } = await openTheme(ctx);
-    const about = { ...itemRow(item), theme: slugOfItem(item) };
+    const { item, slug, value } = await openItem(ctx, "theme");
+    const about = { ...itemRow(item), theme: slug };
     const typed = ctx.flags.string("screen");
     if (typed !== undefined) {
       const screen = screenOf(value, typed);

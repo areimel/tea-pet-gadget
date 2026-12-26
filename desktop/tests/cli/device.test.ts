@@ -1,18 +1,16 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { rm } from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { setDeviceDepsForTests, type DeviceDeps } from "../../cli/commands/device/deps";
 import type { FlashableImageSet, ImagePartData } from "../../shared/firmware/imageSet";
 import { fakeDevice, makeImage, type FakeOptions } from "../flash/deviceFakes";
 import type { SystemPort } from "../../cli/serial/ports";
-import { cli } from "./helpers";
+import { cli, tempDir } from "./helpers";
 
 let data = "";
 let image: { set: FlashableImageSet; parts: ImagePartData[] };
 
 beforeAll(async () => {
-  data = await mkdtemp(join(tmpdir(), "tea-device-"));
+  data = await tempDir("tea-device-");
   image = await makeImage();
 });
 afterAll(() => rm(data, { recursive: true, force: true }));

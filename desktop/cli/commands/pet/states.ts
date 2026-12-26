@@ -2,10 +2,10 @@
 import { readReaction } from "../../../shared/edits/pets";
 import { setReactionAnimation, setReactionMotion } from "../../../shared/edits/petsEdits";
 import { type Command, defineCommand } from "../../command";
-import { editDoc, editText, NO_CHECK_FLAG } from "../../doc";
+import { contract, editDoc, editText, NO_CHECK_FLAG } from "../../doc";
 import { failed, usageError } from "../../errors";
-import { pick } from "../editing";
-import { animationNames, contract, openPet, PET } from "./common";
+import { openItem, pick } from "../editing";
+import { animationNames, PET } from "./common";
 import { reactionList } from "./lists";
 
 const list = defineCommand({
@@ -14,7 +14,7 @@ const list = defineCommand({
   args: [PET],
   examples: ["tea-pet pet state list sprout"],
   changes: "nothing",
-  run: async (ctx) => reactionList((await openPet(ctx)).value),
+  run: async (ctx) => reactionList((await openItem(ctx, "pet")).value),
 });
 
 const set = defineCommand({
@@ -24,7 +24,7 @@ const set = defineCommand({
   args: [PET, { name: "state", description: "The state, such as brewing", required: true }],
   flags: [
     { name: "animation", type: "string", description: "One of the pet's animations, or \"\" for the same as waiting" },
-    { name: "motion", type: "string", description: "none, hop or another movement the firmware has" },
+    { name: "motion", type: "string", description: "A movement the firmware has ('content contract' lists them)" },
     NO_CHECK_FLAG,
   ],
   examples: ["tea-pet pet state set my_pet brewing --animation watch", "tea-pet pet state set my_pet tea_ready --motion hop"],
@@ -33,7 +33,7 @@ const set = defineCommand({
     const animation = ctx.flags.string("animation");
     const motion = ctx.flags.string("motion");
     if (animation === undefined && motion === undefined) throw usageError("Say what to change: --animation or --motion.");
-    const { id, pet, value } = await openPet(ctx);
+    const { id, slug: pet, value } = await openItem(ctx, "pet");
     const { petStates, petMotions } = await contract();
     const state = pick(ctx.args.required("state"), petStates, "state");
     const next = animation ? pick(animation, animationNames(value), "animation") : animation;

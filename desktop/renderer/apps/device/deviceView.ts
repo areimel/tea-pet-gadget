@@ -35,13 +35,6 @@ export function progressText(state: InstallState): string {
   return p ? `${percent(p.overall)}% (writing ${p.part}, ${percent(p.partFraction)}%)` : "";
 }
 
-export function successText(restarted: boolean): string {
-  const expect = "You should see the opening pictures and then the Start Menu on the device's screen.";
-  return restarted
-    ? `${expect} If the screen stays dark, press the power button briefly.`
-    : `The device could not be restarted from here: press the power button briefly. ${expect}`;
-}
-
 export function versionText(source: ImageSource, set: FlashableImageSet | null): string {
   if (set) return `Version ${set.version} for ${set.boardLabel}`;
   return source === "stock"

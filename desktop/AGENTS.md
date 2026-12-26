@@ -134,6 +134,7 @@ files naming their process (`processLock.ts`); a dead holder's lock is cleared.
 | `locks/check.lock` | a content check | waits, then `BusyError` |
 | `locks/settings.lock` | re-reading and writing settings | waits briefly |
 | `locks/work.lock` | a whole build or tools change | is refused at once |
+| `locks/firmware.lock` | saving a firmware set | waits, then `BusyError` |
 
 `BusyError` is exit code 4 in `tea-pet`. The app (`startEngine({ watch: true })`,
 `initUpdates`) watches for content, settings, the update check, tools and builds

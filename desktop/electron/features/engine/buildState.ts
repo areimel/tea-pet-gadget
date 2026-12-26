@@ -1,4 +1,5 @@
 // The build's state machine: what the page is told. Pure.
+import { isBuilding } from "../../../shared/buildPhases";
 import type { BuildPhase, BuildState, WorkspaceState } from "../../../shared/ipc/build";
 import type { ValidationResult } from "../../../shared/ipc/content";
 
@@ -19,9 +20,6 @@ export const initialBuildState: BuildState = {
   phase: "idle", workspace: { sourceVersion: "", sourceCommit: "", firmwareVersion: "" },
   firstBuild: true, startedAt: null, compiled: 0, validation: null, error: null, upToDate: false,
 };
-
-export const isBuilding = (phase: BuildPhase): boolean =>
-  phase === "preparing" || phase === "validating" || phase === "compiling" || phase === "packaging";
 
 export function reduceBuild(s: BuildState, e: BuildEvent): BuildState {
   switch (e.type) {

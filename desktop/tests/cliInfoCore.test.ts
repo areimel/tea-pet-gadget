@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeCommands } from "../cli/help";
-import { buildCliInfo, FIRST_COMMANDS, type CliInfoInput } from "../electron/features/cliInfoCore";
+import { buildCliInfo, FIRST_COMMANDS, firstCommandDocs, type CliInfoInput } from "../electron/features/cliInfoCore";
 
 const docs = [{ name: "status", summary: "Show.", examples: ["tea-pet status", "tea-pet status --json"] }];
 const installed: CliInfoInput = {
@@ -62,8 +61,8 @@ describe("the command line's details", () => {
 
   it("takes each first command's words from the declarations", async () => {
     expect(buildCliInfo(installed).firstCommands).toEqual([{ name: "status", summary: "Show.", example: "tea-pet status" }]);
-    const real = buildCliInfo({ ...installed, docs: await describeCommands() }).firstCommands;
-    expect(real.map((c) => c.name)).toEqual([...FIRST_COMMANDS]);
+    const real = buildCliInfo({ ...installed, docs: await firstCommandDocs() }).firstCommands;
+    expect(real.map((c) => c.name)).toEqual(FIRST_COMMANDS.map((c) => c.name));
     expect(real.every((c) => c.summary && c.example.startsWith("tea-pet "))).toBe(true);
   });
 });

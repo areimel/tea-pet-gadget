@@ -1,8 +1,8 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { cli } from "./helpers";
+import { BusyError } from "../../electron/features/engine/processLock";
+import { cli, tempDir } from "./helpers";
 
 // No tools are installed in a temporary folder, so nothing is checked. Faked here because the engine's checker
 // cannot be used again once a command has stopped it, and these tests run many commands in one process.
@@ -10,7 +10,7 @@ const validateContent = vi.hoisted(() => vi.fn(async () => ({ ok: true, ran: fal
 vi.mock("../../electron/features/engine/validate", async (original) => ({ ...await original<object>(), validateContent, shutdownValidation: async () => {} }));
 
 let root: string;
-beforeAll(async () => { root = await mkdtemp(join(tmpdir(), "tea-pet-content-")); });
+beforeAll(async () => { root = await tempDir("tea-pet-content-"); });
 afterAll(async () => { await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); });
 
 const run = async (...argv: string[]) => {
@@ -58,6 +58,38 @@ describe("content", () => {
     const stale = await run("content", "write", "teas", "--file", file, "--revision", shown.revision);
     expect(stale.code).toBe(1);
     expect(stale.result.error.code).toBe("stale");
+  });
+
+  it("writes over one's own changes only with --revision or --yes", async () => {
+    await run("content", "reset", "teas", "--yes");
+    const file = join(root, "over.yaml");
+    const stock = await textOf("teas");
+    await writeFile(file, stock.replace("temp_c: 80", "temp_c: 71"));
+    expect((await run("content", "write", "teas", "--file", file)).code).toBe(0);      // nothing of one's own yet
+    expect((await run("content", "write", "teas", "--file", file)).code).toBe(0);      // nothing would be lost
+    await writeFile(file, stock.replace("temp_c: 80", "temp_c: 72"));
+    const refused = await run("content", "write", "teas", "--file", file);
+    expect(refused.code).toBe(2);
+    expect(refused.result.error.message).toContain("--revision");
+    expect(await textOf("teas")).toContain("temp_c: 71");
+    expect((await run("content", "write", "teas", "--file", file, "--yes")).code).toBe(0);
+    expect(await textOf("teas")).toContain("temp_c: 72");
+  });
+
+  it("reports a saved change as saved when the check after it cannot run", async () => {
+    await run("content", "reset", "teas", "--yes");
+    const before = (await run("tea", "list")).result.data.length;
+    validateContent.mockRejectedValueOnce(new BusyError("checking your content"));
+    const added = await run("tea", "add");
+    expect(added.code).toBe(0);
+    expect(added.result.data.check).toMatchObject({ ran: false, ok: null, reason: expect.stringContaining("busy") });
+    expect((await run("tea", "list")).result.data).toHaveLength(before + 1);
+    validateContent.mockRejectedValueOnce(new Error("The tree could not be made"));
+    const said = await cli(["content", "duplicate", "pet:sprout", "unchecked", "--data-dir", join(root, "data")], { cwd: root });
+    expect(said.code).toBe(0);
+    expect(said.out).toContain("Saved. Not checked: The tree could not be made.");
+    validateContent.mockRejectedValueOnce(new BusyError("checking your content"));
+    expect((await run("content", "validate")).code).toBe(4);
   });
 
   it("resets to the shipped version, after --yes", async () => {

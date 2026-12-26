@@ -3,7 +3,7 @@
 import { GLOBAL_FLAGS } from "../args";
 import type { ArgSpec, Changes, FlagSpec, ValueType } from "../command";
 import { EXIT } from "../errors";
-import { type CommandDoc, commandHelp, describeCommands, flagName } from "../help";
+import { type CommandDoc, commandHelp, describeCommands, flagName, note } from "../help";
 import { GROUPS, type Group } from "../registry";
 import { CONCEPTS, EXIT_MEANINGS, type FrameWorkflow, PRODUCT, RULES, WORKFLOWS } from "./frame";
 
@@ -14,6 +14,8 @@ export interface GuideArg {
   variadic: boolean;
   type: "string" | "number";
   choices: string[] | null;
+  /** The description with whether it is needed, its choices and its default. */
+  note: string;
 }
 
 export interface GuideFlag {
@@ -25,6 +27,7 @@ export interface GuideFlag {
   required: boolean;
   default: string | boolean | number | null;
   choices: string[] | null;
+  note: string;
 }
 
 export interface GuideCommand {
@@ -56,12 +59,12 @@ export interface Guide {
 
 const argOf = (a: ArgSpec): GuideArg => ({
   name: a.name, description: a.description, required: a.required === true, variadic: a.variadic === true,
-  type: a.type ?? "string", choices: a.choices ? [...a.choices] : null,
+  type: a.type ?? "string", choices: a.choices ? [...a.choices] : null, note: note(a),
 });
 
 const flagOf = (f: FlagSpec): GuideFlag => ({
   name: f.name, display: flagName(f), type: f.type, description: f.description, required: f.required === true,
-  default: f.default ?? null, choices: f.choices ? [...f.choices] : null,
+  default: f.default ?? null, choices: f.choices ? [...f.choices] : null, note: note(f),
 });
 
 /** The first line of the command's help, so usage lines are written in one place. */

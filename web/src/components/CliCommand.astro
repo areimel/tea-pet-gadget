@@ -1,7 +1,7 @@
 ---
 /* Classes: cli-command, cli-badges, cli-badge, cli-code, cli-label, cli-params */
 import { cli } from "../content/cli";
-import { commandId, flagName, note, reference, type CliCommandDoc } from "../lib/cliReference";
+import { commandId, flagName, reference, type CliCommandDoc } from "../lib/cliReference";
 
 interface Props {
   command: CliCommandDoc;
@@ -9,8 +9,8 @@ interface Props {
 const { command: c } = Astro.props;
 const t = cli.reference;
 const params = [
-  { title: t.args, rows: c.args.map((a) => [a.variadic ? `${a.name}...` : a.name, note(a)]) },
-  { title: t.flags, rows: c.flags.map((f) => [flagName(f), note(f)]) },
+  { title: t.args, rows: c.args.map((a) => [a.variadic ? `${a.name}...` : a.name, a.note]) },
+  { title: t.flags, rows: c.flags.map((f) => [flagName(f), f.note]) },
 ].filter((p) => p.rows.length > 0);
 const badges = [
   c.changes !== "nothing" && `${t.changes}: ${c.changes}`,

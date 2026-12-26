@@ -49,9 +49,20 @@ function fileMessage(e: unknown, dataDir: string | undefined): string | null {
   }
 }
 
-/** Any caught value as a CliError. The engine's busy error is recognised by its `code`. */
-export function toCliError(e: unknown, dataDir?: string): CliError {
+const CLOSED = /[.!?…]["')]*$/;
+
+function asCliError(e: unknown, dataDir: string | undefined): CliError {
   if (e instanceof CliError) return e;
   if ((e as { code?: unknown } | null)?.code === "busy") return busy(errorMessage(e));
   return failed(fileMessage(e, dataDir) ?? errorMessage(e));
+}
+
+/**
+ * Any caught value as a CliError, its message ending as a sentence does (the engine's own often do not).
+ * The engine's busy error is recognised by its `code`.
+ */
+export function toCliError(e: unknown, dataDir?: string): CliError {
+  const known = asCliError(e, dataDir);
+  if (!known.message || CLOSED.test(known.message)) return known;
+  return new CliError(known.code, `${known.message}.`, known.exitCode, known.details);
 }

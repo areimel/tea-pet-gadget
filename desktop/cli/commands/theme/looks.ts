@@ -4,8 +4,8 @@ import { valueIn, writeValue } from "../../../shared/edits/values";
 import { type Command, defineCommand } from "../../command";
 import { editDoc, editText, NO_CHECK_FLAG } from "../../doc";
 import { usageError } from "../../errors";
-import { pick } from "../editing";
-import { openTheme, SCREEN, screenOf, THEME } from "./common";
+import { openItem, pick } from "../editing";
+import { SCREEN, screenOf, THEME } from "./common";
 
 const colourSet = defineCommand({
   name: "theme colour set",
@@ -19,7 +19,7 @@ const colourSet = defineCommand({
   run: async (ctx) => {
     const colour = ctx.args.required("value");
     if (!colour.trim()) throw usageError("The colour needs a value.");
-    const { id, theme, value } = await openTheme(ctx);
+    const { id, slug: theme, value } = await openItem(ctx, "theme");
     const name = pick(ctx.args.required("name"), colourNames(value), "colour");
     return { ...await editDoc(ctx, id, (text) => writeValue(text, ["colors", name], colour)), theme };
   },
@@ -51,7 +51,7 @@ const styleSet = defineCommand({
       throw usageError("Say what to change: --colour, --outline, --scale or --no-scale.");
     }
     if (scale !== undefined && plain) throw usageError("Give --scale or --no-scale, not both.");
-    const { id, theme, value } = await openTheme(ctx);
+    const { id, slug: theme, value } = await openItem(ctx, "theme");
     const colours = colourNames(value);
     const at = ["styles", pick(ctx.args.required("style"), styleNames(value), "text style")];
     const result = await editDoc(ctx, id, (text) => {
@@ -77,7 +77,7 @@ const screenSet = defineCommand({
   examples: ["tea-pet theme screen set my_theme menu --background cream"],
   changes: "content",
   run: async (ctx) => {
-    const { id, theme, value } = await openTheme(ctx);
+    const { id, slug: theme, value } = await openItem(ctx, "theme");
     const screen = screenOf(value, ctx.args.required("screen"));
     const background = pick(ctx.flags.string("background") ?? "", backgroundOptions(value).map((o) => o.value), "background");
     return { ...await editDoc(ctx, id, (text) => writeValue(text, ["screens", screen, "background"], background)), theme };
@@ -102,7 +102,7 @@ const layoutShow = defineCommand({
   args: [THEME],
   examples: ["tea-pet theme layout show sprout"],
   changes: "nothing",
-  run: async (ctx) => layoutValues((await openTheme(ctx)).value),
+  run: async (ctx) => layoutValues((await openItem(ctx, "theme")).value),
 });
 
 const layoutSet = defineCommand({
@@ -117,7 +117,7 @@ const layoutSet = defineCommand({
     const typed = ctx.args.required("key").replace(/^layout\./, "").replace(/\[(\d+)\]/g, ".$1");
     const key = pick(typed, [...LAYOUT.keys()], "layout key");
     const value = ctx.args.number("value");
-    const { id, theme } = await openTheme(ctx);
+    const { id, slug: theme } = await openItem(ctx, "theme");
     const { path } = LAYOUT.get(key) as { path: (string | number)[] };
     return { ...await editDoc(ctx, id, (text) => writeValue(text, path, value)), theme, key, value };
   },

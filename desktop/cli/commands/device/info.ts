@@ -1,4 +1,5 @@
 import { defineCommand } from "../../command";
+import { confirmed } from "../../context";
 import { cancelled, failed } from "../../errors";
 import type { ChipInfo } from "../../../shared/flash/flashModel";
 import { errorMessage } from "../../../shared/errorMessage";
@@ -17,7 +18,7 @@ export const info = defineCommand({
   run: async (ctx) => {
     const chosen = await choose(ctx);
     const path = openPath(chosen);
-    if (!(await ctx.confirm(`Restart the device at ${path} to read what it is?`))) throw cancelled();
+    await confirmed(ctx, `Restart the device at ${path} to read what it is?`);
     const open = await deviceDeps().loadLink();
     const { normalizeChip } = await import("../../../shared/flash/flashModel");
     const { resetByWatchdog, WATCHDOG_CHIP } = await import("../../../shared/flash/watchdogReset");

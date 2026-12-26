@@ -1,6 +1,6 @@
 // Builds the ctx a command runs with.
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { access, readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import type { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 import type { Command, CommandContext, Input, Io } from "./command";
@@ -55,6 +55,20 @@ async function readStream(stream: NodeJS.ReadableStream, signal: AbortSignal): P
     stream.off("data", keep);
   }
   return Buffer.concat(parts).toString("utf8");
+}
+
+/** `ctx.confirm`, where a "no" ends the command. */
+export async function confirmed(ctx: Pick<CommandContext, "confirm">, question: string): Promise<void> {
+  if (!(await ctx.confirm(question))) throw cancelled();
+}
+
+/** For a command that writes the files named: one question when some of them are already there. */
+export async function confirmReplace(ctx: Pick<CommandContext, "confirm">, files: readonly string[]): Promise<void> {
+  const taken: string[] = [];
+  for (const file of files) if (await access(file).then(() => true, () => false)) taken.push(file);
+  if (taken.length === 0) return;
+  const [first] = taken as [string];
+  await confirmed(ctx, `Replace ${taken.length === 1 ? `the file ${first}` : `${taken.length} files in ${dirname(first)}`}?`);
 }
 
 export interface CleanupList {
@@ -115,7 +129,6 @@ export function createContext({ command, parsed, io, controller, cleanups }: Con
     args: input(parsed.args, command.args ?? [], (n) => `<${n}>`),
     flags: input(parsed.flags, command.flags ?? [], (n) => `--${n}`),
     json: globals.json,
-    yes: globals.yes,
     signal: controller.signal,
     emitProgress: (progress) => {
       if (globals.json) stdout(`${progressLine(progress)}\n`);

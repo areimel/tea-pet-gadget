@@ -2,9 +2,9 @@
 import { typedNumber, valueIn, writeValue } from "../../../shared/edits/values";
 import { type KeyPath, removeItem, removeKey } from "../../../shared/yaml";
 import { defineCommand } from "../../command";
-import { NO_CHECK_FLAG, editDoc, editText, store } from "../../doc";
+import { NO_CHECK_FLAG, editDoc, editText, findContent, store } from "../../doc";
 import { notFound, usageError } from "../../errors";
-import { fileValue, findContent } from "../editing";
+import { fileValue } from "../editing";
 import { ITEM_ARG, itemOf, keyPathOf } from "./shared";
 
 const KEY_ARG = { name: "key", description: "Key path, such as teas[0].temp_c or animations.idle.fps", required: true } as const;

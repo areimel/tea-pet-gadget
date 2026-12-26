@@ -142,7 +142,7 @@
     }
   ],
   "rules": [
-    "Never run 'device install' (with or without --erase), 'tools remove', 'content reset' or 'data reset' unless the person asked for exactly that.",
+    "Never run anything that deletes, overwrites or acts on the device or the app (whatever asks for --yes) unless the person asked for exactly that. That includes 'device install', and 'device info', which restarts the device.",
     "Do not add --yes on your own to get past a question: ask the person first.",
     "Prefer --json and read the result.",
     "When a command or the check reports problems, read them and fix the cause. Do not just run it again.",
@@ -189,7 +189,8 @@
       "description": "Print the result as one line of JSON",
       "required": false,
       "default": null,
-      "choices": null
+      "choices": null,
+      "note": "Print the result as one line of JSON"
     },
     {
       "name": "data-dir",
@@ -198,7 +199,8 @@
       "description": "Use another data folder",
       "required": false,
       "default": null,
-      "choices": null
+      "choices": null,
+      "note": "Use another data folder"
     },
     {
       "name": "yes",
@@ -207,7 +209,8 @@
       "description": "Do not ask before deleting or overwriting",
       "required": false,
       "default": null,
-      "choices": null
+      "choices": null,
+      "note": "Do not ask before deleting or overwriting"
     },
     {
       "name": "verbose",
@@ -216,7 +219,8 @@
       "description": "Show warnings and error details",
       "required": false,
       "default": null,
-      "choices": null
+      "choices": null,
+      "note": "Show warnings and error details"
     },
     {
       "name": "help",
@@ -225,7 +229,8 @@
       "description": "Show how to use a command",
       "required": false,
       "default": null,
-      "choices": null
+      "choices": null,
+      "note": "Show how to use a command"
     },
     {
       "name": "version",
@@ -234,7 +239,8 @@
       "description": "Show the version",
       "required": false,
       "default": null,
-      "choices": null
+      "choices": null,
+      "note": "Show the version"
     }
   ],
   "groups": [
@@ -359,7 +365,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
             }
           ],
           "flags": [
@@ -370,7 +377,8 @@
               "description": "Another file of the item, such as CREDITS.md",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Another file of the item, such as CREDITS.md"
             }
           ],
           "examples": [
@@ -386,7 +394,7 @@
           "name": "content write",
           "usage": "tea-pet content write <item> --file <string> [options]",
           "summary": "Replace an item's whole file with new text.",
-          "details": "The text comes from a file, or from standard input with '--file -'. Get the text there is now with content show, change it, then write it. It is saved to your own copy without asking, like Save in the app; content reset goes back. --revision takes the revision that 'content show --json' gives: the change is refused if the item was changed since. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.",
+          "details": "The text comes from a file, or from standard input with '--file -'. Get the text there is now with content show, change it, then write it. It is saved to your own copy; content reset goes back. --revision takes the revision that 'content show --json' gives: the change is refused if the item was changed since. Writing over an item you already changed or added needs --revision or --yes. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.",
           "args": [
             {
               "name": "item",
@@ -394,7 +402,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
             }
           ],
           "flags": [
@@ -405,7 +414,8 @@
               "description": "The file holding the new text, or - for standard input",
               "required": true,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The file holding the new text, or - for standard input (needed)"
             },
             {
               "name": "revision",
@@ -414,7 +424,8 @@
               "description": "Refuse the change unless the item still has this revision",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Refuse the change unless the item still has this revision"
             },
             {
               "name": "no-check",
@@ -423,7 +434,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -431,7 +443,7 @@
           ],
           "changes": "content",
           "destructive": false,
-          "overwrites": false,
+          "overwrites": true,
           "longRunning": false
         },
         {
@@ -446,7 +458,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
             },
             {
               "name": "key",
@@ -454,7 +467,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "Key path, such as teas[0].temp_c or animations.idle.fps (needed)"
             }
           ],
           "flags": [],
@@ -479,7 +493,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
             },
             {
               "name": "key",
@@ -487,7 +502,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "Key path, such as teas[0].temp_c or animations.idle.fps (needed)"
             },
             {
               "name": "value",
@@ -495,7 +511,8 @@
               "required": false,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The new value (leave it out with --remove)"
             }
           ],
           "flags": [
@@ -506,7 +523,8 @@
               "description": "Take the key out of the file",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Take the key out of the file"
             },
             {
               "name": "as-text",
@@ -515,7 +533,8 @@
               "description": "Store the value as text even if it looks like a number",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Store the value as text even if it looks like a number"
             },
             {
               "name": "no-check",
@@ -524,7 +543,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -549,7 +569,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
             }
           ],
           "flags": [
@@ -560,7 +581,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -584,7 +606,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
             },
             {
               "name": "name",
@@ -592,7 +615,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The new pet's or theme's name (needed)"
             }
           ],
           "flags": [
@@ -603,7 +627,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -626,7 +651,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "pet:<name> or theme:<name> (content list shows them) (needed)"
             }
           ],
           "flags": [
@@ -637,7 +663,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -691,7 +718,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
             }
           ],
           "flags": [],
@@ -715,7 +743,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
             },
             {
               "name": "name",
@@ -723,7 +752,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The picture's file name, such as sprites.png (needed)"
             }
           ],
           "flags": [
@@ -734,7 +764,8 @@
               "description": "Where to save the picture",
               "required": true,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Where to save the picture (needed)"
             }
           ],
           "examples": [
@@ -759,7 +790,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "teas, title, pet:<name> or theme:<name> (content list shows them) (needed)"
             },
             {
               "name": "png",
@@ -767,7 +799,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The PNG picture to copy in (needed)"
             }
           ],
           "flags": [
@@ -778,7 +811,8 @@
               "description": "The file name to give it inside the item",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The file name to give it inside the item"
             },
             {
               "name": "no-check",
@@ -787,7 +821,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -833,7 +868,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
             }
           ],
           "flags": [],
@@ -860,7 +896,8 @@
               "description": "The tea's name",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The tea's name"
             },
             {
               "name": "temp",
@@ -869,7 +906,8 @@
               "description": "Water temperature in °C (temp_c in the file, tempC in results)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Water temperature in °C (temp_c in the file, tempC in results)"
             },
             {
               "name": "steeps",
@@ -878,7 +916,8 @@
               "description": "Steep times in seconds, such as 60,90,120",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Steep times in seconds, such as 60,90,120"
             },
             {
               "name": "no-check",
@@ -887,7 +926,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -910,7 +950,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
             }
           ],
           "flags": [
@@ -921,7 +962,8 @@
               "description": "The tea's name",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The tea's name"
             },
             {
               "name": "temp",
@@ -930,7 +972,8 @@
               "description": "Water temperature in °C (temp_c in the file, tempC in results)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Water temperature in °C (temp_c in the file, tempC in results)"
             },
             {
               "name": "steeps",
@@ -939,7 +982,8 @@
               "description": "Steep times in seconds, such as 60,90,120",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Steep times in seconds, such as 60,90,120"
             },
             {
               "name": "no-check",
@@ -948,7 +992,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -972,7 +1017,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
             }
           ],
           "flags": [
@@ -983,7 +1029,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1006,7 +1053,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
             },
             {
               "name": "position",
@@ -1014,7 +1062,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "Its new number, from 1 (needed)"
             }
           ],
           "flags": [
@@ -1025,7 +1074,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1048,7 +1098,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
             }
           ],
           "flags": [
@@ -1059,7 +1110,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1082,7 +1134,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
             }
           ],
           "flags": [
@@ -1093,7 +1146,8 @@
               "description": "How long; left out, the last steep's time",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "How long; left out, the last steep's time"
             },
             {
               "name": "no-check",
@@ -1102,7 +1156,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1125,7 +1180,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
             },
             {
               "name": "steep",
@@ -1133,7 +1189,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The steep's number, from 1 (needed)"
             },
             {
               "name": "seconds",
@@ -1141,7 +1198,8 @@
               "required": true,
               "variadic": false,
               "type": "number",
-              "choices": null
+              "choices": null,
+              "note": "How long, in seconds (needed)"
             }
           ],
           "flags": [
@@ -1152,7 +1210,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1175,7 +1234,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The tea's name, or its number in 'tea list' (needed)"
             },
             {
               "name": "steep",
@@ -1183,7 +1243,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The steep's number, from 1 (needed)"
             }
           ],
           "flags": [
@@ -1194,7 +1255,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1219,7 +1281,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1263,7 +1326,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             }
           ],
           "flags": [],
@@ -1288,7 +1352,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             }
           ],
           "flags": [
@@ -1299,7 +1364,8 @@
               "description": "The name shown for the pet",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The name shown for the pet"
             },
             {
               "name": "frame-width",
@@ -1308,7 +1374,8 @@
               "description": "Width of one frame on the sheet, in pixels",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Width of one frame on the sheet, in pixels"
             },
             {
               "name": "frame-height",
@@ -1317,7 +1384,8 @@
               "description": "Height of one frame on the sheet, in pixels",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Height of one frame on the sheet, in pixels"
             },
             {
               "name": "scale",
@@ -1326,7 +1394,8 @@
               "description": "Size on screen, in times the sheet's size",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Size on screen, in times the sheet's size"
             },
             {
               "name": "no-check",
@@ -1335,7 +1404,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1359,7 +1429,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             },
             {
               "name": "png",
@@ -1367,7 +1438,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The PNG picture to use (needed)"
             }
           ],
           "flags": [
@@ -1378,7 +1450,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1401,7 +1474,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             },
             {
               "name": "png",
@@ -1409,7 +1483,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The PNG picture to use (needed)"
             }
           ],
           "flags": [
@@ -1420,7 +1495,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1443,7 +1519,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             },
             {
               "name": "new-name",
@@ -1451,7 +1528,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The name of the copy (needed)"
             }
           ],
           "flags": [
@@ -1462,7 +1540,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1485,7 +1564,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             }
           ],
           "flags": [
@@ -1496,7 +1576,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1519,7 +1600,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             }
           ],
           "flags": [
@@ -1530,7 +1612,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1553,7 +1636,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             }
           ],
           "flags": [],
@@ -1577,7 +1661,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             },
             {
               "name": "animation",
@@ -1585,7 +1670,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The animation's name (needed)"
             }
           ],
           "flags": [
@@ -1596,7 +1682,8 @@
               "description": "Frames per second",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Frames per second"
             },
             {
               "name": "loop",
@@ -1608,7 +1695,8 @@
               "choices": [
                 "true",
                 "false"
-              ]
+              ],
+              "note": "Repeat (true) or play once (false) (one of: true, false)"
             },
             {
               "name": "frames",
@@ -1617,7 +1705,8 @@
               "description": "All its frames in playing order, such as 0,1,2,1",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "All its frames in playing order, such as 0,1,2,1"
             },
             {
               "name": "no-check",
@@ -1626,7 +1715,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1649,7 +1739,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             },
             {
               "name": "animation",
@@ -1657,7 +1748,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The animation's name (needed)"
             }
           ],
           "flags": [
@@ -1668,7 +1760,8 @@
               "description": "Frames per second",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Frames per second"
             },
             {
               "name": "loop",
@@ -1680,7 +1773,8 @@
               "choices": [
                 "true",
                 "false"
-              ]
+              ],
+              "note": "Repeat (true) or play once (false) (one of: true, false)"
             },
             {
               "name": "frames",
@@ -1689,7 +1783,8 @@
               "description": "All its frames in playing order, such as 0,1,2,1",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "All its frames in playing order, such as 0,1,2,1"
             },
             {
               "name": "no-check",
@@ -1698,7 +1793,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1722,7 +1818,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             },
             {
               "name": "animation",
@@ -1730,7 +1827,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The animation's name (needed)"
             },
             {
               "name": "new-name",
@@ -1738,7 +1836,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "Its new name (needed)"
             }
           ],
           "flags": [
@@ -1749,7 +1848,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1772,7 +1872,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             },
             {
               "name": "animation",
@@ -1780,7 +1881,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The animation's name (needed)"
             }
           ],
           "flags": [
@@ -1791,7 +1893,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1814,7 +1917,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             }
           ],
           "flags": [],
@@ -1838,7 +1942,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pet's name, as 'pet list' shows it (needed)"
             },
             {
               "name": "state",
@@ -1846,7 +1951,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The state, such as brewing (needed)"
             }
           ],
           "flags": [
@@ -1857,16 +1963,18 @@
               "description": "One of the pet's animations, or \"\" for the same as waiting",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "One of the pet's animations, or \"\" for the same as waiting"
             },
             {
               "name": "motion",
               "display": "--motion <string>",
               "type": "string",
-              "description": "none, hop or another movement the firmware has",
+              "description": "A movement the firmware has ('content contract' lists them)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "A movement the firmware has ('content contract' lists them)"
             },
             {
               "name": "no-check",
@@ -1875,7 +1983,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1920,7 +2029,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             }
           ],
           "flags": [
@@ -1931,7 +2041,8 @@
               "description": "Show this screen's elements, with their numbers",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Show this screen's elements, with their numbers"
             }
           ],
           "examples": [
@@ -1955,7 +2066,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             },
             {
               "name": "new-name",
@@ -1963,7 +2075,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The name of the copy (needed)"
             }
           ],
           "flags": [
@@ -1974,7 +2087,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -1997,7 +2111,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             }
           ],
           "flags": [
@@ -2008,7 +2123,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -2031,7 +2147,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             }
           ],
           "flags": [
@@ -2042,7 +2159,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -2065,7 +2183,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             },
             {
               "name": "name",
@@ -2073,7 +2192,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The colour's name, such as ink (needed)"
             },
             {
               "name": "value",
@@ -2081,7 +2201,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The colour as #rrggbb (quote it in a terminal) (needed)"
             }
           ],
           "flags": [
@@ -2092,7 +2213,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -2115,7 +2237,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             },
             {
               "name": "style",
@@ -2123,7 +2246,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The text style's name, such as title (needed)"
             }
           ],
           "flags": [
@@ -2134,7 +2258,8 @@
               "description": "One of the theme's colour names",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "One of the theme's colour names"
             },
             {
               "name": "outline",
@@ -2143,7 +2268,8 @@
               "description": "One of the theme's colour names, or none",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "One of the theme's colour names, or none"
             },
             {
               "name": "scale",
@@ -2152,7 +2278,8 @@
               "description": "Size in times",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Size in times"
             },
             {
               "name": "no-scale",
@@ -2161,7 +2288,8 @@
               "description": "Back to the normal size",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Back to the normal size"
             },
             {
               "name": "no-check",
@@ -2170,7 +2298,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -2193,7 +2322,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             },
             {
               "name": "screen",
@@ -2201,7 +2331,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The screen, such as menu (needed)"
             }
           ],
           "flags": [
@@ -2212,7 +2343,8 @@
               "description": "pet (the pet's picture) or a colour name",
               "required": true,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "pet (the pet's picture) or a colour name (needed)"
             },
             {
               "name": "no-check",
@@ -2221,7 +2353,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -2244,7 +2377,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             }
           ],
           "flags": [],
@@ -2268,7 +2402,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             },
             {
               "name": "key",
@@ -2276,7 +2411,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "One of the keys 'theme layout show' lists (needed)"
             },
             {
               "name": "value",
@@ -2284,7 +2420,8 @@
               "required": true,
               "variadic": false,
               "type": "number",
-              "choices": null
+              "choices": null,
+              "note": "The new number (needed)"
             }
           ],
           "flags": [
@@ -2295,7 +2432,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -2318,7 +2456,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             },
             {
               "name": "screen",
@@ -2326,7 +2465,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The screen, such as menu (needed)"
             },
             {
               "name": "element",
@@ -2334,7 +2474,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The element's number in 'theme show --screen' (needed)"
             }
           ],
           "flags": [
@@ -2345,7 +2486,8 @@
               "description": "The words shown",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The words shown"
             },
             {
               "name": "style",
@@ -2354,16 +2496,18 @@
               "description": "One of the theme's text styles",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "One of the theme's text styles"
             },
             {
               "name": "align",
               "display": "--align <string>",
               "type": "string",
-              "description": "left, center or right; none takes it out",
+              "description": "An alignment the firmware has ('content contract' lists them); none takes it out",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "An alignment the firmware has ('content contract' lists them); none takes it out"
             },
             {
               "name": "chars",
@@ -2372,7 +2516,8 @@
               "description": "Room for characters",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Room for characters"
             },
             {
               "name": "scale",
@@ -2381,7 +2526,8 @@
               "description": "Size in times",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Size in times"
             },
             {
               "name": "x",
@@ -2390,7 +2536,8 @@
               "description": "Across, in screen pixels",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Across, in screen pixels"
             },
             {
               "name": "y",
@@ -2399,7 +2546,8 @@
               "description": "Down, in screen pixels",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Down, in screen pixels"
             },
             {
               "name": "no-check",
@@ -2408,7 +2556,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -2432,7 +2581,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The theme's name, as 'theme list' shows it (needed)"
             },
             {
               "name": "screen",
@@ -2440,7 +2590,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The screen, such as menu (needed)"
             },
             {
               "name": "element",
@@ -2448,7 +2599,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The element's number in 'theme show --screen' (needed)"
             }
           ],
           "flags": [
@@ -2459,7 +2611,8 @@
               "description": "Pixels to the right (negative: left)",
               "required": false,
               "default": 0,
-              "choices": null
+              "choices": null,
+              "note": "Pixels to the right (negative: left) (default: 0)"
             },
             {
               "name": "dy",
@@ -2468,7 +2621,8 @@
               "description": "Pixels down (negative: up)",
               "required": false,
               "default": 0,
-              "choices": null
+              "choices": null,
+              "note": "Pixels down (negative: up) (default: 0)"
             },
             {
               "name": "no-check",
@@ -2477,7 +2631,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -2506,7 +2661,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "Where to save the pack (.zip is added if missing) (needed)"
             }
           ],
           "flags": [],
@@ -2530,7 +2686,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The pack's zip file (needed)"
             }
           ],
           "flags": [
@@ -2541,7 +2698,8 @@
               "description": "Only report what would be imported and replaced",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Only report what would be imported and replaced"
             },
             {
               "name": "no-check",
@@ -2550,7 +2708,8 @@
               "description": "Do not check the content after the change (faster when making several)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not check the content after the change (faster when making several)"
             }
           ],
           "examples": [
@@ -2599,7 +2758,8 @@
               "choices": [
                 "basic",
                 "full"
-              ]
+              ],
+              "note": "basic (check content) or full (also build) (needed; one of: basic, full)"
             }
           ],
           "flags": [],
@@ -2662,7 +2822,8 @@
               "description": "Do not show the build's log while it runs",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Do not show the build's log while it runs"
             }
           ],
           "examples": [
@@ -2704,7 +2865,8 @@
               "description": "Only the last this many lines",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Only the last this many lines"
             }
           ],
           "examples": [
@@ -2737,7 +2899,8 @@
               "choices": [
                 "stock",
                 "local"
-              ]
+              ],
+              "note": "stock (the official release) or local (your build) (needed; one of: stock, local)"
             }
           ],
           "flags": [],
@@ -2801,7 +2964,8 @@
               "description": "Which port to use, when there are several (see 'device ports')",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Which port to use, when there are several (see 'device ports')"
             },
             {
               "name": "any-port",
@@ -2810,7 +2974,8 @@
               "description": "Allow --port to name a port with another USB id",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Allow --port to name a port with another USB id"
             }
           ],
           "examples": [
@@ -2839,7 +3004,8 @@
               "choices": [
                 "stock",
                 "local"
-              ]
+              ],
+              "note": "stock: the official release. local: your own last build (one of: stock, local; default: stock)"
             },
             {
               "name": "erase",
@@ -2848,7 +3014,8 @@
               "description": "Erase everything on the device first",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Erase everything on the device first"
             },
             {
               "name": "fetch",
@@ -2857,7 +3024,8 @@
               "description": "Download the latest official release first",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Download the latest official release first"
             },
             {
               "name": "port",
@@ -2866,7 +3034,8 @@
               "description": "Which port to use, when there are several (see 'device ports')",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Which port to use, when there are several (see 'device ports')"
             },
             {
               "name": "any-port",
@@ -2875,7 +3044,8 @@
               "description": "Allow --port to name a port with another USB id",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Allow --port to name a port with another USB id"
             }
           ],
           "examples": [
@@ -2906,7 +3076,8 @@
               "required": false,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The setting; leave it out to see them all"
             }
           ],
           "flags": [],
@@ -2931,7 +3102,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The setting (needed)"
             },
             {
               "name": "value",
@@ -2939,7 +3111,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The new value; 'none' clears the accent or the skipped version (needed)"
             }
           ],
           "flags": [],
@@ -3019,7 +3192,8 @@
               "description": "The folder to put the installer in",
               "required": true,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The folder to put the installer in (needed)"
             }
           ],
           "examples": [
@@ -3066,7 +3240,8 @@
               "description": "The theme to draw with (default: the one in use)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The theme to draw with (default: the one in use)"
             }
           ],
           "examples": [
@@ -3090,7 +3265,8 @@
               "required": true,
               "variadic": false,
               "type": "string",
-              "choices": null
+              "choices": null,
+              "note": "The screen's id, such as menu (preview list shows them) (needed)"
             }
           ],
           "flags": [
@@ -3101,7 +3277,8 @@
               "description": "Where to save the picture",
               "required": true,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Where to save the picture (needed)"
             },
             {
               "name": "theme",
@@ -3110,7 +3287,8 @@
               "description": "The theme to draw with (default: the one in use)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The theme to draw with (default: the one in use)"
             },
             {
               "name": "pet",
@@ -3119,7 +3297,8 @@
               "description": "The pet to draw with (default: the one in use)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The pet to draw with (default: the one in use)"
             },
             {
               "name": "state",
@@ -3128,7 +3307,8 @@
               "description": "The pet's state, such as brewing",
               "required": false,
               "default": "idle",
-              "choices": null
+              "choices": null,
+              "note": "The pet's state, such as brewing (default: idle)"
             },
             {
               "name": "frame",
@@ -3137,7 +3317,8 @@
               "description": "Which step of the pet's animation, from 0",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Which step of the pet's animation, from 0"
             },
             {
               "name": "time-ms",
@@ -3146,7 +3327,8 @@
               "description": "How long after the animation began, in milliseconds",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "How long after the animation began, in milliseconds"
             },
             {
               "name": "scale",
@@ -3160,7 +3342,8 @@
                 "2",
                 "3",
                 "4"
-              ]
+              ],
+              "note": "Picture pixels per screen pixel; 2 is the device's own size (one of: 1, 2, 3, 4; default: 2)"
             },
             {
               "name": "round",
@@ -3169,7 +3352,8 @@
               "description": "Cut to the round screen, clear outside",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Cut to the round screen, clear outside"
             },
             {
               "name": "values",
@@ -3178,7 +3362,8 @@
               "description": "Text to show in place of the samples: time_left=0:05,tea_name=Sencha",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Text to show in place of the samples: time_left=0:05,tea_name=Sencha"
             }
           ],
           "examples": [
@@ -3204,7 +3389,8 @@
               "description": "The folder for the pictures; it is made if missing",
               "required": true,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The folder for the pictures; it is made if missing (needed)"
             },
             {
               "name": "theme",
@@ -3213,7 +3399,8 @@
               "description": "The theme to draw with (default: the one in use)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The theme to draw with (default: the one in use)"
             },
             {
               "name": "pet",
@@ -3222,7 +3409,8 @@
               "description": "The pet to draw with (default: the one in use)",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "The pet to draw with (default: the one in use)"
             },
             {
               "name": "scale",
@@ -3236,7 +3424,8 @@
                 "2",
                 "3",
                 "4"
-              ]
+              ],
+              "note": "Picture pixels per screen pixel; 2 is the device's own size (one of: 1, 2, 3, 4; default: 2)"
             },
             {
               "name": "round",
@@ -3245,7 +3434,8 @@
               "description": "Cut to the round screen, clear outside",
               "required": false,
               "default": null,
-              "choices": null
+              "choices": null,
+              "note": "Cut to the round screen, clear outside"
             }
           ],
           "examples": [
@@ -3298,7 +3488,8 @@
                 "claude-desktop",
                 "cursor",
                 "generic"
-              ]
+              ],
+              "note": "The assistant (one of: claude-code, claude-desktop, cursor, generic; default: generic)"
             }
           ],
           "examples": [
@@ -3334,7 +3525,8 @@
                 "text",
                 "markdown",
                 "json"
-              ]
+              ],
+              "note": "How to write it (one of: text, markdown, json)"
             }
           ],
           "examples": [

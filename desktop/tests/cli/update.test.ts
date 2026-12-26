@@ -2,16 +2,24 @@
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync, readdirSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { brand } from "../../shared/brand";
-import { cli } from "./helpers";
+import { cli, tempDir } from "./helpers";
 
-const served = vi.hoisted(() => ({ files: new Map<string, string>() }));
+const served = vi.hoisted(() => ({ files: new Map<string, string>(), asked: [] as string[], afterLookup: (): void => undefined }));
+vi.mock("../../electron/features/updateFlow", async (original) => {
+  const flow = await original<typeof import("../../electron/features/updateFlow")>();
+  return { ...flow, fetchLatest: async (...a: Parameters<typeof flow.fetchLatest>) => {
+    const found = await flow.fetchLatest(...a);
+    served.afterLookup();
+    return found;
+  } };
+});
 vi.mock("../../cli/hop", () => ({
   openHop: async (url: string) => {
+    served.asked.push(url);
     const body = served.files.get(url.split("/").pop()!);
     return {
       status: body === undefined ? 404 : 200, headers: {}, close: () => undefined,
@@ -32,7 +40,7 @@ let feed: string;
 const oldTmp = process.env.TMPDIR;
 
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), "cli-update-"));
+  root = await tempDir("cli-update-");
   data = join(root, "data");
   temp = join(root, "tmp");
   await mkdir(temp);
@@ -98,6 +106,20 @@ describe("update download", () => {
     expect(await readFile(file, "utf8")).toBe("package");
     expect(readdirSync(temp)).toEqual([]);
     expect((await run("update", "download", "--out", "out")).code).toBe(1);
+  });
+});
+
+describe("Ctrl+C during the release lookup", () => {
+  it.each([["download", "--out", "stopped"], ["install", "--yes"]])("starts no download: update %s", async (...argv) => {
+    const controller = new AbortController();
+    served.asked = [];
+    served.afterLookup = () => controller.abort();
+    const r = await cli(["update", ...argv, "--data-dir", data], { env: { APP_UPDATE_FEED: feed }, cwd: root, signal: controller.signal });
+    served.afterLookup = () => undefined;
+    expect(r.code).toBe(130);
+    expect(served.asked).toEqual([]);
+    expect(readdirSync(temp)).toEqual([]);
+    expect(existsSync(join(root, "stopped"))).toBe(false);
   });
 });
 

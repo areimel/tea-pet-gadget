@@ -1,18 +1,16 @@
 // What the tools, build and status commands say about the build tools and about work in progress elsewhere.
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { host } from "../../../electron/features/host";
+import { STEPS } from "../../../electron/features/engine/toolchainMarkers";
 import { parseRecord, processAlive } from "../../../electron/features/engine/processLock";
 import type { ToolchainLevel, ToolchainState, ToolchainStep } from "../../../shared/ipc/toolchain";
-import { BUILD_TOOLS_DISK_ESTIMATE, BUILD_TOOLS_DOWNLOAD_ESTIMATE } from "../../../shared/toolSizes";
+import { formatBytes } from "../../../shared/formatBytes";
+import { BUILD_TOOLS_DISK_ESTIMATE, BUILD_TOOLS_DOWNLOAD_ESTIMATE, SIZE_NOTE, TOOL_STEP_NAMES } from "../../../shared/toolSizes";
 import type { Progress } from "../../command";
 
-const STAGES: readonly { id: ToolchainStep; name: string; neededFor: "checking" | "building" }[] = [
-  { id: "python", name: "Python", neededFor: "checking" },
-  { id: "packages", name: "Helper packages", neededFor: "checking" },
-  { id: "platformio", name: "PlatformIO, the build program", neededFor: "building" },
-  { id: "firmware-tools", name: "Firmware compilers", neededFor: "building" },
-];
+const capital = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
+
+const STAGES: readonly { id: ToolchainStep; name: string; neededFor: "checking" | "building" }[] = STEPS.full.map((id) => (
+  { id, name: capital(TOOL_STEP_NAMES[id]), neededFor: STEPS.basic.includes(id) ? "checking" : "building" }));
 
 export const LEVEL_WORDS: Record<ToolchainLevel, string> = {
   none: "Nothing is set up yet",
@@ -20,28 +18,24 @@ export const LEVEL_WORDS: Record<ToolchainLevel, string> = {
   full: "Checking and building are set up",
 };
 
-export const SIZE_NOTE = `Setting up building downloads ${BUILD_TOOLS_DOWNLOAD_ESTIMATE} and takes ${BUILD_TOOLS_DISK_ESTIMATE} of disk space.`;
-
-export function megabytes(bytes: number): string {
-  return bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-}
-
 /** What another process (the app or a command) is doing under the work lock, or null. Looks, never takes it. */
 export async function workHolder(): Promise<string | null> {
-  const text = await readFile(join(host().userData, "locks", "work.lock"), "utf8").catch(() => null);
+  const { lockFile } = await import("../../../electron/features/engine/workspace");
+  const text = await readFile(lockFile("work"), "utf8").catch(() => null);
   const record = text === null ? null : parseRecord(text);
   return record && processAlive(record.pid) ? record.what : null;
 }
 
 export async function toolsReport(state: ToolchainState) {
   const { folderBytes } = await import("../../../electron/features/engine/toolchainSize");
+  const { toolchainDir } = await import("../../../electron/features/engine/toolchain");
   const ready = (neededFor: string): boolean => state.level === "full" || (state.level === "basic" && neededFor === "checking");
   const stages = STAGES.map((s) => ({ ...s, ready: ready(s.neededFor) }));
   return {
     level: state.level,
     stages,
     missing: stages.filter((s) => !s.ready).map((s) => s.name),
-    diskBytes: await folderBytes(join(host().userData, "toolchain")).catch(() => null),
+    diskBytes: await folderBytes(toolchainDir()).catch(() => null),
     estimate: state.level === "full" ? null : { download: BUILD_TOOLS_DOWNLOAD_ESTIMATE, disk: BUILD_TOOLS_DISK_ESTIMATE },
     error: state.error,
     busyWith: await workHolder(),
@@ -52,7 +46,7 @@ export type ToolsReport = Awaited<ReturnType<typeof toolsReport>>;
 export function toolsText(r: ToolsReport): string {
   const lines = [`${LEVEL_WORDS[r.level]}.`];
   for (const s of r.stages) lines.push(`  ${s.ready ? "ready  " : "missing"}  ${s.name} (for ${s.neededFor})`);
-  if (r.diskBytes) lines.push(`Using ${megabytes(r.diskBytes)} of disk space.`);
+  if (r.diskBytes) lines.push(`Using ${formatBytes(r.diskBytes)} of disk space.`);
   if (r.estimate) lines.push(SIZE_NOTE);
   if (r.error) lines.push(`Last error: ${r.error}`);
   if (r.busyWith) lines.push(`Busy: ${r.busyWith}.`);
@@ -75,7 +69,7 @@ export function toolProgress(now: () => number = Date.now): (s: ToolchainState) 
     const next = `${s.phase}/${s.step ?? ""}`;
     const nowPercent = fraction === null ? 0 : Math.floor(fraction * 100);
     const name = s.phase === "removing" ? "Removing the build tools" : STAGES.find((x) => x.id === s.step)?.name ?? "Starting";
-    const amount = fraction !== null ? ` ${nowPercent}%` : p ? ` ${megabytes(p.received)}` : "";
+    const amount = fraction !== null ? ` ${nowPercent}%` : p ? ` ${formatBytes(p.received)}` : "";
     const message = `${name}${amount}`;
     const due = next !== key || nowPercent >= percent + EVERY_PERCENT || (now() - at >= EVERY_MS && message !== said);
     if (!due) return null;

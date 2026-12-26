@@ -1,18 +1,23 @@
 // The image set service wired to the real program: its data folder, the downloader, the log and its events.
 import { join } from "node:path";
-import type { FlashableImageSet } from "../../../shared/firmware/imageSet";
+import type { FlashableImageSet, ImageSource } from "../../../shared/firmware/imageSet";
 import { downloadBytes } from "../download";
 import { withLock } from "../engine/processLock";
 import { lockFile } from "../engine/workspace";
 import { host } from "../host";
 import { log } from "../logger";
 import { createImageSetService, type ImageSetService } from "./imageSetService";
+import { setFolder } from "./imageStore";
 
 let service: ImageSetService | null = null;
+const root = (): string => join(host().userData, "firmware");
+
+/** The folder that holds a saved set's parts. */
+export const imageSetFolder = (source: ImageSource, id: string): string => setFolder(root(), source, id);
 
 export function imageSets(): ImageSetService {
   service ??= createImageSetService({
-    root: join(host().userData, "firmware"),
+    root: root(),
     boardId: __PROJECT__.board.id,
     updatesUrl: __PROJECT__.updatesUrl,
     download: downloadBytes,

@@ -1,13 +1,9 @@
 // Whole items: copy, choose, reset, and the check and contract that apply to all of them.
-import { duplicateContent, resetContent, setActiveContent } from "../../../electron/features/engine/contentEdit";
-import { nameFromSlug } from "../../../electron/features/engine/contentRules";
-import { isContentSlug } from "../../../shared/ipc/content";
-import { slugFrom } from "../../../shared/edits/slug";
 import { defineCommand } from "../../command";
-import { NO_CHECK_FLAG, check, editText, store } from "../../doc";
-import { CliError, cancelled, notValid, usageError } from "../../errors";
-import { findContent, readValue, sentence, slugOfId } from "../editing";
-import { ITEM_ARG, itemOf, problemLine } from "./shared";
+import { NO_CHECK_FLAG, check, contract as readContract, problemLine } from "../../doc";
+import { CliError, notValid } from "../../errors";
+import { duplicateItem, duplicateText, resetItem, resetText, useItem, useText } from "../editing";
+import { ITEM_ARG, itemOf } from "./shared";
 
 export const reset = defineCommand({
   name: "content reset",
@@ -19,19 +15,8 @@ export const reset = defineCommand({
   examples: ["tea-pet content reset teas --yes", "tea-pet content reset pet:my_pet --yes"],
   changes: "content",
   destructive: true,
-  run: async (ctx) => {
-    const id = itemOf(ctx);
-    const item = await findContent(ctx, id);
-    if (item.origin === "stock") return { item: id, changed: false, deleted: false, check: null };
-    const deleted = item.origin === "added";
-    const question = deleted
-      ? `Delete ${item.name} (${id})? It cannot be brought back.`
-      : `Throw away your changes to ${item.name} (${id}) and go back to the shipped version?`;
-    if (!(await ctx.confirm(question))) throw cancelled();
-    await resetContent(await store(ctx), id);
-    return { item: id, changed: true, deleted, check: ctx.flags.boolean(NO_CHECK_FLAG.name) ? null : await check(ctx) };
-  },
-  text: (data) => editText(data.deleted ? `Deleted ${data.item}.` : `${data.item} is as shipped again.`, data),
+  run: (ctx) => resetItem(ctx, itemOf(ctx)),
+  text: resetText,
 });
 
 export const duplicate = defineCommand({
@@ -42,24 +27,8 @@ export const duplicate = defineCommand({
   flags: [NO_CHECK_FLAG],
   examples: ["tea-pet content duplicate pet:sprout \"Mint sprout\""],
   changes: "content",
-  run: async (ctx) => {
-    const from = itemOf(ctx);
-    const typed = ctx.args.required("name");
-    const slug = isContentSlug(typed) ? typed : slugFrom(typed);
-    if (!slug) throw usageError(`'${typed}' cannot be used as a name. Use letters and digits, starting with a letter.`);
-    await findContent(ctx, from);
-    if (from === "teas" || from === "title") throw usageError("Only a pet or a theme can be copied.");
-    if ((await (await store(ctx)).list()).some((i) => i.id === `${from.slice(0, from.indexOf(":"))}:${slug}`)) {
-      throw new CliError("failed", `There is already a ${from.slice(0, from.indexOf(":"))} called ${slug}.`);
-    }
-    await readValue(ctx, from);
-    const item = await sentence(async () => duplicateContent(await store(ctx), from, slug));
-    return {
-      item, from, name: nameFromSlug(slugOfId(item)), changed: true,
-      check: ctx.flags.boolean(NO_CHECK_FLAG.name) ? null : await check(ctx),
-    };
-  },
-  text: (data) => editText(`Copied ${data.from} to ${data.item}.`, data),
+  run: (ctx) => duplicateItem(ctx, itemOf(ctx), ctx.args.required("name")),
+  text: duplicateText,
 });
 
 export const use = defineCommand({
@@ -69,15 +38,8 @@ export const use = defineCommand({
   flags: [NO_CHECK_FLAG],
   examples: ["tea-pet content use pet:mint_sprout"],
   changes: "content",
-  run: async (ctx) => {
-    const id = itemOf(ctx);
-    const before = await findContent(ctx, id);
-    if (id === "teas" || id === "title") throw usageError("Only a pet or a theme can be chosen. The teas and title cards are always used.");
-    if (!before.active) await setActiveContent(await store(ctx), id);
-    const changed = !before.active;
-    return { item: id, inUse: true, changed, check: changed && !ctx.flags.boolean(NO_CHECK_FLAG.name) ? await check(ctx) : null };
-  },
-  text: (data) => (data.changed ? editText(`A build now uses ${data.item}.`, data) : `A build already uses ${data.item}.`),
+  run: (ctx) => useItem(ctx, itemOf(ctx)),
+  text: useText,
 });
 
 export const validate = defineCommand({
@@ -107,9 +69,5 @@ export const contract = defineCommand({
   summary: "Show what themes and pets may use: screens, value slots, actions, states and limits.",
   examples: ["tea-pet content contract --json"],
   changes: "nothing",
-  run: async () => {
-    const { readContract } = await import("../../../electron/features/engine/source");
-    const { sourceDir } = await import("../../../electron/features/engine/workspace");
-    return readContract(sourceDir());
-  },
+  run: () => readContract(),
 });

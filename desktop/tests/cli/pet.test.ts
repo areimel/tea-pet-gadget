@@ -1,11 +1,10 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cli } from "./helpers";
+import { cli, tempDir } from "./helpers";
 
 let data = "";
-beforeAll(async () => { data = await mkdtemp(join(tmpdir(), "pet-cli-")); });
+beforeAll(async () => { data = await tempDir("pet-cli-"); });
 afterAll(() => rm(data, { recursive: true, force: true }));
 
 const run = (...argv: string[]) => cli([...argv, "--data-dir", data]);

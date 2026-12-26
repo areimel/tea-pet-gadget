@@ -5,8 +5,8 @@ import type { ContentId } from "../../../shared/ipc/content";
 import { type Command, type CommandContext, defineCommand, type FlagSpec } from "../../command";
 import { editDoc, editText, NO_CHECK_FLAG, readPng, store } from "../../doc";
 import { failed, usageError } from "../../errors";
-import { itemRow, listItems, listText, resolveItem, sentence, slugOfItem } from "../editing";
-import { openPet, PET } from "./common";
+import { itemRow, listItems, listText, openItem } from "../editing";
+import { PET } from "./common";
 import { animationList, reactionList } from "./lists";
 
 const list = defineCommand({
@@ -35,8 +35,7 @@ const show = defineCommand({
   examples: ["tea-pet pet show sprout", "tea-pet pet show sprout --json"],
   changes: "nothing",
   run: async (ctx) => {
-    const item = await resolveItem(ctx, "pet", ctx.args.required("pet"));
-    const { value } = await openPet(ctx);
+    const { item, slug, value } = await openItem(ctx, "pet");
     const files = readImages(value);
     const sheet = await picture(ctx, item.id, files.sheet);
     const [frameWidth, frameHeight] = [0, 1].map((i) => valueIn(value, ["sprite", "frame", i]) ?? null);
@@ -44,7 +43,7 @@ const show = defineCommand({
       size !== null && typeof frame === "number" && frame > 0 ? Math.floor(size / frame) : null;
     return {
       ...itemRow(item),
-      pet: slugOfItem(item),
+      pet: slug,
       frameWidth,
       frameHeight,
       scale: valueIn(value, ["sprite", "scale"]) ?? null,
@@ -74,7 +73,7 @@ const set = defineCommand({
     const given = SETTINGS.filter((s) => ctx.flags.string(s.name) !== undefined);
     if (given.length === 0) throw usageError(`Say what to change: ${SETTINGS.map((s) => `--${s.name}`).join(", ")}.`);
     if (ctx.flags.string("name")?.trim() === "") throw usageError("The pet needs a name.");
-    const { id, pet } = await openPet(ctx);
+    const { id, slug: pet } = await openItem(ctx, "pet");
     const result = await editDoc(ctx, id, (text) => given.reduce(
       (out, s) => writeValue(out, s.path, s.type === "number" ? ctx.flags.number(s.name) : ctx.flags.string(s.name)), text));
     return { ...result, pet };
@@ -94,11 +93,11 @@ function replacePicture(which: "sheet" | "background", summary: string, example:
     examples: [example],
     changes: "content",
     run: async (ctx) => {
-      const { id, pet, value } = await openPet(ctx);
+      const { id, slug: pet, value } = await openItem(ctx, "pet");
       const file = readImages(value)[which];
       const { isContentFileName } = await import("../../../shared/ipc/content");
       if (!isContentFileName(file) || !file.endsWith(".png")) throw failed(`The pet's file names no usable ${which} picture.`);
-      const { data, width, height } = await sentence(() => readPng(ctx, ctx.args.required("png"), file));
+      const { data, width, height } = await readPng(ctx, ctx.args.required("png"), file);
       const result = await editDoc(ctx, id, (text) => text, [{ name: file, data }]);
       return { ...result, pet, image: { name: file, width, height } };
     },

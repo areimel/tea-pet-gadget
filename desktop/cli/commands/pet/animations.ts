@@ -2,10 +2,11 @@
 import { addAnimation, deleteAnimation, renameAnimation } from "../../../shared/edits/petsEdits";
 import { switchValue, writeValue } from "../../../shared/edits/values";
 import { type ArgSpec, type Command, type CommandContext, defineCommand, type FlagSpec } from "../../command";
+import { confirmed } from "../../context";
 import { editDoc, editText, NO_CHECK_FLAG } from "../../doc";
 import { failed, usageError } from "../../errors";
-import { confirmed, numberList, pick } from "../editing";
-import { animationNames, openPet, PET } from "./common";
+import { numberList, openItem, pick } from "../editing";
+import { animationNames, PET } from "./common";
 import { animationList } from "./lists";
 
 const ANIMATION: ArgSpec = { name: "animation", description: "The animation's name", required: true };
@@ -41,7 +42,7 @@ const list = defineCommand({
   args: [PET],
   examples: ["tea-pet pet animation list sprout"],
   changes: "nothing",
-  run: async (ctx) => animationList((await openPet(ctx)).value),
+  run: async (ctx) => animationList((await openItem(ctx, "pet")).value),
 });
 
 const add = defineCommand({
@@ -52,7 +53,7 @@ const add = defineCommand({
   examples: ["tea-pet pet animation add my_pet wave --frames 20,21,22 --fps 6 --loop true"],
   changes: "content",
   run: async (ctx) => {
-    const { id, pet, value } = await openPet(ctx);
+    const { id, slug: pet, value } = await openItem(ctx, "pet");
     const name = newName(ctx.args.required("animation"), animationNames(value));
     const result = await editDoc(ctx, id, (text) => writeFields(ctx, addAnimation(text, name), name));
     return { ...result, pet, animation: name };
@@ -70,7 +71,7 @@ const set = defineCommand({
   changes: "content",
   run: async (ctx) => {
     if (FIELDS.every((f) => ctx.flags.string(f.name) === undefined)) throw usageError("Say what to change: --fps, --loop or --frames.");
-    const { id, pet, value } = await openPet(ctx);
+    const { id, slug: pet, value } = await openItem(ctx, "pet");
     const name = pick(ctx.args.required("animation"), animationNames(value), "animation");
     const result = await editDoc(ctx, id, (text) => writeFields(ctx, text, name));
     return { ...result, pet, animation: name };
@@ -86,7 +87,7 @@ const rename = defineCommand({
   examples: ["tea-pet pet animation rename my_pet cheer party"],
   changes: "content",
   run: async (ctx) => {
-    const { id, pet, value } = await openPet(ctx);
+    const { id, slug: pet, value } = await openItem(ctx, "pet");
     const names = animationNames(value);
     const from = pick(ctx.args.required("animation"), names, "animation");
     const to = newName(ctx.args.required("new-name"), names.filter((n) => n !== from));
@@ -105,7 +106,7 @@ const remove = defineCommand({
   changes: "content",
   destructive: true,
   run: async (ctx) => {
-    const { id, pet, value } = await openPet(ctx);
+    const { id, slug: pet, value } = await openItem(ctx, "pet");
     const name = pick(ctx.args.required("animation"), animationNames(value), "animation");
     const removed = animationList(value).find((a) => a.name === name) ?? null;
     await confirmed(ctx, `Delete the animation ${name}?`);

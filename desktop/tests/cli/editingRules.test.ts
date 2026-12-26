@@ -1,17 +1,16 @@
 // The rules the content, tea, pet, theme, pack and preview commands share: broken files, names that are not
 // there, values of the wrong kind, the paths that are written to, and saying when nothing was checked.
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { cli } from "./helpers";
+import { cli, tempDir } from "./helpers";
 
 // No tools are installed, so nothing is checked. Faked as in content.test.ts.
 const validateContent = vi.hoisted(() => vi.fn(async () => ({ ok: true, ran: false, errors: [] as object[], warnings: [] })));
 vi.mock("../../electron/features/engine/validate", async (original) => ({ ...await original<object>(), validateContent, shutdownValidation: async () => {} }));
 
 let root: string;
-beforeAll(async () => { root = await mkdtemp(join(tmpdir(), "tea-pet-rules-")); });
+beforeAll(async () => { root = await tempDir("tea-pet-rules-"); });
 afterAll(async () => { await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); });
 
 const run = (...argv: string[]) => cli([...argv, "--data-dir", join(root, "data")], { cwd: root });

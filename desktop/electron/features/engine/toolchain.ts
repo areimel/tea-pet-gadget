@@ -15,10 +15,13 @@ export type ToolchainOptions = Pick<ManagerDeps, "getProjectDir" | "firmwareKey"
 
 let current: Toolchain | null = null;
 
+/** Where the tools are installed. */
+export const toolchainDir = (): string => join(host().userData, "toolchain");
+
 export function initToolchain(options: ToolchainOptions): void {
   current ??= createToolchain({
     ...options,
-    root: join(host().userData, "toolchain"),
+    root: toolchainDir(),
     resourcesDir: host().pythonResources,
     platform: process.platform,
     arch: process.arch,

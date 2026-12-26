@@ -1,13 +1,12 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defaultSettings } from "../../shared/settings";
-import { cli } from "./helpers";
+import { cli, tempDir } from "./helpers";
 
 let dir: string;
-beforeAll(async () => { dir = await mkdtemp(join(tmpdir(), "cli-settings-")); });
+beforeAll(async () => { dir = await tempDir("cli-settings-"); });
 afterAll(async () => { await rm(dir, { recursive: true, force: true }); });
 
 const run = (...argv: string[]) => cli([...argv, "--data-dir", dir]);

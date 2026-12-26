@@ -1,5 +1,6 @@
 import { defineCommand, type Command, type CommandContext } from "../command";
-import { cancelled, failed, usageError } from "../errors";
+import { confirmed } from "../context";
+import { failed, usageError } from "../errors";
 import { defaultSettings, healSettings, healSettingsPatch, type Settings } from "../../shared/settings";
 import { CONTRASTS, MODES, THEMES } from "../../shared/theme";
 
@@ -96,7 +97,7 @@ const reset = defineCommand({
   changes: "settings",
   destructive: true,
   run: async (ctx: CommandContext) => {
-    if (!(await ctx.confirm("Reset all settings?"))) throw cancelled();
+    await confirmed(ctx, "Reset all settings?");
     return { settings: (await stored()).resetSettings() };
   },
   text: () => "The settings are back to their defaults.",

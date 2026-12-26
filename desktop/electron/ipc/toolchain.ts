@@ -1,13 +1,7 @@
-import { buildService } from "../features/engine/build";
+import { refuseDuringBuild } from "../features/engine/build";
 import { toolchain } from "../features/engine/toolchain";
 import { handle } from "./handle";
 import { v } from "./validate";
-
-const BUILDING = new Set(["preparing", "validating", "compiling", "packaging"]);
-/** Repairing or removing the tools under a running build would break it halfway. */
-async function refuseDuringBuild(): Promise<void> {
-  if (BUILDING.has((await buildService().state()).phase)) throw new Error("A build is running. Cancel it or wait for it to finish first.");
-}
 
 const target = v.oneOf(["basic", "full"] as const);
 

@@ -27,15 +27,6 @@ const TEXT: Marks = {
   rows: (rows) => table(rows.map((r) => [...r])).map((l) => `  ${l}`),
 };
 
-function note(spec: { description: string; choices: string[] | null; default?: unknown; required: boolean }): string {
-  const extra = [
-    spec.required ? "needed" : "",
-    spec.choices ? `one of: ${spec.choices.join(", ")}` : "",
-    spec.default !== undefined && spec.default !== null && spec.default !== false ? `default: ${String(spec.default)}` : "",
-  ].filter(Boolean).join("; ");
-  return extra ? `${spec.description} (${extra})` : spec.description;
-}
-
 function command(m: Marks, program: string, c: GuideCommand): string[] {
   const part = (title: string, lines: string[]): string[] => (lines.length ? ["", `${title}:`, "", ...lines] : []);
   return [
@@ -46,11 +37,11 @@ function command(m: Marks, program: string, c: GuideCommand): string[] {
     ...(c.details ? ["", c.details] : []),
     "",
     ...m.block([c.usage]),
-    ...part("Arguments", m.rows(c.args.map((a) => [a.variadic ? `${a.name}...` : a.name, note(a)]))),
-    ...part("Options", m.rows(c.flags.map((f) => [f.display, note(f)]))),
+    ...part("Arguments", m.rows(c.args.map((a) => [a.variadic ? `${a.name}...` : a.name, a.note]))),
+    ...part("Options", m.rows(c.flags.map((f) => [f.display, f.note]))),
     ...part("Example", c.examples.length ? m.block(c.examples.slice(0, 1)) : []),
     "",
-    `Changes: ${c.changes}.${c.destructive ? " Needs --yes (or an answer at the question)." : ""}${c.overwrites ? " Replacing a file that is already there needs --yes." : ""}${c.longRunning ? " Can take a long time." : ""}`,
+    `Changes: ${c.changes}.${c.destructive ? " Needs --yes (or an answer at the question)." : ""}${c.overwrites ? " Replacing something that is already there needs --yes." : ""}${c.longRunning ? " Can take a long time." : ""}`,
   ];
 }
 
@@ -71,7 +62,7 @@ function render(m: Marks, guide: Guide): string {
     "", m.heading(2, "Exit codes"), "",
     ...m.rows(guide.exitCodes.map((e) => [String(e.code), e.meaning])),
     "", m.heading(2, "Options for every command"), "",
-    ...m.rows(guide.globalFlags.map((f) => [f.display, note(f)])),
+    ...m.rows(guide.globalFlags.map((f) => [f.display, f.note])),
     "", m.heading(2, "Commands"),
     ...guide.groups.flatMap((g) => [
       "", m.heading(3, `${g.description} (${g.name})`),

@@ -2,9 +2,10 @@
 import { addSteep, addTea, duplicateTea, formatSeconds, freeName, moveTea, readTeas, removeSteep, removeTea, type Tea, teaTitle } from "../../shared/edits/teas";
 import { writeValue } from "../../shared/edits/values";
 import { type ArgSpec, type Command, type CommandContext, defineCommand, type FlagSpec } from "../command";
-import { editDoc, editText, type EditResult, NO_CHECK_FLAG, store } from "../doc";
+import { confirmed } from "../context";
+import { editDoc, editText, type EditResult, NO_CHECK_FLAG, noSuch } from "../doc";
 import { failed, usageError } from "../errors";
-import { changedResult, confirmed, documentValue, noSuch, numberList, position, readValue } from "./editing";
+import { documentValue, numberList, position, readValue, resetItem, resetText } from "./editing";
 
 const TEA: ArgSpec = { name: "tea", description: "The tea's name, or its number in 'tea list'", required: true };
 const FIELDS: readonly FlagSpec[] = [
@@ -253,16 +254,8 @@ const reset = defineCommand({
   examples: ["tea-pet tea reset --yes"],
   changes: "content",
   destructive: true,
-  run: async (ctx) => {
-    const content = await store(ctx);
-    const own = (await content.list()).some((i) => i.id === "teas" && i.origin !== "stock");
-    if (!own) return { ...await changedResult(ctx, "teas", false), deleted: false };
-    await confirmed(ctx, "Put back the original teas? All your changes to the teas are lost.");
-    const { resetContent } = await import("../../electron/features/engine/contentEdit");
-    await resetContent(content, "teas");
-    return { ...await changedResult(ctx, "teas", true), deleted: false };
-  },
-  text: (data) => editText("The teas are back to the original ones.", data),
+  run: (ctx) => resetItem(ctx, "teas"),
+  text: resetText,
 });
 
 export const commands: readonly Command[] = [list, show, add, set, remove, move, duplicate, steepAdd, steepSet, steepRemove, reset];

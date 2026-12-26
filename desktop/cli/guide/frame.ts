@@ -67,8 +67,13 @@ export const WORKFLOWS: readonly FrameWorkflow[] = [
   ] },
 ];
 
+/** What an assistant must not do unasked, worded without a list of commands so that none can be missed. */
+const askFirst = (marked: string, install: string, info: string): string =>
+  `Never run anything that deletes, overwrites or acts on the device or the app (whatever ${marked}) unless the `
+  + `person asked for exactly that. That includes ${install}, and ${info}, which restarts the device.`;
+
 export const RULES: readonly string[] = [
-  "Never run 'device install' (with or without --erase), 'tools remove', 'content reset' or 'data reset' unless the person asked for exactly that.",
+  askFirst("asks for --yes", "'device install'", "'device info'"),
   "Do not add --yes on your own to get past a question: ask the person first.",
   "Prefer --json and read the result.",
   "When a command or the check reports problems, read them and fix the cause. Do not just run it again.",
@@ -94,6 +99,5 @@ How the pieces fit: what can be changed is split into items (teas, title, pet:<n
 The safe order of work: see what is there, change, check, preview, build, install. Each tool is one tea-pet command `
   + `(tea add is the tool tea_add). Give absolute file paths. Tools that delete, overwrite or act on the device need yes: true.
 
-Never call device_install (or erase the device, remove the tools, reset content or data) without the person's explicit `
-  + `go-ahead for exactly that. When a check reports problems, fix them rather than retrying. Installing the full tools `
+${askFirst("needs yes: true", "device_install", "device_info")} When a check reports problems, fix them rather than retrying. Installing the full tools `
   + `and building can take minutes. Read the resource tea-pet://guide for the whole guide.`;

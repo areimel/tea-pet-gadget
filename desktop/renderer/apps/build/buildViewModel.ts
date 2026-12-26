@@ -1,21 +1,10 @@
-import type { BuildPhase, BuildState } from "../../../shared/ipc/build";
+import { isBuilding, PHASE_WORDS } from "../../../shared/buildPhases";
+import type { BuildState } from "../../../shared/ipc/build";
 import type { ContentId, ValidationError } from "../../../shared/ipc/content";
 import type { ToolchainState } from "../../../shared/ipc/toolchain";
 import { itemLabel, itemRoute, type SectionId } from "../../content/itemRoute";
 
-const PHASE_WORDS: Record<BuildPhase, string> = {
-  idle: "Ready to build",
-  preparing: "Preparing",
-  validating: "Checking your content",
-  compiling: "Compiling",
-  packaging: "Packaging",
-  done: "Done",
-  failed: "The build failed",
-  cancelled: "Build cancelled",
-};
-
-const RUNNING: readonly BuildPhase[] = ["preparing", "validating", "compiling", "packaging"];
-export const isRunning = (s: BuildState | null): boolean => !!s && RUNNING.includes(s.phase);
+export const isRunning = (s: BuildState | null): boolean => !!s && isBuilding(s.phase);
 
 /** "0:05", "12:34", "1:02:03". */
 export function elapsedText(ms: number): string {

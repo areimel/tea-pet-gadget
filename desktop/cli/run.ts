@@ -144,7 +144,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
     return EXIT.ok;
   } catch (e) {
     await cleanups.run();
-    const failure = controller.signal.aborted ? cancelled() : toCliError(e, dataDir);
+    const failure = toCliError(controller.signal.aborted ? cancelled() : e, dataDir);
     if (json) out(errorLine(failure));
     else {
       err(failure.message);

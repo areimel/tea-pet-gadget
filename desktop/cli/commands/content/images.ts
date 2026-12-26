@@ -1,14 +1,14 @@
 // The pictures of an item, by file path.
-import { access } from "node:fs/promises";
 import { pngSize } from "../../../electron/features/engine/contentRules";
 import { writeFileAtomic } from "../../../electron/features/engine/sourceFs";
 import { valueIn, parsedValue } from "../../../shared/edits/values";
 import { type KeyPath, formatKeyPath } from "../../../shared/yaml";
 import { defineCommand } from "../../command";
-import { NO_CHECK_FLAG, editDoc, editText, readPng, store } from "../../doc";
-import { cancelled, usageError } from "../../errors";
+import { confirmReplace } from "../../context";
+import { NO_CHECK_FLAG, editDoc, editText, findContent, noSuch, readPng, store } from "../../doc";
+import { usageError } from "../../errors";
 import { table } from "../../output";
-import { findContent, noSuch, pngPath, sentence } from "../editing";
+import { pngPath } from "../editing";
 import { ITEM_ARG, itemOf } from "./shared";
 
 const NAME_ARG = { name: "name", description: "The picture's file name, such as sprites.png", required: true } as const;
@@ -54,8 +54,7 @@ export const imageGet = defineCommand({
     if (!item.images.includes(name)) throw noSuch("picture", name, item.images);
     const data = await (await store(ctx)).readImage(id, name);
     const file = await pngPath(ctx, ctx.flags.required("out"));
-    const exists = await access(file).then(() => true, () => false);
-    if (exists && !(await ctx.confirm(`Replace the file ${file}?`))) throw cancelled();
+    await confirmReplace(ctx, [file]);
     await writeFileAtomic(file, data);
     return { item: id, name, file, bytes: data.byteLength };
   },
@@ -86,15 +85,14 @@ export const imageSet = defineCommand({
   run: async (ctx) => {
     const id = itemOf(ctx);
     if (!/^(pet|theme):/.test(id)) throw usageError("Pictures can only be changed in pets and themes.");
-    const { name, data, width, height } = await sentence(() => readPng(ctx, ctx.args.required("png"), ctx.flags.string("as")));
+    const { name, data, width, height } = await readPng(ctx, ctx.args.required("png"), ctx.flags.string("as"));
     const replaced = (await findContent(ctx, id)).images.includes(name);
     const result = await editDoc(ctx, id, (text) => text, [{ name, data }]);
-    const { text } = await (await store(ctx)).read(id);
     let referencedBy: string[] = [];
     try {
-      referencedBy = mentions(parsedValue(text), name);
+      referencedBy = mentions(parsedValue((await (await store(ctx)).read(id)).text), name);
     } catch {
-      // A file with a mistake names nothing that can be read; the check reports the mistake.
+      // The picture is saved by now. A file with a mistake names nothing that can be read; the check reports it.
     }
     const note = referencedBy.length > 0
       ? `The item's file was not changed. It already uses ${name} at ${referencedBy.join(", ")}.`

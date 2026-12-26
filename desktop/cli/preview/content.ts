@@ -2,39 +2,39 @@
 import type { ContentId, ContentItem } from "../../shared/ipc/content";
 import { artFiles, noticeFontName } from "../../shared/preview/artFiles";
 import { errorMessage } from "../../shared/errorMessage";
-import { documentValue, fileValue, noSuch } from "../commands/editing";
+import { documentValue, fileValue, resolveItem } from "../commands/editing";
 import type { CommandContext } from "../command";
-import { contentId, store } from "../doc";
-import { notValid } from "../errors";
+import { noSuch, slugOfId, store } from "../doc";
+import { notValid, toCliError } from "../errors";
 
 type Store = Awaited<ReturnType<typeof store>>;
 
 export interface Theme { id: ContentId; slug: string; value: unknown }
 
-const slug = (id: ContentId): string => id.slice(id.indexOf(":") + 1);
-
 /** The pet or theme named, or else the one in use. */
 export async function chooseItem(ctx: CommandContext, kind: "pet" | "theme"): Promise<{ id: ContentId; items: ContentItem[] }> {
   const typed = ctx.flags.string(kind);
-  const id = typed === undefined ? null : contentId(typed, kind);
   const items = await (await store(ctx)).list();
-  const found = items.find((i) => (id === null ? i.id.startsWith(`${kind}:`) && i.active : i.id === id));
-  if (!found) {
-    const have = items.filter((i) => i.id.startsWith(`${kind}:`)).map((i) => slug(i.id));
-    throw noSuch(kind, id === null ? "in use" : slug(id), have);
-  }
-  return { id: found.id, items };
+  if (typed !== undefined) return { id: (await resolveItem(ctx, kind, typed)).id, items };
+  const ofKind = items.filter((i) => i.id.startsWith(`${kind}:`));
+  const used = ofKind.find((i) => i.active);
+  if (!used) throw noSuch(kind, "in use", ofKind.map((i) => slugOfId(i.id)));
+  return { id: used.id, items };
 }
 
+/** A file that cannot be opened is a mistake in the content; a store that is busy stays busy. */
+const unopened = (what: string) => (e: unknown): never => {
+  if (toCliError(e).code === "busy") throw e;
+  throw notValid(`${what} cannot be opened: ${errorMessage(e)}`);
+};
+
 const readYaml = async (content: Store, id: ContentId, file: string): Promise<unknown> =>
-  fileValue(id, file, await content.readOther(id, file).catch((e: unknown) => {
-    throw notValid(`${file} of ${id} cannot be opened: ${errorMessage(e)}`);
-  }));
+  fileValue(id, file, await content.readOther(id, file).catch(unopened(`${file} of ${id}`)));
 
 export async function readTheme(ctx: CommandContext): Promise<Theme> {
   const { id } = await chooseItem(ctx, "theme");
   const content = await store(ctx);
-  return { id, slug: slug(id), value: documentValue(id, (await content.read(id)).text) };
+  return { id, slug: slugOfId(id), value: documentValue(id, (await content.read(id)).text) };
 }
 
 export interface Scene {
@@ -51,7 +51,7 @@ export interface Scene {
 export async function readScene(ctx: CommandContext, theme: Theme): Promise<Scene> {
   const content = await store(ctx);
   const { id } = await chooseItem(ctx, "pet");
-  const pet = { id, slug: slug(id), value: documentValue(id, (await content.read(id)).text) };
+  const pet = { id, slug: slugOfId(id), value: documentValue(id, (await content.read(id)).text) };
   const notice = noticeFontName(theme.value);
   const fonts = {
     font: await readYaml(content, theme.id, "font.yaml"),
@@ -61,9 +61,7 @@ export async function readScene(ctx: CommandContext, theme: Theme): Promise<Scen
 
   const picture = async (item: ContentId, file: string | null, what: string): Promise<Uint8Array> => {
     if (!file) throw notValid(`${item} does not say which picture is its ${what}.`);
-    return content.readImage(item, file).catch((e: unknown) => {
-      throw notValid(`The ${what} picture ${file} of ${item} cannot be opened: ${errorMessage(e)}`);
-    });
+    return content.readImage(item, file).catch(unopened(`The ${what} picture ${file} of ${item}`));
   };
   const themeSprites: Record<string, Uint8Array> = {};
   for (const [name, file] of Object.entries(files.themeSprites)) themeSprites[name] = await picture(theme.id, file, `'${name}'`);

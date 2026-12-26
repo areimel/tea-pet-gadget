@@ -29,6 +29,8 @@ export interface FlagSpec {
   value?: string;
   /** Other spellings that are accepted, without the dashes. */
   aliases?: readonly string[];
+  /** The value may be "-", for text on standard input. Over MCP the text itself is given, as `stdin`. */
+  stdin?: boolean;
 }
 
 /** What a command changes: the person's content, the device, the tools, the built or saved firmware, the app or
@@ -63,8 +65,6 @@ export interface CommandContext {
   flags: Input;
   /** --json was given: stdout carries JSON lines only, so write nothing else to it. */
   json: boolean;
-  /** --yes was given. */
-  yes: boolean;
   /** Aborted by Ctrl+C. Pass it to anything that can be cancelled. */
   signal: AbortSignal;
   emitProgress(progress: Progress): void;
@@ -100,7 +100,7 @@ export interface Command<T = unknown> {
   changes: Changes;
   /** Deletes, overwrites or writes to the device: call ctx.confirm before doing it. */
   destructive?: boolean;
-  /** Writes a file the person names: call ctx.confirm only when that file is already there. */
+  /** May replace something (a file the person names, their own copy of an item): call ctx.confirm only when it would. */
   overwrites?: boolean;
   longRunning?: boolean;
   /** Returns plain JSON data; throw a CliError (errors.ts) to fail. */

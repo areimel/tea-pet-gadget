@@ -2,7 +2,7 @@ import { defineCommand, type Command } from "../command";
 import { readSourceInfo } from "../../electron/features/engine/source";
 import { host } from "../../electron/features/host";
 import { brand } from "../../shared/brand";
-import { cancelled } from "../errors";
+import { confirmed } from "../context";
 
 const version = defineCommand({
   name: "version",
@@ -44,11 +44,9 @@ const dataReset = defineCommand({
   changes: "settings",
   destructive: true,
   run: async (ctx) => {
-    if (!(await ctx.confirm("Reset the settings and forget the last update check?"))) throw cancelled();
-    const { resetSettings } = await import("../../electron/store/settingsStore");
-    const { removeCache } = await import("../../electron/features/updateFlow");
-    resetSettings();
-    removeCache();
+    await confirmed(ctx, "Reset the settings and forget the last update check?");
+    const { resetData } = await import("../../electron/features/resetData");
+    resetData();
     return { reset: ["settings", "update check"] };
   },
   text: () => "The settings are back to their defaults. Your teas, pets, themes and tools were not touched.",

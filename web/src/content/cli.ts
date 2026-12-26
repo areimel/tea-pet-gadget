@@ -69,7 +69,7 @@ export const cli = {
     example: "Example",
     changes: "changes",
     destructive: "asks first (--yes)",
-    overwrites: "asks before replacing a file (--yes)",
+    overwrites: "asks before replacing something (--yes)",
     longRunning: "can take a long time",
   },
 };

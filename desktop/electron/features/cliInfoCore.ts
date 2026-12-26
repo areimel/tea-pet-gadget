@@ -18,8 +18,21 @@ export interface CliInfoInput {
   docs: readonly { name: string; summary: string; examples: readonly string[] }[];
 }
 
-/** The commands offered to try first, by name. Their words come from the declarations. */
-export const FIRST_COMMANDS = ["status", "tea list", "tea add", "pack export"] as const;
+/** The commands offered to try first, each with the module that declares it, so that neither comes without
+ * the other. Their words come from the declarations. */
+export const FIRST_COMMANDS = [
+  { name: "status", load: () => import("../../cli/commands/status") },
+  { name: "tea list", load: () => import("../../cli/commands/tea") },
+  { name: "tea add", load: () => import("../../cli/commands/tea") },
+  { name: "pack export", load: () => import("../../cli/commands/pack") },
+] as const;
+
+/** The declarations of those commands (and of their neighbours). Only these modules are loaded: the registry
+ * would bring the drawing code, which needs the page's types, into the main process. */
+export async function firstCommandDocs(): Promise<CliInfoInput["docs"]> {
+  const modules = await Promise.all([...new Set(FIRST_COMMANDS.map((c) => c.load))].map((load) => load()));
+  return [...new Set(modules)].flatMap((m) => [...m.commands]);
+}
 
 const LABELS: Readonly<Record<Client, string>> = {
   "claude-code": "Claude Code",
@@ -58,7 +71,7 @@ export function buildCliInfo(input: CliInfoInput): CliInfo {
     clients: CLIENTS.map((id) => ({
       id, label: LABELS[id], where: WHERE[id], config: JSON.stringify(clientConfig(id, entry), null, 2),
     })),
-    firstCommands: FIRST_COMMANDS.flatMap((name): CliCommandExample[] => {
+    firstCommands: FIRST_COMMANDS.flatMap(({ name }): CliCommandExample[] => {
       const doc = docs.find((d) => d.name === name);
       return doc?.examples[0] ? [{ name, summary: doc.summary, example: doc.examples[0] }] : [];
     }),

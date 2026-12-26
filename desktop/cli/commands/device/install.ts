@@ -1,6 +1,7 @@
 import { defineCommand, type CommandContext } from "../../command";
+import { confirmed } from "../../context";
 import { cancelled, failed, usageError } from "../../errors";
-import type { InstallDeps, InstallState, StepId } from "../../../shared/flash/flashModel";
+import { type InstallDeps, type InstallState, type StepId, successText } from "../../../shared/flash/flashModel";
 import type { FlashableImageSet, ImageSource } from "../../../shared/firmware/imageSet";
 import { openPath, outcomeOf, type ListedPort } from "../../serial/ports";
 import { deviceDeps, type OpenLink } from "./deps";
@@ -29,6 +30,7 @@ async function imageSet(ctx: CommandContext, source: ImageSource): Promise<Flash
       shown = percent;
       ctx.emitProgress({ message: `Downloading the official release: ${percent}%`, step: "download", percent });
     });
+    if (ctx.signal.aborted) throw cancelled("Cancelled. Nothing was changed on the device.");
     return images.fetchStock();
   }
   const set = await images.imageSet(source);
@@ -126,7 +128,7 @@ export const install = defineCommand({
     const question = erase
       ? `Erase everything on the device at ${path}, then install version ${set.version}? Saved settings and WiFi details on the device will be wiped.`
       : `Install version ${set.version} on the device at ${path}?`;
-    if (!(await ctx.confirm(question))) throw cancelled();
+    await confirmed(ctx, question);
     const open = await deviceDeps().loadLink();
     const { runInstall } = await import("../../../shared/flash/flashDevice");
     if (ctx.signal.aborted) throw cancelled("Cancelled. Nothing was changed on the device.");
@@ -151,12 +153,5 @@ export const install = defineCommand({
       steps: state.steps, restarted: state.restarted, problems: state.problems,
     };
   },
-  text: (data) => {
-    const expect = "You should see the opening pictures and then the Start Menu on the device's screen.";
-    return [
-      `Version ${data.version} was written to the device and checked.`,
-      data.restarted ? `${expect} If the screen stays dark, press the power button briefly.`
-        : `The device could not be restarted from here: press the power button briefly. ${expect}`,
-    ].join("\n");
-  },
+  text: (data) => [`Version ${data.version} was written to the device and checked.`, successText(data.restarted)].join("\n"),
 });

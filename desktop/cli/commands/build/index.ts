@@ -3,13 +3,12 @@ import { summarise } from "../../doc";
 import { useEngine } from "../../engine";
 import { CliError, EXIT, cancelled, failed, notValid, usageError } from "../../errors";
 import type { BuildPhase, BuildState } from "../../../shared/ipc/build";
-import { SIZE_NOTE, workHolder } from "../tools/report";
+import { isBuilding, PHASE_WORDS } from "../../../shared/buildPhases";
+import { SIZE_NOTE } from "../../../shared/toolSizes";
+import { workHolder } from "../tools/report";
 import { lastBuild, localImage, saveLog, savedLog } from "./record";
 import { waitForEnd } from "./wait";
 
-const PHASES: Partial<Record<BuildPhase, string>> = {
-  preparing: "Preparing", validating: "Checking your content", compiling: "Compiling", packaging: "Packaging",
-};
 const LOG_TAIL = 30;
 
 export const TOOLS_MISSING = `Building needs the full build tools. Set them up with 'tea-pet tools install full'. ${SIZE_NOTE}`;
@@ -17,12 +16,11 @@ export const TOOLS_MISSING = `Building needs the full build tools. Set them up w
 /** Starts a build and waits for its end, streaming the phases and (unless quiet) the log. */
 async function buildToEnd(ctx: CommandContext, quiet: boolean) {
   const { buildService } = await import("../../../electron/features/engine/build");
-  const { isBuilding } = await import("../../../electron/features/engine/buildState");
   // Kept: after Ctrl+C the engine is shut down, and buildService() would make a new one with an empty log.
   const service = buildService();
   let phase: BuildPhase | null = null;
   const announce = (s: BuildState): void => {
-    const words = PHASES[s.phase];
+    const words = isBuilding(s.phase) ? PHASE_WORDS[s.phase] : undefined;
     if (words && s.phase !== phase) ctx.emitProgress({ message: words, phase: s.phase });
     phase = s.phase;
   };

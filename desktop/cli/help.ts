@@ -51,10 +51,14 @@ function argName(a: ArgSpec): string {
   return a.required ? `<${name}>` : `[${name}]`;
 }
 
-function note(spec: { description: string; choices?: readonly string[]; default?: unknown; required?: boolean; type?: string }): string {
+type Noted = { description: string; choices?: readonly string[] | null; default?: unknown; required?: boolean };
+
+/** A description with what else is known about the value: in help, in the guide and on the website. */
+export function note(spec: Noted, needed: boolean = spec.required === true): string {
   const extra = [
+    needed ? "needed" : "",
     spec.choices ? `one of: ${spec.choices.join(", ")}` : "",
-    spec.default !== undefined && spec.default !== false ? `default: ${String(spec.default)}` : "",
+    spec.default !== undefined && spec.default !== null && spec.default !== false ? `default: ${String(spec.default)}` : "",
   ].filter(Boolean).join("; ");
   return extra ? `${spec.description} (${extra})` : spec.description;
 }
@@ -64,7 +68,7 @@ export const flagName = (f: Pick<FlagSpec, "name" | "type" | "short" | "value">)
   `${f.short ? `-${f.short}, ` : ""}--${f.name}${f.type === "boolean" ? "" : ` <${f.value ?? f.type}>`}`;
 
 const flagRows = (flags: readonly FlagSpec[]): string[] =>
-  table(flags.map((f) => [flagName(f), note(f) + (f.required ? " (needed)" : "")]));
+  table(flags.map((f) => [flagName(f), note(f)]));
 
 export function commandHelp(doc: CommandDoc): string {
   const usage = [PROGRAM, doc.name, ...doc.args.map(argName), ...doc.flags.filter((f) => f.required).map((f) => flagName(f)), "[options]"];
@@ -74,8 +78,8 @@ export function commandHelp(doc: CommandDoc): string {
     doc.summary,
     ...(doc.details ? ["", doc.details] : []),
     ...(doc.destructive ? ["", doc.changes === "device" ? "This acts on the device: it asks first, or needs --yes." : "This deletes or replaces something: it asks first, or needs --yes."] : []),
-    ...(doc.overwrites ? ["", "Replacing a file that is already there needs --yes."] : []),
-    ...section("Arguments:", table(doc.args.map((a) => [argName(a), note(a)]))),
+    ...(doc.overwrites ? ["", "Replacing something that is already there needs --yes."] : []),
+    ...section("Arguments:", table(doc.args.map((a) => [argName(a), note(a, false)]))),
     ...section("Options:", flagRows(doc.flags)),
     ...section("Options for every command:", flagRows(GLOBAL_FLAGS)),
     ...section("Examples:", doc.examples),

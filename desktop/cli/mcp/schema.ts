@@ -49,7 +49,7 @@ function toolSpec(doc: CommandDoc, name: string): ToolSpec {
   for (const spec of doc.flags as Spec[]) {
     params.push({ key: params.some((p) => p.key === spec.name) ? `flag_${spec.name}` : spec.name, kind: "flag", spec });
   }
-  const stdinParam = params.find((p) => /standard input/i.test(p.spec.description))?.key ?? null;
+  const stdinParam = params.find((p) => p.spec.stdin)?.key ?? null;
   // A command that takes its text from a file or standard input gets only the text here: a path would let
   // whoever steers the assistant copy any file the person can read into their content.
   const properties: Record<string, JsonSchema> = Object.fromEntries(params.filter((p) => p.key !== stdinParam).map((p) => [p.key, paramSchema(p)]));
@@ -62,7 +62,7 @@ function toolSpec(doc: CommandDoc, name: string): ToolSpec {
     properties.yes = { type: "boolean", description: yesDescription(doc) };
     required.push("yes");
   } else if (doc.overwrites) {
-    properties.yes = { type: "boolean", description: "Set to true to replace the file if it is already there." };
+    properties.yes = { type: "boolean", description: "Set to true to replace what is already there." };
   }
   return {
     name, doc, params, stdinParam,

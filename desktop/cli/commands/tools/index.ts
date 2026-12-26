@@ -1,17 +1,11 @@
 import { defineCommand, type Command, type CommandContext } from "../../command";
 import { useEngine } from "../../engine";
-import { busy, cancelled, failed } from "../../errors";
-import { SIZE_NOTE, toolProgress, toolsReport, toolsText } from "./report";
-import { BUILD_TOOLS_DISK_ESTIMATE, BUILD_TOOLS_DOWNLOAD_ESTIMATE } from "../../../shared/toolSizes";
+import { confirmed } from "../../context";
+import { cancelled, failed } from "../../errors";
+import { toolProgress, toolsReport, toolsText } from "./report";
+import { BUILD_TOOLS_DISK_ESTIMATE, BUILD_TOOLS_DOWNLOAD_ESTIMATE, SIZE_NOTE } from "../../../shared/toolSizes";
 
 const loadToolchain = async () => import("../../../electron/features/engine/toolchain");
-
-/** Repairing or removing the tools under a running build would break it halfway. */
-async function refuseDuringBuild(): Promise<void> {
-  const { buildService } = await import("../../../electron/features/engine/build");
-  const { isBuilding } = await import("../../../electron/features/engine/buildState");
-  if (isBuilding((await buildService().state()).phase)) throw busy("A build is running. Cancel it or wait for it to finish first.");
-}
 
 /**
  * Runs one operation to its end, showing progress. It rejects only when it is refused (busy); a failure is in
@@ -80,9 +74,9 @@ const repair = defineCommand({
   destructive: true,
   longRunning: true,
   run: async (ctx) => {
-    if (!(await ctx.confirm(`Delete the building tools and download them again? ${SIZE_NOTE}`))) throw cancelled();
+    await confirmed(ctx, `Delete the building tools and download them again? ${SIZE_NOTE}`);
     await useEngine(ctx);
-    await refuseDuringBuild();
+    await (await import("../../../electron/features/engine/build")).refuseDuringBuild();
     const { toolchain } = await loadToolchain();
     return operate(ctx, () => toolchain().repair());
   },
@@ -98,9 +92,9 @@ const remove = defineCommand({
   destructive: true,
   longRunning: true,
   run: async (ctx) => {
-    if (!(await ctx.confirm("Remove the checking and building tools?"))) throw cancelled();
+    await confirmed(ctx, "Remove the checking and building tools?");
     await useEngine(ctx);
-    await refuseDuringBuild();
+    await (await import("../../../electron/features/engine/build")).refuseDuringBuild();
     const { toolchain } = await loadToolchain();
     return operate(ctx, () => toolchain().remove());
   },

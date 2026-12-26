@@ -1,6 +1,6 @@
 import type { ToolchainState, ToolchainStep } from "../../../shared/ipc/toolchain";
 import { formatBytes } from "../../utils/format";
-import { BUILD_TOOLS_DISK_ESTIMATE, BUILD_TOOLS_DOWNLOAD_ESTIMATE } from "../../../shared/toolSizes";
+import { SIZE_NOTE, TOOL_STEP_NAMES } from "../../../shared/toolSizes";
 
 /** What the user last asked for, so "Try again" repeats it. */
 export type ToolsRequest = "basic" | "full" | "repair" | "remove";
@@ -21,13 +21,11 @@ export interface ToolsModel {
 }
 
 const STEP_WORDS: Record<ToolchainStep, string> = {
-  python: "Getting Python",
-  packages: "Adding the helper packages",
-  platformio: "Getting PlatformIO, the build program",
-  "firmware-tools": "Getting the firmware compilers",
+  python: `Getting ${TOOL_STEP_NAMES.python}`,
+  packages: `Adding the ${TOOL_STEP_NAMES.packages}`,
+  platformio: `Getting ${TOOL_STEP_NAMES.platformio}`,
+  "firmware-tools": `Getting the ${TOOL_STEP_NAMES["firmware-tools"]}`,
 };
-
-const SIZE_NOTE = `Setting up building downloads ${BUILD_TOOLS_DOWNLOAD_ESTIMATE} and takes ${BUILD_TOOLS_DISK_ESTIMATE} of disk space.`;
 
 const SETUP_BASIC: ToolsAction = { id: "setup-basic", label: "Set up checking", variant: "quiet" };
 const SETUP_FULL: ToolsAction = { id: "setup-full", label: "Set up building", variant: "primary" };

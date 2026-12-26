@@ -1,6 +1,5 @@
 // The server over an in-memory transport, on the real `version` and `data path` plus a few made-up commands.
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -10,7 +9,7 @@ import { defineCommand } from "../../cli/command";
 import { failed } from "../../cli/errors";
 import { createMcpServer } from "../../cli/mcp/server";
 import { GROUPS, type Group } from "../../cli/registry";
-import { cli } from "./helpers";
+import { cli, tempDir } from "./helpers";
 
 const overview = GROUPS.find((g) => g.name === "overview") as Group;
 let ran: string[] = [];
@@ -25,7 +24,7 @@ const fake = [
     run: async () => { throw failed("It broke.", { why: "always" }); },
   }),
   defineCommand({
-    name: "fake draw", summary: "Draw.", examples: ["tea-pet fake draw"], changes: "nothing",
+    name: "fake draw", summary: "Draw.", examples: ["tea-pet fake draw"], changes: "nothing", overwrites: true,
     args: [{ name: "out", description: "File", required: true }],
     run: async (ctx) => {
       ctx.emitProgress({ message: "Drawing." });
@@ -36,7 +35,7 @@ const fake = [
   }),
   defineCommand({
     name: "fake take", summary: "Take text.", examples: ["tea-pet fake take"], changes: "nothing",
-    flags: [{ name: "file", type: "string", description: "A file, or - for standard input", required: true }],
+    flags: [{ name: "file", type: "string", description: "A file, or - for standard input", required: true, stdin: true }],
     run: async (ctx) => ({ text: await ctx.readInput(ctx.flags.required("file")) }),
   }),
 ];
@@ -50,7 +49,7 @@ let dir: string;
 let client: Client;
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), "tea-pet-mcp-"));
+  dir = await tempDir("tea-pet-mcp-");
   const mcp = await createMcpServer({ version: "9.9.9", dataDir: dir, env: {}, cwd: dir, registry, onStderr: () => {} });
   const [a, b] = InMemoryTransport.createLinkedPair();
   client = new Client({ name: "test", version: "1" });
@@ -78,6 +77,10 @@ describe("the MCP server", () => {
     expect(wipe?.inputSchema.required).toEqual(["yes"]);
     expect(wipe?.description).toContain("All of it goes.");
     expect(tools[0].annotations).toEqual({ readOnlyHint: true, destructiveHint: false });
+    // A command that may replace something is destructive to a client, though it needs no yes to run.
+    const draw = tools.find((t) => t.name === "fake_draw");
+    expect(draw?.annotations?.destructiveHint).toBe(true);
+    expect(draw?.inputSchema.required).not.toContain("yes");
   });
 
   it("runs commands and keeps stdout to itself", async () => {

@@ -1,11 +1,12 @@
 // Listing items and reading or replacing their whole documents.
 import { STALE_MESSAGE, writeContent } from "../../../electron/features/engine/contentEdit";
 import { defineCommand } from "../../command";
-import { NO_CHECK_FLAG, check, editText, store } from "../../doc";
+import { confirmed } from "../../context";
+import { NO_CHECK_FLAG, checkAfter, editText, findContent, store } from "../../doc";
 import { parse as parseYaml } from "../../../shared/yaml";
 import { CliError, notValid, usageError } from "../../errors";
 import { table } from "../../output";
-import { findContent, itemRow, originText, yamlMistake } from "../editing";
+import { itemRow, originText, yamlMistake } from "../editing";
 import { ITEM_ARG, itemOf } from "./shared";
 
 export const list = defineCommand({
@@ -54,18 +55,19 @@ export const write = defineCommand({
   name: "content write",
   summary: "Replace an item's whole file with new text.",
   details: "The text comes from a file, or from standard input with '--file -'. Get the text there is now with "
-    + "content show, change it, then write it. It is saved to your own copy without asking, like Save in the app; "
-    + "content reset goes back. --revision takes the revision that 'content show --json' gives: the change is "
-    + "refused if the item was changed since. The text is saved even when the check then finds problems; they are "
+    + "content show, change it, then write it. It is saved to your own copy; content reset goes back. --revision "
+    + "takes the revision that 'content show --json' gives: the change is refused if the item was changed since. "
+    + "Writing over an item you already changed or added needs --revision or --yes. The text is saved even when the check then finds problems; they are "
     + "listed in the result. content set changes one value and is often easier.",
   args: [ITEM_ARG],
   flags: [
-    { name: "file", type: "string", description: "The file holding the new text, or - for standard input", required: true },
+    { name: "file", type: "string", description: "The file holding the new text, or - for standard input", required: true, stdin: true },
     { name: "revision", type: "string", description: "Refuse the change unless the item still has this revision" },
     NO_CHECK_FLAG,
   ],
   examples: ["tea-pet content write teas --file teas.yaml"],
   changes: "content",
+  overwrites: true,
   run: async (ctx) => {
     const id = itemOf(ctx);
     const text = await ctx.readInput(ctx.flags.required("file"));
@@ -79,9 +81,16 @@ export const write = defineCommand({
     await findContent(ctx, id);
     const content = await store(ctx);
     const current = await content.read(id);
+    const given = ctx.flags.string("revision");
+    // Looked up after the read: a change made in between is then caught by the revision.
+    const { origin } = await findContent(ctx, id);
+    if (given === undefined && origin !== "stock" && text !== current.text) {
+      await confirmed(ctx, `Write over your own ${id}? What is in it now and not in the new text is lost `
+        + "(--revision from 'content show --json' says which text you started from).");
+    }
     let revision = current.revision;
     try {
-      const saved = await writeContent(content, id, text, ctx.flags.string("revision") ?? revision, []);
+      const saved = await writeContent(content, id, text, given ?? revision, []);
       revision = saved.revision;
     } catch (e) {
       if (!(e instanceof Error) || e.message !== STALE_MESSAGE) throw e;
@@ -89,8 +98,7 @@ export const write = defineCommand({
         + "for the text and revision it has now, then make your change to that.");
     }
     const changed = revision !== current.revision;
-    const skip = ctx.flags.boolean(NO_CHECK_FLAG.name);
-    return { item: id, changed, revision, check: changed && !skip ? await check(ctx) : null };
+    return { item: id, changed, revision, check: await checkAfter(ctx, changed) };
   },
   text: (data) => editText(`Saved ${data.item}.`, data),
 });

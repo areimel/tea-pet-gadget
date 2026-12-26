@@ -1,9 +1,10 @@
 // One build at a time: start, cancel, the state and log the page sees, and whether the last build is still current.
 // No electron import; see build.ts.
+import { isBuilding } from "../../../shared/buildPhases";
 import type { BuildState } from "../../../shared/ipc/build";
 import type { ToolchainState } from "../../../shared/ipc/toolchain";
 import { createBuildLog } from "./buildLog";
-import { initialBuildState, isBuilding, reduceBuild, type BuildEvent } from "./buildState";
+import { initialBuildState, reduceBuild, type BuildEvent } from "./buildState";
 import { BUILD_ERRORS, BuildFailure, runBuildSteps, type StepDeps } from "./buildSteps";
 import { customVersion } from "./buildVersion";
 import type { SourceInfo } from "./source";
