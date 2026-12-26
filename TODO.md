@@ -152,13 +152,17 @@ the board can stay in ROM download mode; see
   (`ci.yml` with its path filters, `release.yml` with the new paths, the new `release-desktop.yml`), a build with
   `secrets.yaml` or OTA on from the new place, the old released app reading data after an upgrade in its window,
   Windows and macOS, and anything on a device (nothing was flashed).
+- 2026-12-26, pull request 17 (`feat/monorepo-rebuild` at `e4f6bc3`), observed by the same session with
+  `gh pr checks`: the new `ci.yml` ran on GitHub for the first time and `changes`, `envs`, `build (stopwatch)`,
+  `test`, `web`, `desktop` and `ci-ok` all passed. Every area was checked because the pull request touches
+  `.github/`. Not observed there: `release.yml` and `release-desktop.yml`, which wait for a tag.
 
 ## Pending
 
 Repository layout (item 7.18), for the owner. Nothing below has been observed:
 
-- [ ] The first CI run on GitHub after the merge: the `changes` job picks the right areas, `ci-ok` reports, and the
-  desktop job passes (it failed on `main` since PR #16 because the tests ran before the source was bundled).
+- [ ] CI on GitHub after the merge to `main` (a push, compared with the commit before it). On pull request 17
+  the first run passed with every area checked, the desktop job included (see Observed).
 - [ ] `release.yml` on the next firmware tag: builds from `firmware/`, publishes the site with pnpm.
 - [ ] `release-desktop.yml` on the next `desktop-vX.Y.Z` tag: builds the `.deb`, writes `SHA256SUMS`, publishes
   with firmware keeping the "Latest" mark.
