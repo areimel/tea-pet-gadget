@@ -22,16 +22,6 @@ Electron is MIT licensed, Copyright (c) Electron contributors and Copyright (c) 
 
 `react` and `react-dom` are MIT licensed, Copyright (c) Meta Platforms, Inc. and affiliates.
 
-## markdown-it
-
-The Editor's Markdown preview uses `markdown-it`, MIT licensed, Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin. Its browser build imports these packages, which are part of the renderer bundle:
-
-- `mdurl`, MIT, Copyright (c) 2015 Vitaly Puzrin, Alex Kocharin
-- `linkify-it`, MIT, Copyright (c) 2015 Vitaly Puzrin
-- `uc.micro`, MIT, Copyright Mathias Bynens
-- `punycode.js`, MIT, Copyright Mathias Bynens
-- `entities`, BSD-2-Clause, Copyright (c) Felix Böhm
-
 ## Gruvbox colour palette
 
 The Gruvbox theme's colours come from the Gruvbox palette (https://github.com/morhetz/gruvbox). MIT licensed, Copyright (c) 2012 Pavel Pertsev.

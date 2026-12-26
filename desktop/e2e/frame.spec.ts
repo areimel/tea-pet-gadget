@@ -1,4 +1,4 @@
-import { expect, expectText, openApp, test, type Backend } from "./app";
+import { expect, test, type Backend } from "./app";
 
 // The custom window frame: in-app window controls and the "..." menu, on both storage backends.
 for (const backend of ["json", "sqlite"] as Backend[]) {
@@ -25,29 +25,14 @@ for (const backend of ["json", "sqlite"] as Backend[]) {
       const { page } = await launch();
       await page.getByRole("button", { name: "Menu", exact: true }).click();
       await page.getByRole("menuitem", { name: "Go", exact: true }).hover();
-      await page.getByRole("menuitem", { name: "Go to Tasks" }).click();
-      await expectText(page, "Review the pull request");
+      await page.getByRole("menuitem", { name: "Go to Styleguide" }).click();
+      await expect(page.locator(".app-root").first()).toBeVisible();
     });
 
     test("the menu is disabled while the palette is open", async ({ launch }) => {
       const { page } = await launch();
       await page.getByRole("button", { name: "Search commands" }).click();
       await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeDisabled();
-    });
-
-    test("close button asks when the editor has unsaved changes", async ({ launch }) => {
-      const { app, page } = await launch();
-      await openApp(page, "editor");
-      await page.getByRole("button", { name: "Start a new file" }).click();
-      await page.getByRole("textbox", { name: "Document text" }).fill("unsaved words");
-      await page.getByRole("button", { name: "Close", exact: true }).click();
-      const dialog = page.getByRole("dialog");
-      await expect(dialog).toContainText("Close with unsaved changes?");
-      await expect(page.getByRole("banner").getByRole("button", { name: "Close", exact: true })).toBeVisible();   // the backdrop leaves the title bar usable
-      await dialog.getByRole("button", { name: "Keep open" }).click();
-      await expect(dialog).toHaveCount(0);
-      // The guard is still armed, so the fixture's app.close() would be refused and hang: quit for real.
-      await app.evaluate(({ app: a }) => a.exit(0)).catch(() => undefined);
     });
 
     // Fixme: Playwright's synthetic key events never reach Electron's native menu accelerators in this

@@ -4,7 +4,6 @@ export const brand = {
   packageName: "electron-app-template", // package.json "name", .deb name, executable
   appId: "com.example.apptemplate",     // electron-builder appId, Windows AppUserModelId
   scheme: "app-template",               // deep links: app-template://open/notes
-  mediaScheme: "app-template-media",    // Player's file protocol (privileged scheme)
   envPrefix: "APP",                     // APP_CAPTURE, APP_LOG_LEVEL, APP_WINDOW_BOUNDS
   repo: "areimel/electron-app-template", // GitHub owner/name: the updater reads its releases (links.source must match)
   // Terminal fallback of the updater; the script is the website's install.sh (website/src/config/site.ts).

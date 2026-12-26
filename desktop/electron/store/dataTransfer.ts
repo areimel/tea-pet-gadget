@@ -3,9 +3,7 @@ import { readFile, stat, writeFile } from "node:fs/promises";
 import { brand } from "../../shared/brand";
 import { COLLECTIONS, type CollectionName } from "../../shared/collections";
 import { pickOpenFile, pickSaveFile } from "../features/files";
-import { clearNewsCache } from "../features/news";
 import { clearUpdateCache } from "../features/update";
-import { clearRecents } from "../features/recents";
 import { resetWidgets } from "../features/widgets";
 import { getWindow } from "../window";
 import { getBackend } from "./backend";
@@ -46,7 +44,7 @@ export async function importData(): Promise<{ imported: boolean; counts: Record<
 }
 
 /**
- * Data reset: every collection, the settings, the recent files and the cached news are deleted, and every widget is
+ * Data reset: every collection, and the settings are deleted, and every widget is
  * closed with its saved state back to the defaults; each change is pushed to the renderer by the listeners. The
  * window position and the log files are kept on purpose.
  */
@@ -55,8 +53,6 @@ export function resetData(): void {
   if (store.isNewer()) store.resetNewer();   // data from a newer version is moved aside, not deleted
   for (const n of names) collection(n).clear();
   resetSettings();
-  clearRecents();
-  clearNewsCache();
   clearUpdateCache();
   resetWidgets();
 }

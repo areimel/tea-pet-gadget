@@ -2,17 +2,11 @@ import { app, dialog, type FileFilter } from "electron";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
-import type { OpenedFile } from "../../shared/ipc/editor";
 import { getWindow } from "../window";
-import { deliverDeepLink } from "./deepLink";
-import { homeDir } from "./home";
-import { EDITOR_MAX_BYTES, HandleTable, decodeText, displayFolder, isTextFileName, safeFileName } from "./filesCore";
-import { log } from "./logger";
-import { addRecent } from "./recents";
+import { HandleTable, decodeText, safeFileName } from "./filesCore";
 
 // The only place that turns a path into a handle: the renderer holds random ids, never paths.
 const handles = new HandleTable(200, () => randomBytes(8).toString("hex"));
-let pending: string | null = null;
 
 export async function pickOpenFile(o: { title: string; filters: FileFilter[] }): Promise<string | null> {
   const parent = getWindow();
@@ -67,30 +61,3 @@ export function writeTextFile(path: string, text: string): void {
 
 export const fileHandle = (path: string): string => handles.handle(path);
 export const pathOf = (fileId: string): string | null => handles.pathOf(fileId);
-
-/** .md .markdown .txt up to 2 MB; adds a recent. */
-export function openTextFile(path: string): OpenedFile {
-  const name = basename(path);
-  if (!isTextFileName(name)) throw new Error("Not a text file");
-  const text = readTextFile(path, EDITOR_MAX_BYTES);
-  addRecent(path);
-  return { fileId: fileHandle(path), name, folder: displayFolder(path, homeDir()), text };
-}
-
-/** A file named on the command line (launch, second instance, macOS open-file): held for the Editor and announced. */
-export function queueLaunchFile(path: string): void {
-  pending = path;
-  deliverDeepLink({ view: "app", appId: "editor" });
-}
-
-export function takePendingFile(): OpenedFile | null {
-  const path = pending;
-  pending = null;
-  if (!path) return null;
-  try {
-    return openTextFile(path);
-  } catch (e) {
-    log.warn("files", "Could not open the launch file", e);
-    return null;
-  }
-}

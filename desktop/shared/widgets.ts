@@ -2,7 +2,7 @@ import type { CollectionName } from "./collections";
 import type { DisplayServer } from "./ipc/app";
 
 /** Desktop widgets: small floating windows. Pure; the window code is in electron/features/widgets.ts. */
-export const WIDGET_IDS = ["clock", "timer", "system", "tasks", "news"] as const;
+export const WIDGET_IDS = ["clock"] as const;
 export type WidgetId = (typeof WIDGET_IDS)[number];
 
 export interface WidgetSpec {
@@ -18,10 +18,6 @@ export interface WidgetSpec {
 
 export const WIDGETS: Record<WidgetId, WidgetSpec> = {
   clock: { id: "clock", name: "Clock", width: 240, height: 140, appId: null, collections: [] },
-  timer: { id: "timer", name: "Timer", width: 260, height: 180, appId: "timer", collections: [] },
-  system: { id: "system", name: "System meters", width: 260, height: 180, appId: "system", collections: [] },
-  tasks: { id: "tasks", name: "Tasks", width: 300, height: 280, appId: "tasks", collections: ["tasks"] },
-  news: { id: "news", name: "News headlines", width: 320, height: 420, appId: "news", collections: [] },
 };
 
 export type WidgetLayer = "top" | "normal" | "bottom";

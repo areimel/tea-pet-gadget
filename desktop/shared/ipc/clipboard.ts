@@ -1,10 +1,8 @@
 import { invoke } from "./define";
 
-/** The longest text main returns from the clipboard. Equal to a snippet's text limit, so what you read can be saved. */
-export const MAX_CLIPBOARD_READ = 20_000;
 export const MAX_CLIPBOARD_WRITE = 1_000_000;
 
+/** The page has no clipboard of its own: main writes plain text for it (the update dialog's "Copy command"). */
 export const clipboardIpc = {
-  "clipboard:read": invoke<[], { text: string }>(),      // plain text, cut to MAX_CLIPBOARD_READ
   "clipboard:write": invoke<[text: string], void>(),     // max 1 MB
 } as const;
