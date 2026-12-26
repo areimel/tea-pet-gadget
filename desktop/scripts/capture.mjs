@@ -4,8 +4,6 @@
 //
 //   node scripts/capture.mjs --out shot.png [--size 1280x800] [--seed | --seed-light | --empty | --profile <dir>]
 //                            [--link app-template://open/notes] [--eval '<js>'] [--delay 4000] [--keys /,Down]
-//                            [--widget clock|timer|system|tasks|news]   screenshot that widget's window (its page only), opening it
-//                                                                        if the profile has it closed; --eval and --keys act on its page
 //   node scripts/capture.mjs --stop        shut the nested display down
 //
 // Build first: pnpm exec vite build --configLoader runner && pnpm build:electron
@@ -22,9 +20,8 @@ import { fileURLToPath } from "node:url";
 import { DISPLAY_NUM, PREFIX, displayEnv, SCREEN_SIZE, dropLock, ensureDisplay, stopDisplay, takeLock } from "./lib/display.mjs";
 import { seedProfile } from "./lib/seed.mjs";
 
-const WIDGET_IDS = ["clock", "timer", "system", "tasks", "news"];   // mirrors shared/widgets.ts (main validates again)
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const VALUE_FLAGS = new Set(["out", "size", "profile", "link", "eval", "delay", "keys", "widget"]);
+const VALUE_FLAGS = new Set(["out", "size", "profile", "link", "eval", "delay", "keys"]);
 const SWITCHES = new Set(["seed", "seed-light", "empty", "stop"]);   // --seed is the default, accepted for clarity
 
 function fail(message) {
@@ -68,7 +65,6 @@ if (o.stop) {
   process.exit(0);
 }
 if (!o.out) fail("--out <png> is required");
-if (o.widget !== undefined && !WIDGET_IDS.includes(o.widget)) fail(`--widget must be one of ${WIDGET_IDS.join(", ")}`);
 const size = o.size || "1280x800";
 const [w, h] = size.split("x").map(Number);
 const [sw, sh] = SCREEN_SIZE;
@@ -90,7 +86,6 @@ const env = { ...process.env, ...displayEnv(), APP_CAPTURE: resolve(o.out), APP_
 delete env.WAYLAND_DISPLAY;
 if (o.eval) env.APP_CAPTURE_EVAL = o.eval;
 if (o.keys) env.APP_CAPTURE_KEYS = o.keys;
-if (o.widget) env.APP_CAPTURE_WIDGET = o.widget;
 
 const electron = join(ROOT, "node_modules/.bin/electron");
 const args = ["--no-sandbox", "--ozone-platform=x11", `--user-data-dir=${profile}`, ROOT, ...(o.link ? [o.link] : [])];

@@ -47,7 +47,7 @@ export function setWindowOpener(open: () => void): void {
   opener = open;
 }
 
-/** Brings the window back from hidden, minimised or behind others; opens it again when it was closed (widgets kept the app alive). */
+/** Brings the window back from hidden, minimised or behind others; opens it again when it was closed (macOS keeps the app alive). */
 export function showWindow(): void {
   const w = getWindow();
   // A new window shows itself on ready-to-show. Before app ready (a deep link in the launch argv) startup opens it.
@@ -72,21 +72,21 @@ export function currentBackground(): string {
   return windowBackground(getSettings(), nativeTheme.shouldUseDarkColors);
 }
 
-/** The webPreferences every app window uses (main and widgets): sandboxed, isolated, the theme variant for the first paint. */
-export function appWebPreferences(extraArgs: string[] = []): Electron.WebPreferences {
+/** Sandboxed, isolated, and told the theme variant for the first paint. */
+function appWebPreferences(): Electron.WebPreferences {
   const variant = resolveVariant(getSettings(), nativeTheme.shouldUseDarkColors);
   return {
     preload: join(__dirname, "preload.js"),
     contextIsolation: true, nodeIntegration: false, sandbox: true,
-    additionalArguments: [`--app-theme=${variant.theme}:${variant.mode}:${variant.contrast}`, ...extraArgs],
+    additionalArguments: [`--app-theme=${variant.theme}:${variant.mode}:${variant.contrast}`],
   };
 }
 
 /**
- * Keeps a window's ground colour in step with the theme (settings and the OS mode) so resizes and reloads never flash
- * the wrong one. `onSettings` runs after the repaint for window-specific settings. Stops when the window closes.
+ * Keeps the window's ground colour in step with the theme (settings and the OS mode) so resizes and reloads never flash
+ * the wrong one. `onSettings` runs after the repaint. Stops when the window closes.
  */
-export function followTheme(w: BrowserWindow, onSettings?: (s: Settings) => void): void {
+function followTheme(w: BrowserWindow, onSettings?: (s: Settings) => void): void {
   const paint = (): void => { if (!w.isDestroyed()) w.setBackgroundColor(currentBackground()); };
   const offSettings = onSettingsChanged((s) => { nativeTheme.themeSource = s.mode; paint(); onSettings?.(s); });
   nativeTheme.on("updated", paint);

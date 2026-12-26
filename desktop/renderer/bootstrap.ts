@@ -1,5 +1,5 @@
-// What both pages (the app and a widget window) do before React renders: fonts, theme and base styles, and the
-// first-paint theme variant. Import it first from each entry.
+// What the page does before React renders: fonts, theme and base styles, and the first-paint theme variant.
+// Import it first from the entry.
 import "@fontsource/barlow/400.css";
 import "@fontsource/barlow/500.css";
 import "@fontsource/barlow/600.css";

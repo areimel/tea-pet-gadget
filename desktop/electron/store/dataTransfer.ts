@@ -4,7 +4,6 @@ import { brand } from "../../shared/brand";
 import { COLLECTIONS, type CollectionName } from "../../shared/collections";
 import { pickOpenFile, pickSaveFile } from "../features/files";
 import { clearUpdateCache } from "../features/update";
-import { resetWidgets } from "../features/widgets";
 import { getWindow } from "../window";
 import { getBackend } from "./backend";
 import { collection } from "./collection";
@@ -44,9 +43,8 @@ export async function importData(): Promise<{ imported: boolean; counts: Record<
 }
 
 /**
- * Data reset: every collection, and the settings are deleted, and every widget is
- * closed with its saved state back to the defaults; each change is pushed to the renderer by the listeners. The
- * window position and the log files are kept on purpose.
+ * Data reset: every collection and the settings are deleted; each change is pushed to the renderer by the listeners.
+ * The window position and the log files are kept on purpose.
  */
 export function resetData(): void {
   const store = getBackend();
@@ -54,5 +52,4 @@ export function resetData(): void {
   for (const n of names) collection(n).clear();
   resetSettings();
   clearUpdateCache();
-  resetWidgets();
 }

@@ -1,10 +1,9 @@
 import { appIpc } from "./app"; import { dataIpc } from "./data"; import { settingsIpc } from "./settings";
-import { clipboardIpc } from "./clipboard"; import { widgetsIpc } from "./widgets"; import { updateIpc } from "./update";
+import { clipboardIpc } from "./clipboard"; import { updateIpc } from "./update";
 import type { InvokeSpec, DropSpec, EventSpec } from "./define";
 
-export const IPC_PARTS = { app: appIpc, data: dataIpc, settings: settingsIpc, clipboard: clipboardIpc,
-  widgets: widgetsIpc, update: updateIpc } as const;
-export const IPC = { ...appIpc, ...dataIpc, ...settingsIpc, ...clipboardIpc, ...widgetsIpc, ...updateIpc } as const;
+export const IPC_PARTS = { app: appIpc, data: dataIpc, settings: settingsIpc, clipboard: clipboardIpc, update: updateIpc } as const;
+export const IPC = { ...appIpc, ...dataIpc, ...settingsIpc, ...clipboardIpc, ...updateIpc } as const;
 type Ipc = typeof IPC;
 type ChannelsOf<K> = { [C in keyof Ipc]: Ipc[C] extends K ? C : never }[keyof Ipc];
 export type InvokeChannel = ChannelsOf<InvokeSpec<any, any>>;
@@ -15,19 +14,3 @@ export type ResultOf<C extends InvokeChannel | DropChannel> =
   Ipc[C] extends InvokeSpec<any, infer R> ? R : Ipc[C] extends DropSpec<infer R> ? R : never;
 export type PayloadOf<E extends EventChannel> = Ipc[E] extends EventSpec<infer P> ? P : never;
 export type ChannelKind = Ipc[keyof Ipc]["kind"];
-
-/** Who may use a channel: the main window only, both, or widgets only (the `widget` flag on its spec). */
-export type Audience = "main" | "both" | "widget";
-export type { Caller } from "../widgets";
-export function channelAudience(channel: string): Audience {
-  const flag = (IPC as Record<string, { widget?: true | "only" }>)[channel]?.widget;
-  return flag === "only" ? "widget" : flag === true ? "both" : "main";
-}
-/** True when the channel exists and `callerKind` is in its audience. */
-export function mayUse(callerKind: "main" | "widget", channel: string): boolean {
-  if (!Object.prototype.hasOwnProperty.call(IPC, channel)) return false;
-  const a = channelAudience(channel);
-  return a === "both" || a === callerKind;
-}
-/** True for channels a widget window may use (flag `true` or `"only"`). */
-export const isWidgetChannel = (channel: string): boolean => mayUse("widget", channel);

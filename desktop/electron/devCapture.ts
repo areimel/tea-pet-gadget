@@ -1,8 +1,6 @@
-import { BrowserWindow, app, type WebContents } from "electron";
+import { BrowserWindow, app } from "electron";
 import { writeFileSync } from "node:fs";
 import { brand } from "../shared/brand";
-import { WIDGETS, isWidgetId, type WidgetId } from "../shared/widgets";
-import { openWidget } from "./features/widgets";
 
 const P = brand.envPrefix;
 const KEY_GAP_MS = 400;   // a key for a sheet that is still lazy-loading would be lost without a pause
@@ -14,8 +12,6 @@ const KEY_GAP_MS = 400;   // a key for a sheet that is still lazy-loading would 
  *   APP_CAPTURE_KEYS=e,shift+E  keys to press (one per comma) one second after load, KEY_GAP_MS apart
  *   APP_CAPTURE_SIZE=1920x1080  content size of the window
  *   APP_CAPTURE_EVAL=<js>       expression evaluated in the page just before the screenshot; result is logged
- *   APP_CAPTURE_WIDGET=<id>     capture that widget's window instead of the main one (opened if the profile has it
- *                               closed); keys and the eval then go to the widget page. An unknown id is an error.
  * Renderer console output is echoed to stdout while capturing. The run ends with app.exit, which skips quit
  * guards (unsaved-changes prompts, close-to-tray), so an unattended run never hangs. The screenshot waits for
  * the last key, so a long key list is never cut short by a short delay.
@@ -23,37 +19,16 @@ const KEY_GAP_MS = 400;   // a key for a sheet that is still lazy-loading would 
 export function setupDevCapture(win: BrowserWindow): void {
   const out = process.env[`${P}_CAPTURE`];
   if (!out || app.isPackaged) return;
-  const widget = process.env[`${P}_CAPTURE_WIDGET`];
-  if (widget === undefined || widget === "") return run(out, win, win.webContents);
-  if (!isWidgetId(widget)) {
-    console.log(`[capture error] unknown widget "${widget}"`);
-    app.exit(1);
-    return;
-  }
-  // Keep the main window out of the way of the widget's own screenshot; the widget is the subject.
-  win.webContents.once("did-finish-load", () => void whenWidget(widget).then((contents) => run(out, win, contents, true)));
-  openWidget(widget);
+  run(out, win);
 }
 
-/** The widget's page, once its window exists and has loaded. Widget windows carry the widget's name as their title. */
-function whenWidget(id: WidgetId): Promise<WebContents> {
-  return new Promise((resolve) => {
-    const timer = setInterval(() => {
-      const w = BrowserWindow.getAllWindows().find((x) => !x.isDestroyed() && x.getTitle() === WIDGETS[id].name && x.webContents.getURL().includes("widget.html"));
-      if (!w) return;
-      clearInterval(timer);
-      if (w.webContents.isLoading()) w.webContents.once("did-finish-load", () => resolve(w.webContents));
-      else resolve(w.webContents);
-    }, 100);
-  });
-}
-
-function run(out: string, win: BrowserWindow, target: WebContents, isWidget = false): void {
+function run(out: string, win: BrowserWindow): void {
+  const target = win.webContents;
   const delay = Number(process.env[`${P}_CAPTURE_DELAY`]) || 3000;
   const keys = (process.env[`${P}_CAPTURE_KEYS`] ?? "").split(",").filter(Boolean);
 
   const [w, h] = (process.env[`${P}_CAPTURE_SIZE`] ?? "").split("x").map(Number);
-  if (w > 0 && h > 0 && !isWidget) win.setContentSize(w, h);   // a widget has a fixed size
+  if (w > 0 && h > 0) win.setContentSize(w, h);
 
   target.on("console-message", (e) => console.log(`[renderer:${e.level}] ${e.message}`));
   const start = (): void => {
@@ -77,9 +52,8 @@ function run(out: string, win: BrowserWindow, target: WebContents, isWidget = fa
       void evaluated
         .then(() => new Promise((r) => setTimeout(r, 300)))   // let the page draw what the eval changed
         .then(() => {
-          // A window shown without focus may not paint until it is asked to; a widget starts that way.
-          const owner = BrowserWindow.fromWebContents(target);
-          if (owner && !owner.isDestroyed()) { owner.show(); target.invalidate(); }
+          // A window shown without focus may not paint until it is asked to.
+          if (!win.isDestroyed()) { win.show(); target.invalidate(); }
           return new Promise((r) => setTimeout(r, 300));
         })
         .then(() => target.capturePage())
@@ -88,5 +62,5 @@ function run(out: string, win: BrowserWindow, target: WebContents, isWidget = fa
         .finally(() => app.exit(0));
     }, Math.max(delay, 1000 + keys.length * KEY_GAP_MS + 500));
   };
-  if (isWidget || !target.isLoading()) start(); else target.once("did-finish-load", start);
+  if (!target.isLoading()) start(); else target.once("did-finish-load", start);
 }

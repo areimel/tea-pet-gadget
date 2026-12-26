@@ -13,7 +13,7 @@ export function loadWindowState(): WindowState {
 }
 
 /** Calls `save` 500 ms after the last move or resize, and at once on close (a pending timer is cancelled). */
-export function trackBounds(win: BrowserWindow, save: () => void): void {
+function trackBounds(win: BrowserWindow, save: () => void): void {
   let timer: NodeJS.Timeout | null = null;
   const later = (): void => {
     if (timer) clearTimeout(timer);
