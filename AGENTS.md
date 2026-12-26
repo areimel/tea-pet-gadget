@@ -211,9 +211,10 @@ Built today:
   next one; a touch shows TOUCH; B goes on to the next view, wrapping past Test).
 - `scripts/package_firmware.py` and `scripts/firmware_images.py`: read build outputs, validate images and the
   NVS-overlap guard, write ESP Web Tools manifests and `index.json`.
-- `web/` is the independent Astro site with three pages: home, install and makers. It reads the packaged
-  `index.json` and its own `src/content/*.ts` copy. At build time, through `src/lib/device.ts`, it also reads
-  `teas.yaml` and the site pet's `pet.yaml` and art. It does not duplicate `config.yaml`, teas or pet data.
+- `web/` is the independent Astro site with five pages: home, install, makers, the desktop app (`/studio/`) and
+  the command line (`/cli/`). It reads the packaged `index.json` and its own `src/content/*.ts` copy. At build
+  time, through `src/lib/device.ts`, it also reads `teas.yaml` and the site pet's `pet.yaml` and art. It does not
+  duplicate `config.yaml`, teas or pet data.
 - `packages/screen/`: draws the firmware's screens on a canvas from parsed theme and pet objects (the same
   layout, font and timer texts as the firmware), for the site, the app and `tea-pet preview`; no dependencies.
   `web/src/lib/theme.ts` reads the active theme from `ui/themes/<id>/`; `web/src/lib/screen/` re-exports the

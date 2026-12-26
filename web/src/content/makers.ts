@@ -7,6 +7,11 @@ export const makers = {
     detail:
       "The build checks each file. A mistake fails the build and names the key that is wrong, so you never flash a broken setup.",
   },
+  app: {
+    before:
+      "Do not want to edit files? Tea Pet Studio, the desktop app, changes teas, pets and themes in a window. See",
+    link: "the desktop app",
+  },
   commandLine: {
     before:
       "You can also leave the files alone: Tea Pet Studio's command changes teas, pets and themes in its own copy, by hand or through an AI assistant. See",

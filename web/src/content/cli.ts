@@ -1,6 +1,6 @@
 /**
  * Hand-written copy for the Command line page. Nothing about a command is written here: names, usage, flags,
- * examples, rules and exit codes come from cli-reference.json. The facts about the app are desktop/README.md's.
+ * examples, rules and exit codes come from cli-reference.json. The facts about the app are on the Desktop app page.
  */
 export const cli = {
   title: "Command line",
@@ -11,19 +11,15 @@ export const cli = {
   app: {
     id: "tea-pet-studio",
     title: "What is Tea Pet Studio?",
-    text: "A desktop app for the Tea Pet Gadget. It installs the firmware over USB, and it lets people who do not code change the teas, the pet and the look of the screens, build their own firmware and install that. A firmware you build yourself does not update itself over WiFi.",
-    platforms:
-      "It is developed on Linux x64, so use it there. Windows and macOS builds are configured and have never been run.",
-    observed:
-      "Much of the app has not been tried by a person or on a device. In particular, installing on a device from the app or from tea-pet has not been observed yet.",
-    link: "Read the app's README",
-    readme: "desktop/README.md",
+    text: "A desktop app for the Tea Pet Gadget. It installs the firmware over USB and lets people who do not code change the teas, the pet and the look of the screens.",
+    link: "Read about the app and how to install it",
+    page: "studio/",
   },
   get: {
     id: "get-the-command",
     title: "Get the command",
     installed:
-      "The app's Linux package (.deb) puts the tea-pet command on your PATH. In the app, Settings > Command line shows how to run it on your machine. The package has not been tried yet, and this site does not offer it for download.",
+      "The app's Linux package (.deb) puts the tea-pet command on your PATH. In the app, Settings > Command line shows how to run it on your machine. The package has not been tried by a person yet. The Desktop app page has the download.",
     source:
       "To run it from the repository you need Node 24, pnpm and a Python with PyYAML in .venv at the repository's root. In a checkout, this builds the command and shows its help. Write pnpm cli where this page writes tea-pet.",
     commands: ["cd desktop", "pnpm install", "pnpm build:electron", "pnpm cli --help"].join("\n"),

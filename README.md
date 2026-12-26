@@ -60,6 +60,7 @@ timer session have not been observed. The lists are in [TODO.md](TODO.md).
 Tea Pet Studio, in `desktop/`, is a desktop app for people who do not code. It
 installs the firmware over USB, edits the teas, pets and themes, builds your own
 firmware and installs it. A build of your own does not update itself over WiFi.
+How to install it is on the [Desktop app page](https://areimel.github.io/tea-pet-gadget/studio/).
 It also has a command line, `tea-pet`, for developers and AI assistants
 ([Command line page](https://areimel.github.io/tea-pet-gadget/cli/)).
 Neither has installed anything on a device yet, and nobody has used the editors

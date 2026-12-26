@@ -134,6 +134,12 @@ the board can stay in ROM download mode; see
   14 s) with four parts at the expected offsets, `firmware fetch` saved the official `v0.1.0`, and
   `content validate` reported a too-long tea name at `teas[0].name` with exit code 3. The build was
   not installed on a device.
+- 2026-12-26, no device involved, `main` at `088f675` (Linux x64), observed by the build agent: the first
+  app release, `desktop-v0.1.0`, was published. `pnpm typecheck` and `pnpm test` (1561 tests) passed and
+  `pnpm dist` wrote `tea-pet-studio_0.1.0_amd64.deb` (122 MB), which holds `/usr/bin/tea-pet` and the udev
+  rule. The file downloaded again with the website's `curl -fLO` line matched `SHA256SUMS`, and the firmware
+  release `v0.1.0` kept the "Latest" mark. Not observed: installing the package (`apt install` was not run),
+  starting the installed app, its updater, and anything on a device.
 
 ## Pending
 

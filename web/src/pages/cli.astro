@@ -5,11 +5,9 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import Section from "../components/Section.astro";
 import CliReference from "../components/CliReference.astro";
 import { cli as t, exampleSteps } from "../content/cli";
-import { repoFile } from "../content/site";
 import { withBase } from "../lib/project";
 import { command, example, flagName, reference } from "../lib/cliReference";
 
-const readme = repoFile(t.app.readme);
 const clients = command("mcp config").flags.find((f) => f.name === "client")?.choices ?? [];
 const steps = exampleSteps.map((step) => ({
   summary: command(step.command).summary,
@@ -37,9 +35,7 @@ const tables = [
 
   <Section id={t.app.id} title={t.app.title}>
     <p>{t.app.text}</p>
-    <p>{t.app.platforms}</p>
-    <p class="note">{t.app.observed}</p>
-    {readme && <p><a href={readme}>{t.app.link}</a></p>}
+    <p><a href={withBase(t.app.page)}>{t.app.link}</a></p>
   </Section>
 
   <Section id={t.get.id} title={t.get.title}>
