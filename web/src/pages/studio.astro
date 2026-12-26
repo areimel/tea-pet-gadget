@@ -1,0 +1,81 @@
+---
+/* Classes: page-intro, lede, section, sign, note, muted, code, btn, btn-primary, studio-code, feature-list, feature, feature-text */
+import "../styles/studio.css";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Section from "../components/Section.astro";
+import { studio as t } from "../content/studio";
+import { repoFile } from "../content/site";
+import { withBase } from "../lib/project";
+import { studioRelease } from "../lib/studio";
+
+const release = studioRelease();
+const credits = repoFile(t.know.creditsPath);
+const readme = repoFile(t.developers.readmePath);
+---
+
+<SiteLayout title={t.title}>
+  <div class="page-intro">
+    <h1>{release.name}</h1>
+    <p class="lede">{t.intro.lede}</p>
+    <p>{t.intro.detail}</p>
+    <p>{t.intro.platform}</p>
+  </div>
+
+  <Section id={t.install.id} title={t.install.title}>
+    <a class="btn btn-primary" href={release.downloadUrl}>{t.install.button}</a>
+    <p class="muted">{t.install.version} {release.version}</p>
+    <p>{t.install.terminal}</p>
+    <pre class="code studio-code" tabindex="0"><code>{release.commands.join("\n")}</code></pre>
+    <p>
+      <a href={release.checksumUrl}>{t.install.checksum}</a>{" · "}
+      <a href={release.releaseUrl}>{t.install.releasePage}</a>
+    </p>
+    <h3>{t.install.needTitle}</h3>
+    <ul>
+      {t.install.needs.map((need) => <li>{need}</li>)}
+    </ul>
+    <p>{t.install.tools}</p>
+    {t.install.notes.map((note) => <p class="note">{note}</p>)}
+  </Section>
+
+  <Section id={t.features.id} title={t.features.title}>
+    <p>{t.features.saving}</p>
+    <ul class="feature-list">
+      {t.features.cards.map((card) => (
+        <li class="feature sign">
+          <a href={withBase(`studio/${card.id}.png`)} title={t.features.enlarge}>
+            <img
+              src={withBase(`studio/${card.id}.png`)}
+              width="1280"
+              height="800"
+              loading="lazy"
+              alt={card.alt}
+            />
+          </a>
+          <div class="feature-text">
+            <h3>{card.title}</h3>
+            <p>{card.text}</p>
+            {card.extra && <p>{card.extra}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id={t.know.id} title={t.know.title}>
+    <p>{t.know.updates}</p>
+    <p class="note">{t.know.observed}</p>
+    <p>
+      {t.know.art}{" "}
+      {credits ? <a href={credits}>{t.know.creditsLink}</a> : <code>{t.know.creditsPath}</code>}
+    </p>
+  </Section>
+
+  <Section id={t.developers.id} title={t.developers.title}>
+    <p>{t.developers.cliBefore} <a href={withBase("cli/")}><code>{t.developers.cliName}</code></a>.</p>
+    <p>
+      {t.developers.source}{" "}
+      {readme ? <a href={readme}>{t.developers.readmeLink}</a> : <code>{t.developers.readmePath}</code>}
+    </p>
+  </Section>
+</SiteLayout>
