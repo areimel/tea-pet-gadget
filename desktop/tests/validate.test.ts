@@ -41,18 +41,6 @@ describe("v checks", () => {
     expect(() => check({ n: 2 }, at)).toThrow(/#1\.label/);
     for (const x of [null, undefined, "x", 4, [1, 2]]) expect(() => check(x, at)).toThrow(IpcArgError);
   });
-  it("recordId: 16 lowercase hex", () => {
-    expect(v.recordId("0123456789abcdef", at)).toBe("0123456789abcdef");
-    for (const x of ["0123456789ABCDEF", "short", "0123456789abcdef0", 5, undefined]) {
-      expect(() => v.recordId(x, at)).toThrow(IpcArgError);
-    }
-  });
-  it("collection: allowlisted names only, no prototype keys", () => {
-    expect(v.collection("notes", at)).toBe("notes");
-    for (const x of ["settings", "constructor", "__proto__", "toString", "", 1]) {
-      expect(() => v.collection(x, at)).toThrow(IpcArgError);
-    }
-  });
   it("raw passes anything", () => {
     const o = {};
     expect(v.raw(o, at)).toBe(o);
@@ -60,16 +48,16 @@ describe("v checks", () => {
 });
 
 describe("v.args and v.none", () => {
-  const check = v.args(v.collection, v.recordId, v.raw);
+  const check = v.args(v.oneOf(["a", "b"] as const), v.int(0, 9), v.raw);
   it("returns checked values and numbers the failing position", () => {
-    expect(check(["tasks", "0123456789abcdef", { a: 1 }])).toEqual(["tasks", "0123456789abcdef", { a: 1 }]);
-    expect(() => check(["tasks", "nope", 1])).toThrow(/#2/);
+    expect(check(["a", 4, { a: 1 }])).toEqual(["a", 4, { a: 1 }]);
+    expect(() => check(["a", "nope", 1])).toThrow(/#2/);
   });
   it("refuses extra arguments", () => {
-    expect(() => check(["tasks", "0123456789abcdef", 1, 2])).toThrow(IpcArgError);
+    expect(() => check(["a", 4, 1, 2])).toThrow(IpcArgError);
   });
   it("missing arguments are checked as undefined", () => {
-    expect(() => check(["tasks"])).toThrow(/#2/);
+    expect(() => check(["a"])).toThrow(/#2/);
   });
   it("none accepts only an empty list", () => {
     expect(v.none([])).toEqual([]);

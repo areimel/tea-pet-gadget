@@ -1,11 +1,11 @@
 import { isAbsolute, resolve } from "node:path";
 import { brand } from "../../shared/brand";
-import { isRecordId } from "../../shared/collections/base";
 import type { DeepLink } from "../../shared/ipc/app";
 
 // app-template://home | app-template://settings | app-template://open/<appId>[/<recordId>]
 const APP_ID = /^[a-z][a-z0-9-]{0,31}$/;
 const MAX_URL = 200;
+const RECORD_ID = /^[0-9a-f]{16}$/;
 const URL_SHAPE = /^([A-Za-z][A-Za-z0-9+.-]*):\/\/([A-Za-z]+)((?:\/[^/?#\s]+){0,3})\/?$/;
 
 /** Strict: anything that is not exactly one of the three forms (query, fragment, extra segments, odd ids) is null. */
@@ -20,7 +20,7 @@ export function parseDeepLink(url: string): DeepLink | null {
   const [appId, recordId] = segments;
   if (!APP_ID.test(appId)) return null;
   if (recordId === undefined) return { view: "app", appId };
-  return isRecordId(recordId) ? { view: "app", appId, recordId } : null;
+  return RECORD_ID.test(recordId) ? { view: "app", appId, recordId } : null;
 }
 
 const TEXT_FILE = /\.(md|markdown|txt)$/i;

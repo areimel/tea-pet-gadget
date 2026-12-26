@@ -12,7 +12,7 @@ for (const name of DEMOS) {
 
 test("Settings opens from a deep link", async ({ launch }) => {
   const { page } = await launch("app-template://settings");
-  await expectText(page, "Appearance", "Export data", "Reset all data");
+  await expectText(page, "Appearance", "Show data folder", "Reset all data");
   await expectNoErrorSheet(page);
 });
 

@@ -9,25 +9,15 @@ const ROOT = resolve(__dirname, "..");
 const FEED_FILE = "update-feed.json";
 
 export type SeedKind = "empty" | "seeded" | "light";
-export type Backend = "json" | "sqlite";
 export interface Running { app: ElectronApplication; page: Page }
 
 interface Fixtures {
   seed: SeedKind;
-  backend: Backend;
   /** A GitHub "latest release" payload main reports at start (dev-only APP_UPDATE_FEED, written into the profile); null = none. */
   feed: Record<string, unknown> | null;
   profile: string;
   launch(link?: string): Promise<Running>;
   relaunch(link?: string): Promise<Running>;
-}
-
-/** Replaces the save and open dialogs in main: the real ones cannot be clicked in an unattended run. */
-export async function stubDialogs(app: ElectronApplication, paths: { save?: string; open?: string }): Promise<void> {
-  await app.evaluate(({ dialog }, p) => {
-    dialog.showSaveDialog = (async () => (p.save ? { canceled: false, filePath: p.save } : { canceled: true, filePath: "" })) as typeof dialog.showSaveDialog;
-    dialog.showOpenDialog = (async () => (p.open ? { canceled: false, filePaths: [p.open] } : { canceled: true, filePaths: [] })) as typeof dialog.showOpenDialog;
-  }, paths);
 }
 
 export const test = base.extend<Fixtures, { display: void }>({
@@ -41,9 +31,6 @@ export const test = base.extend<Fixtures, { display: void }>({
   }, { scope: "worker", auto: true }],
 
   seed: ["seeded", { option: true }],
-  // Which store backend the app runs with (dev-only override APP_STORE_BACKEND, see electron/store/config.ts).
-  backend: ["json", { option: true }],
-
   feed: [null, { option: true }],
 
   profile: async ({ seed, feed }, use) => {
@@ -59,11 +46,11 @@ export const test = base.extend<Fixtures, { display: void }>({
     rmSync(dir, { recursive: true, force: true });
   },
 
-  launch: async ({ profile, backend, feed }, use) => {
+  launch: async ({ profile, feed }, use) => {
     const held: { app: ElectronApplication | null } = { app: null };
     const start = async (link?: string): Promise<Running> => {
       await held.app?.close().catch(() => undefined);
-      const env = { ...process.env, ...displayEnv(), APP_WINDOW_BOUNDS: "1280x800", APP_STORE_BACKEND: backend } as Record<string, string>;
+      const env = { ...process.env, ...displayEnv(), APP_WINDOW_BOUNDS: "1280x800" } as Record<string, string>;
       delete env.WAYLAND_DISPLAY;
       delete env.APP_UPDATE_FEED;
       if (feed) env.APP_UPDATE_FEED = join(profile, FEED_FILE);
@@ -112,16 +99,6 @@ export async function expectNoErrorSheet(page: Page): Promise<void> {
   const { expect } = await import("@playwright/test");
   await expect(page.locator(".error-sheet")).toHaveCount(0);
 }
-
-/** In Settings > Data: clicks a button and, when `confirmLabel` is given, the button of the confirm dialog it opens. */
-export async function dataAction(page: Page, button: string, confirmLabel?: string): Promise<void> {
-  await page.getByRole("button", { name: button, exact: true }).click();
-  if (confirmLabel) await page.getByRole("dialog").getByRole("button", { name: confirmLabel, exact: true }).click();
-}
-
-/** Number of records in a collection, read through the same IPC the page uses. */
-export const countOf = async (page: Page, collection: string): Promise<number> =>
-  ((await invokeIn<unknown[]>(page, "data:list", collection)) ?? []).length;
 
 /** Opens a demo by its registry id ("notes"): goes home if needed, then clicks its sheet-index row. */
 export async function openApp(page: Page, appId: string): Promise<void> {

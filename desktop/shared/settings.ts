@@ -1,5 +1,5 @@
 import { brand } from "./brand";
-import { isObject } from "./collections/heal";
+import { isObject } from "./heal";
 import { WINDOW_BG, isContrast, isThemeId, resolveVariant, type Contrast, type ThemeId } from "./theme";
 
 export type ModeSetting = "system" | "light" | "dark";

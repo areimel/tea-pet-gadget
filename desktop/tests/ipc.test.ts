@@ -28,7 +28,7 @@ describe("IPC channel map", () => {
   });
 
   it("pushes are events and requests are invokes", () => {
-    for (const name of ["data:changed", "settings:changed"] as const) expect(IPC[name].kind).toBe("event");
-    expect(IPC["data:list"].kind).toBe("invoke");
+    for (const name of ["app:deep-link", "settings:changed"] as const) expect(IPC[name].kind).toBe("event");
+    expect(IPC["settings:get"].kind).toBe("invoke");
   });
 });

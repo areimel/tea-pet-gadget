@@ -1,7 +1,7 @@
 import { brand } from "../shared/brand";
 import { expect, test } from "./app";
 
-// The in-app updater, on the JSON backend. Every e2e profile has autoCheckUpdates off, so no run reaches GitHub;
+// The in-app updater. Every e2e profile has autoCheckUpdates off, so no run reaches GitHub;
 // the dev-only APP_UPDATE_FEED stands in for the "latest release" answer (see the `feed` fixture in e2e/app.ts).
 const NOTES = "Added\n- Desktop widgets.\n\nFixed\n- The window keeps its place.";
 const release = (body: string) => ({

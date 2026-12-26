@@ -1,4 +1,4 @@
-import { app, dialog, protocol } from "electron";
+import { app, protocol } from "electron";
 import { brand } from "../shared/brand";
 import { setupDevCapture } from "./devCapture";
 import { deliverDeepLink, markRendererGone, registerDeepLinks } from "./features/deepLink";
@@ -8,7 +8,6 @@ import { APP_SCHEME_ENTRY, applyDevCsp, registerAppProtocol } from "./features/a
 import { initUpdates, relaunchIfRequested, shutdownUpdates } from "./features/update";
 import { registerIpc } from "./ipc/index";
 import { buildMenu } from "./menu";
-import { getBackend } from "./store/backend";
 import { readLaunchOptions } from "./store/launchOptions";
 import { X11_RELAUNCH_EXIT, needsX11Relaunch } from "./store/launchOptionsShape";
 import { applySettingsToNative } from "./store/settings";
@@ -18,11 +17,6 @@ import { createWindow, getWindow, handleBeforeQuit, lockDownContents, lockDownSe
 function shutdown(): void {
   shutdownUpdates();
   relaunchIfRequested();   // only after "Restart" in the update flow and a quit nothing held back
-}
-
-/** Last of all, once the windows are gone (will-quit) or on a signal: a page still open could save into it. */
-function closeStore(): void {
-  getBackend().close();
 }
 
 function openMainWindow(): void {
@@ -61,11 +55,10 @@ if (relaunchX11) {
   app.on("web-contents-created", (_e, contents) => lockDownContents(contents));
   app.on("activate", () => { if (!getWindow()) openMainWindow(); });                // macOS dock click
   app.on("before-quit", (e) => { handleBeforeQuit(e); if (!e.defaultPrevented) shutdown(); });
-  app.on("will-quit", closeStore);
   // The app stays alive without a window on macOS only.
   app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
   for (const sig of ["SIGINT", "SIGTERM"] as const) {
-    process.on(sig, () => { shutdown(); closeStore(); app.exit(0); });
+    process.on(sig, () => { shutdown(); app.exit(0); });
   }
   registerDeepLinks(deliverDeepLink);
 
@@ -74,16 +67,7 @@ if (relaunchX11) {
     lockDownSession();
     const dev = process.env.VITE_DEV_SERVER_URL;
     if (dev) applyDevCsp(dev); else registerAppProtocol();
-    try {
-      registerIpc();   // opens the store (with SQLite, the database file)
-    } catch (e) {
-      // A store that cannot be opened at all (permissions, a locked or unreadable database) would leave a window
-      // with no handlers: say so and stop instead.
-      log.error("main", "Could not open the app data", e);
-      dialog.showErrorBox(`${brand.name} could not open its data`, e instanceof Error ? e.message : String(e));
-      app.exit(1);
-      return;
-    }
+    registerIpc();
     openMainWindow();
     applySettingsToNative();
     const win = getWindow();

@@ -1,7 +1,9 @@
 import { BrowserWindow, nativeTheme } from "electron";
 import { SETTINGS_VERSION, classifySettingsFile, defaultSettings, healSettings, healSettingsPatch, windowBackground, type Settings } from "../../shared/settings";
 import { log } from "../features/logger";
-import { getBackend } from "./backend";
+import { quarantineJson, readJsonFile, removeJson, writeJson } from "./jsonStore";
+
+const FILE = "settings.json";   // { version, values }; written atomically
 
 const listeners = new Set<(s: Settings) => void>();
 let current: Settings | null = null;
@@ -10,35 +12,33 @@ let damaged = false;    // the file exists but is not settings: moved aside befo
 
 export function getSettings(): Settings {
   if (current) return current;
-  const store = getBackend();
-  if (store.isNewer("settings")) {
-    newer = true;
-    log.warn("settings", "The settings were saved by a newer version; using defaults and leaving them alone");
-    return (current = defaultSettings());
-  }
-  let raw: unknown;
-  try { raw = store.settings.read(); } catch { damaged = true; return (current = defaultSettings()); }
-  if (raw === undefined) return (current = defaultSettings());
-  const kind = classifySettingsFile(raw);
+  const r = readJsonFile(FILE);
+  if (r.status === "missing") return (current = defaultSettings());
+  if (r.status === "unreadable") { damaged = true; return (current = defaultSettings()); }
+  const kind = classifySettingsFile(r.value);
   newer = kind === "newer";
   damaged = kind === "damaged";
   if (newer) log.warn("settings", "The settings were saved by a newer version; using defaults and leaving them alone");
-  return (current = kind === "ok" ? healSettings(raw) : defaultSettings());
+  return (current = kind === "ok" ? healSettings(r.value) : defaultSettings());
+}
+
+/** Moves a damaged file aside; a file that is already gone has nothing to protect. */
+function quarantine(): void {
+  try { log.warn("settings", `${FILE} is unreadable; moved to ${quarantineJson(FILE)}`); } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+  }
 }
 
 /** Persists unless the settings belong to a newer version; damaged ones are moved aside first, never overwritten. */
 function persist(next: Settings): void {
   if (newer) return;
-  const store = getBackend();
   if (damaged) {
-    try { store.settings.quarantine(); damaged = false; } catch (e) {
+    try { quarantine(); damaged = false; } catch (e) {
       log.error("settings", "Could not move the unreadable settings aside; not saving", e);
       return;
     }
   }
-  try {
-    store.settings.write({ version: SETTINGS_VERSION, values: next as unknown as Record<string, unknown> });
-  } catch (e) { log.error("settings", "Could not save the settings", e); }
+  if (!writeJson(FILE, { version: SETTINGS_VERSION, values: next })) log.error("settings", `Could not save the settings: ${FILE} could not be written`);
 }
 
 /** nativeTheme follows the mode (menus, dialogs, prefers-color-scheme); the window background follows the theme. */
@@ -66,9 +66,9 @@ export function updateSettings(patch: unknown): Settings {
   return next;
 }
 
-/** Data reset: back to defaults and the stored settings removed (newer data is moved aside by resetData first). */
+/** Data reset: back to defaults and the stored settings removed (newer ones too). */
 export function resetSettings(): Settings {
-  try { getBackend().settings.clear(); } catch (e) { log.error("settings", "Could not clear the settings", e); }
+  try { removeJson(FILE); } catch (e) { log.error("settings", "Could not clear the settings", e); }
   newer = damaged = false;
   current = defaultSettings();
   applySettingsToNative(current);
