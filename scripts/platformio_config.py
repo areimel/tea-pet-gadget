@@ -58,6 +58,7 @@ if env["PIOPLATFORM"] != "native":  # noqa: F821
         ctx = Context(board_id, select_board(load_boards(project_dir / "boards/boards.yaml"), board_id),
                       load_secrets(project_dir / "secrets.yaml"))
         features = generate(config_path, out_dir / "generated_config.h", ctx)
+        version = firmware_version(project_dir)
     except (OSError, ConfigError) as exc:
         raise SystemExit(f"Configuration error: {exc}") from exc
     for warning in ctx.warnings:
@@ -65,7 +66,7 @@ if env["PIOPLATFORM"] != "native":  # noqa: F821
     # Wireless upload: the password stays in secrets.yaml only (PlatformIO adds UPLOAD_FLAGS to espota's).
     if env.GetProjectOption("upload_protocol", "") == "espota" and ctx.secrets.get("ota_password"):  # noqa: F821
         env.Append(UPLOAD_FLAGS=[f"--auth={ctx.secrets['ota_password']}"])  # noqa: F821
-    strings, plain = board_defines(board_id, ctx.board, features, firmware_version(project_dir))
+    strings, plain = board_defines(board_id, ctx.board, features, version)
     env.Append(  # noqa: F821
         CPPPATH=[str(out_dir)],
         CPPDEFINES=[(k, env.StringifyMacro(v)) for k, v in strings] + plain,  # noqa: F821

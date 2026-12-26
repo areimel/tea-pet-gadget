@@ -1,4 +1,6 @@
 """Board table lookup and the compiler defines derived from it."""
+import os
+import re
 import subprocess
 
 from config.core import ConfigError, cstr, fields, integer, load_yaml
@@ -14,10 +16,24 @@ def select_board(boards, board_id):
     return boards[board_id]
 
 
+VERSION_ENV = "TEAPET_FIRMWARE_VERSION"
+VERSION_OK = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?")
+MAX_VERSION = 40
+
+
 def firmware_version(cwd):
+    """$TEAPET_FIRMWARE_VERSION when set (and not empty), else `git describe` over the v* tags
+    (desktop-v* tags are the desktop app's), else 0.0.0-dev."""
+    override = os.environ.get(VERSION_ENV)
+    if override:
+        if len(override) > MAX_VERSION or not VERSION_OK.fullmatch(override):
+            raise ConfigError(VERSION_ENV, f"{override!r} is not a firmware version: write vX.Y.Z, optionally "
+                                           "followed by - and letters, digits, dots or hyphens, at most "
+                                           f"{MAX_VERSION} characters")
+        return override
     try:
-        out = subprocess.run(["git", "describe", "--tags", "--always"], cwd=cwd, capture_output=True,
-                             text=True, timeout=10, check=True).stdout.strip()
+        out = subprocess.run(["git", "describe", "--tags", "--always", "--match", "v[0-9]*"], cwd=cwd,
+                             capture_output=True, text=True, timeout=10, check=True).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         out = ""
     return out or "0.0.0-dev"

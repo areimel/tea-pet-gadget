@@ -93,7 +93,7 @@ cd web && npm ci && npm run build
 | Option | Meaning |
 |---|---|
 | `--output DIR` | Required. Packager-owned names are swapped in atomically; other files in `DIR` are untouched |
-| `--version` | `vX.Y.Z` or `X.Y.Z` with optional suffix; default `git describe --tags --always`, else `0.0.0-dev` |
+| `--version` | `vX.Y.Z` or `X.Y.Z` with optional suffix; default `TEAPET_FIRMWARE_VERSION` when set, else `git describe --tags --always --match 'v[0-9]*'`, else `0.0.0-dev` |
 | `--commit` | Full lowercase SHA; default `git rev-parse HEAD` |
 | `--env ENV` | Package only this env; repeat for several. Default: every env whose board id equals its env name |
 | `--project DIR` | Repository root; default is this repository |

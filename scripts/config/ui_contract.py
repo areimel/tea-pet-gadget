@@ -28,43 +28,57 @@ SCREENS = [
 SLOTS = [
     "pet_name",    # active pet's name
     "tea_name",    # selected (or browsed) tea
-    "tea_temp",    # e.g. 95C
-    "tea_steeps",  # e.g. 7 STEEPS
-    "tea_index",   # e.g. 2/6
-    "steep",       # e.g. STEEP 2/6
-    "time_left",   # e.g. 0:25
-    "next_time",   # next steep's duration, e.g. 0:30
+    "tea_temp",
+    "tea_steeps",
+    "tea_index",
+    "steep",
+    "time_left",
+    "next_time",   # next steep's duration
     "status",      # page status: PAUSED, the last self-test event
     "anim_name",   # animation shown on the Demo page
-    "anim_index",  # e.g. 3/7
+    "anim_index",
     "project",     # project name
     "version",     # firmware version
-    "battery",     # e.g. BATTERY 87
+    "battery",
     "wifi",        # WiFi state or IP address
     "mute",        # MUTED while sound is off, else empty
-    "about_index",  # position in the About views, e.g. 2/5
-    "ram",          # internal memory, e.g. 92K OF 341K
-    "psram",        # extra memory, e.g. 0.2M OF 8.0M
-    "app",          # firmware size of its flash partition, e.g. 1.3M OF 6.2M
-    "flash",        # fitted flash, e.g. 16M FITTED
-    "chip",         # chip and speed, e.g. ESP32-S3 240MHZ
-    "screen",       # e.g. 466X466
-    "touch",        # touch chip (listed, not checked), e.g. CST820
+    "about_index",  # position in the About views
+    "ram",          # internal memory
+    "psram",        # extra memory
+    "app",          # firmware size of its flash partition
+    "flash",        # fitted flash
+    "chip",         # chip and speed
+    "screen",
+    "touch",        # touch chip (listed, not checked)
     "motion",       # motion sensor and whether it answers: BMI270 OK or NOT FOUND
     "clock",        # clock chip and whether it answers: RX8130 OK or NOT FOUND
-    "microphone",   # microphone codec (listed, not checked), e.g. ES8311
-    "uptime",       # e.g. 4:12:09 or 1D 04:12
-    "ram_low",      # least free internal memory since boot, e.g. 240K
-    "ram_block",    # largest free block, e.g. 200K
-    "stack",        # least free stack of the main loop, e.g. 5.1K
-    "volts",        # battery voltage, e.g. 4.12V
-    "reset",        # why it last started, e.g. POWER ON
+    "microphone",   # microphone codec (listed, not checked)
+    "uptime",
+    "ram_low",      # least free internal memory since boot
+    "ram_block",    # largest free block
+    "stack",        # least free stack of the main loop
+    "volts",        # battery voltage
+    "reset",        # why it last started
     "update_hint",  # Start Menu: UPDATE V0.1.1 when a newer release is known, else empty
     "update_new",   # About update view: NEW V0.1.1 when a newer release is known, else empty
     "update_status",  # About update view: CHECKING, UP TO DATE, NO WIFI, ...
-    "progress",     # firmware transfer, e.g. 0.6M OF 1.3M
+    "progress",     # firmware transfer
     "website",      # About website view: the address the QR code encodes (constant text)
 ]
+
+# A realistic text for every slot, for editors that preview a screen without the device.
+SLOT_EXAMPLES = {
+    "pet_name": "Sprout", "tea_name": "Oolong", "tea_temp": "95C", "tea_steeps": "7 STEEPS",
+    "tea_index": "2/6", "steep": "STEEP 2/6", "time_left": "0:25", "next_time": "0:30",
+    "status": "PAUSED", "anim_name": "IDLE", "anim_index": "3/7", "project": "Tea Pet Gadget",
+    "version": "v0.1.0", "battery": "BATTERY 87", "wifi": "192.168.1.42", "mute": "MUTED",
+    "about_index": "2/7", "ram": "92K OF 341K", "psram": "0.2M OF 8.0M", "app": "1.3M OF 6.2M",
+    "flash": "16M FITTED", "chip": "ESP32-S3 240MHZ", "screen": "466X466", "touch": "CST820",
+    "motion": "BMI270 OK", "clock": "RX8130 OK", "microphone": "ES8311", "uptime": "1D 04:12",
+    "ram_low": "240K", "ram_block": "200K", "stack": "5.1K", "volts": "4.12V", "reset": "POWER ON",
+    "update_hint": "UPDATE V0.1.1", "update_new": "NEW V0.1.1", "update_status": "UP TO DATE",
+    "progress": "0.6M OF 1.3M", "website": "https://example.com",
+}
 
 # What a button element may send with `action`.
 ACTIONS = ["open_timer", "open_demo", "open_about", "back"]

@@ -3,8 +3,8 @@ from pathlib import Path
 
 from config.core import ConfigError, cstr, fields, integer, is_printable
 from config.pet_states import emit_states, load_states, state_asserts
-from config.sprites import (CANVAS, IDENT, asset_path, c_array, discover_ids, in_file, int_list, open_png,
-                            pixels_of, read_yaml, require_pillow, to_palette)
+from config.sprites import (CANVAS, IDENT, asset_path, c_array, check_count, discover_ids, in_file, int_list,
+                            open_png, pixels_of, read_yaml, require_pillow, to_palette)
 from config.title import render_title
 from config.ui_emit import render_ui
 
@@ -123,8 +123,7 @@ def render_assets(base, theme=None):
     `theme` is the ui.theme id from config.yaml (default: the first theme)."""
     require_pillow()
     pets = [load_pet(base, pet_id) for pet_id in discover(base)]
-    if len(pets) > 255:
-        raise ConfigError("pets", "at most 255 pets")
+    check_count(pets, "pets", "pet")
     lines = [HEADER, "#pragma once", '#include "SpriteTypes.h"', '#include "UiTypes.h"', '#include "TitleTypes.h"', ""]
     ui_head, ui_body, active = render_ui(base, theme, pets)
     lines += [*ui_head, *state_asserts(), "namespace Assets {"]

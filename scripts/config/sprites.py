@@ -9,19 +9,40 @@ CANVAS = 234
 IDENT = re.compile(r"[a-z][a-z0-9_]*\Z")
 
 
-def discover_ids(base, subdir, noun, marker):
-    """Sorted ids of the folders under `subdir`/ (each must be a lowercase identifier and hold `marker`)."""
+def list_ids(base, subdir, noun, marker):
+    """Sorted names of the folders under `subdir`/; an error when there is none."""
     root = Path(base) / subdir
     ids = sorted(p.name for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")) \
         if root.is_dir() else []
     if not ids:
-        raise ConfigError(subdir, f"no {noun}s found: add a folder {subdir}/<id>/ with a {marker}")
+        raise folder_error(subdir, f"no {noun}s found: add a folder {subdir}/<id>/ with a {marker}")
+    return ids
+
+
+def folder_error(path, msg):
+    """A problem with a folder itself, not with a key inside a file."""
+    return ConfigError(path, msg, file=path, key="")
+
+
+def check_id(base, subdir, noun, marker, item):
+    """One folder under `subdir`/ must be a lowercase identifier and hold `marker`."""
+    if not IDENT.match(item):
+        raise folder_error(f"{subdir}/{item}", f"{noun} id (folder name) must be a lowercase "
+                                               "identifier: a-z, 0-9 and _, starting with a letter")
+    if not (Path(base) / subdir / item / marker).is_file():
+        raise folder_error(f"{subdir}/{item}", f"folder has no {marker}")
+
+
+def check_count(ids, subdir, noun):
+    if len(ids) > 255:
+        raise folder_error(subdir, f"at most 255 {noun}s")
+
+
+def discover_ids(base, subdir, noun, marker):
+    """Sorted ids of the folders under `subdir`/, each one checked by check_id."""
+    ids = list_ids(base, subdir, noun, marker)
     for item in ids:
-        if not IDENT.match(item):
-            raise ConfigError(f"{subdir}/{item}", f"{noun} id (folder name) must be a lowercase "
-                                                  "identifier: a-z, 0-9 and _, starting with a letter")
-        if not (root / item / marker).is_file():
-            raise ConfigError(f"{subdir}/{item}", f"folder has no {marker}")
+        check_id(base, subdir, noun, marker, item)
     return ids
 
 
@@ -33,7 +54,8 @@ def in_file(display):
     except ConfigError as exc:
         if exc.path == display:
             raise
-        raise ConfigError(display, f"{exc.path}: {exc.msg}" if exc.path else exc.msg) from None
+        raise ConfigError(display, f"{exc.path}: {exc.msg}" if exc.path else exc.msg,
+                          file=display, key=exc.path, detail=exc.msg) from None
 
 
 def int_list(value, path, low, high, count=None):
@@ -46,11 +68,11 @@ def read_yaml(base, display):
     """Load a YAML file under `base`; every error names `display`."""
     path = Path(base) / display
     if not path.is_file():
-        raise ConfigError(display, "missing file")
+        raise ConfigError(display, "missing file", file=display, key="")
     try:
         return load_yaml(path)
     except ConfigError as exc:
-        raise ConfigError(display, exc.msg) from None
+        raise ConfigError(display, exc.msg, file=display, key="") from None
 
 
 def asset_path(folder, name, key):
