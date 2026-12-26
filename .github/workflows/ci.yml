@@ -9,7 +9,77 @@ permissions:
   contents: read
 
 jobs:
+  # Which areas this run has to check. Workflow-level `paths:` is not used: a workflow it skips leaves a
+  # required check pending, while a skipped job does not. When in doubt, everything counts as changed.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      firmware: ${{ steps.filter.outputs.firmware }}
+      web: ${{ steps.filter.outputs.web }}
+      desktop: ${{ steps.filter.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          firmware=false web=false desktop=false
+
+          # A pull request is compared from its merge base, a push from the commit the branch had before.
+          base='' range=''
+          case "$EVENT_NAME" in
+            pull_request) base=$PR_BASE; range="$base...HEAD" ;;
+            push) base=$PUSH_BEFORE; range="$base..HEAD" ;;
+          esac
+
+          list=$(mktemp)
+          # --no-renames: a file moved out of an area must count as a change to that area too.
+          if [[ "$base" =~ ^[0-9a-f]{40}$ && ! "$base" =~ ^0+$ ]] \
+              && git diff --no-renames --name-only -z "$range" -- > "$list"; then
+            while IFS= read -r -d '' file; do
+              printf 'changed: %q\n' "$file"
+              # Nothing builds or reads the firmware guides.
+              case "$file" in
+                firmware/docs/*) continue ;;
+              esac
+              # In these patterns `*` also matches `/`.
+              case "$file" in
+                .github/*) firmware=true web=true desktop=true ;;
+              esac
+              case "$file" in
+                firmware/*) firmware=true ;;
+              esac
+              # The site reads these firmware files (its tests compare against the C++ sources) and the
+              # app's version.
+              case "$file" in
+                web/* | packages/* | package.json | pnpm-lock.yaml | pnpm-workspace.yaml | .nvmrc | tsconfig*.json \
+                  | firmware/teas.yaml | firmware/config.yaml | firmware/pets/* | firmware/ui/* | firmware/lib/* \
+                  | firmware/test/* | desktop/package.json) web=true ;;
+              esac
+              # The app bundles the firmware source, CREDITS.md and LICENSE; its tests also check the site's
+              # generated command reference and read the site's firmware index fixture.
+              case "$file" in
+                desktop/* | packages/* | package.json | pnpm-lock.yaml | pnpm-workspace.yaml | .nvmrc | tsconfig*.json \
+                  | firmware/* | CREDITS.md | LICENSE | web/src/content/cli-reference.json | web/public/llms.txt \
+                  | web/tests/fixtures/*) desktop=true ;;
+              esac
+            done < "$list"
+          else
+            echo "No usable base commit: checking everything."
+            firmware=true web=true desktop=true
+          fi
+
+          printf '%s\n' "firmware=$firmware" "web=$web" "desktop=$desktop" | tee -a "$GITHUB_OUTPUT"
+
   envs:
+    needs: changes
+    if: needs.changes.outputs.firmware == 'true'
     runs-on: ubuntu-latest
     outputs:
       envs: ${{ steps.list.outputs.envs }}
@@ -52,6 +122,8 @@ jobs:
         run: python firmware/scripts/package_firmware.py --version 0.0.0-dev --output "$RUNNER_TEMP/firmware"
 
   web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -66,6 +138,8 @@ jobs:
           pnpm build
 
   desktop:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -89,3 +163,19 @@ jobs:
       - name: Typecheck and build the release
         working-directory: desktop
         run: pnpm build:release
+
+  # The one check to require in branch protection. It passes when every job passed or was skipped.
+  ci-ok:
+    if: always()
+    needs: [changes, envs, build, test, web, desktop]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Fail if any job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*) exit 1 ;;
+          esac
