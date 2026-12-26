@@ -60,7 +60,9 @@ export function createToolchain(d: ManagerDeps) {
     return set;
   }
   const detectLevel = async (): Promise<void> => dispatch({ type: "level", level: levelFrom(await done(await keys())) });
-  const measure = async (): Promise<void> => dispatch({ type: "disk", bytes: await folderBytes(paths.root) });
+  // The walk over the tools takes seconds once they are installed; shutdown ends it so a short command can exit.
+  const sizing = new AbortController();
+  const measure = async (): Promise<void> => dispatch({ type: "disk", bytes: await folderBytes(paths.root, sizing.signal) });
 
   const ready = detectLevel().catch((e) => d.log(`Could not check the tools: ${String(e)}`));
   void ready.then(measure).catch(() => undefined);
@@ -148,7 +150,7 @@ export function createToolchain(d: ManagerDeps) {
       await rm(paths.root, { recursive: true, force: true, maxRetries: 3 });
     }),
     cancel,
-    shutdown: cancel,
+    shutdown: async () => { sizing.abort(); await cancel(); },
     /** Another program may have set up or removed the tools: look at the disk again. */
     async refresh(): Promise<void> {
       await ready;

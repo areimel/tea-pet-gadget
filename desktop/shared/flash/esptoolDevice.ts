@@ -75,6 +75,9 @@ export function openEsptoolLink(port: WebSerialLike, options: LinkOptions = {}):
     async close(): Promise<void> {
       // A port that has just re-enumerated can leave disconnect() waiting for ever.
       await Promise.race([transport.disconnect(), new Promise<void>((done) => setTimeout(done, CLOSE_TIMEOUT_MS))]);
+      // After a failed write esptool-js keeps the port's writer locked and disconnect() never reaches close(): close
+      // the port ourselves, so it is not left open (closing twice is harmless).
+      await port.close().catch(() => undefined);
       if (pending) writeLine("");
     },
   };

@@ -18,24 +18,26 @@ import { contentStore, lockFile, prepareTree, settleContent, sourceDir } from ".
 let stopWatching: (() => void) | null = null;
 
 /**
- * Another program (the command line) may have set up tools or built: reads both again and tells the page. Safe to
+ * Another program (the command line) may have set up tools, built or saved firmware: reads them again and tells the page. Safe to
  * call at any time; it leaves this program's own running work alone.
  */
 export async function refreshFromDisk(): Promise<void> {
   try {
     await toolchain().refresh();
     await buildService().reload();
-    const local = await imageSets().imageSet("local");
-    if (local) host().emit("flash:image-set-changed", local);
+    for (const source of ["stock", "local"] as const) {
+      const set = await imageSets().imageSet(source);
+      if (set) host().emit("flash:image-set-changed", set);
+    }
   } catch (e) {
     log.warn("engine", "Could not look for outside changes", e);
   }
 }
 
-/** Another process has finished a build or a change to the tools when the work lock goes. */
+/** Another process has finished a build, a change to the tools or a firmware download when its lock goes. */
 function watchWork(): () => void {
-  const lock = lockFile("work");
-  return watchFiles(dirname(lock), [basename(lock)], () => { if (!existsSync(lock)) void refreshFromDisk(); });
+  const locks = [lockFile("work"), lockFile("firmware")];
+  return watchFiles(dirname(locks[0]), locks.map((l) => basename(l)), () => { if (!locks.some((l) => existsSync(l))) void refreshFromDisk(); });
 }
 
 /** `watch`: also notice what another program changed (the app does; a single command does not need to). */

@@ -40,7 +40,7 @@ describe("two processes on one content folder", () => {
     });
     return join(f.content, "teas.yaml");
   }
-  const holder = (pid: number) => writeFile(join(f.content, CONTENT_LOCK), JSON.stringify({ pid, startedAt: 1, what: "saving", token: "t" }));
+  const holder = (pid: number) => writeFile(join(f.content, CONTENT_LOCK), JSON.stringify({ pid, startedAt: Date.now(), what: "saving", token: "t" }));
 
   it("never undoes a running holder's change", async () => {
     const teas = await halfDone();

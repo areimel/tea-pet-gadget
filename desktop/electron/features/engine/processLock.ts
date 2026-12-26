@@ -4,6 +4,7 @@
 import { closeSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeSync } from "node:fs";
 import { dirname } from "node:path";
 import { randomBytes } from "node:crypto";
+import { uptime } from "node:os";
 
 /** How old a file that names no holder must be before it is cleared: its maker may still be writing it. */
 export const UNREADABLE_GRACE_MS = 5_000;
@@ -50,8 +51,12 @@ export function parseRecord(text: string): LockRecord | null {
   }
 }
 
+/** When this computer started, less a margin for a clock set during start-up. */
+export const bootedAt = (now: number): number => now - uptime() * 1000 - 60_000;
+
 export interface StaleCheck {
   now: number;
+  bootedAt: number;
   mtimeMs: number;
   isAlive(pid: number): boolean;
   selfPid: number;
@@ -64,6 +69,8 @@ export function isStale(text: string, c: StaleCheck): boolean {
   if (!record) return c.now - c.mtimeMs > UNREADABLE_GRACE_MS;
   // Our own process id on a lock we do not hold is left over from an earlier run that had the same id.
   if (record.pid === c.selfPid) return !c.isOurs(record.token);
+  // Taken before this computer last started: the holder is gone, whoever has its process id now.
+  if (record.startedAt < c.bootedAt) return true;
   return !c.isAlive(record.pid);
 }
 
@@ -127,7 +134,7 @@ export function tryLock(file: string, what: string, o: LockOptions = {}): () => 
   const token = randomBytes(8).toString("hex");
   const record: LockRecord = { pid: selfPid, startedAt: now(), what, token };
   const stale = (found: { text: string; mtimeMs: number }): boolean => isStale(found.text, {
-    now: now(), mtimeMs: found.mtimeMs, isAlive: o.isAlive ?? processAlive, selfPid, isOurs: (t) => held.has(t),
+    now: now(), bootedAt: bootedAt(Date.now()), mtimeMs: found.mtimeMs, isAlive: o.isAlive ?? processAlive, selfPid, isOurs: (t) => held.has(t),
   });
   let holder = "another task";
   for (let attempt = 0; attempt < 3; attempt++) {

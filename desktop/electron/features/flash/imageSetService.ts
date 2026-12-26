@@ -13,6 +13,8 @@ export interface ImageSetDeps extends StockDeps {
   fs?: StoreFs;
   now?: () => number;
   onLocalChanged?(set: FlashableImageSet): void;
+  /** Runs a save alone among every program on this data folder: a save clears the other folders beside its own. */
+  saving?<T>(save: () => Promise<T>): Promise<T>;
   onError?(what: string, error: unknown): void;
 }
 
@@ -28,6 +30,7 @@ export function createImageSetService(deps: ImageSetDeps): ImageSetService {
   const fs = deps.fs ?? nodeStoreFs;
   const store = createImageStore({ root: deps.root, boardId: deps.boardId, fs, now: deps.now });
   let fetching: Promise<FlashableImageSet> | null = null;
+  const saving = deps.saving ?? (<T>(save: () => Promise<T>): Promise<T> => save());
 
   // Raw file system errors carry paths and jargon: only our own sentences leave this module.
   async function plain<T>(what: string, fallback: string, job: () => Promise<T>): Promise<T> {
@@ -53,7 +56,7 @@ export function createImageSetService(deps: ImageSetDeps): ImageSetService {
     fetchStock() {
       fetching ??= plain("fetch firmware", "Could not save the firmware on this computer.", async () => {
         const { index, verified } = await fetchStock(deps);
-        return store.install("stock", index, verified);
+        return saving(() => store.install("stock", index, verified));
       }).finally(() => { fetching = null; });
       return fetching;
     },
@@ -61,7 +64,7 @@ export function createImageSetService(deps: ImageSetDeps): ImageSetService {
     registerLocal: (dir) => plain("register local firmware", "Could not read or save the built firmware.", async () => {
       const index = await fs.readFile(join(dir, "index.json"));
       const verified = await verifyParts(describeIndex(index, deps.boardId), (file) => fs.readFile(join(dir, ...file.path.split("/"))));
-      const set = await store.install("local", index, verified);
+      const set = await saving(() => store.install("local", index, verified));
       deps.onLocalChanged?.(set);
       return set;
     }),

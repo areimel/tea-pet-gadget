@@ -23,7 +23,7 @@ export function prepareTree(kind: "check" | "build"): Promise<string> {
 }
 
 /** A lock file shared with any other program on this data folder (the app and the command line). */
-export const lockFile = (name: "work" | "check"): string => join(host().userData, "locks", `${name}.lock`);
+export const lockFile = (name: "work" | "check" | "firmware"): string => join(host().userData, "locks", `${name}.lock`);
 
 /** Resolves when no content is being read or written: await it before quitting. */
 export const settleContent = async (): Promise<void> => { await store?.settle(); };

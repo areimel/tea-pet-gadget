@@ -2,6 +2,8 @@
 import { join } from "node:path";
 import type { FlashableImageSet } from "../../../shared/firmware/imageSet";
 import { downloadBytes } from "../download";
+import { withLock } from "../engine/processLock";
+import { lockFile } from "../engine/workspace";
 import { host } from "../host";
 import { log } from "../logger";
 import { createImageSetService, type ImageSetService } from "./imageSetService";
@@ -17,6 +19,7 @@ export function imageSets(): ImageSetService {
     onProgress: (progress) => host().emit("flash:stock-progress", progress),
     onLocalChanged: (set) => host().emit("flash:image-set-changed", set),
     onError: (what, error) => log.warn("flash", what, error),
+    saving: (save) => withLock(lockFile("firmware"), save, { waitMs: 30_000, what: "saving firmware" }),
   });
   return service;
 }

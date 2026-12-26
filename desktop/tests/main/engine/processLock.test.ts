@@ -16,7 +16,7 @@ afterEach(async () => { await rm(dir, { recursive: true, force: true }); });
 const record = (pid: number, token = "t", what = "building the firmware") => JSON.stringify({ pid, startedAt: 1, what, token });
 
 describe("isStale", () => {
-  const check: StaleCheck = { now: 100_000, mtimeMs: 100_000, isAlive: (pid) => pid === 7, selfPid: 1, isOurs: (t) => t === "mine" };
+  const check: StaleCheck = { now: 100_000, bootedAt: 0, mtimeMs: 100_000, isAlive: (pid) => pid === 7, selfPid: 1, isOurs: (t) => t === "mine" };
   it("keeps a running holder's lock and clears a dead one's", () => {
     expect(isStale(record(7), check)).toBe(false);
     expect(isStale(record(8), check)).toBe(true);
@@ -24,6 +24,12 @@ describe("isStale", () => {
   it("knows its own id from an earlier run", () => {
     expect(isStale(record(1, "mine"), check)).toBe(false);
     expect(isStale(record(1, "older"), check)).toBe(true);
+  });
+  it("clears a lock taken before the computer last started, even when its process id is in use again", () => {
+    const text = record(7);
+    const { startedAt } = JSON.parse(text) as { startedAt: number };
+    expect(isStale(text, { ...check, bootedAt: startedAt + 1 })).toBe(true);
+    expect(isStale(text, { ...check, bootedAt: startedAt })).toBe(false);
   });
   it("gives an unreadable file a few seconds", () => {
     expect(isStale("", check)).toBe(false);
