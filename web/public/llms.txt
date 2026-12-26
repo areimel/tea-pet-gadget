@@ -1,0 +1,2015 @@
+# Tea Pet Studio
+
+> Tea Pet Studio is the desktop app for the Tea Pet Gadget, and tea-pet is its command line.
+
+The same reference as a web page: https://areimel.github.io/tea-pet-gadget/cli/
+
+Tea Pet Studio is the desktop app for the Tea Pet Gadget, and tea-pet is its command line. The gadget is an M5Stack Stopwatch running a tea timer for several steeps, with a small pixel pet. With it, people who do not code change the teas, the pet and the look of the screens, build their own firmware (the program the device runs) and install it over USB.
+
+Version 0.1.0.
+
+## Ideas
+
+### Items
+
+What can be changed is split into items: 'teas' (the teas and their steep times), 'title' (the title cards shown at start), 'pet:<name>' (a pet) and 'theme:<name>' (the look of the screens). One pet and one theme are active: those go into a build.
+
+### Your own copy
+
+A change is saved to your own copy in the data folder. The files shipped with the app are never changed, so an item can be reset to the original. The app and tea-pet share the data folder; --data-dir chooses another one.
+
+### Results
+
+With --json the result is one line: {"ok":true,"data":...} or {"ok":false,"error":{"code","message","details"}}. Long tasks print one {"progress":...} line per step first. The exit code says how it ended.
+
+### Key paths
+
+One value in an item's file is named by a key path, such as teas[0].temp_c or states.brewing.motion. Lists count from 0. The checker's messages use the same paths.
+
+### Checking
+
+Content is checked with the firmware build's own rules. Each problem names the file and the key path to fix. A change is saved even when the check then finds problems: read them and fix them. Until the checking tools are installed, the result says the check did not run (ran: false).
+
+### Tools
+
+The tools come in two levels: 'basic' checks content; 'full' also builds firmware and is a large download.
+
+### Firmware and the device
+
+'stock' is the official release. A build makes the 'local' firmware from your content. Installing writes to the device and needs --yes.
+
+## Typical jobs
+
+### See what is there
+
+1. Read what is set up and what to do next. `tea-pet status`
+2. List the items. `tea-pet content list`
+3. List the teas. `tea-pet tea list`
+
+### Change something and check it
+
+1. Look at what is there now. `tea-pet content show`
+2. Change it: the tea commands for teas, `tea-pet tea set`
+3. or one value of any item. Copy a pet or theme first to keep the original as it is. `tea-pet content set`
+4. Check everything and fix what it reports. `tea-pet content validate`
+5. Look at a screen as a picture. `tea-pet preview`
+
+### Build and install
+
+1. See which tools are installed. `tea-pet tools status`
+2. Install the full tools (once; a large download). `tea-pet tools install`
+3. Build your firmware from your content. `tea-pet build run`
+4. Find the device on USB. `tea-pet device ports`
+5. Only when the person asks for it: install on the device. `tea-pet device install`
+
+### Keep or share your changes
+
+1. Save your own items to one file. `tea-pet pack export`
+2. Before bringing a pack in, see what it would replace (--dry-run). `tea-pet pack import`
+
+## Rules for assistants
+
+- Never run 'device install', use --erase, or run 'tools remove', 'content reset' or 'data reset' unless the person asked for exactly that.
+- Do not add --yes on your own to get past a question: ask the person first.
+- Prefer --json and read the result.
+- When a command or the check reports problems, read them and fix the cause. Do not just run it again.
+- Some commands take minutes: installing the full tools and the first build. Let them finish.
+- Do not say that something works on the device unless the person has seen it there.
+
+## Exit codes
+
+- `0`: Done
+- `1`: It failed
+- `2`: The command was typed wrongly, or needs --yes
+- `3`: The content is not valid
+- `4`: Something else is using the same data; try again later
+- `130`: Cancelled
+
+## Options for every command
+
+- `--json`: Print the result as one line of JSON
+- `--data-dir <string>`: Use another data folder
+- `--yes`: Do not ask before deleting or overwriting
+- `--verbose`: Show warnings and error details
+- `--help`: Show how to use a command
+- `--version`: Show the version
+
+## Commands
+
+### Where things are (overview)
+
+#### tea-pet version
+
+Show the app's version and the firmware it was shipped with.
+
+```sh
+tea-pet version [options]
+```
+
+Example:
+
+```sh
+tea-pet version
+```
+
+Changes: nothing.
+
+#### tea-pet data path
+
+Show the folder that holds your teas, pets, themes, settings and tools.
+
+The app uses the same folder. --data-dir or TEA_PET_DATA_DIR chooses another one.
+
+```sh
+tea-pet data path [options]
+```
+
+Example:
+
+```sh
+tea-pet data path
+```
+
+Changes: nothing.
+
+#### tea-pet links
+
+Show the project's web addresses.
+
+```sh
+tea-pet links [options]
+```
+
+Example:
+
+```sh
+tea-pet links
+```
+
+Changes: nothing.
+
+#### tea-pet data reset
+
+Put the settings back to their defaults and forget the last update check.
+
+The same as the app's data reset. It does not touch your teas, pets, themes or title cards, the build tools, downloaded or built firmware, or the logs.
+
+```sh
+tea-pet data reset [options]
+```
+
+Example:
+
+```sh
+tea-pet data reset --yes
+```
+
+Changes: settings. Needs --yes (or an answer at the question).
+
+### What is set up and what is not (status)
+
+#### tea-pet status
+
+Show what is set up, what has been built, and what to do next.
+
+```sh
+tea-pet status [options]
+```
+
+Example:
+
+```sh
+tea-pet status
+```
+
+Changes: nothing.
+
+### Teas, pets, themes and title cards as files (content)
+
+#### tea-pet content list
+
+List the teas, title cards, pets and themes.
+
+Origin is stock (as shipped), edited (your changed copy) or added (made by you). Active marks the pet and theme that a build uses.
+
+```sh
+tea-pet content list [options]
+```
+
+Example:
+
+```sh
+tea-pet content list
+```
+
+Changes: nothing.
+
+#### tea-pet content show
+
+Show the text of an item's file.
+
+Prints the file that can be edited. With --file, prints one of the item's other files, which are read only. With --json the result holds the revision to give to content write.
+
+```sh
+tea-pet content show <item> [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+
+Options:
+
+- `--file <string>`: Another file of the item, such as CREDITS.md
+
+Example:
+
+```sh
+tea-pet content show teas
+```
+
+Changes: nothing.
+
+#### tea-pet content write
+
+Replace an item's whole file with new text.
+
+The text comes from a file, or from standard input with '--file -'. With --revision (from content show) the change is refused if the item was changed since. The text is saved even when the check then finds problems; they are listed in the result. content set changes one value and is often easier.
+
+```sh
+tea-pet content write <item> --file <string> [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+
+Options:
+
+- `--file <string>`: The file holding the new text, or - for standard input (needed)
+- `--revision <string>`: Refuse the change unless the item still has this revision
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet content write teas --file teas.yaml
+```
+
+Changes: content.
+
+#### tea-pet content get
+
+Show one value from an item's file.
+
+The key path is written as the checker's messages write it. Lists count from 0.
+
+```sh
+tea-pet content get <item> <key> [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+- `key`: Key path, such as teas[0].temp_c or animations.idle.fps (needed)
+
+Example:
+
+```sh
+tea-pet content get teas teas[0].temp_c
+```
+
+Changes: nothing.
+
+#### tea-pet content set
+
+Change one value in an item's file.
+
+Comments and everything else in the file stay as they are. A value that is a number stays a number and text stays text. For a new key, a number or true/false is stored as such; --as-text stores it as text. --remove takes an optional key, or one list entry, out of the file.
+
+```sh
+tea-pet content set <item> <key> [value] [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+- `key`: Key path, such as teas[0].temp_c or animations.idle.fps (needed)
+- `value`: The new value (leave it out with --remove)
+
+Options:
+
+- `--remove`: Take the key out of the file
+- `--as-text`: Store the value as text even if it looks like a number
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet content set teas teas[0].temp_c 75
+```
+
+Changes: content.
+
+#### tea-pet content reset
+
+Put an item back to the shipped version, or delete one you added.
+
+'content reset teas' brings back the shipped teas. Your changes to the item are lost.
+
+```sh
+tea-pet content reset <item> [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet content reset teas --yes
+```
+
+Changes: content. Needs --yes (or an answer at the question).
+
+#### tea-pet content duplicate
+
+Make a copy of a pet or theme under a new name.
+
+The name may be a folder name (mint_sprout) or a display name ("Mint sprout"), which is turned into one.
+
+```sh
+tea-pet content duplicate <item> <name> [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+- `name`: The new pet's or theme's name (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet content duplicate pet:sprout "Mint sprout"
+```
+
+Changes: content.
+
+#### tea-pet content use
+
+Choose the pet or theme that a build uses.
+
+```sh
+tea-pet content use <item> [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+
+Example:
+
+```sh
+tea-pet content use pet:mint_sprout
+```
+
+Changes: content.
+
+#### tea-pet content validate
+
+Check all your content with the build's own checker.
+
+Ends with exit code 3 and lists the problems when something is wrong. Needs the checking tools.
+
+```sh
+tea-pet content validate [options]
+```
+
+Example:
+
+```sh
+tea-pet content validate
+```
+
+Changes: nothing.
+
+#### tea-pet content contract
+
+Show what themes and pets may use: screens, value slots, actions, states and limits.
+
+```sh
+tea-pet content contract [options]
+```
+
+Example:
+
+```sh
+tea-pet content contract --json
+```
+
+Changes: nothing.
+
+#### tea-pet content image list
+
+List an item's pictures and their sizes.
+
+```sh
+tea-pet content image list <item> [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+
+Example:
+
+```sh
+tea-pet content image list pet:sprout
+```
+
+Changes: nothing.
+
+#### tea-pet content image get
+
+Save one of an item's pictures to a file.
+
+Replacing a file that is already there needs --yes.
+
+```sh
+tea-pet content image get <item> <name> --out <string> [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+- `name`: The picture's file name, such as sprites.png (needed)
+
+Options:
+
+- `--out <string>`: Where to save the picture (needed)
+
+Example:
+
+```sh
+tea-pet content image get pet:sprout sprites.png --out sprites.png
+```
+
+Changes: files. Replacing a file that is already there needs --yes.
+
+#### tea-pet content image set
+
+Add or replace a picture of a pet or theme.
+
+Only the picture is written. The item's file is not changed: a new name is used only once a key in the file names it (content set). Without --as the picture keeps its own file name, made safe.
+
+```sh
+tea-pet content image set <item> <png> [options]
+```
+
+Arguments:
+
+- `item`: teas, title, pet:<name> or theme:<name> (content list shows them) (needed)
+- `png`: The PNG picture to copy in (needed)
+
+Options:
+
+- `--as <string>`: The file name to give it inside the item
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet content image set pet:my_pet new-sheet.png --as sprites.png
+```
+
+Changes: content.
+
+### Teas and their steep times (tea)
+
+#### tea-pet tea list
+
+List the teas in the order the device shows them.
+
+```sh
+tea-pet tea list [options]
+```
+
+Example:
+
+```sh
+tea-pet tea list
+```
+
+Changes: nothing.
+
+#### tea-pet tea show
+
+Show one tea and its steep times.
+
+```sh
+tea-pet tea show <tea> [options]
+```
+
+Arguments:
+
+- `tea`: The tea's name, or its number in 'tea list' (needed)
+
+Example:
+
+```sh
+tea-pet tea show Oolong
+```
+
+Changes: nothing.
+
+#### tea-pet tea add
+
+Add a tea at the end of the list.
+
+A name another tea already has gets a number after it.
+
+```sh
+tea-pet tea add [options]
+```
+
+Options:
+
+- `--name <string>`: The tea's name
+- `--temp <number>`: Water temperature in °C
+- `--steeps <string>`: Steep times in seconds, such as 60,90,120
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet tea add --name Sencha --temp 75 --steeps 60,30,90
+```
+
+Changes: content.
+
+#### tea-pet tea set
+
+Change a tea's name, temperature or steep times.
+
+```sh
+tea-pet tea set <tea> [options]
+```
+
+Arguments:
+
+- `tea`: The tea's name, or its number in 'tea list' (needed)
+
+Options:
+
+- `--name <string>`: The tea's name
+- `--temp <number>`: Water temperature in °C
+- `--steeps <string>`: Steep times in seconds, such as 60,90,120
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet tea set Oolong --temp 90
+```
+
+Changes: content.
+
+#### tea-pet tea remove
+
+Remove a tea.
+
+```sh
+tea-pet tea remove <tea> [options]
+```
+
+Arguments:
+
+- `tea`: The tea's name, or its number in 'tea list' (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet tea remove Sencha --yes
+```
+
+Changes: content. Needs --yes (or an answer at the question).
+
+#### tea-pet tea move
+
+Move a tea to another place in the list.
+
+```sh
+tea-pet tea move <tea> <position> [options]
+```
+
+Arguments:
+
+- `tea`: The tea's name, or its number in 'tea list' (needed)
+- `position`: Its new number, from 1 (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet tea move Oolong 1
+```
+
+Changes: content.
+
+#### tea-pet tea duplicate
+
+Copy a tea; the copy goes right after it.
+
+```sh
+tea-pet tea duplicate <tea> [options]
+```
+
+Arguments:
+
+- `tea`: The tea's name, or its number in 'tea list' (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet tea duplicate Oolong
+```
+
+Changes: content.
+
+#### tea-pet tea steep add
+
+Add a steep after a tea's last one.
+
+```sh
+tea-pet tea steep add <tea> [options]
+```
+
+Arguments:
+
+- `tea`: The tea's name, or its number in 'tea list' (needed)
+
+Options:
+
+- `--seconds <number>`: How long; left out, the last steep's time
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet tea steep add Oolong --seconds 90
+```
+
+Changes: content.
+
+#### tea-pet tea steep set
+
+Change the time of one steep.
+
+```sh
+tea-pet tea steep set <tea> <steep> <seconds> [options]
+```
+
+Arguments:
+
+- `tea`: The tea's name, or its number in 'tea list' (needed)
+- `steep`: The steep's number, from 1 (needed)
+- `seconds`: How long, in seconds (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet tea steep set Oolong 2 25
+```
+
+Changes: content.
+
+#### tea-pet tea steep remove
+
+Remove one steep from a tea.
+
+```sh
+tea-pet tea steep remove <tea> <steep> [options]
+```
+
+Arguments:
+
+- `tea`: The tea's name, or its number in 'tea list' (needed)
+- `steep`: The steep's number, from 1 (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet tea steep remove Oolong 7
+```
+
+Changes: content.
+
+#### tea-pet tea reset
+
+Put back the teas the app came with.
+
+```sh
+tea-pet tea reset [options]
+```
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet tea reset --yes
+```
+
+Changes: content. Needs --yes (or an answer at the question).
+
+### Pets (pet)
+
+#### tea-pet pet list
+
+List the pets and which one is used on the device.
+
+```sh
+tea-pet pet list [options]
+```
+
+Example:
+
+```sh
+tea-pet pet list
+```
+
+Changes: nothing.
+
+#### tea-pet pet show
+
+Show a pet's pictures, sizes, animations and reactions.
+
+Frames are numbered from 0, left to right and top to bottom on the sprite sheet.
+
+```sh
+tea-pet pet show <pet> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+
+Example:
+
+```sh
+tea-pet pet show sprout
+```
+
+Changes: nothing.
+
+#### tea-pet pet set
+
+Change a pet's name, frame size or size on screen.
+
+```sh
+tea-pet pet set <pet> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+
+Options:
+
+- `--name <string>`: The name shown for the pet
+- `--frame-width <number>`: Width of one frame on the sheet, in pixels
+- `--frame-height <number>`: Height of one frame on the sheet, in pixels
+- `--scale <number>`: Size on screen, in times the sheet's size
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet set sprout --scale 4
+```
+
+Changes: content.
+
+#### tea-pet pet sheet
+
+Replace a pet's sprite sheet.
+
+```sh
+tea-pet pet sheet <pet> <png> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+- `png`: The PNG picture to use (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet sheet my_pet frames.png --yes
+```
+
+Changes: content. Needs --yes (or an answer at the question).
+
+#### tea-pet pet background
+
+Replace the background behind a pet.
+
+```sh
+tea-pet pet background <pet> <png> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+- `png`: The PNG picture to use (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet background my_pet meadow.png --yes
+```
+
+Changes: content. Needs --yes (or an answer at the question).
+
+#### tea-pet pet duplicate
+
+Make a copy of a pet to change.
+
+```sh
+tea-pet pet duplicate <pet> <new-name> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+- `new-name`: The name of the copy (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet duplicate sprout "My pet"
+```
+
+Changes: content.
+
+#### tea-pet pet use
+
+Choose the pet that goes on the device at the next build.
+
+```sh
+tea-pet pet use <pet> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet use sprout
+```
+
+Changes: content.
+
+#### tea-pet pet reset
+
+Undo your changes to a pet; one you made yourself is deleted.
+
+```sh
+tea-pet pet reset <pet> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet reset sprout --yes
+```
+
+Changes: content. Needs --yes (or an answer at the question).
+
+#### tea-pet pet animation list
+
+List a pet's animations.
+
+```sh
+tea-pet pet animation list <pet> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+
+Example:
+
+```sh
+tea-pet pet animation list sprout
+```
+
+Changes: nothing.
+
+#### tea-pet pet animation add
+
+Add an animation to a pet.
+
+```sh
+tea-pet pet animation add <pet> <animation> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+- `animation`: The animation's name (needed)
+
+Options:
+
+- `--fps <number>`: Frames per second
+- `--loop <string>`: Repeat (true) or play once (false) (one of: true, false)
+- `--frames <string>`: All its frames in playing order, such as 0,1,2,1
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet animation add my_pet wave --frames 20,21,22 --fps 6 --loop true
+```
+
+Changes: content.
+
+#### tea-pet pet animation set
+
+Change an animation's speed, repeat or frames.
+
+--frames gives the whole list, so it also adds, removes and reorders frames. Frames count from 0 on the sheet.
+
+```sh
+tea-pet pet animation set <pet> <animation> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+- `animation`: The animation's name (needed)
+
+Options:
+
+- `--fps <number>`: Frames per second
+- `--loop <string>`: Repeat (true) or play once (false) (one of: true, false)
+- `--frames <string>`: All its frames in playing order, such as 0,1,2,1
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet animation set my_pet idle --fps 3
+```
+
+Changes: content.
+
+#### tea-pet pet animation rename
+
+Rename an animation; reactions that use it follow.
+
+```sh
+tea-pet pet animation rename <pet> <animation> <new-name> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+- `animation`: The animation's name (needed)
+- `new-name`: Its new name (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet animation rename my_pet cheer party
+```
+
+Changes: content.
+
+#### tea-pet pet animation remove
+
+Delete an animation; reactions that use it go back to the same as waiting.
+
+```sh
+tea-pet pet animation remove <pet> <animation> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+- `animation`: The animation's name (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet animation remove my_pet wave --yes
+```
+
+Changes: content. Needs --yes (or an answer at the question).
+
+#### tea-pet pet state list
+
+Show what a pet does in each state.
+
+```sh
+tea-pet pet state list <pet> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+
+Example:
+
+```sh
+tea-pet pet state list sprout
+```
+
+Changes: nothing.
+
+#### tea-pet pet state set
+
+Choose a pet's animation and movement for one state.
+
+--animation "" removes the reaction, so the pet does the same as while waiting. 'pet state list' shows the states.
+
+```sh
+tea-pet pet state set <pet> <state> [options]
+```
+
+Arguments:
+
+- `pet`: The pet's name, as 'pet list' shows it (needed)
+- `state`: The state, such as brewing (needed)
+
+Options:
+
+- `--animation <string>`: One of the pet's animations, or "" for the same as waiting
+- `--motion <string>`: none, hop or another movement the firmware has
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pet state set my_pet brewing --animation watch
+```
+
+Changes: content.
+
+### Screen themes (theme)
+
+#### tea-pet theme list
+
+List the themes and which one is used on the device.
+
+```sh
+tea-pet theme list [options]
+```
+
+Example:
+
+```sh
+tea-pet theme list
+```
+
+Changes: nothing.
+
+#### tea-pet theme show
+
+Show a theme's colours, text styles and screens, or one screen's elements.
+
+```sh
+tea-pet theme show <theme> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+
+Options:
+
+- `--screen <string>`: Show this screen's elements, with their numbers
+
+Example:
+
+```sh
+tea-pet theme show sprout
+```
+
+Changes: nothing.
+
+#### tea-pet theme duplicate
+
+Make a copy of a theme to change.
+
+```sh
+tea-pet theme duplicate <theme> <new-name> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+- `new-name`: The name of the copy (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet theme duplicate sprout "My theme"
+```
+
+Changes: content.
+
+#### tea-pet theme use
+
+Choose the theme that goes on the device at the next build.
+
+```sh
+tea-pet theme use <theme> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet theme use sprout
+```
+
+Changes: content.
+
+#### tea-pet theme reset
+
+Undo your changes to a theme; one you made yourself is deleted.
+
+```sh
+tea-pet theme reset <theme> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet theme reset sprout --yes
+```
+
+Changes: content. Needs --yes (or an answer at the question).
+
+#### tea-pet theme colour set
+
+Change a colour everywhere the theme uses it.
+
+```sh
+tea-pet theme colour set <theme> <name> <value> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+- `name`: The colour's name, such as ink (needed)
+- `value`: The colour as #rrggbb (quote it in a terminal) (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet theme colour set my_theme ink "#203040"
+```
+
+Changes: content.
+
+#### tea-pet theme style set
+
+Change a text style's colour, outline or size.
+
+--outline none and --scale none take the outline or the size out of the style.
+
+```sh
+tea-pet theme style set <theme> <style> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+- `style`: The text style's name, such as title (needed)
+
+Options:
+
+- `--colour <string>`: One of the theme's colour names
+- `--outline <string>`: One of the theme's colour names, or none
+- `--scale <string>`: Size in times, or none for the normal size
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet theme style set my_theme title --colour sky --scale 3
+```
+
+Changes: content.
+
+#### tea-pet theme screen set
+
+Change a screen's background.
+
+```sh
+tea-pet theme screen set <theme> <screen> --background <string> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+- `screen`: The screen, such as menu (needed)
+
+Options:
+
+- `--background <string>`: pet (the pet's picture) or a colour name (needed)
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet theme screen set my_theme menu --background cream
+```
+
+Changes: content.
+
+#### tea-pet theme layout show
+
+Show where the button labels and the notice sit on every screen.
+
+buttons.radius is the distance from the centre; angles are degrees clockwise from 12 o'clock; notice.at.0 and notice.at.1 are the centre across and the first line down.
+
+```sh
+tea-pet theme layout show <theme> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+
+Example:
+
+```sh
+tea-pet theme layout show sprout
+```
+
+Changes: nothing.
+
+#### tea-pet theme layout set
+
+Move the button labels or the notice.
+
+```sh
+tea-pet theme layout set <theme> <key> <value> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+- `key`: One of the keys 'theme layout show' lists (needed)
+- `value`: The new number (needed)
+
+Options:
+
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet theme layout set my_theme buttons.a.angle -50
+```
+
+Changes: content.
+
+#### tea-pet theme element set
+
+Change one element's words, style, size or place.
+
+Which of these an element has differs: 'theme show <theme> --screen <screen>' lists them. Adding and removing elements is not possible.
+
+```sh
+tea-pet theme element set <theme> <screen> <element> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+- `screen`: The screen, such as menu (needed)
+- `element`: The element's number in 'theme show --screen' (needed)
+
+Options:
+
+- `--text <string>`: The words shown
+- `--style <string>`: One of the theme's text styles
+- `--align <string>`: left, center or right; none takes it out
+- `--chars <string>`: Room for characters
+- `--scale <string>`: Size in times
+- `--x <number>`: Across, in screen pixels
+- `--y <number>`: Down, in screen pixels
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet theme element set my_theme menu 1 --text "MY TEA"
+```
+
+Changes: content.
+
+#### tea-pet theme element nudge
+
+Move an element by a few pixels.
+
+```sh
+tea-pet theme element nudge <theme> <screen> <element> [options]
+```
+
+Arguments:
+
+- `theme`: The theme's name, as 'theme list' shows it (needed)
+- `screen`: The screen, such as menu (needed)
+- `element`: The element's number in 'theme show --screen' (needed)
+
+Options:
+
+- `--dx <number>`: Pixels to the right (negative: left) (default: 0)
+- `--dy <number>`: Pixels down (negative: up) (default: 0)
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet theme element nudge my_theme menu 1 --dy -4
+```
+
+Changes: content.
+
+### Share content as a pack (pack)
+
+#### tea-pet pack export
+
+Save your own teas, pets, themes and title cards to one zip file.
+
+Only what you changed or added goes in, with the art's credits. Replacing a file that is already there needs --yes.
+
+```sh
+tea-pet pack export <file> [options]
+```
+
+Arguments:
+
+- `file`: Where to save the pack (.zip is added if missing) (needed)
+
+Example:
+
+```sh
+tea-pet pack export my-teas.zip
+```
+
+Changes: files. Replacing a file that is already there needs --yes.
+
+#### tea-pet pack import
+
+Bring in the teas, pets, themes and title cards from a pack.
+
+An item you already changed or added is replaced only after you agree (--yes). --dry-run shows what the pack holds and changes nothing.
+
+```sh
+tea-pet pack import <file> [options]
+```
+
+Arguments:
+
+- `file`: The pack's zip file (needed)
+
+Options:
+
+- `--dry-run`: Only report what would be imported and replaced
+- `--no-check`: Do not check the content after the change (faster when making several)
+
+Example:
+
+```sh
+tea-pet pack import my-teas.zip --dry-run
+```
+
+Changes: content. Needs --yes (or an answer at the question).
+
+### The tools that check and build firmware (tools)
+
+#### tea-pet tools status
+
+Show which tools for checking and building are set up.
+
+```sh
+tea-pet tools status [options]
+```
+
+Example:
+
+```sh
+tea-pet tools status
+```
+
+Changes: nothing.
+
+#### tea-pet tools install
+
+Download and set up the tools for checking content (basic) or also for building firmware (full).
+
+Setting up building downloads about 750 MB and takes about 7 GB of disk space. Checking alone is a small download. It waits until the work is done; Ctrl+C cancels.
+
+```sh
+tea-pet tools install <level> [options]
+```
+
+Arguments:
+
+- `level`: basic (check content) or full (also build) (needed; one of: basic, full)
+
+Example:
+
+```sh
+tea-pet tools install basic
+```
+
+Changes: tools. Can take a long time.
+
+#### tea-pet tools repair
+
+Delete the building tools and download them again.
+
+Setting up building downloads about 750 MB and takes about 7 GB of disk space.
+
+```sh
+tea-pet tools repair [options]
+```
+
+Example:
+
+```sh
+tea-pet tools repair --yes
+```
+
+Changes: tools. Needs --yes (or an answer at the question). Can take a long time.
+
+#### tea-pet tools remove
+
+Remove the checking and building tools to free disk space.
+
+Your teas, pets and themes stay. The tools can be set up again at any time.
+
+```sh
+tea-pet tools remove [options]
+```
+
+Example:
+
+```sh
+tea-pet tools remove --yes
+```
+
+Changes: tools. Needs --yes (or an answer at the question). Can take a long time.
+
+### Build your own firmware (build)
+
+#### tea-pet build run
+
+Build your own firmware from your content and wait until it is done.
+
+Needs the full build tools. The first build takes much longer than later ones. Ctrl+C cancels.
+
+```sh
+tea-pet build run [options]
+```
+
+Options:
+
+- `--no-log`: Do not show the build's log while it runs
+
+Example:
+
+```sh
+tea-pet build run
+```
+
+Changes: firmware. Can take a long time.
+
+#### tea-pet build status
+
+Show whether your firmware has been built and is up to date with your content.
+
+```sh
+tea-pet build status [options]
+```
+
+Example:
+
+```sh
+tea-pet build status
+```
+
+Changes: nothing.
+
+#### tea-pet build log
+
+Show the log of the last build made from the command line.
+
+A build made in the app keeps its log in the app only.
+
+```sh
+tea-pet build log [options]
+```
+
+Options:
+
+- `--tail <number>`: Only the last this many lines
+
+Example:
+
+```sh
+tea-pet build log
+```
+
+Changes: nothing.
+
+### Ready-made and built firmware (firmware)
+
+#### tea-pet firmware show
+
+Show the saved official (stock) firmware or the one you built (local).
+
+```sh
+tea-pet firmware show <source> [options]
+```
+
+Arguments:
+
+- `source`: stock (the official release) or local (your build) (needed; one of: stock, local)
+
+Example:
+
+```sh
+tea-pet firmware show stock
+```
+
+Changes: nothing.
+
+#### tea-pet firmware fetch
+
+Download the newest official firmware, check it and save it.
+
+```sh
+tea-pet firmware fetch [options]
+```
+
+Example:
+
+```sh
+tea-pet firmware fetch
+```
+
+Changes: firmware. Can take a long time.
+
+### The device on USB (device)
+
+#### tea-pet device ports
+
+List the serial ports where the device is plugged in.
+
+Only reads the system's list of ports: nothing is opened and nothing on the device changes.
+
+```sh
+tea-pet device ports [options]
+```
+
+Example:
+
+```sh
+tea-pet device ports
+```
+
+Changes: nothing.
+
+#### tea-pet device info
+
+Ask the device what kind of chip and how much storage it has.
+
+This restarts the device (into its built-in loader and back), so it asks first or needs --yes. Nothing is written to its storage.
+
+```sh
+tea-pet device info [options]
+```
+
+Options:
+
+- `--port <string>`: Which port to use, when there are several (see 'device ports')
+- `--any-port`: Allow --port to name a port with another USB id
+
+Example:
+
+```sh
+tea-pet device info --yes
+```
+
+Changes: device. Needs --yes (or an answer at the question).
+
+#### tea-pet device install
+
+Install firmware on the device over USB.
+
+The chip, the firmware and the storage size are checked before anything is written. --erase also deletes everything saved on the device, including WiFi details.
+
+```sh
+tea-pet device install [options]
+```
+
+Options:
+
+- `--source <string>`: stock: the official release. local: your own last build (one of: stock, local; default: stock)
+- `--erase`: Erase everything on the device first
+- `--fetch`: Download the latest official release first
+- `--port <string>`: Which port to use, when there are several (see 'device ports')
+- `--any-port`: Allow --port to name a port with another USB id
+
+Example:
+
+```sh
+tea-pet device install --yes
+```
+
+Changes: device. Needs --yes (or an answer at the question). Can take a long time.
+
+### The app's settings (settings)
+
+#### tea-pet settings get
+
+Show the app's settings, or one of them.
+
+```sh
+tea-pet settings get [name] [options]
+```
+
+Arguments:
+
+- `name`: The setting; leave it out to see them all
+
+Example:
+
+```sh
+tea-pet settings get
+```
+
+Changes: nothing.
+
+#### tea-pet settings set
+
+Change one of the app's settings.
+
+An open app picks the change up at once. 'tea-pet settings get' lists the settings and what each takes.
+
+```sh
+tea-pet settings set <name> <value> [options]
+```
+
+Arguments:
+
+- `name`: The setting (needed)
+- `value`: The new value; 'none' clears the accent or the skipped version (needed)
+
+Example:
+
+```sh
+tea-pet settings set mode dark
+```
+
+Changes: settings.
+
+#### tea-pet settings reset
+
+Put every setting back to how it was when the app was installed.
+
+Your teas, pets, themes and tools are not touched.
+
+```sh
+tea-pet settings reset [options]
+```
+
+Example:
+
+```sh
+tea-pet settings reset --yes
+```
+
+Changes: settings. Needs --yes (or an answer at the question).
+
+### Updates to the app (update)
+
+#### tea-pet update check
+
+See whether there is a newer version of the app.
+
+Asks GitHub for the app's releases and remembers the answer, as the app does.
+
+```sh
+tea-pet update check [options]
+```
+
+Example:
+
+```sh
+tea-pet update check
+```
+
+Changes: nothing.
+
+#### tea-pet update skip
+
+Stop being told about the newer version that is on offer.
+
+Uses the last check. A later release is offered again.
+
+```sh
+tea-pet update skip [options]
+```
+
+Example:
+
+```sh
+tea-pet update skip
+```
+
+Changes: settings.
+
+#### tea-pet update download
+
+Download the newer version's installer and check it, without installing it.
+
+The installer is a Linux (x64) .deb package. An existing file is never overwritten.
+
+```sh
+tea-pet update download --out <string> [options]
+```
+
+Options:
+
+- `--out <string>`: The folder to put the installer in (needed)
+
+Example:
+
+```sh
+tea-pet update download --out ~/Downloads
+```
+
+Changes: files. Can take a long time.
+
+#### tea-pet update install
+
+Download the newer version of the app, check it and install it.
+
+Only for an app installed from its .deb package on Linux (x64). The system asks for your password. The app's version is replaced; your teas, pets, themes and settings stay.
+
+```sh
+tea-pet update install [options]
+```
+
+Example:
+
+```sh
+tea-pet update install
+```
+
+Changes: app. Needs --yes (or an answer at the question). Can take a long time.
+
+### Pictures of the device's screens (preview)
+
+#### tea-pet preview list
+
+List the screens that can be drawn, and the pet states, themes and pets to draw them with.
+
+```sh
+tea-pet preview list [options]
+```
+
+Options:
+
+- `--theme <string>`: The theme to draw with (default: the one in use)
+
+Example:
+
+```sh
+tea-pet preview list
+```
+
+Changes: nothing.
+
+#### tea-pet preview
+
+Draw one screen of the device to a PNG picture.
+
+Draws your theme and pet as they are now, with sample words and values. 'preview list' shows the screens. The same command line always gives the same picture: the animation is at its start unless --frame or --time-ms say otherwise.
+
+```sh
+tea-pet preview <screen> --out <string> [options]
+```
+
+Arguments:
+
+- `screen`: The screen's id, such as menu (preview list shows them) (needed)
+
+Options:
+
+- `--out <string>`: Where to save the picture (needed)
+- `--theme <string>`: The theme to draw with (default: the one in use)
+- `--pet <string>`: The pet to draw with (default: the one in use)
+- `--state <string>`: The pet's state, such as brewing (default: idle)
+- `--frame <number>`: Which step of the pet's animation, from 0
+- `--time-ms <number>`: How long after the animation began, in milliseconds
+- `--scale <number>`: Picture pixels per screen pixel; 2 is the device's own size (one of: 1, 2, 3, 4; default: 2)
+- `--round`: Cut to the round screen, clear outside
+- `--values <string>`: Text to show in place of the samples: time_left=0:05,tea_name=Sencha
+
+Example:
+
+```sh
+tea-pet preview menu --out menu.png
+```
+
+Changes: files. Replacing a file that is already there needs --yes.
+
+#### tea-pet preview all
+
+Draw every screen of a theme to PNG pictures in a folder.
+
+Each file is named after its screen, such as menu.png. The pet is waiting and the values are samples.
+
+```sh
+tea-pet preview all --out <string> [options]
+```
+
+Options:
+
+- `--out <string>`: The folder for the pictures; it is made if missing (needed)
+- `--theme <string>`: The theme to draw with (default: the one in use)
+- `--pet <string>`: The pet to draw with (default: the one in use)
+- `--scale <number>`: Picture pixels per screen pixel; 2 is the device's own size (one of: 1, 2, 3, 4; default: 2)
+- `--round`: Cut to the round screen, clear outside
+
+Example:
+
+```sh
+tea-pet preview all --out screens
+```
+
+Changes: files. Replacing a file that is already there needs --yes.
+
+### Serve the commands to an AI assistant (mcp)
+
+#### tea-pet mcp
+
+Serve the commands to an AI assistant over the Model Context Protocol.
+
+Your assistant starts this itself: see 'tea-pet mcp config' for what to give it. It talks over standard input and output and stops when the input ends.
+
+```sh
+tea-pet mcp [options]
+```
+
+Example:
+
+```sh
+tea-pet mcp
+```
+
+Changes: nothing. Can take a long time.
+
+#### tea-pet mcp config
+
+Show the settings that connect an AI assistant to tea-pet.
+
+Prints the text to paste into the assistant's MCP settings. No file is written.
+
+```sh
+tea-pet mcp config [options]
+```
+
+Options:
+
+- `--client <string>`: The assistant (one of: claude-code, claude-desktop, cursor, generic; default: generic)
+
+Example:
+
+```sh
+tea-pet mcp config --client claude-code
+```
+
+Changes: nothing.
+
+### A guide for people and AI assistants (guide)
+
+#### tea-pet guide
+
+Explain how to use tea-pet, with every command.
+
+Meant to be read once, by a person or an AI assistant, before using the other commands. With --json and no --format the result is the guide as structured data.
+
+```sh
+tea-pet guide [options]
+```
+
+Options:
+
+- `--format <string>`: How to write it (one of: text, markdown, json)
+
+Example:
+
+```sh
+tea-pet guide
+```
+
+Changes: nothing.

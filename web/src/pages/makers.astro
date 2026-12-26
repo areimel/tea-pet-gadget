@@ -7,6 +7,7 @@ import FileExcerpt from "../components/FileExcerpt.astro";
 import PetSprite from "../components/PetSprite.astro";
 import { makers as m } from "../content/makers";
 import { repoFile } from "../content/site";
+import { withBase } from "../lib/project";
 import { readRepoFile, readPet, SITE_PET, headerComment } from "../lib/device";
 
 const teas = readRepoFile(m.tea.path);
@@ -24,6 +25,7 @@ const guide = repoFile(m.build.commandsPath);
     <h1>{m.intro.heading}</h1>
     <p class="lede">{m.intro.lede}</p>
     <p>{m.intro.detail}</p>
+    <p>{m.commandLine.before} <a href={withBase("cli/")}>{m.commandLine.link}</a>.</p>
   </div>
 
   <Section id={m.tea.id} title={m.tea.title}>
