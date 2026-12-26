@@ -6,6 +6,16 @@ relate to the firmware is in `../docs/desktop-app.md`; the designs are
 `../docs/superpowers/specs/2026-12-26-desktop-app-design.md` and
 `...-desktop-cli-design.md`. The code wins over all of them.
 
+The app's sections are Device, Teas, Pets, Themes and Build. It ships the tracked
+firmware source, keeps the user's edits apart from it, and builds with updates and
+OTA off, only the chosen pet, and a `-custom` version. `tea-pet` is the same
+engine without a window (under the app's binary in Node mode), sharing the app's
+user data folder. The app also has no title card editor or 3D preview.
+
+`@tea-pet/screen` (drawing) and `@tea-pet/brand` (name, ids, repository, links,
+tag prefixes) are workspace packages in `../packages/`, bundled into the app
+(devDependencies). Import them by name.
+
 Terms: **main** is the Node side (`electron/`). The **page** is `renderer/`,
 sandboxed and untrusted. The **preload** (`electron/preload.ts`) is the only
 bridge and exposes `window.app`. **`tea-pet`** is the command line (`cli/`): a
@@ -20,15 +30,17 @@ repository root (one workspace, one lockfile) and `pnpm dev` here.
 
 Before every commit: `pnpm typecheck && pnpm test`, and check the exit status
 itself (do not pipe it through `tail` or `grep`). `pnpm build` checks types and
-bundles both sides and `cli.js`. `pnpm test:cli` runs the built command line as a
-real process. After changing a command or the guide run `pnpm docs:cli` and commit
-the website's two files; a test fails when they are stale. `pnpm test:e2e` needs
-Xephyr or Xvfb. CI (`desktop` job in `../.github/workflows/ci.yml`) runs the tests
-and the release build. There is no lint or format script: two spaces, double
-quotes, semicolons.
+bundles both sides and `cli.js`. `pnpm test:cli` runs the built command line as
+a real process. After changing a command or the guide run `pnpm docs:cli` and
+commit the website's two files; a test fails when they are stale. `pnpm
+test:e2e` needs Xephyr or Xvfb. CI (`desktop` job in
+`../.github/workflows/ci.yml`) runs the tests and the release build (the
+workflow is not yet run on GitHub in its present form). There is no lint or
+format script: two spaces, double quotes, semicolons.
 
-No test may use a real network, run a long process or open a serial port. Never
-flash, erase or open a device unless the owner asked for that device.
+No test may use a real network, run a long process or open a serial port. Do not
+open a device unless the owner asked for that device (for flashing and erasing,
+see Flashing safety in `../AGENTS.md`).
 
 ## Architecture
 
@@ -71,10 +83,14 @@ scripts/                       dev, build, bundle-source, release and theme chec
   contents of `../firmware/` plus the root's `CREDITS.md` and `LICENSE`) is
   copied to a tree under the user data folder, the user's items are laid over
   it, `scripts/check_content.py` runs on it, then `pio run` and
-  `scripts/package_firmware.py`. The firmware is not changed for the app.
-  Users' saved edits mirror the bundle's paths, so its layout does not change:
-  `tests/fixtures/bundle-files.txt` lists it, updated only when firmware files
-  are added or removed.
+  `scripts/package_firmware.py`.
+  The bundle's layout is a compatibility contract with the released app
+  `desktop-v0.1.0` (users' saved edits mirror its paths):
+  `tests/fixtures/bundle-files.txt` lists the files and
+  `tests/main/engine/sourceBundle.test.ts` fails when the selection differs; the
+  list changes only deliberately, when firmware files are added or removed.
+  `scripts/lib/repoPaths.mjs` is the one definition of the repository and
+  firmware folders for scripts and tests.
 - **Install.** The official release and a local build are one kind of image set
   (`index.json` and four parts). Main downloads, verifies and caches; the page
   talks to the device over Web Serial with `esptool-js` and checks the set
@@ -105,13 +121,11 @@ scripts/                       dev, build, bundle-source, release and theme chec
   or the YAML.
 - **Never take a `config.yaml`** from a user or a pack: it can name a `schema:`
   Python module that the checker and the build execute.
-- **Hardware claims.** A passing test is not an observation. Say pending.
 - **Words.** Plain language, sentence case: the users do not code.
 - **Parts.** Reuse `renderer/components/common/*` and the tokens in
   `renderer/theme/`; the styleguide shows each (`docs/guides/styleguide.md`).
   No raw colours outside `renderer/theme/`. No new dependency without need.
-- **Files** at or under 300 lines. Something used three times becomes a shared
-  helper. Branching logic goes in a pure module with a test in `tests/`.
+- **Tests.** Branching logic goes in a pure module with a test in `tests/`.
 - **Layering.** `shared/` imports neither `electron` nor React; `electron/`
   never imports from `renderer/`. `cli/`, and everything it loads, imports neither
   `electron` nor `renderer/`: in Node mode `require("electron")` fails
