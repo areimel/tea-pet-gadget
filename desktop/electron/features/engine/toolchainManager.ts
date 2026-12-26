@@ -149,6 +149,13 @@ export function createToolchain(d: ManagerDeps) {
     }),
     cancel,
     shutdown: cancel,
+    /** Another program may have set up or removed the tools: look at the disk again. */
+    async refresh(): Promise<void> {
+      await ready;
+      if (running) return;
+      await detectLevel();
+      void measure().catch(() => undefined);
+    },
     async state(): Promise<ToolchainState> { await ready; return state; },
     currentLevel: (): ToolchainLevel => state.level,
     pythonPath: (): string | null => (state.level === "none" ? null : paths.python),

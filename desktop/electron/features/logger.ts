@@ -42,7 +42,7 @@ function write(level: Level, scope: string, msg: string, extra?: unknown): void 
   let current: Host;
   // Before the host is set there is no folder: the line goes to the error stream only.
   try { current = host(); } catch { console.error(line); return; }
-  try { if (!current.packaged) current.echo(level, line); } catch { /* a closed terminal must not stop the file */ }
+  try { current.echo(level, line); } catch { /* a closed terminal must not stop the file */ }
   try {
     const file = logPath(current);
     if (size >= MAX_BYTES) {

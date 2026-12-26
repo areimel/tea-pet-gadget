@@ -14,6 +14,7 @@ import { runCheck } from "./validate";
 import { contentStore, lockFile, prepareTree, sourceDir, sourceInfo } from "./workspace";
 
 let service: BuildService | null = null;
+let unsubscribe: (() => void) | null = null;
 
 /** platformio.ini pins the platform and libraries, so it names the tools a build needs. */
 export const firmwareToolsKey = (): Promise<string> => readFile(join(sourceDir(), "platformio.ini"), "utf8");
@@ -47,7 +48,7 @@ function create(): BuildService {
     log: (message) => log.warn("build", message),
   });
   // Called inside the store's lock: the refresh queues behind it and is not awaited here.
-  contentStore().onChange(() => { void created.refresh(); });
+  unsubscribe = contentStore().onChange(() => { void created.refresh(); });
   return created;
 }
 
@@ -56,4 +57,10 @@ export function buildService(): BuildService {
   return service;
 }
 
-export const shutdownBuild = async (): Promise<void> => { await service?.shutdown(); };
+export async function shutdownBuild(): Promise<void> {
+  const ending = service;
+  service = null;   // a later buildService() starts a fresh one
+  unsubscribe?.();
+  unsubscribe = null;
+  await ending?.shutdown();
+}

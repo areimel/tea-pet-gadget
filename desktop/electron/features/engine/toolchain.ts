@@ -38,7 +38,11 @@ export function toolchain(): Toolchain {
 }
 
 /** Aborts a running install and waits for its programs to end. */
-export const shutdownToolchain = async (): Promise<void> => { await current?.shutdown(); };
+export async function shutdownToolchain(): Promise<void> {
+  const ending = current;
+  current = null;   // a later initToolchain() (the next command of an MCP server) starts a fresh one
+  await ending?.shutdown();
+}
 
 export const pythonPath = (): string | null => current?.pythonPath() ?? null;
 export const currentLevel = (): ToolchainLevel => current?.currentLevel() ?? "none";

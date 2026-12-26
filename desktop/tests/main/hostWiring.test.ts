@@ -50,12 +50,12 @@ describe("the engine's wiring on a host", () => {
     expect(echo).toHaveBeenCalledWith("warn", expect.stringContaining("hello"));
   });
 
-  it("does not echo when packaged", async () => {
+  it("leaves it to the host whether a line is shown when packaged", async () => {
     const { echo } = await setup({ packaged: true });
     const { log } = await import("../../electron/features/logger");
     log.info("scope", "quiet");
     expect(logText()).toContain("quiet");
-    expect(echo).not.toHaveBeenCalled();
+    expect(echo).toHaveBeenCalledWith("info", expect.stringContaining("quiet"));
   });
 
   it("still writes the file when echo throws", async () => {

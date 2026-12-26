@@ -13,7 +13,11 @@ export const runCheck = (tree: string, python: string, signal: AbortSignal): Pro
 
 const CHECK_WAIT_MS = 30_000;
 
-const validator = createValidator({
+// Made on first use and dropped at shutdown, so a program that runs several commands (the MCP server) gets a
+// fresh one after each: a validator that was shut down stays aborted.
+let validator: ReturnType<typeof createValidator> | null = null;
+
+const create = (): ReturnType<typeof createValidator> => createValidator({
   // Waits for the first look at what is installed: just after start the level is not known yet.
   python: async () => { await toolchainState(); return pythonPath(); },
   // The tree is written inside the lock, with the check: another program must not rewrite it half way.
@@ -23,5 +27,10 @@ const validator = createValidator({
     { waitMs: CHECK_WAIT_MS, what: "checking your content", signal }),
 });
 
-export const validateContent = (): Promise<ValidationResult> => validator.validate();
-export const shutdownValidation = (): Promise<void> => validator.shutdown();
+export const validateContent = (): Promise<ValidationResult> => (validator ??= create()).validate();
+
+export async function shutdownValidation(): Promise<void> {
+  const ending = validator;
+  validator = null;
+  await ending?.shutdown();
+}

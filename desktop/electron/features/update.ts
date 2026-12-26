@@ -1,32 +1,21 @@
-// In-app updates. Main asks GitHub for the repository's releases, picks the app's newest (updateModel.ts), tells the page, and on a packaged Linux x64 .deb
-// install can download (updateDownload.ts verifies it), then install through pkexec + apt-get. The page sends
-// no argument to any of this: the release, its URLs and the file never leave main. Every release fact comes
-// from shared/brand.ts. To cut the feature out, delete the update* files and their index lines.
+// In-app updates: the app's side of updateFlow.ts (which the command line uses too). It holds the state the
+// page is shown, notifies, and restarts. The page sends no argument to any of this: the release, its URLs and
+// the file never leave main. To cut the feature out, delete the update* files and their index lines.
 import { app } from "electron";
-import { spawn } from "node:child_process";
-import { accessSync, constants, mkdtempSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { brand } from "../../shared/brand";
 import type { UpdateState } from "../../shared/ipc/update";
 import { isSuperseded } from "../../shared/superseded";
 import { emit } from "../ipc/handle";
-import { readJson, removeJson, writeJson } from "../store/jsonStore";
+import { watchFiles } from "../store/fileWatch";
 import { getSettings, onSettingsChanged, updateSettings } from "../store/settings";
+import { host } from "./host";
 import { log } from "./logger";
-import { fetchJson } from "./net";
 import { notify } from "./notifications";
 import { showWindow } from "../window";
-import { downloadRelease, removeDownloadDir, sha256OfFile, type DownloadJob } from "./updateDownload";
+import { removeDownloadDir, type DownloadJob } from "./updateDownload";
 import { DOWNLOAD_MESSAGES, DownloadError } from "./updateDownloadCore";
+import * as flow from "./updateFlow";
 import * as M from "./updateModel";
-
-const CACHE_FILE = "update-cache.json";
-const PKEXEC = "/usr/bin/pkexec";
-const APT_GET = "/usr/bin/apt-get";
-const FACTS: M.ReleaseFacts = { repo: brand.repo, packageName: brand.packageName };
-const RELEASES_URL = `https://api.github.com/repos/${brand.repo}/releases?per_page=${M.RELEASE_PAGE_SIZE}`;
-/** Only these variables reach pkexec: enough for the desktop's password prompt, nothing else. */
-const ENV_KEYS = ["DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS", "XDG_SESSION_TYPE"] as const;
 
 let core: M.Core = M.initialCore();
 let generation = 0;                  // bumped by a data reset and by shutdown: older async work must not touch state
@@ -38,21 +27,10 @@ let filePath: string | null = null;  // the verified .deb, set only in phase "re
 let fileSha: string | null = null;   // the sha256 it was verified against; install() checks the file again
 let relaunchAt: number | null = null;
 let lastProgressPush = 0;
+let stopWatching: (() => void) | null = null;
 
-const executable = (p: string): boolean => {
-  try { accessSync(p, constants.X_OK); return true; } catch { return false; }
-};
-
-/** The dev stand-in feed: a JSON file holding one release or a list of them. Ignored in a packaged app. */
-const devFeed = (): string | null => (!app.isPackaged && process.env.APP_UPDATE_FEED ? process.env.APP_UPDATE_FEED : null);
-
-function method(): { method: UpdateState["method"]; reason: string | null } {
-  return M.installMethod({
-    platform: process.platform, arch: process.arch, packaged: app.isPackaged,
-    hasPkexec: executable(PKEXEC), hasApt: executable(APT_GET),
-    hasAssets: core.release?.debUrl != null && core.release.sumsUrl != null,
-  });
-}
+const thisCopy = (): flow.RunningCopy => ({ packaged: app.isPackaged, env: process.env });
+const method = (): ReturnType<typeof flow.methodFor> => flow.methodFor(core.release, app.isPackaged);
 
 export function getUpdateState(): UpdateState {
   const m = method();
@@ -74,24 +52,18 @@ function cleanDir(): void {
 
 // ---- check ----
 
-async function fetchLatest(): Promise<M.Release | null> {
-  const feed = devFeed();
-  if (feed) return M.latestRelease([JSON.parse(readFileSync(feed, "utf8"))].flat(), FACTS);
-  return fetchJson(RELEASES_URL, (raw) => M.latestRelease(raw, FACTS));
-}
-
 async function runCheck(manual: boolean): Promise<void> {
   const gen = generation;
   const previous = core;
   set(M.checkStarted(core, manual));
   try {
-    const latest = await fetchLatest();
+    const latest = await flow.fetchLatest(thisCopy());
     if (gen !== generation) return;
     const found = M.newerOrNull(latest, app.getVersion());
     const now = Date.now();
     // A check must not disturb a download or install that started meanwhile.
     if (M.canCheck(core.phase)) set(M.checkFound(core, found, now)); else core = { ...core, checkedAt: now };
-    writeJson(CACHE_FILE, { version: 1, checkedAt: now, release: found });
+    flow.writeCache(now, found);
     if (found && getSettings().skippedVersion !== found.version && M.isFirstSighting(found, previous.release)) {
       notify({ title: `${brand.name} ${found.version} is available`, body: "Open the app to update.", onClick: showWindow });
     }
@@ -116,7 +88,7 @@ export async function startDownload(): Promise<void> {
   const gen = generation;
   let dir: string;
   try {
-    dir = mkdtempSync(join(app.getPath("temp"), `${brand.packageName}-update-`));
+    dir = flow.makeDownloadDir(app.getPath("temp"));
   } catch (e) {
     log.warn("update", "Could not make a download folder", e);
     set(M.downloadFailed(core));
@@ -125,8 +97,7 @@ export async function startDownload(): Promise<void> {
   downloadDir = dir;
   lastProgressPush = 0;
   set(M.downloadStarted(core));
-  const mine = downloadRelease({
-    debUrl: r.debUrl, sumsUrl: r.sumsUrl, fileName: `${brand.packageName}_${r.version}_amd64.deb`, dir,
+  const mine = flow.downloadDeb({ version: r.version, debUrl: r.debUrl, sumsUrl: r.sumsUrl }, dir, {
     onProgress: (received, total) => {
       if (gen !== generation || job !== mine || core.phase !== "downloading") return;
       const now = Date.now();
@@ -164,39 +135,18 @@ export async function install(): Promise<void> {
   const file = filePath;
   const sha = fileSha;
   set(M.installStarted(core));
-  // The file sat in a folder this user owns while the dialog was open: hash it again right before it is
-  // handed to root. This narrows the swap window to the moment between this check and apt reading the file;
-  // it does not close it (that needs a root-owned copy or a signed release; see docs/guides/updates.md).
-  const actual = await sha256OfFile(file).catch(() => null);
-  if (gen !== generation) return;
-  if (actual !== sha) {
-    log.warn("update", "The downloaded file changed before the install");
+  const outcome = await flow.installDeb(file, sha, { env: process.env, stillWanted: () => gen === generation });
+  if (gen !== generation || outcome.result === "superseded") return;
+  if (outcome.result === "changed") {
     cleanDir();
     set(M.downloadFailed(core, DOWNLOAD_MESSAGES.mismatch));
-    return;
+  } else if (outcome.code === 0) {
+    cleanDir();
+    set(M.installDone(core));
+  } else {
+    log.warn("update", `Install exited with ${outcome.code}`);
+    set(M.installFailed(core, M.installErrorMessage(outcome.code)));
   }
-  const env: Record<string, string> = { PATH: "/usr/sbin:/usr/bin:/sbin:/bin", LANG: "C.UTF-8" };
-  for (const k of ENV_KEYS) { const v = process.env[k]; if (v) env[k] = v; }
-  return new Promise<void>((resolve) => {
-    let settled = false;
-    const done = (code: number | null): void => {
-      if (settled) return;
-      settled = true;
-      if (gen === generation) {
-        if (code === 0) { cleanDir(); set(M.installDone(core)); }
-        else { log.warn("update", `Install exited with ${code}`); set(M.installFailed(core, M.installErrorMessage(code))); }
-      }
-      resolve();
-    };
-    try {
-      const child = spawn(PKEXEC, [APT_GET, "install", "-y", file], { shell: false, stdio: "ignore", env });
-      child.once("error", (e) => { log.warn("update", "Could not start the installer", e); done(-1); });
-      child.once("exit", (code) => done(code));
-    } catch (e) {
-      log.warn("update", "Could not start the installer", e);
-      done(-1);
-    }
-  });
 }
 
 // ---- restart ----
@@ -221,15 +171,25 @@ export function skip(): void {
   if (core.release) updateSettings({ skippedVersion: core.release.version });
 }
 
+/** Another program (the command line) checked or cleared the cached release. Never disturbs a download or install. */
+function reloadCache(): void {
+  if (core.phase !== "idle" && core.phase !== "available") return;
+  const cached = flow.readCache();
+  const known = M.newerOrNull(cached.release, app.getVersion());
+  if (cached.checkedAt === core.checkedAt && known?.version === core.release?.version) return;
+  set(known ? M.checkFound(core, known, cached.checkedAt ?? Date.now()) : { ...M.initialCore(), checkedAt: cached.checkedAt });
+}
+
 export function initUpdates(): void {
-  const cached = readJson(CACHE_FILE, (raw) => M.healCache(raw, FACTS));
+  const cached = flow.readCache();
   core = { ...M.initialCore(), checkedAt: cached.checkedAt };
   const known = M.newerOrNull(cached.release, app.getVersion());
   if (known) core = M.checkFound(core, known, cached.checkedAt ?? Date.now());
   onSettingsChanged(() => emit("update:changed", getUpdateState()));   // `skipped` is derived from settings
   emit("update:changed", getUpdateState());
+  stopWatching ??= watchFiles(host().userData, [flow.CACHE_FILE], reloadCache);
   const tick = (): void => {
-    if (devFeed() || M.shouldAutoCheck(Date.now(), core.checkedAt, getSettings().autoCheckUpdates)) void checkForUpdate({ manual: false });
+    if (flow.devFeed(thisCopy()) || M.shouldAutoCheck(Date.now(), core.checkedAt, getSettings().autoCheckUpdates)) void checkForUpdate({ manual: false });
   };
   tick();
   timer = setInterval(tick, M.CHECK_INTERVAL_MS);
@@ -238,6 +198,8 @@ export function initUpdates(): void {
 
 export function shutdownUpdates(): void {
   generation++;
+  stopWatching?.();
+  stopWatching = null;
   if (timer) clearInterval(timer);
   timer = null;
   job?.cancel();
@@ -252,6 +214,6 @@ export function clearUpdateCache(): void {
   job = null;
   flight = null;
   cleanDir();
-  removeJson(CACHE_FILE);
+  flow.removeCache();
   set(M.initialCore());
 }

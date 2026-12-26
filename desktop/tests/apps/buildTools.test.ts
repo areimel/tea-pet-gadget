@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILD_TOOLS_DISK_ESTIMATE, BUILD_TOOLS_DOWNLOAD_ESTIMATE } from "../../renderer/apps/build/constants";
+import { BUILD_TOOLS_DISK_ESTIMATE, BUILD_TOOLS_DOWNLOAD_ESTIMATE } from "../../shared/toolSizes";
 import { retryRequest, toolsModel } from "../../renderer/apps/build/toolsViewModel";
 import type { ToolchainState } from "../../shared/ipc/toolchain";
 

@@ -27,20 +27,29 @@ export function readJson<T>(name: string, heal: (raw: unknown) => T): T {
 
 export type JsonRead = { status: "missing" } | { status: "unreadable"; error: unknown } | { status: "ok"; value: unknown };
 
-/** Like readJson but says why there is nothing: no file, a file that cannot be read or parsed, or its parsed value. */
-export function readJsonFile(name: string): JsonRead {
-  let text: string;
+export type TextRead = { status: "missing" } | { status: "unreadable"; error: unknown } | { status: "ok"; text: string };
+
+/** The file's text, or why there is none. */
+export function readTextFile(name: string): TextRead {
   try {
-    text = readFileSync(storePath(name), "utf8");
+    return { status: "ok", text: readFileSync(storePath(name), "utf8") };
   } catch (error) {
     return (error as NodeJS.ErrnoException).code === "ENOENT" ? { status: "missing" } : { status: "unreadable", error };
   }
+}
+
+/** What `readTextFile` gave, parsed. */
+export function parseJsonRead(read: TextRead): JsonRead {
+  if (read.status !== "ok") return read;
   try {
-    return { status: "ok", value: JSON.parse(text) };
+    return { status: "ok", value: JSON.parse(read.text) };
   } catch (error) {
     return { status: "unreadable", error };
   }
 }
+
+/** Like readJson but says why there is nothing: no file, a file that cannot be read or parsed, or its parsed value. */
+export const readJsonFile = (name: string): JsonRead => parseJsonRead(readTextFile(name));
 
 /** Moves a file that cannot be understood aside (`<name>.unreadable-<timestamp>`) so a write never destroys it. Returns the new path. */
 export function quarantineJson(name: string, now: number = Date.now()): string {

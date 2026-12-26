@@ -104,6 +104,15 @@ export function createBuildService(d: BuildDeps) {
     ready,
     refresh: async (): Promise<void> => { await ready; await refresh(); },
     async state(): Promise<BuildState> { await ready; return state; },
+    /** Another program may have built: take its summary if it is the newer one. */
+    async reload(): Promise<void> {
+      await ready;
+      if (starting || running) return;
+      const saved = await d.readLast();
+      if (saved && (!last || saved.time >= last.time)) last = saved;
+      dispatch({ type: "loaded", workspace: state.workspace, firstBuild: last?.toolsKey !== await d.toolsKey() });
+      await refresh();
+    },
     logLines: (): string[] => buildLog.lines(),
     /** Resolves once the build is under way, not when it ends. Rejects when another process is busy. */
     async start(): Promise<void> {

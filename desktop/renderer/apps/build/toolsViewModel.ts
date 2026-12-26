@@ -1,6 +1,6 @@
 import type { ToolchainState, ToolchainStep } from "../../../shared/ipc/toolchain";
 import { formatBytes } from "../../utils/format";
-import { BUILD_TOOLS_DISK_ESTIMATE, BUILD_TOOLS_DOWNLOAD_ESTIMATE } from "./constants";
+import { BUILD_TOOLS_DISK_ESTIMATE, BUILD_TOOLS_DOWNLOAD_ESTIMATE } from "../../../shared/toolSizes";
 
 /** What the user last asked for, so "Try again" repeats it. */
 export type ToolsRequest = "basic" | "full" | "repair" | "remove";

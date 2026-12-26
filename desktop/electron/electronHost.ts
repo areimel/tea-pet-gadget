@@ -44,7 +44,9 @@ function openHop(url: string, signal: AbortSignal): Promise<Hop> {
   });
 }
 
+/** A packaged app has no terminal to show lines in. */
 function echo(level: LogLevel, line: string): void {
+  if (app.isPackaged) return;
   (level === "info" ? console.log : level === "warn" ? console.warn : console.error)(line);
 }
 
