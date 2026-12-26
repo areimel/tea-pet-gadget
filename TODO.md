@@ -8,7 +8,7 @@ with a date, the build and who observed it. Never claim battery life.
 Before any flashing: identify the device (prefer its `/dev/serial/by-id/` path), confirm the chip
 and flash size match the env, and close serial monitors. Port names are examples. After an upload
 the board can stay in ROM download mode; see
-[docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-upload-download-mode).
+[firmware/docs/flashing-and-ota.md](firmware/docs/flashing-and-ota.md#after-an-upload-download-mode).
 
 ## Observed
 
@@ -31,7 +31,7 @@ the board can stay in ROM download mode; see
 - 2026-12-11, same device, rendering spike (not in the repo), observed by Claude over USB serial:
   M5GFX reports the panel as 468x468 at 16 bits with 7.9 MB PSRAM free; a full-screen push takes
   about 31 ms and a 192x192 partial push about 6 ms. Full table in
-  [docs/rendering.md](docs/rendering.md).
+  [docs/rendering.md](firmware/docs/rendering.md).
 - 2026-12-11, same device, env `stopwatch`, build `b123009` plus the pet scene, observed by Claude
   over USB serial: boots, prints `pet Sprout (sprout): 7 animations, 19 frames`, and reports `scene:
   10 redraws, avg 8272 us, max 8308 us` every 5 s (the idle animation at 2 fps, each redraw
@@ -305,7 +305,7 @@ Connectivity and install:
 - [ ] Install is refused under 30% battery when not charging.
 - [ ] From release v0.1.1 on: a check against the live site over HTTPS works, and the release build
   rejects a wireless upload (nothing listens).
-- [ ] USB upload with `pio run -e stopwatch -t upload` keeps stored WiFi credentials.
+- [ ] USB upload with `pio run -d firmware -e stopwatch -t upload` keeps stored WiFi credentials.
 - [ ] Web installer: a normal install keeps NVS (WiFi credentials survive), choosing erase removes
   them, and the Improv prompt appears when `wifi.enabled` is true.
 - [ ] Download-mode quirk: a short power-button press returns the board to the app after an upload
@@ -325,7 +325,7 @@ Site:
 ## Known limitations
 
 - Hardware facts other than those under Observed come from a third-party reference (see the table in
-  [docs/boards.md](docs/boards.md)).
+  [firmware/docs/boards.md](firmware/docs/boards.md)).
 - Release and CI builds have no wireless upload; they update from the project site.
 - Releases are not signed: HTTPS and a checksum protect the download only.
 - No battery-life measurement exists.

@@ -3,8 +3,11 @@
 Each directory under `lib/` is a PlatformIO library with its public headers in
 `lib/<name>/src/`. `src/main.cpp` wires them together; the headers are the
 authoritative API. Modules planned but not built (emote bubbles, the pet picker,
-touch shortcuts, a second pet) are listed in [../PROJECT_PLAN.md](../PROJECT_PLAN.md)
+touch shortcuts, a second pet) are listed in [PROJECT_PLAN.md](../../PROJECT_PLAN.md)
 and not described here.
+
+Paths here are relative to `firmware/`, except root folders such as `.venv/`
+and `web/`. Commands run from the repository root.
 
 ## Feature gating
 
@@ -64,7 +67,7 @@ Notes:
   `stopTone()` ends it. `vibrate(on)` switches the motor; the caller owns the
   timing. `setBrightness(level)` takes 0-255 and does nothing without a
   display. These exist in code; their hardware behavior is pending
-  ([../TODO.md](../TODO.md)).
+  ([TODO.md](../../TODO.md)).
 - `Gesture` is header-only with no Arduino includes. A press is always
   classified; whether it maps to an action is the caller's decision. After
   changing assignments or the link state, call `reset()` or `cancel()`.
@@ -104,7 +107,7 @@ that would time them out does not run during the transfer), tells the current
 page to `silence()`, and draws the theme's `updating` screen once. Button
 presses during the transfer are never read. If the transfer fails, the app
 resets its gesture state and `App::resume()` shows the previous page again.
-The on-device behavior is pending ([../TODO.md](../TODO.md)).
+The on-device behavior is pending ([TODO.md](../../TODO.md)).
 
 `Updater.h` (namespace `updater`, `FEATURE_UPDATE`) checks for and installs
 releases in a background task, so the loop keeps running during the network
@@ -181,7 +184,7 @@ Canvas size, safe area and measured timings are in [rendering.md](rendering.md).
 | `screens/UpdateView.{h,cpp}` | The About update view: the new release and the state of the check. Opening it checks once; A checks again; double-click A installs when a newer release is known. `InstallGate.h` in `lib/info` refuses an install on a low battery. It also words the Start Menu hint |
 
 Every page and the screens exist in code; whether they work on the device is
-pending ([../TODO.md](../TODO.md)). The pet reacts only on the timer pages: it
+pending ([TODO.md](../../TODO.md)). The pet reacts only on the timer pages: it
 idles on the others, except that Demo plays its animations. The timer page sets
 the pet's animation and motion from `pets/<id>/pet.yaml` (`states`) and goes
 back to the idle animation when it is left.
@@ -190,10 +193,10 @@ back to the idle animation when it is left.
 
 | Module | Role |
 |---|---|
-| `packages/screen` | Draws the firmware's screens on a canvas from theme and pet data, with the arithmetic of `lib/ui`, `lib/sprite`, `lib/pet` and `TimerText.h`. Used by `web/` and `desktop/`; [README](../packages/screen/README.md) |
+| `packages/screen` | Draws the firmware's screens on a canvas from theme and pet data, with the arithmetic of `lib/ui`, `lib/sprite`, `lib/pet` and `TimerText.h`. Used by `web/` and `desktop/`; [README](../../packages/screen/README.md) |
 | `scripts/check_content.py` | The build's validators over a project, as JSON; writes nothing |
 | `scripts/print_contract.py` | The UI and pet contract as JSON, for editors |
-| `desktop/` | Tea Pet Studio: installs, edits content, builds; [desktop-app.md](desktop-app.md) |
+| `desktop/` | Tea Pet Studio: installs, edits content, builds; [desktop-app.md](../../docs/desktop-app.md) |
 
 A change to the layout or text arithmetic of the firmware needs the same change
 in `packages/screen`.

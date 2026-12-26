@@ -7,6 +7,9 @@ every build) validates the file and compiles it into
 `FEATURE_*` and `BOARD_*` compiler defines. Firmware never parses key names,
 text or labels.
 
+Paths here are relative to `firmware/`, except root folders such as `.venv/`
+and `web/`. Commands run from the repository root.
+
 Rules:
 
 - Unknown keys, duplicate keys and wrong types are errors, reported with the
@@ -61,8 +64,8 @@ validated on every build with errors that name the file and key path:
 |---|---|---|
 | Pets | `pets/<id>/pet.yaml`, the sprite sheet and the background, and the pet's `states` | [below](#petyaml), [rendering.md](rendering.md) |
 | UI themes: colours, styles, sprites, font, the layout of every screen | `ui/themes/<id>/theme.yaml`, `font.yaml` and PNGs | [ui.md](ui.md) |
-| Teas | `teas.yaml` at the repo root | [below](#teasyaml) |
-| Title cards shown at start | `title-sequence.yaml` at the repo root, pictures in `title/` | [title-sequence.md](title-sequence.md) |
+| Teas | `teas.yaml` | [below](#teasyaml) |
+| Title cards shown at start | `title-sequence.yaml`, pictures in `title/` | [title-sequence.md](title-sequence.md) |
 
 Adding a pet or a theme needs no C++ or Python change. The generated headers
 (`generated_assets.h`, `generated_teas.h`, next to `generated_config.h`) are

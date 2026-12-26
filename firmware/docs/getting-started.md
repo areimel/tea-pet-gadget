@@ -3,16 +3,19 @@
 Build the app for the Stopwatch, read its serial log, exercise the hardware
 self-test and join WiFi. What follows is what the code is written to do; apart
 from one boot of an earlier build, none of it has been observed on a device
-(see [../TODO.md](../TODO.md)).
+(see [TODO.md](../../TODO.md)).
 
 Without a toolchain of your own, the desktop app can install and build the
-firmware ([desktop-app.md](desktop-app.md)); it has not been tried on a device.
+firmware ([desktop-app.md](../../docs/desktop-app.md)); it has not been tried on a device.
+
+Paths here are relative to `firmware/`, except root folders such as `.venv/`
+and `web/`. Commands run from the repository root.
 
 ## 1. Set up tools
 
 ```sh
 python3 -m venv .venv                        # Python 3.11 to 3.14
-.venv/bin/pip install -r requirements.txt    # PlatformIO, PyYAML and Pillow
+.venv/bin/pip install -r firmware/requirements.txt   # PlatformIO, PyYAML and Pillow
 ```
 
 The pinned platform rejects Python 3.15 (observed), and the pinned Pillow needs
@@ -25,7 +28,7 @@ provides `pio`. The first build downloads the pinned pioarduino platform
 ## 2. Build
 
 ```sh
-.venv/bin/pio run -e stopwatch
+.venv/bin/pio run -d firmware -e stopwatch
 ```
 
 Each build validates `config.yaml`, writes
@@ -40,8 +43,8 @@ Identify the device first. Port names are examples, not stable identifiers.
 
 ```sh
 .venv/bin/pio device list
-.venv/bin/pio run -e stopwatch -t upload
-.venv/bin/pio device monitor
+.venv/bin/pio run -d firmware -e stopwatch -t upload
+.venv/bin/pio device monitor -d firmware
 ```
 
 Close the serial monitor before uploading. To set the port without editing
@@ -92,7 +95,7 @@ quick clicks of B are two steps.
 Parts checks once per visit whether the BMI270 and RX8130 answer on I2C. The
 About views are seven in all, wrapping from Test to About. The Website view
 shows a QR code of the project website, meant for a phone camera to scan. Scanning
-on the device is a pending check ([../TODO.md](../TODO.md)).
+on the device is a pending check ([TODO.md](../../TODO.md)).
 
 The teas come from `teas.yaml` ([configuration.md](configuration.md#teasyaml)).
 At the end of a steep the device plays a jingle and vibrates. They repeat until
@@ -100,7 +103,7 @@ A dismisses them (the repeat gap and count are in `config.yaml`, `alert`). After
 a while without input the screen dims and the pet on the timer pages sleeps
 (`idle` in `config.yaml`). The pages exist in code; their on-screen look, touch,
 the jingle, the vibration, mute, idle dimming, the pet's reactions and a full
-timer session are pending checks (see [../TODO.md](../TODO.md)).
+timer session are pending checks (see [TODO.md](../../TODO.md)).
 
 ## 5. Join WiFi
 
@@ -129,4 +132,4 @@ are in [configuration.md](configuration.md). To keep several configs, set
 ## Next
 
 - Wireless upload and site updates: [flashing-and-ota.md](flashing-and-ota.md).
-- See what is planned: [../PROJECT_PLAN.md](../PROJECT_PLAN.md).
+- See what is planned: [PROJECT_PLAN.md](../../PROJECT_PLAN.md).

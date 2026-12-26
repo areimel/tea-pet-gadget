@@ -3,6 +3,9 @@
 How pixel art gets onto the Stopwatch's round screen, and the measurements
 behind those choices (PROJECT_PLAN item 2.2).
 
+Paths here are relative to `firmware/`, except root folders such as `.venv/`
+and `web/`. Commands run from the repository root.
+
 ## Decisions
 
 | Choice | Value | Why |

@@ -4,11 +4,14 @@ Everything about how the screens look is data. A theme is a folder under
 `ui/themes/`; its `theme.yaml` says where every piece of text, button and image
 goes on every screen. You can re-skin the device without touching C++ or Python.
 The build validates the theme and fails with the path of the mistake. How the
-screen looks on the device is a pending check ([../TODO.md](../TODO.md)): the
+screen looks on the device is a pending check ([TODO.md](../../TODO.md)): the
 code compiles and the host tests pass, which is not an observation.
 
 The desktop app can edit a theme's colours, text styles, positions and words
-([desktop-app.md](desktop-app.md)); it cannot add elements or change pictures.
+([desktop-app.md](../../docs/desktop-app.md)); it cannot add elements or change pictures.
+
+Paths here are relative to `firmware/`, except root folders such as `.venv/`
+and `web/`. Commands run from the repository root.
 
 ## What a theme is
 
@@ -265,7 +268,7 @@ still places the pet at rest. Undefined states use the `idle` entry. Emote
 bubbles and touch on the pet are not built.
 
 These behaviours are host-tested at the logic level and not yet observed on the
-device ([../TODO.md](../TODO.md)).
+device ([TODO.md](../../TODO.md)).
 
 ## Worked example
 

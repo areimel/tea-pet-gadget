@@ -1,7 +1,7 @@
 /** The serialisable description of a firmware screen, its theme and its pet. Plain
  *  JSON. Coordinates are canvas pixels. */
 
-/** The firmware canvas edge. Fixed by the hardware (docs/rendering.md). */
+/** The firmware canvas edge. Fixed by the hardware (firmware/docs/rendering.md). */
 export const CANVAS_SIZE = 234;
 
 export interface TextStyleSpec {

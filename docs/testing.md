@@ -7,25 +7,29 @@ those are physical checks tracked in [../TODO.md](../TODO.md).
 
 ## Commands
 
-| Check | Command | Needs |
-|---|---|---|
-| Native C++ tests | `.venv/bin/pio test -e native` | tools only |
-| Python tests | `.venv/bin/python -m unittest discover -s scripts/tests -v` | a `stopwatch` firmware build first |
-| Both | `bash scripts/check.sh` | a `stopwatch` firmware build first |
-| Firmware build | `.venv/bin/pio run -e stopwatch` | tools only |
-| List envs | `python scripts/list_envs.py` | nothing |
-| Site | `cd web && npm ci && npm run check && npm test && npm run build` | Node 22.12 or newer |
-| Desktop app | `cd desktop && pnpm install && pnpm typecheck && pnpm test && pnpm build` | Node 24, pnpm, `.venv` with PyYAML |
+Run `pnpm install` once at the repository root before the JavaScript checks.
+`pnpm check` there runs everything (`check:firmware`, `check:web`,
+`check:desktop`); build the firmware env first.
 
-`scripts/check.sh` uses `.venv/bin` tools when a virtualenv exists and falls back
-to tools on `PATH` (as in CI). The packaging tests read the build output and
-PlatformIO's esptool, so run `pio run -e stopwatch` first.
+| Check | Run in | Command | Needs |
+|---|---|---|---|
+| Native C++ tests | root | `.venv/bin/pio test -d firmware -e native` | tools only |
+| Python tests | root | `.venv/bin/python -m unittest discover -s firmware/scripts/tests -v` | a `stopwatch` firmware build first |
+| Both | root | `bash firmware/scripts/check.sh` | a `stopwatch` firmware build first |
+| Firmware build | root | `.venv/bin/pio run -d firmware -e stopwatch` | tools only |
+| List envs | root | `python3 firmware/scripts/list_envs.py` | nothing |
+| Site | `web/` | `pnpm check && pnpm test && pnpm build` | Node 24, pnpm |
+| Desktop app | `desktop/` | `pnpm typecheck && pnpm test && pnpm test:cli && pnpm build` | Node 24, pnpm, `.venv` with PyYAML |
 
-## Native tests (`test/`)
+`firmware/scripts/check.sh` uses the root `.venv/bin` tools when the virtualenv
+exists and falls back to tools on `PATH` (as in CI). The packaging tests read the
+build output and PlatformIO's esptool, so build the `stopwatch` env first.
+
+## Native tests (`firmware/test/`)
 
 `[env:native]` builds with the host compiler and `-Itest/stubs`, and ignores
 `board`, `net`, `display` and `store`. Only pure logic runs there; the pages
-and `App` in `src/` are not built for the host.
+and `App` in `firmware/src/` are not built for the host.
 
 | Suite | Covers |
 |---|---|
@@ -53,12 +57,12 @@ and `App` in `src/` are not built for the host.
 | `test_info_text` | `infotext::` (`lib/info`): size units and truncation, used-of with a zero total, uptime under and over a day, volts, the battery text, length limits for any input, small buffers |
 | `test_install_gate` | `installgate::allowed` (`lib/info`): the battery level an update needs, charging, an unknown level |
 
-Add a suite as `test/test_<name>/test_main.cpp` with Unity. Files that include
+Add a suite as `firmware/test/test_<name>/test_main.cpp` with Unity. Files that include
 Arduino or hardware headers cannot run here; put the logic in a header with no
 Arduino includes and test that. `lib/timer`, `lib/ui`, `lib/pet`, `lib/alert`
 and `IdleTimer.h` are built that way.
 
-## Python tests (`scripts/tests/`)
+## Python tests (`firmware/scripts/tests/`)
 
 | File | Covers |
 |---|---|
@@ -87,9 +91,9 @@ shared fixtures, not tests.
 
 | Script | Does |
 |---|---|
-| `npm run check` | `astro check`, type and template check |
-| `npm test` | `tsx --test tests/*.test.ts`: index validation, the build guard `check-firmware.ts`, paths and hashes |
-| `npm run build` | Verifies a packaged `public/firmware/` if present, then `astro build` |
+| `pnpm check` | `astro check`, type and template check |
+| `pnpm test` | `tsx --test tests/*.test.ts`: index validation, the build guard `check-firmware.ts`, paths and hashes |
+| `pnpm build` | Verifies a packaged `public/firmware/` if present, then `astro build` |
 
 ## Desktop app tests (`desktop/`)
 
@@ -97,7 +101,7 @@ shared fixtures, not tests.
 port). `pnpm test:e2e` runs Playwright on the built app and needs Xephyr or
 Xvfb. None of it opens a device. The script `print_contract.py` is run when the
 app's source bundle is built. The shared renderer (`packages/screen`) is tested
-by the site's `npm test`.
+by the site's `pnpm test`.
 
 ## CI
 
@@ -105,15 +109,16 @@ by the site's `npm test`.
 
 | Job | Does |
 |---|---|
-| `envs` | `scripts/list_envs.py` lists every `[env:*]` except `native` |
-| `build` | Matrix: `pio run -e <env>` per env, no `secrets.yaml`, so OTA is off |
-| `test` | Builds every env, runs `scripts/check.sh`, then a packaging dry run into a temp directory |
-| `web` | `npm ci`, `check`, `test`, `build` in `web/` |
-| `desktop` | Creates `.venv`, then `pnpm install`, `pnpm test`, `pnpm build:release` in `desktop/` |
+| `envs` | `firmware/scripts/list_envs.py` lists every `[env:*]` except `native` |
+| `build` | Matrix: `pio run -d firmware -e <env>` per env, no `secrets.yaml`, so OTA is off |
+| `test` | Builds every env, runs `firmware/scripts/check.sh`, then a packaging dry run into a temp directory |
+| `web` | `pnpm check`, `test`, `build` in `web/` |
+| `desktop` | Creates `.venv`, then `pnpm test`, `pnpm test:cli` and `pnpm build:release` in `desktop/` |
 
 Tooling comes from the composite action `.github/actions/setup` (Python 3.12,
-`requirements.txt`, a cache of `~/.platformio`, and optionally Node 22). The
-release workflow reuses it; see [flashing-and-ota.md](flashing-and-ota.md).
+`firmware/requirements.txt`, a cache of `~/.platformio`, and optionally pnpm,
+Node and `pnpm install`). The release workflow reuses it; see
+[flashing-and-ota.md](../firmware/docs/flashing-and-ota.md).
 
 ## Before you claim something works
 
