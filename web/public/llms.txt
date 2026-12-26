@@ -78,6 +78,7 @@ The tools come in two levels: 'basic' checks content; 'full' also builds firmwar
 - Do not add --yes on your own to get past a question: ask the person first.
 - Prefer --json and read the result.
 - When a command or the check reports problems, read them and fix the cause. Do not just run it again.
+- After a change was stopped or cancelled, look at what is there before making it again: it may already be saved.
 - Some commands take minutes: installing the full tools and the first build. Let them finish.
 - Do not say that something works on the device unless the person has seen it there.
 

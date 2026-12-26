@@ -80,6 +80,7 @@ export const RULES: readonly string[] = [
   "Do not add --yes on your own to get past a question: ask the person first.",
   "Prefer --json and read the result.",
   "When a command or the check reports problems, read them and fix the cause. Do not just run it again.",
+  AFTER_A_STOP,
   "Some commands take minutes: installing the full tools and the first build. Let them finish.",
   "Do not say that something works on the device unless the person has seen it there.",
 ];
