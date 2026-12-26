@@ -1,0 +1,10 @@
+#!/bin/sh
+# Installed by the .deb as /usr/bin/tea-pet: the app's own program, run as Node, on the command line bundled
+# in app.asar. TEA_PET_APP_DIR points it at another copy of the app, such as an extracted package.
+app=${TEA_PET_APP_DIR:-"/opt/Tea Pet Studio"}
+if [ ! -x "$app/tea-pet-studio" ]; then
+  echo "tea-pet: Tea Pet Studio was not found in $app" >&2
+  exit 1
+fi
+export ELECTRON_RUN_AS_NODE=1
+exec "$app/tea-pet-studio" "$app/resources/app.asar/dist-electron/cli.js" "$@"

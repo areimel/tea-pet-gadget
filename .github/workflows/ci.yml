@@ -98,6 +98,9 @@ jobs:
       - name: Test the desktop app
         working-directory: desktop
         run: pnpm test
+      - name: Test the built command line
+        working-directory: desktop
+        run: pnpm test:cli
       - name: Typecheck and build the release
         working-directory: desktop
         run: pnpm build:release

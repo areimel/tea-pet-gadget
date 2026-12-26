@@ -1,6 +1,10 @@
-// Fails when the renderer bundle for a release build still holds the dev-only styleguide.
+// Fails a release build when the renderer bundle still holds the dev-only styleguide, or when the `tea-pet`
+// command line is missing, asks for Electron, or does not run on the Electron binary in Node mode.
 //   node scripts/check-release.mjs   (run by `pnpm build:release` after the build)
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..", "dist-renderer");
@@ -31,5 +35,34 @@ for (const file of walk(root)) {
     }
   }
 }
+// Node mode has no "electron" module, and it stops working if the RunAsNode fuse is turned off: the second
+// is only seen by running the binary that ships.
+function checkCli(cli) {
+  if (!existsSync(cli)) return `${cli} is missing`;
+  if (/\brequire\(\s*["']electron(\/[^"']*)?["']\s*\)/.test(readFileSync(cli, "utf8"))) return `${cli} requires "electron"`;
+  const electron = createRequire(import.meta.url)("electron"); // in Node, the path of the binary
+  const data = mkdtempSync(join(tmpdir(), "tea-pet-release-"));
+  const run = spawnSync(electron, [cli, "version", "--json", "--data-dir", data], {
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+    encoding: "utf8",
+    timeout: 30_000,
+  });
+  rmSync(data, { recursive: true, force: true });
+  let envelope;
+  try {
+    envelope = JSON.parse(run.stdout);
+  } catch {
+    // reported below
+  }
+  if (run.status === 0 && envelope?.ok === true && envelope.data?.firmware) return undefined;
+  return `the command line did not run in Node mode (is the RunAsNode fuse off?): exit ${run.status ?? run.signal}\n`
+    + `${run.error?.message ?? ""}${run.stdout ?? ""}${run.stderr ?? ""}`;
+}
+
+const cliProblem = checkCli(resolve(import.meta.dirname, "..", "dist-electron", "cli.js"));
+if (cliProblem) {
+  console.error(`check-release: ${cliProblem}`);
+  bad++;
+}
 if (bad > 0) process.exit(1);
-console.log("check-release: OK (no styleguide code in dist-renderer)");
+console.log("check-release: OK (no styleguide code in dist-renderer; the command line runs in Node mode)");

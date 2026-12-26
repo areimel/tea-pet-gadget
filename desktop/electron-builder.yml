@@ -9,6 +9,11 @@ files:
   - dist-electron/**
   - dist-renderer/**
   - package.json
+# The `tea-pet` command line runs dist-electron/cli.js from the asar; its native packages load from
+# app.asar.unpacked. electron-builder finds them by itself; this keeps it so.
+asarUnpack:
+  - node_modules/@serialport/bindings-cpp/**
+  - node_modules/@napi-rs/canvas*/**
 extraResources:
   # The firmware source builds are made from (scripts/bundle-source.mjs).
   - from: resources/source
@@ -48,12 +53,18 @@ deb:
     - libsecret-1-0
   fpm:
     - build/60-tea-pet-studio.rules=/usr/lib/udev/rules.d/60-tea-pet-studio.rules
+    # The command line on the PATH. fpm keeps the file's mode, so it stays executable.
+    - build/tea-pet=/usr/bin/tea-pet
 # Windows and macOS targets are configured but untested; build each on its own platform.
 win:
   target:
     - target: nsis
       arch: x64
   icon: build/icon.png
+  # The command line, at resources\bin\tea-pet.cmd. UNTESTED.
+  extraResources:
+    - from: build/win
+      to: bin
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
@@ -62,4 +73,8 @@ mac:
     - target: dmg
   category: public.app-category.developer-tools
   icon: build/icon.png
+  # The command line, at Contents/Resources/bin/tea-pet. UNTESTED.
+  extraResources:
+    - from: build/mac
+      to: bin
 artifactName: tea-pet-studio_${version}_${arch}.${ext}

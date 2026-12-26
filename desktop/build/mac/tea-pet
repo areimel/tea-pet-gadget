@@ -1,0 +1,14 @@
+#!/bin/sh
+# macOS: shipped as Contents/Resources/bin/tea-pet. Configured but UNTESTED on a Mac.
+# Follows links, so it also works when linked into a folder on the PATH.
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in
+    /*) self=$link ;;
+    *) self=$(dirname "$self")/$link ;;
+  esac
+done
+contents=$(CDPATH= cd "$(dirname "$self")/../.." && pwd) || exit 1
+export ELECTRON_RUN_AS_NODE=1
+exec "$contents/MacOS/Tea Pet Studio" "$contents/Resources/app.asar/dist-electron/cli.js" "$@"
