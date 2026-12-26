@@ -1,0 +1,23 @@
+.editor-frame { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.editor-dirty { color: var(--accent-text); }
+.editor-check { font-size: var(--fs-sm); color: var(--tone-text); }
+.editor-picker { padding: var(--sp-2) var(--sp-5); border-bottom: var(--line-w) solid var(--line); }
+.editor-banner {
+  margin: 0; padding: var(--sp-2) var(--sp-5); list-style: none; max-height: 30%; overflow: auto;
+  border-bottom: var(--line-w) solid var(--line); font-size: var(--fs-sm); white-space: pre-line;
+}
+.editor-banner-error { color: var(--danger-text); }
+.editor-body { flex: 1; min-height: 0; overflow: auto; }
+.editor-wait { display: grid; place-items: center; padding: var(--sp-7); }
+
+.item-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.item-picker-actions { margin-left: auto; }
+
+.bound-field { display: grid; gap: var(--sp-1); min-width: 0; align-content: start; }
+.bound-field .field-error { white-space: pre-line; }
+.color-field { display: flex; align-items: flex-end; gap: var(--sp-2); }
+.color-field .text-field { flex: 1; }
+.color-field-swatch {
+  flex: none; width: var(--control-h); height: var(--control-h); padding: 2px; cursor: pointer;
+  border: var(--line-w) solid var(--control-border); border-radius: var(--r); background: var(--surface-raised);
+}
