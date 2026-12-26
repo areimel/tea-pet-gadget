@@ -7,12 +7,19 @@ export { formatSteep, steepLabel } from "./deviceText";
 
 /**
  * What the device shows, read at build time from the files the firmware build
- * also reads: teas.yaml and pets/<id>/pet.yaml. The site never copies their
- * values by hand. The Python build is the validator; this only checks shape.
+ * also reads: teas.yaml and pets/<id>/pet.yaml in the firmware project. The site
+ * never copies their values by hand. The Python build is the validator; this only checks shape.
  */
 
 /** Repository root; builds run from web/. */
 export const REPO_ROOT = resolve(process.cwd(), "..");
+
+/** The firmware project's folder in the repository. Nothing else in web/ names it. */
+export const FIRMWARE_PROJECT = "firmware";
+export const FIRMWARE_ROOT = resolve(REPO_ROOT, FIRMWARE_PROJECT);
+
+/** A firmware project file as a repository path, for links and page copy. */
+export const firmwarePath = (path: string) => `${FIRMWARE_PROJECT}/${path}`;
 
 /** The pet the site shows. The only place that picks it: change it to swap the mascot. */
 export const SITE_PET = "sprout";
@@ -74,17 +81,22 @@ export function parsePet(id: string, text: string, sheet: [number, number]): Pet
 }
 
 /** A repository file as text, for showing the real thing on the page. */
-export function readRepoFile(path: string, root: string = REPO_ROOT): string {
-  return readFileSync(resolve(root, path), "utf8");
+export function readRepoFile(path: string): string {
+  return readFileSync(resolve(REPO_ROOT, path), "utf8");
 }
 
-export function readTeas(root: string = REPO_ROOT): Tea[] {
-  return parseTeas(readRepoFile("teas.yaml", root));
+/** A file of the firmware project as text; `path` is relative to that project. */
+export function readFirmwareFile(path: string, firmwareRoot: string = FIRMWARE_ROOT): string {
+  return readFileSync(resolve(firmwareRoot, path), "utf8");
 }
 
-export function readPet(id: string, root: string = REPO_ROOT): Pet {
-  const sheet = pngSize(readFileSync(resolve(root, `pets/${id}/sprites.png`)));
-  return parsePet(id, readRepoFile(`pets/${id}/pet.yaml`, root), sheet);
+export function readTeas(firmwareRoot: string = FIRMWARE_ROOT): Tea[] {
+  return parseTeas(readFirmwareFile("teas.yaml", firmwareRoot));
+}
+
+export function readPet(id: string, firmwareRoot: string = FIRMWARE_ROOT): Pet {
+  const sheet = pngSize(readFileSync(resolve(firmwareRoot, `pets/${id}/sprites.png`)));
+  return parsePet(id, readFirmwareFile(`pets/${id}/pet.yaml`, firmwareRoot), sheet);
 }
 
 /** The first lines of a file that are comments: a YAML file's own header. */

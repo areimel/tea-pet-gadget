@@ -1,3 +1,5 @@
+import { FIRMWARE_PROJECT, firmwarePath } from "../lib/device";
+
 /** All copy for the Make your own page. The files shown come from the repository. */
 export const makers = {
   title: "Make your own",
@@ -21,13 +23,13 @@ export const makers = {
     id: "add-a-tea",
     title: "Add a tea",
     text: "Every tea on the picker is an entry in one short file. Add an entry, or change one, and the picker follows. The comment at the top of the file states the rules.",
-    path: "teas.yaml",
+    path: firmwarePath("teas.yaml"),
   },
   pet: {
     id: "add-a-pet",
     title: "Add a pet",
-    text: "A pet is a folder, pets/<id>/. It holds a pet.yaml, a sprite sheet PNG, a 234x234 background PNG and a credit note. The build checks them and turns them into data for the firmware, so adding a pet needs no C++.",
-    path: "pets/sprout/pet.yaml",
+    text: `A pet is a folder, ${firmwarePath("pets/<id>/")}. It holds a pet.yaml, a sprite sheet PNG, a 234x234 background PNG and a credit note. The build checks them and turns them into data for the firmware, so adding a pet needs no C++.`,
+    path: firmwarePath("pets/sprout/pet.yaml"),
     animationsText:
       "This is Sprout's file. Its animations block lists frames from the sheet, and its states block says which animation goes with each moment of a session. Here is each animation playing.",
     honest:
@@ -40,8 +42,8 @@ export const makers = {
   theme: {
     id: "re-skin-the-screens",
     title: "Re-skin the screens",
-    text: "A theme is a folder, ui/themes/<id>/. It holds the colours, text styles, sprites, font and the position of every element on every screen. Set ui.theme in config.yaml to choose one. Adding a theme needs no C++.",
-    path: "ui/themes/sprout/theme.yaml",
+    text: `A theme is a folder, ${firmwarePath("ui/themes/<id>/")}. It holds the colours, text styles, sprites, font and the position of every element on every screen. Set ui.theme in ${firmwarePath("config.yaml")} to choose one. Adding a theme needs no C++.`,
+    path: firmwarePath("ui/themes/sprout/theme.yaml"),
     partial: "Only the header of the file is shown here. The rest lists each screen.",
     docsPath: "docs/ui.md",
     and: "or",
@@ -54,8 +56,8 @@ export const makers = {
     text: "Make a Python virtual environment, install the requirements, then build the firmware. A bad key stops the build and names it.",
     commands: [
       "python3 -m venv .venv",
-      ".venv/bin/pip install -r requirements.txt",
-      ".venv/bin/pio run -e stopwatch",
+      `.venv/bin/pip install -r ${firmwarePath("requirements.txt")}`,
+      `.venv/bin/pio run -d ${FIRMWARE_PROJECT} -e stopwatch`,
     ].join("\n"),
     commandsPath: "docs/getting-started.md",
     guideText: "The getting started guide covers flashing, the serial log and WiFi.",

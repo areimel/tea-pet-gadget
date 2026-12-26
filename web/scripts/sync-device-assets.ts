@@ -1,6 +1,6 @@
 import { copyFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { REPO_ROOT, SITE_PET } from "../src/lib/device";
+import { FIRMWARE_ROOT, SITE_PET } from "../src/lib/device";
 import { fontSheetPaths, FONT_FILE, NOTICE_FONT_FILE } from "../src/lib/theme";
 
 /**
@@ -11,7 +11,7 @@ import { fontSheetPaths, FONT_FILE, NOTICE_FONT_FILE } from "../src/lib/theme";
 const out = resolve(process.cwd(), "public/device");
 mkdirSync(out, { recursive: true });
 for (const file of ["sprites.png", "background.png"]) {
-  copyFileSync(resolve(REPO_ROOT, "pets", SITE_PET, file), resolve(out, file));
+  copyFileSync(resolve(FIRMWARE_ROOT, "pets", SITE_PET, file), resolve(out, file));
 }
 const sheets = fontSheetPaths();
 copyFileSync(sheets.font, resolve(out, FONT_FILE));

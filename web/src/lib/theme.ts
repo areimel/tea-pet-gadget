@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { parse } from "yaml";
-import { readPet, readRepoFile, REPO_ROOT, SITE_PET } from "./device";
+import { FIRMWARE_ROOT, readFirmwareFile, readPet, SITE_PET } from "./device";
 import {
   CANVAS_SIZE,
   parseFont as fontSpec,
@@ -15,10 +15,10 @@ import {
 export { CANVAS_SIZE };
 
 /**
- * The active UI theme, read at build time from ui/themes/<id>/ (the same files
- * the firmware build compiles). The site copies no position, colour or font
- * metric by hand. The Python build is the validator; the shape checks are in
- * packages/screen.
+ * The active UI theme, read at build time from the firmware project's
+ * ui/themes/<id>/ (the same files the firmware build compiles). The site copies
+ * no position, colour or font metric by hand. The Python build is the validator;
+ * the shape checks are in packages/screen.
  */
 
 /** Where sync-device-assets.ts puts the art, relative to the site base. */
@@ -32,12 +32,12 @@ function fail(file: string, message: string): never {
 }
 
 /** `ui.theme` from config.yaml; sprout when it is absent. */
-export function activeThemeId(root: string = REPO_ROOT): string {
-  const id = (parse(readRepoFile("config.yaml", root)) as { ui?: { theme?: unknown } } | null)?.ui?.theme;
+export function activeThemeId(firmwareRoot: string = FIRMWARE_ROOT): string {
+  const id = (parse(readFirmwareFile("config.yaml", firmwareRoot)) as { ui?: { theme?: unknown } } | null)?.ui?.theme;
   return typeof id === "string" ? id : "sprout";
 }
 
-/** Path of a file in the theme's folder, relative to the repository root. */
+/** Path of a file in the theme's folder, relative to the firmware project. */
 export const themeFile = (id: string, name: string) => `ui/themes/${id}/${name}`;
 
 export function parseFont(text: string, file = FONT_YAML): FontSpec {
@@ -54,12 +54,12 @@ export function parseScreen(themeText: string, screen: string, petScale: number,
 }
 
 /** One screen of the active theme with the pet and font it needs. */
-export function readScreen(screen: string, root: string = REPO_ROOT, petId: string = SITE_PET): ScreenSpec {
-  const theme = activeThemeId(root);
-  const pet = readPet(petId, root);
+export function readScreen(screen: string, firmwareRoot: string = FIRMWARE_ROOT, petId: string = SITE_PET): ScreenSpec {
+  const theme = activeThemeId(firmwareRoot);
+  const pet = readPet(petId, firmwareRoot);
   const petScale = pet.scale;
-  const font = (file: string) => parseFont(readRepoFile(themeFile(theme, file), root), file);
-  const themeText = readRepoFile(themeFile(theme, "theme.yaml"), root);
+  const font = (file: string) => parseFont(readFirmwareFile(themeFile(theme, file), firmwareRoot), file);
+  const themeText = readFirmwareFile(themeFile(theme, "theme.yaml"), firmwareRoot);
   const { background, elements } = parseScreen(themeText, screen, petScale);
   const layout = parseLayout(themeText);
   return {
@@ -82,12 +82,12 @@ export function readScreen(screen: string, root: string = REPO_ROOT, petId: stri
 }
 
 /** The theme's font sheets, for the sync script. */
-export function fontSheetPaths(root: string = REPO_ROOT): { font: string; notice: string } {
-  const theme = activeThemeId(root);
+export function fontSheetPaths(firmwareRoot: string = FIRMWARE_ROOT): { font: string; notice: string } {
+  const theme = activeThemeId(firmwareRoot);
   const sheet = (file: string) => {
-    const name = (parse(readRepoFile(themeFile(theme, file), root)) as { sheet?: unknown } | null)?.sheet;
-    return resolve(root, themeFile(theme, typeof name === "string" ? name : fail(file, "no sheet")));
+    const name = (parse(readFirmwareFile(themeFile(theme, file), firmwareRoot)) as { sheet?: unknown } | null)?.sheet;
+    return resolve(firmwareRoot, themeFile(theme, typeof name === "string" ? name : fail(file, "no sheet")));
   };
-  const { notice } = parseLayout(readRepoFile(themeFile(theme, "theme.yaml"), root));
+  const { notice } = parseLayout(readFirmwareFile(themeFile(theme, "theme.yaml"), firmwareRoot));
   return { font: sheet(FONT_YAML), notice: sheet(notice.font ?? FONT_YAML) };
 }

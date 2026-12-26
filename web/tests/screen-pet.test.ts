@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readRepoFile } from "../src/lib/device";
+import { readFirmwareFile } from "../src/lib/device";
 import * as motion from "../src/lib/screen";
 import { motionOffset, parsePetSpec, resolvePetState, type PetSpec } from "../src/lib/screen";
 
@@ -41,7 +41,7 @@ test("parsePetSpec keeps valid states with their motions", () => {
 });
 
 test("motion constants match lib/pet/src/PetMotion.h", () => {
-  const header = readRepoFile("lib/pet/src/PetMotion.h");
+  const header = readFirmwareFile("lib/pet/src/PetMotion.h");
   const found = [...header.matchAll(/constexpr \w+ ([A-Z_]+) = (\d+);/g)];
   assert.ok(found.length > 0);
   const exported: Record<string, unknown> = { ...motion };

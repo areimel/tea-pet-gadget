@@ -1,4 +1,5 @@
 ---
+import { firmwarePath } from "../../lib/device";
 /* Classes: flat-screen, note, muted */
 ---
 
@@ -7,8 +8,8 @@
   <div class="grid-note">
     <p>
       This is the same canvas the 3D screen shows, copied here at two screen pixels per firmware pixel. It is drawn by
-      the site's own copy of the firmware's renderer from <code>ui/themes/sprout/theme.yaml</code> and the firmware's
-      font sheet, so the text, colours and positions are the device's.
+      the site's own copy of the firmware's renderer from <code>{firmwarePath("ui/themes/sprout/theme.yaml")}</code> and
+      the firmware's font sheet, so the text, colours and positions are the device's.
     </p>
     <p class="note">The round device only shows the circle inside this square.</p>
   </div>
