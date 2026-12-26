@@ -5,8 +5,6 @@ dist-renderer
 release
 .DS_Store
 release
-vendor
-fixtures
 .claude/worktrees
 test-results/
 playwright-report/
