@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { animationFrame } from "../../../../packages/screen/src";
+import { animationFrame } from "@tea-pet/screen";
 import { Button } from "../../components/common/Button";
 import { FrameSprite } from "./FrameSprite";
 import { playable, type Animation } from "../../../shared/edits/pets";

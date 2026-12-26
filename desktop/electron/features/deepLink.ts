@@ -1,5 +1,5 @@
 import { app } from "electron";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import type { DeepLink } from "../../shared/ipc/app";
 import { emit } from "../ipc/handle";
 import { getWindow, showWindow } from "../window";

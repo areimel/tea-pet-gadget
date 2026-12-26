@@ -1,8 +1,8 @@
 /** Parsed YAML to what the renderer draws, keeping the last good result while a file is half edited. */
 // The deep imports keep canvas and DOM types out, so this also type-checks for Node.
-import { parseTheme } from "../../../packages/screen/src/parse";
-import { parsePetSpec } from "../../../packages/screen/src/parse-pet";
-import { CANVAS_SIZE, type RenderSpec } from "../../../packages/screen/src/types";
+import { parseTheme } from "@tea-pet/screen/parse";
+import { parsePetSpec } from "@tea-pet/screen/parse-pet";
+import { CANVAS_SIZE, type RenderSpec } from "@tea-pet/screen/types";
 import { errorMessage } from "../errorMessage";
 
 export interface PreviewFonts { font: unknown; noticeFont?: unknown }

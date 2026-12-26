@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { APPS } from "../apps/registry";
 import { Spinner } from "../components/common/Spinner";
 import { ToastHost, useToasts } from "../components/common/Toast";

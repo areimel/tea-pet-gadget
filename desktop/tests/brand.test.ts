@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { brand } from "../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { firmwareDir } from "../scripts/lib/repoPaths.mjs";
 
 const read = (file: string): string => readFileSync(resolve(__dirname, "..", file), "utf8");

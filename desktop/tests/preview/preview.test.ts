@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createScreenRenderer, elementRect, type ScreenArt, type ScreenContext } from "../../../packages/screen/src";
+import { createScreenRenderer, elementRect, type ScreenArt, type ScreenContext } from "@tea-pet/screen";
 import { artFiles } from "../../shared/preview/artFiles";
 import { hitTest, safeSquare, toCanvas } from "../../renderer/preview/geometry";
 import { buildSpec, lastGood, structureKey, type SceneInput } from "../../shared/preview/scene";

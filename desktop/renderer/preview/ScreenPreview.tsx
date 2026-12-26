@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
-import { CANVAS_SIZE, elementRect, type RenderSpec, type ScreenHints } from "../../../packages/screen/src";
+import { CANVAS_SIZE, elementRect, type RenderSpec, type ScreenHints } from "@tea-pet/screen";
 import { hitTest, toCanvas } from "./geometry";
 import { PreviewOverlay } from "./PreviewOverlay";
 import { buildSpec, lastGood, type PreviewFonts } from "../../shared/preview/scene";

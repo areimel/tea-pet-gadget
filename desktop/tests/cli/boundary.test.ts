@@ -1,7 +1,8 @@
 // The command line runs in Node mode, where require("electron") throws: nothing it loads may import it.
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { resolveImport } from "../helpers/resolveImport";
 
 const root = resolve(__dirname, "../..");
 
@@ -16,10 +17,8 @@ function graph(entry: string): { files: Set<string>; packages: Map<string, strin
       .replace(/^\s*(import|export)\s+type\s[^;]*?from\s*"[^"]+";/gm, "").replace(/\/\/.*$/gm, "")
       .replace(/\bimport\("[^"]+"\)\./g, ""); // import("x").Type
     for (const [, specifier] of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)"([^"]+)"/g)) {
-      if (!specifier.startsWith(".")) { packages.set(specifier, relative(root, file)); continue; }
-      const base = resolve(dirname(file), specifier);
-      const next = [base, `${base}.ts`, `${base}.mjs`, join(base, "index.ts")].find((p) => existsSync(p) && statSync(p).isFile());
-      if (!next) throw new Error(`${relative(root, file)}: cannot resolve ${specifier}`);
+      const next = resolveImport(file, specifier);
+      if (next === null) { packages.set(specifier, relative(root, file)); continue; }
       walk(next);
     }
   };

@@ -2,7 +2,7 @@
 // page is shown, notifies, and restarts. The page sends no argument to any of this: the release, its URLs and
 // the file never leave main. To cut the feature out, delete the update* files and their index lines.
 import { app } from "electron";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import type { UpdateState } from "../../shared/ipc/update";
 import { isSuperseded } from "../../shared/superseded";
 import { emit } from "../ipc/handle";

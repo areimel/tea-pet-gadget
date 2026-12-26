@@ -1,6 +1,6 @@
 # Drawing one screen from Node
 
-`packages/screen` (repository root) does the drawing; this folder turns the
+`@tea-pet/screen` (`packages/screen`) does the drawing; this folder turns the
 parsed YAML into its input. Import both by relative path.
 
 1. Read and parse (`parse(text)` from `../yaml` returns `{ ok, value }`):
@@ -15,7 +15,7 @@ parsed YAML into its input. Import both by relative path.
    [petSheet.width, petSheet.height] })` (`scene.ts`). It throws on bad input.
 6. Make a canvas `spec.size * scale` square.
 7. `createScreenRenderer(ctx, spec, art, { scale, createCanvas })` from
-   `packages/screen/src`, with `art = { background, sprites: petSheet, font,
+   `@tea-pet/screen`, with `art = { background, sprites: petSheet, font,
    noticeFont, themeSprites: { <sprite name>: image } }`.
 8. `renderer.draw(slots, 0, hints)`, then encode the canvas as PNG.
    `slots` is the contract's `slotExamples` (`scripts/print_contract.py`);

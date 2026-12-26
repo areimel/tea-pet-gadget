@@ -1,4 +1,4 @@
-# Keeps its own copy of the identity values; tests/brand.test.ts fails when they drift from shared/brand.ts.
+# Keeps its own copy of the identity values; tests/brand.test.ts fails when they drift from packages/brand/src/index.ts.
 appId: io.github.areimel.teapetstudio
 productName: Tea Pet Studio
 copyright: Copyright © Alec Reimel. Code under the MIT licence; Sprout Lands art by Cup Nooble is non-commercial (see CREDITS.md).

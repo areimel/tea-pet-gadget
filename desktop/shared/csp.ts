@@ -1,4 +1,4 @@
-import { brand } from "./brand";
+import { brand } from "@tea-pet/brand";
 
 /** The scheme the built renderer is served from. Derived from the deep-link scheme until brand.ts has its own field. */
 export const appScheme = `${brand.scheme}-app`;

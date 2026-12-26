@@ -1,16 +1,10 @@
-import { brand } from "../../../desktop/shared/brand.ts";
+import { APP_TAG_PREFIX, brand } from "@tea-pet/brand";
 import { readRepoFile } from "./device";
 
 /**
  * The desktop app's release facts, for the Desktop app page. The version comes from desktop/package.json and
- * the names and links from desktop/shared/brand.ts, so a new app release needs no edit here.
+ * the names, links and tag prefix from @tea-pet/brand, so a new app release needs no edit here.
  */
-
-/**
- * A copy of APP_TAG_PREFIX in desktop/electron/features/updateModel.ts, which imports app internals and so is
- * not imported here. tests/studio.test.ts fails if the two differ.
- */
-export const APP_TAG_PREFIX = "desktop-v";
 
 export interface StudioRelease {
   name: string;

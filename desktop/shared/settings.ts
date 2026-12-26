@@ -1,4 +1,4 @@
-import { brand } from "./brand";
+import { brand } from "@tea-pet/brand";
 import { isObject } from "./heal";
 import { WINDOW_BG, isContrast, isThemeId, resolveVariant, type Contrast, type ThemeId } from "./theme";
 

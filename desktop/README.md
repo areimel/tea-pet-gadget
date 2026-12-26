@@ -71,7 +71,7 @@ pictures of the screens. It ships inside the app and needs no window.
 
 ## Requirements
 
-- To develop: Node 24, pnpm (the version pinned in `package.json`) and a Python
+- To develop: Node 24, pnpm (the version pinned in `../package.json`) and a Python
   with PyYAML at the repository's `.venv` (see [../README.md](../README.md)).
   `pnpm dev` and `pnpm build` bundle the firmware source (`../firmware/`) and run
   its `scripts/print_contract.py`.
@@ -86,8 +86,12 @@ pictures of the screens. It ships inside the app and needs no window.
 
 ## Quick start
 
+Install once at the repository root (it is one pnpm workspace), then work in
+`desktop/`:
+
 ```bash
-pnpm install
+pnpm install   # at the repository root
+cd desktop
 pnpm dev
 ```
 
@@ -138,7 +142,8 @@ scripts/             dev, build, bundling, checks
 ```
 
 The screen renderer is shared with the website, in
-[../packages/screen](../packages/screen/README.md). The rules for working on the
+[../packages/screen](../packages/screen/README.md), and the app's name and links
+in `../packages/brand`. The rules for working on the
 app are in [AGENTS.md](AGENTS.md); how-to guides are in `docs/guides/`.
 
 ## Security

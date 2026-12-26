@@ -3,7 +3,7 @@
 import { spawn as nodeSpawn } from "node:child_process";
 import { accessSync, constants, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { readJson, removeJson, writeJson } from "../store/jsonStore";
 import { host } from "./host";
 import { log } from "./logger";

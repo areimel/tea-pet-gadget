@@ -1,6 +1,6 @@
 /** Owns the renderer and the animation clock of one canvas. */
 import { useEffect, useRef, type RefObject } from "react";
-import { createScreenRenderer, type RenderSpec, type ScreenArt, type ScreenHints, type ScreenRenderer } from "../../../packages/screen/src";
+import { createScreenRenderer, type RenderSpec, type ScreenArt, type ScreenHints, type ScreenRenderer } from "@tea-pet/screen";
 import { useLatest } from "../hooks/useLatest";
 import { errorMessage } from "../utils/errorMessage";
 import { structureKey } from "../../shared/preview/scene";

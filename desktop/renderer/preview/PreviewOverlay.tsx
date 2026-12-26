@@ -1,4 +1,4 @@
-import { CANVAS_SIZE, type Rect } from "../../../packages/screen/src";
+import { CANVAS_SIZE, type Rect } from "@tea-pet/screen";
 import { safeSquare } from "./geometry";
 
 export interface OverlayProps {

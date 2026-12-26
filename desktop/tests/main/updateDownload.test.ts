@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { isSuperseded } from "../../shared/superseded";
 import {
   DOWNLOAD_MESSAGES, isAllowedHopUrl, isAllowedInitialUrl, isValidFileName, parseSums, runDownload,

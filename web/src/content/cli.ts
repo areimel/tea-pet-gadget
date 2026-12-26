@@ -22,7 +22,7 @@ export const cli = {
       "The app's Linux package (.deb) puts the tea-pet command on your PATH. In the app, Settings > Command line shows how to run it on your machine. The package has not been tried by a person yet. The Desktop app page has the download.",
     source:
       "To run it from the repository you need Node 24, pnpm and a Python with PyYAML in .venv at the repository's root. In a checkout, this builds the command and shows its help. Write pnpm cli where this page writes tea-pet.",
-    commands: ["cd desktop", "pnpm install", "pnpm build:electron", "pnpm cli --help"].join("\n"),
+    commands: ["pnpm install", "cd desktop", "pnpm build:electron", "pnpm cli --help"].join("\n"),
   },
   assistant: {
     id: "use-it-with-an-ai-assistant",

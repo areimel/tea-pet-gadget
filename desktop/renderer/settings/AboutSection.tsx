@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { brand, type LinkKey } from "../../shared/brand";
+import { brand, type LinkKey } from "@tea-pet/brand";
 import type { AppInfo } from "../../shared/ipc/app";
 import { Button } from "../components/common/Button";
 import { Field } from "../components/common/Field";

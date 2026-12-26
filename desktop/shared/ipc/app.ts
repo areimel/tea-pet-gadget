@@ -1,4 +1,4 @@
-import type { LinkKey } from "../brand";
+import type { LinkKey } from "@tea-pet/brand";
 import type { MenuContext } from "../commands";
 import type { MenuAction } from "../menuModel";
 import { event, invoke } from "./define";

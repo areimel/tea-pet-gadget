@@ -5,7 +5,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { cli, tempDir } from "./helpers";
 
 const served = vi.hoisted(() => ({ files: new Map<string, string>(), asked: [] as string[], afterLookup: (): void => undefined }));

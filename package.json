@@ -1,0 +1,15 @@
+{
+  "name": "tea-pet-gadget",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "scripts": {
+    "check": "pnpm check:firmware && pnpm check:web && pnpm check:desktop",
+    "check:firmware": "bash firmware/scripts/check.sh",
+    "check:web": "pnpm -C web check && pnpm -C web test && pnpm -C web build",
+    "check:desktop": "pnpm -C desktop typecheck && pnpm -C desktop test && pnpm -C desktop test:cli && pnpm -C desktop build"
+  }
+}

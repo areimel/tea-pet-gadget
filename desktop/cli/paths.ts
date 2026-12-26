@@ -1,6 +1,6 @@
 // Pure: where the data folder and the app's shipped files are.
 import { posix, win32 } from "node:path";
-import { brand } from "../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { usageError } from "./errors";
 
 export const DATA_DIR_ENV = "TEA_PET_DATA_DIR";

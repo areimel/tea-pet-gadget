@@ -13,9 +13,10 @@ second program on the same engine, with no window.
 
 ## Setup and checks
 
-Node 24, the pnpm version pinned in `package.json`, and the repository's `.venv`
+Node 24, the pnpm version pinned in `../package.json`, and the repository's `.venv`
 with PyYAML (the source bundle runs `../firmware/scripts/print_contract.py`, and
-the YAML tests compare against PyYAML). Then `pnpm install` and `pnpm dev`.
+the YAML tests compare against PyYAML). Then `pnpm install` once at the
+repository root (one workspace, one lockfile) and `pnpm dev` here.
 
 Before every commit: `pnpm typecheck && pnpm test`, and check the exit status
 itself (do not pipe it through `tail` or `grep`). `pnpm build` checks types and
@@ -57,7 +58,6 @@ shared/                        both sides; never imports electron or React
   flash/                       install sequence, esptool-js link, watchdog reset
   preview/                     the scene of a screen preview (preview/README.md)
   yaml/                        pure text-to-text YAML edits
-  brand.ts                     name, ids, repository, links
 renderer/
   apps/                        registry.ts and one folder per section
   content/ preview/            the editing model and screen preview (see content/README.md)

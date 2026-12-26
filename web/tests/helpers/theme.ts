@@ -6,7 +6,7 @@ import { CANVAS_SIZE, parseLayout, parsePetSpec, parseTheme, type RenderSpec, ty
 import { activeThemeId, themeFile } from "../../src/lib/theme";
 
 /** The active theme and the site's pet, loaded the way another consumer of
- *  packages/screen would: parse the YAML, hand over the objects. */
+ *  @tea-pet/screen would: parse the YAML, hand over the objects. */
 const id = activeThemeId();
 const yaml = (path: string) => parse(readFirmwareFile(path)) as unknown;
 export const rawTheme = yaml(themeFile(id, "theme.yaml")) as {

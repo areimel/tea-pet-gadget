@@ -1,6 +1,6 @@
 import { BrowserWindow, app } from "electron";
 import { writeFileSync } from "node:fs";
-import { brand } from "../shared/brand";
+import { brand } from "@tea-pet/brand";
 
 const P = brand.envPrefix;
 const KEY_GAP_MS = 400;   // a key for a sheet that is still lazy-loading would be lost without a pause

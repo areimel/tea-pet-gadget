@@ -18,7 +18,7 @@ export { CANVAS_SIZE };
  * The active UI theme, read at build time from the firmware project's
  * ui/themes/<id>/ (the same files the firmware build compiles). The site copies
  * no position, colour or font metric by hand. The Python build is the validator;
- * the shape checks are in packages/screen.
+ * the shape checks are in @tea-pet/screen.
  */
 
 /** Where sync-device-assets.ts puts the art, relative to the site base. */

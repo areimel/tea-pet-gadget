@@ -1,6 +1,6 @@
 // The app updater's download rules on top of downloadCore.ts: the release URLs, the SHA256SUMS parser and
 // the two-step job (checksum list, then the .deb). No electron import, so tests can load it.
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import {
   DownloadError, STALL_MS, downloadBytes, downloadFile, isHttpsOnHost,
   type DownloadMessages, type DownloadDeps as CoreDeps,

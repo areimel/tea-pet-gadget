@@ -5,7 +5,7 @@ import { confirmed } from "../context";
 import { cancelled, failed } from "../errors";
 import { formatBytes } from "../../shared/formatBytes";
 import { outputPath } from "./editing";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 
 /** This copy, as the updater sees it. */
 async function thisCopy(ctx: CommandContext) {

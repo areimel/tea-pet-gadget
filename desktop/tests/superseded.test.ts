@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brand } from "../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { isSuperseded, supersededError } from "../shared/superseded";
 
 describe("superseded error", () => {

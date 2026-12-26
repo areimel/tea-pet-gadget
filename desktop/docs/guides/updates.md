@@ -6,14 +6,14 @@ The app can tell the user that a newer release of the app exists and, on a Linux
 
 ## Tag scheme
 
-One repository (`brand.repo` in `shared/brand.ts`) publishes two things:
+One repository (`brand.repo` in `packages/brand`) publishes two things:
 
 | Release | Tag | Marked "latest" |
 | --- | --- | --- |
 | Firmware (`.github/workflows/release.yml`) | `vX.Y.Z` | yes; the firmware's update feed and the website rely on it |
 | This app | `desktop-vX.Y.Z` | never |
 
-The app only counts tags made of `desktop-v` (`APP_TAG_PREFIX` in `updateModel.ts`) and a plain `x.y.z`. Firmware releases, pre-releases, drafts and any other tag are ignored.
+The app only counts tags made of `desktop-v` (`APP_TAG_PREFIX` in `@tea-pet/brand`) and a plain `x.y.z`. Firmware releases, pre-releases, drafts and any other tag are ignored.
 
 ## How it works
 
@@ -96,7 +96,7 @@ Delete, then run `pnpm typecheck && pnpm test`:
 5. `renderer/settings/AboutSection.tsx`: the "Updates" `Field` and its imports and hooks.
 6. `shared/commands.ts`: the `shell.checkUpdates` command.
 7. `shared/settings.ts`: `autoCheckUpdates`, `skippedVersion`, the `VERSION` pattern, their defaults and their lines in `healSettingsPatch`; update the settings tests that list the keys (`tests/store/settings.test.ts`).
-8. `shared/brand.ts`: `repo` and `links.releases`, and the matching test in `tests/brand.test.ts`. If nothing else uses `api.github.com`, take it out of `NET_HOSTS` (`electron/features/netCore.ts`) and fix any test that lists the hosts.
+8. `packages/brand/src/index.ts`: `repo` and `links.releases`, and the matching test in `tests/brand.test.ts`. If nothing else uses `api.github.com`, take it out of `NET_HOSTS` (`electron/features/netCore.ts`) and fix any test that lists the hosts.
 9. Docs: the update lines in `README.md` and `AGENTS.md`, this guide, and the changelog line.
 
 An existing `update-cache.json` in a user's data folder is left behind, harmless.

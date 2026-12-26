@@ -1,7 +1,7 @@
 // The hand-written part of the guide, as plain data. The command reference is not here: it is made from the
 // registry (build.ts). A workflow step names its command without "tea-pet"; the builder adds the command's real
 // usage line, and stops at a name the registry does not have.
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { EXIT } from "../errors";
 
 export const PRODUCT = {
