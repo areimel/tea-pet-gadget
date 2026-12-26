@@ -10,6 +10,9 @@ files:
   - dist-renderer/**
   - package.json
 extraResources:
+  # The firmware source builds are made from (scripts/bundle-source.mjs).
+  - from: resources/source
+    to: source
   - from: THIRD_PARTY_NOTICES.md
     to: THIRD_PARTY_NOTICES.md
   - from: ../CREDITS.md

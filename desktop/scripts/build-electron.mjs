@@ -1,5 +1,9 @@
 import { build, context } from "esbuild";
 import { projectDefine } from "./lib/projectConfig.mjs";
+import { bundleSource } from "./bundle-source.mjs";
+
+// Before main.js exists, so dev never starts the app without its firmware source.
+bundleSource();
 
 const options = {
   entryPoints: { main: "electron/main.ts", preload: "electron/preload.ts" },
