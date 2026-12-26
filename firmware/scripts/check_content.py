@@ -1,6 +1,6 @@
 """Validate a project's content files and print one JSON object; nothing is written.
 
-    python scripts/check_content.py [--project DIR]     (DIR defaults to this repository)
+    python scripts/check_content.py [--project DIR]     (DIR defaults to this firmware folder)
 
 stdout: {"ok": bool, "errors": [{"file", "keyPath", "message"}], "warnings": [str]}
   file     project-relative path, e.g. teas.yaml or pets/sprout/pet.yaml (a folder such as
