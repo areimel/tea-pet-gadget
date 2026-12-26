@@ -1,0 +1,100 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { cli } from "./helpers";
+
+let data = "";
+beforeAll(async () => { data = await mkdtemp(join(tmpdir(), "pet-cli-")); });
+afterAll(() => rm(data, { recursive: true, force: true }));
+
+const run = (...argv: string[]) => cli([...argv, "--data-dir", data]);
+async function json(...argv: string[]) {
+  const r = await run(...argv, "--json");
+  expect(r.code, r.out + r.err).toBe(0);
+  return JSON.parse(r.out).data;
+}
+const show = () => json("pet", "show", "bud");
+const animation = async (name: string) => (await show()).animations.find((a: { name: string }) => a.name === name);
+const reaction = async (state: string) => (await show()).reactions.find((r: { state: string }) => r.state === state);
+const folder = () => join(data, "content", "pets", "bud");
+
+describe("pet", () => {
+  it("lists, shows and copies", async () => {
+    expect(await json("pet", "list")).toEqual([{ pet: "sprout", name: "Sprout", origin: "stock", inUse: true, originalUpdated: false }]);
+    const sprout = await json("pet", "show", "Sprout");
+    expect(sprout).toMatchObject({ pet: "sprout", frameWidth: 32, scale: 3, background: { width: 234, height: 234 } });
+    expect(sprout.sheet).toMatchObject({ file: "sprites.png", columns: sprout.sheet.width / 32 });
+    expect((await json("pet", "duplicate", "sprout", "Bud")).pet).toBe("bud");
+    expect((await run("pet", "duplicate", "sprout", "Bud")).code).toBe(1);
+    expect((await run("pet", "show", "bud")).out).toContain("Bud");
+  });
+
+  it("chooses the pet for the device", async () => {
+    expect((await json("pet", "use", "bud")).changed).toBe(true);
+    expect((await json("pet", "list")).find((p: { pet: string }) => p.pet === "bud").inUse).toBe(true);
+    expect((await json("pet", "use", "bud")).changed).toBe(false);
+  });
+
+  it("changes the name and sizes, keeping comments", async () => {
+    await json("pet", "set", "bud", "--name", "Buddy", "--frame-width", "16", "--frame-height", "16", "--scale", "2");
+    expect(await show()).toMatchObject({ name: "Buddy", frameWidth: 16, frameHeight: 16, scale: 2 });
+    expect(await readFile(join(folder(), "pet.yaml"), "utf8")).toContain("# Sprout: the first pet.");
+    expect((await run("pet", "set", "bud")).code).toBe(2);
+  });
+
+  it("replaces pictures under the same file names", async () => {
+    const png = join(data, "new.png");
+    await writeFile(png, await readFile(join(folder(), "background.png")));
+    expect((await run("pet", "sheet", "bud", png)).code).toBe(2);
+    expect((await json("pet", "sheet", "bud", png, "--yes")).file).toBe("sprites.png");
+    expect((await show()).sheet).toMatchObject({ width: 234, height: 234 });
+    expect((await json("pet", "background", "bud", png, "--yes")).file).toBe("background.png");
+    expect((await run("pet", "sheet", "bud", join(data, "none.png"), "--yes")).code).toBe(1);
+  });
+
+  it("adds, changes, renames and removes animations", async () => {
+    await json("pet", "animation", "add", "bud", "wave", "--frames", "1,2,3", "--fps", "6", "--loop", "true");
+    expect(await animation("wave")).toEqual({ name: "wave", frames: [1, 2, 3], fps: 6, loop: true });
+    await json("pet", "animation", "set", "bud", "wave", "--frames", "3,2", "--loop", "false", "--fps", "2");
+    expect(await animation("wave")).toEqual({ name: "wave", frames: [3, 2], fps: 2, loop: false });
+    await json("pet", "state", "set", "bud", "brewing", "--animation", "wave", "--motion", "hop");
+    await json("pet", "animation", "rename", "bud", "wave", "hello");
+    expect((await reaction("brewing")).animation).toBe("hello");
+    expect((await json("pet", "animation", "list", "bud")).map((a: { name: string }) => a.name)).toContain("hello");
+    expect((await run("pet", "animation", "add", "bud", "idle")).code).toBe(1);
+    expect((await run("pet", "animation", "remove", "bud", "hello")).code).toBe(2);
+    await json("pet", "animation", "remove", "bud", "hello", "--yes");
+    expect(await animation("hello")).toBeUndefined();
+    expect((await reaction("brewing")).animation).toBe("");
+  });
+
+  it("sets and clears reactions", async () => {
+    expect((await json("pet", "state", "list", "bud")).map((r: { state: string }) => r.state)).toContain("poked");
+    await json("pet", "state", "set", "bud", "poked", "--animation", "blink");
+    await json("pet", "state", "set", "bud", "poked", "--motion", "pace");
+    expect(await reaction("poked")).toMatchObject({ animation: "blink", motion: "pace" });
+    await json("pet", "state", "set", "bud", "poked", "--motion", "none");
+    expect((await reaction("poked")).motion).toBe("none");
+    await json("pet", "state", "set", "bud", "poked", "--animation", "");
+    expect((await reaction("poked")).animation).toBe("");
+    expect((await run("pet", "state", "set", "bud", "poked", "--motion", "hop")).code).toBe(1);
+  });
+
+  it("explains wrong names", async () => {
+    for (const argv of [["show", "cat"], ["state", "set", "bud", "flying", "--animation", "idle"],
+      ["state", "set", "bud", "idle", "--animation", "nope"], ["state", "set", "bud", "idle", "--motion", "spin"],
+      ["animation", "set", "bud", "nope", "--fps", "2"]]) {
+      const r = await run("pet", ...argv);
+      expect(r.code, argv.join(" ")).toBe(1);
+      expect(r.err).toMatch(/There is no .*(The pets are|Choose one of)/);
+    }
+  });
+
+  it("resets", async () => {
+    expect((await json("pet", "reset", "sprout", "--yes")).changed).toBe(false);
+    expect((await run("pet", "reset", "bud")).code).toBe(2);
+    expect((await json("pet", "reset", "bud", "--yes"))).toMatchObject({ changed: true, deleted: true });
+    expect((await json("pet", "list")).map((p: { pet: string }) => p.pet)).toEqual(["sprout"]);
+  });
+});

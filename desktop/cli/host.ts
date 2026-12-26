@@ -21,8 +21,7 @@ export function nodeHost({ dataDir, env, cwd, verbose, echo }: NodeHostOptions):
     sourceDir,
     pythonResources,
     appVersion: __APP_VERSION__,
-    // logger.ts echoes only when this is false; --verbose asks for the echo in the app too.
-    packaged: packaged && !verbose,
+    packaged,
     logFile: "cli.log",
     echo: (level, line) => { if (verbose && level !== "info") echo(line); },
     emit: (event, ...payload) => emitEvent(event, payload[0]),

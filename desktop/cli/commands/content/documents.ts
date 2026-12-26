@@ -1,0 +1,88 @@
+// Listing items and reading or replacing their whole documents.
+import { STALE_MESSAGE, writeContent } from "../../../electron/features/engine/contentEdit";
+import { defineCommand } from "../../command";
+import { NO_CHECK_FLAG, check, editText, findItem, store } from "../../doc";
+import { CliError, usageError } from "../../errors";
+import { table } from "../../output";
+import { ITEM_ARG, itemOf } from "./shared";
+
+export const list = defineCommand({
+  name: "content list",
+  summary: "List the teas, title cards, pets and themes.",
+  details: "Origin is stock (as shipped), edited (your changed copy) or added (made by you). "
+    + "Active marks the pet and theme that a build uses.",
+  examples: ["tea-pet content list", "tea-pet content list --json"],
+  changes: "nothing",
+  run: async (ctx) => (await store(ctx)).list(),
+  text: (items) => table([
+    ["Item", "Name", "Origin", "Active", "Files"],
+    ...items.map((i) => [
+      i.id, i.name, i.stockChanged ? `${i.origin} (the shipped version changed)` : i.origin, i.active ? "yes" : "no",
+      [i.document, ...i.otherDocuments, ...i.images].join(", "),
+    ]),
+  ]).join("\n"),
+});
+
+export const show = defineCommand({
+  name: "content show",
+  summary: "Show the text of an item's file.",
+  details: "Prints the file that can be edited. With --file, prints one of the item's other files, which are read only. "
+    + "With --json the result holds the revision to give to content write.",
+  args: [ITEM_ARG],
+  flags: [{ name: "file", type: "string", description: "Another file of the item, such as CREDITS.md" }],
+  examples: ["tea-pet content show teas", "tea-pet content show pet:sprout --file CREDITS.md"],
+  changes: "nothing",
+  run: async (ctx) => {
+    const id = itemOf(ctx);
+    const item = await findItem(ctx, id);
+    const content = await store(ctx);
+    const file = ctx.flags.string("file") ?? item.document;
+    if (file !== item.document) {
+      return { item: id, file, revision: null as string | null, text: await content.readOther(id, file) };
+    }
+    const doc = await content.read(id);
+    return { item: id, file, revision: doc.revision as string | null, text: doc.text };
+  },
+  // The command line adds one newline back, so the output is the file as it is.
+  text: (data) => data.text.replace(/\n$/, ""),
+});
+
+export const write = defineCommand({
+  name: "content write",
+  summary: "Replace an item's whole file with new text.",
+  details: "The text comes from a file, or from standard input with '--file -'. With --revision (from content show) "
+    + "the change is refused if the item was changed since. The text is saved even when the check then finds "
+    + "problems; they are listed in the result. content set changes one value and is often easier.",
+  args: [ITEM_ARG],
+  flags: [
+    { name: "file", type: "string", description: "The file holding the new text, or - for standard input", required: true },
+    { name: "revision", type: "string", description: "Refuse the change unless the item still has this revision" },
+    NO_CHECK_FLAG,
+  ],
+  examples: [
+    "tea-pet content write teas --file teas.yaml",
+    "tea-pet content write pet:sprout --file - --revision 3f2a9c",
+  ],
+  changes: "content",
+  run: async (ctx) => {
+    const id = itemOf(ctx);
+    const text = await ctx.readInput(ctx.flags.required("file"));
+    if (!text.trim()) throw usageError("The new text is empty, so nothing was written.");
+    await findItem(ctx, id);
+    const content = await store(ctx);
+    const current = await content.read(id);
+    let revision = current.revision;
+    try {
+      const saved = await writeContent(content, id, text, ctx.flags.string("revision") ?? revision, []);
+      revision = saved.revision;
+    } catch (e) {
+      if (!(e instanceof Error) || e.message !== STALE_MESSAGE) throw e;
+      throw new CliError("stale", `${id} has changed since that revision. Run 'tea-pet content show ${id} --json' `
+        + "for the text and revision it has now, then make your change to that.");
+    }
+    const changed = revision !== current.revision;
+    const skip = ctx.flags.boolean(NO_CHECK_FLAG.name);
+    return { item: id, changed, revision, check: changed && !skip ? await check(ctx) : null };
+  },
+  text: (data) => editText(`Saved ${data.item}.`, data),
+});

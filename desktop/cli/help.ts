@@ -17,6 +17,7 @@ export interface CommandDoc {
   examples: string[];
   changes: Changes;
   destructive: boolean;
+  overwrites: boolean;
   longRunning: boolean;
 }
 
@@ -29,6 +30,7 @@ export function describe(command: Command, group: Pick<Group, "name" | "descript
     examples: [...command.examples],
     changes: command.changes,
     destructive: command.destructive === true,
+    overwrites: command.overwrites === true,
     longRunning: command.longRunning === true,
   };
 }
@@ -68,7 +70,8 @@ export function commandHelp(doc: CommandDoc): string {
     "",
     doc.summary,
     ...(doc.details ? ["", doc.details] : []),
-    ...(doc.destructive ? ["", "This deletes or overwrites something: it asks first, or needs --yes."] : []),
+    ...(doc.destructive ? ["", doc.changes === "device" ? "This acts on the device: it asks first, or needs --yes." : "This deletes or replaces something: it asks first, or needs --yes."] : []),
+    ...(doc.overwrites ? ["", "Replacing a file that is already there needs --yes."] : []),
     ...section("Arguments:", table(doc.args.map((a) => [argName(a), note(a)]))),
     ...section("Options:", flagRows(doc.flags)),
     ...section("Options for every command:", flagRows(GLOBAL_FLAGS)),

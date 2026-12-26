@@ -1,0 +1,112 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { cli } from "./helpers";
+
+// No tools are installed in a temporary folder, so nothing is checked. Faked here because the engine's checker
+// cannot be used again once a command has stopped it, and these tests run many commands in one process.
+const validateContent = vi.hoisted(() => vi.fn(async () => ({ ok: true, ran: false, errors: [] as object[], warnings: [] })));
+vi.mock("../../electron/features/engine/validate", async (original) => ({ ...await original<object>(), validateContent, shutdownValidation: async () => {} }));
+
+let root: string;
+beforeAll(async () => { root = await mkdtemp(join(tmpdir(), "tea-pet-content-")); });
+afterAll(async () => { await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); });
+
+const run = async (...argv: string[]) => {
+  const r = await cli([...argv, "--data-dir", join(root, "data"), "--json"], { cwd: root });
+  const lines = r.out.trim().split("\n");
+  return { ...r, result: JSON.parse(lines[lines.length - 1]) };
+};
+const textOf = async (item: string): Promise<string> => (await run("content", "show", item)).result.data.text;
+
+describe("content", () => {
+  it("lists the stock items on a fresh folder", async () => {
+    const { code, result } = await run("content", "list");
+    expect(code).toBe(0);
+    expect(result.data.map((i: { id: string }) => i.id)).toEqual(["teas", "title", "pet:sprout", "theme:sprout"]);
+    expect(result.data.every((i: { origin: string }) => i.origin === "stock")).toBe(true);
+  });
+
+  it("sets one value and keeps everything else byte for byte", async () => {
+    const before = await textOf("teas");
+    const set = await run("content", "set", "teas", "teas[0].temp_c", "75");
+    expect(set.code).toBe(0);
+    expect(set.result.data).toMatchObject({ changed: true, value: 75, check: { ran: false } });
+    expect(await textOf("teas")).toBe(before.replace("temp_c: 80", "temp_c: 75"));
+    expect((await run("content", "get", "teas", "teas[0].temp_c")).result.data.value).toBe(75);
+  });
+
+  it("keeps text as text and removes optional keys", async () => {
+    await run("content", "set", "teas", "teas[1].name", "12");
+    expect((await run("content", "get", "teas", "teas[1].name")).result.data.value).toBe("12");
+    await run("content", "set", "pet:sprout", "states.tea_ready.motion", "--remove");
+    expect((await run("content", "get", "pet:sprout", "states.tea_ready.motion")).code).toBe(1);
+    expect((await run("content", "set", "teas", "teas", "1")).code).toBe(2);
+    expect((await run("content", "set", "teas", "teas[0]..x", "1")).code).toBe(2);
+  });
+
+  it("writes a whole file and refuses a stale revision", async () => {
+    const shown = (await run("content", "show", "teas")).result.data;
+    const file = join(root, "teas.yaml");
+    await writeFile(file, shown.text.replace("temp_c: 85", "temp_c: 86"));
+    const saved = await run("content", "write", "teas", "--file", file, "--revision", shown.revision);
+    expect(saved.result.data.changed).toBe(true);
+    const stale = await run("content", "write", "teas", "--file", file, "--revision", shown.revision);
+    expect(stale.code).toBe(1);
+    expect(stale.result.error.code).toBe("stale");
+  });
+
+  it("resets to the shipped version, after --yes", async () => {
+    expect((await run("content", "reset", "teas")).code).toBe(2);
+    expect((await run("content", "reset", "teas", "--yes")).result.data.changed).toBe(true);
+    expect(await textOf("teas")).toContain("temp_c: 80");
+    expect((await run("content", "reset", "teas")).result.data.changed).toBe(false);
+  });
+
+  it("duplicates, uses and resets a copy", async () => {
+    const copy = await run("content", "duplicate", "pet:sprout", "Mint Sprout");
+    expect(copy.result.data).toMatchObject({ item: "pet:mint_sprout", name: "Mint sprout" });
+    expect((await run("content", "use", "pet:mint_sprout")).result.data.changed).toBe(true);
+    expect((await run("content", "reset", "pet:mint_sprout", "--yes")).result.data.deleted).toBe(true);
+    const listed = (await run("content", "list")).result.data as { id: string; active: boolean }[];
+    expect(listed.find((i) => i.id === "pet:mint_sprout")).toBeUndefined();
+    expect(listed.find((i) => i.id === "pet:sprout")?.active).toBe(true);
+  });
+
+  it("copies a picture out and back in", async () => {
+    const out = join(root, "sheet.png");
+    expect((await run("content", "image", "get", "pet:sprout", "sprites.png", "--out", out)).code).toBe(0);
+    expect((await run("content", "image", "get", "pet:sprout", "sprites.png", "--out", out)).code).toBe(2);
+    const set = await run("content", "image", "set", "pet:sprout", out, "--as", "other.png");
+    expect(set.result.data).toMatchObject({ replaced: false, referencedBy: [] });
+    const used = await run("content", "image", "set", "pet:sprout", out, "--as", "sprites.png");
+    expect(used.result.data).toMatchObject({ replaced: true, referencedBy: ["sprite.sheet"] });
+    const again = join(root, "again.png");
+    await run("content", "image", "get", "pet:sprout", "other.png", "--out", again);
+    expect(await readFile(again)).toEqual(await readFile(out));
+    const listed = (await run("content", "image", "list", "pet:sprout")).result.data.images;
+    expect(listed.map((i: { name: string }) => i.name)).toContain("other.png");
+  });
+
+  it("says the checking tools are missing", async () => {
+    const r = await run("content", "validate");
+    expect(r.code).toBe(1);
+    expect(r.result.error.code).toBe("tools_missing");
+    expect(r.result.error.message).toContain("tea-pet tools install basic");
+  });
+
+  it("ends with exit code 3 and the problems when the check finds mistakes", async () => {
+    validateContent.mockResolvedValueOnce({
+      ok: false, ran: true, warnings: [],
+      errors: [{ file: "teas.yaml", contentId: "teas", keyPath: "teas[0].temp_c", message: "too hot" }],
+    });
+    const r = await run("content", "validate");
+    expect(r.code).toBe(3);
+    expect(r.result.error.details.problems).toEqual([{ item: "teas", file: "teas.yaml", where: "teas[0].temp_c", message: "too hot" }]);
+  });
+
+  it("prints the contract", async () => {
+    expect((await run("content", "contract")).result.data.screens.length).toBeGreaterThan(0);
+  });
+});

@@ -14,7 +14,8 @@ const group = (name: string, description: string, load: () => Promise<{ commands
   ({ name, description, words, load: async () => (await load()).commands });
 
 export const GROUPS: readonly Group[] = [
-  group("overview", "Where things are", () => import("./commands/overview"), ["status", "version", "data", "links"]),
+  group("overview", "Where things are", () => import("./commands/overview"), ["version", "data", "links"]),
+  group("status", "What is set up and what is not", () => import("./commands/status")),
   group("content", "Teas, pets, themes and title cards as files", () => import("./commands/content")),
   group("tea", "Teas and their steep times", () => import("./commands/tea")),
   group("pet", "Pets", () => import("./commands/pet")),

@@ -26,7 +26,9 @@ export interface FlagSpec {
 }
 
 /** What running the command modifies. */
-export type Changes = "nothing" | "content" | "device" | "tools" | "settings";
+/** What a command changes: the person's content, the device, the tools, the built or saved firmware, the app or
+ * its settings, or only a file the person names. */
+export type Changes = "nothing" | "content" | "device" | "tools" | "firmware" | "settings" | "app" | "files";
 
 /** Parsed arguments or flags, read by declared name. */
 export interface Input {
@@ -91,6 +93,8 @@ export interface Command<T = unknown> {
   changes: Changes;
   /** Deletes, overwrites or writes to the device: call ctx.confirm before doing it. */
   destructive?: boolean;
+  /** Writes a file the person names: call ctx.confirm only when that file is already there. */
+  overwrites?: boolean;
   longRunning?: boolean;
   /** Returns plain JSON data; throw a CliError (errors.ts) to fail. */
   run(ctx: CommandContext): Promise<T>;
