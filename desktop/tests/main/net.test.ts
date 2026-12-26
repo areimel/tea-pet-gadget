@@ -8,13 +8,13 @@ const stream = (...parts: string[]): ReadableStream<Uint8Array> =>
 
 describe("isAllowedUrl", () => {
   it("allows https on allowlisted hosts", () => {
-    for (const h of NET_HOSTS) expect(isAllowedUrl(`https://${h}/v0/topstories.json`)).toBe(true);
+    for (const h of NET_HOSTS) expect(isAllowedUrl(`https://${h}/repos/o/r/releases/latest`)).toBe(true);
   });
   it("blocks http, other hosts, lookalikes, credentials and odd ports", () => {
     for (const u of [
-      "http://hacker-news.firebaseio.com/v0/x.json", "https://example.com/", "https://hacker-news.firebaseio.com.evil.com/",
-      "https://evil.com/hacker-news.firebaseio.com", "https://user:pw@hacker-news.firebaseio.com/", "https://hacker-news.firebaseio.com:8443/",
-      "ftp://hacker-news.firebaseio.com/", "file:///etc/passwd", "javascript:alert(1)", "not a url", "",
+      "http://api.github.com/x.json", "https://example.com/", "https://api.github.com.evil.com/",
+      "https://evil.com/api.github.com", "https://user:pw@api.github.com/", "https://api.github.com:8443/",
+      "ftp://api.github.com/", "file:///etc/passwd", "javascript:alert(1)", "not a url", "",
     ]) expect(isAllowedUrl(u), u).toBe(false);
   });
 });

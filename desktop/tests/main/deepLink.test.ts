@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { argvTargets, parseDeepLink } from "../../electron/features/deepLinkParse";
+import { argvLink, parseDeepLink } from "../../electron/features/deepLinkParse";
 
 const ID = "0123456789abcdef";
 
@@ -39,20 +39,13 @@ describe("parseDeepLink", () => {
   });
 });
 
-describe("argvTargets", () => {
-  it("finds the first deep link and text file, skipping flags and the executable", () => {
-    const r = argvTargets(["/usr/bin/app", "--no-sandbox", "app-template://open/editor", "notes.md", "b.txt"], "/home/u");
-    expect(r).toEqual({ link: { view: "app", appId: "editor" }, file: "/home/u/notes.md" });
-  });
-  it("keeps absolute paths and ignores other arguments", () => {
-    expect(argvTargets(["electron", ".", "/tmp/a.MD"], "/x")).toEqual({ link: null, file: "/tmp/a.MD" });
-    expect(argvTargets(["electron", ".", "app.sh", "app-template://bad"], "/x")).toEqual({ link: null, file: null });
-  });
-  it("never takes a URL-shaped argument as a file", () => {
-    expect(argvTargets(["app", "app-template://open/../../etc/x.md"], "/x")).toEqual({ link: null, file: null });
-    expect(argvTargets(["app", "file:///etc/passwd.txt", "https://a.example/b.md", "other:thing.md"], "/x")).toEqual({ link: null, file: null });
+describe("argvLink", () => {
+  it("finds the first deep link, skipping the executable, flags and other arguments", () => {
+    expect(argvLink(["app-template://settings", "--no-sandbox", ".", "app-template://bad", "app-template://open/styleguide", "app-template://home"]))
+      .toEqual({ view: "app", appId: "styleguide" });
+    expect(argvLink(["app", "notes.md", "https://open/notes"])).toBeNull();
   });
   it("stops at a -- separator", () => {
-    expect(argvTargets(["app", "--", "a.md"], "/x")).toEqual({ link: null, file: null });
+    expect(argvLink(["app", "--", "app-template://home"])).toBeNull();
   });
 });

@@ -2,7 +2,7 @@ import { app, protocol } from "electron";
 import { brand } from "../shared/brand";
 import { setupDevCapture } from "./devCapture";
 import { deliverDeepLink, markRendererGone, registerDeepLinks } from "./features/deepLink";
-import { argvTargets } from "./features/deepLinkParse";
+import { argvLink } from "./features/deepLinkParse";
 import { log } from "./features/logger";
 import { APP_SCHEME_ENTRY, applyDevCsp, registerAppProtocol } from "./features/appProtocol";
 import { initUpdates, relaunchIfRequested, shutdownUpdates } from "./features/update";
@@ -24,12 +24,6 @@ function openMainWindow(): void {
 }
 setWindowOpener(openMainWindow);   // showWindow() reopens a closed window (macOS)
 
-/** A second instance's command line: a deep link to open. */
-function routeArgv(argv: readonly string[], cwd: string): void {
-  const { link } = argvTargets(argv, cwd);
-  if (link) deliverDeepLink(link);
-}
-
 if (process.platform === "win32") app.setAppUserModelId(brand.appId);
 protocol.registerSchemesAsPrivileged([APP_SCHEME_ENTRY]); // privileged schemes: once, before ready
 
@@ -48,9 +42,10 @@ if (relaunchX11) {
 } else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", (_e, argv, cwd) => {
+  app.on("second-instance", (_e, argv) => {
     showWindow();
-    routeArgv(argv, cwd);
+    const link = argvLink(argv);
+    if (link) deliverDeepLink(link);
   });
   app.on("web-contents-created", (_e, contents) => lockDownContents(contents));
   app.on("activate", () => { if (!getWindow()) openMainWindow(); });                // macOS dock click
