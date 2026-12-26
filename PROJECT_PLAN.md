@@ -159,6 +159,12 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [x] 7.8 Desktop checks in CI, `desktop/README.md`, and `AGENTS.md`, `README.md` and `docs/` updated for the app (parallel-safe) — [electron-firmware-editor-app] `desktop` job in ci.yml (test and release build; not yet run on GitHub), `desktop/README.md` and `AGENTS.md` rewritten, `docs/desktop-app.md` added, root docs updated, Python range corrected to 3.11 to 3.14, the owner's desktop checklist added to `TODO.md`
 - [ ] 7.9 On a real device and a clean computer: install the official release, then build and install an edited version; record in `TODO.md`
 - [ ] 7.10 Build the Windows and macOS installers on those systems and try them; record in `TODO.md`
+- [~] 7.11 Command line, foundations: one host seam so the app and a CLI share the engine wiring, the page-only edit, install and preview logic moved to `shared/`, locks that hold across processes, and the `tea-pet` command framework (registry, parsing, `--json`, exit codes). Design: `docs/superpowers/specs/2026-12-26-desktop-cli-design.md` — [add-tea-pet-cli] started 2026-12-26
+- [~] 7.12 Command line, commands: everything the app does (content, teas, pets, themes, packs, tools, build, firmware, device, settings, update, data) — [add-tea-pet-cli] started 2026-12-26
+- [~] 7.13 Command line, for AI assistants: `tea-pet guide`, `tea-pet preview` (a screen as PNG) and `tea-pet mcp` — [add-tea-pet-cli] started 2026-12-26
+- [~] 7.14 Command line, shipping: bundled with the app, the `tea-pet` wrapper in the `.deb`, release check and CI — [add-tea-pet-cli] started 2026-12-26
+- [~] 7.15 Command line, documentation: a website page and `llms.txt` generated from the command registry, a section in the app's Settings, and the repository docs — [add-tea-pet-cli] started 2026-12-26
+- [~] 7.16 Command line, testing: unit and end-to-end tests, a run on the real tools, review and a start-up time pass; device install stays pending in `TODO.md` — [add-tea-pet-cli] started 2026-12-26
 
 ---
 
