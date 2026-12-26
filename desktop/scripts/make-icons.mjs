@@ -1,7 +1,7 @@
-// Generates the placeholder app icons and the tray icon in the Blueprint style:
+// Generates the placeholder app icons in the Blueprint style:
 // a drafting mark (circle, crosshair, dimension ticks) on blueprint blue.
 // Usage: node scripts/make-icons.mjs   (needs ImageMagick's `convert` on PATH)
-// Replace build/icons/* and build/tray.png with your own artwork; this script is only a placeholder source.
+// Replace build/icons/* with your own artwork; this script is only a placeholder source.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -44,5 +44,4 @@ function render(markup, size, out) {
 mkdirSync("build/icons", { recursive: true });
 for (const size of SIZES) render(svg(size >= 64), size, `build/icons/${size}x${size}.png`);
 copyFileSync("build/icons/512x512.png", "build/icon.png");
-render(svg(false), 32, "build/tray.png");
-console.log("wrote build/icons/*, build/icon.png, build/tray.png");
+console.log("wrote build/icons/*, build/icon.png");

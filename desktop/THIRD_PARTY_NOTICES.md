@@ -22,6 +22,22 @@ Electron is MIT licensed, Copyright (c) Electron contributors and Copyright (c) 
 
 `react` and `react-dom` are MIT licensed, Copyright (c) Meta Platforms, Inc. and affiliates.
 
+## esptool-js
+
+`esptool-js` talks to the gadget over USB. Apache License 2.0, by Espressif Systems; the licence text is in `node_modules/esptool-js/LICENSE`. It depends on `pako` (MIT and Zlib) and `atob-lite` (MIT).
+
+## yaml
+
+`yaml` is ISC licensed, Copyright Eemeli Aro.
+
+## fflate
+
+`fflate` is MIT licensed, Copyright (c) 2026 Arjun Barrett.
+
+## Art
+
+The pet and theme art is not covered by the code licence. Its authors and terms are in `CREDITS.md` at the root of the firmware repository, shipped with the app as `CREDITS.md`.
+
 ## Gruvbox colour palette
 
 The Gruvbox theme's colours come from the Gruvbox palette (https://github.com/morhetz/gruvbox). MIT licensed, Copyright (c) 2012 Pavel Pertsev.

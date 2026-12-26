@@ -20,6 +20,12 @@ export const v: {
   bool: Check<boolean>;
   oneOf<T extends string>(values: readonly T[]): Check<T>;
   nullable<T>(c: Check<T>): Check<T | null>;
+  /** Binary data of at most `max` bytes. */
+  bytes(max: number): Check<Uint8Array>;
+  /** A list of at most `max` items, each checked. */
+  array<T>(c: Check<T>, max: number): Check<T[]>;
+  /** A value a type guard accepts; `expected` words the refusal. */
+  is<T>(guard: (x: unknown) => x is T, expected: string): Check<T>;
   /** A plain object with exactly these fields, each checked. Other keys are dropped from the result. */
   object<S extends Record<string, Check<unknown>>>(shape: S): Check<{ [K in keyof S]: ReturnType<S[K]> }>;
   raw: Check<unknown>;                // only for payloads that go straight into a heal()
@@ -52,6 +58,11 @@ export const v: {
   oneOf: <T extends string>(values: readonly T[]): Check<T> => (x, at) =>
     typeof x === "string" && (values as readonly string[]).includes(x) ? (x as T) : bad(at, `one of ${values.join(", ")}`),
   nullable: (c) => (x, at) => (x === null ? null : c(x, at)),
+  bytes: (max) => (x, at) =>
+    x instanceof Uint8Array && x.byteLength <= max ? x : bad(at, `binary data of at most ${max} bytes`),
+  array: (c, max) => (x, at) =>
+    Array.isArray(x) && x.length <= max ? x.map((item, i) => c(item, `${at}[${i}]`)) : bad(at, `a list of at most ${max} items`),
+  is: (guard, expected) => (x, at) => (guard(x) ? x : bad(at, expected)),
   object: <S extends Record<string, Check<unknown>>>(shape: S): Check<{ [K in keyof S]: ReturnType<S[K]> }> => (x, at) => {
     if (typeof x !== "object" || x === null || Array.isArray(x)) return bad(at, `an object with ${Object.keys(shape).join(", ")}`);
     const o = x as Record<string, unknown>;

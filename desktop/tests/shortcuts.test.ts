@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CommandSpec } from "../shared/commands";
-import { commandForKey, ignoresKey, type KeyTarget } from "../renderer/hooks/useShortcuts";
+import { commandForChord, commandForKey, ignoresKey, isTextField, type KeyTarget } from "../renderer/hooks/useShortcuts";
 
 const cmd = (id: string, keys: string[]): CommandSpec => ({ id, label: id, group: "Test", keys });
 const COMMANDS = [cmd("play", [" "]), cmd("open", ["Enter"]), cmd("fs", ["f"]), cmd("help", ["?"]), cmd("big", ["Shift+F"])];
@@ -46,5 +46,28 @@ describe("ignoresKey", () => {
   });
   it("ignores modifier chords", () => {
     for (const m of ["metaKey", "ctrlKey", "altKey"] as const) expect(ignoresKey(key("f", { [m]: true }), el("BODY"))).toBe(true);
+  });
+});
+
+describe("chords handled by the page outside text fields", () => {
+  const chord = (id: string, accelerator: string): CommandSpec => ({ id, label: id, group: "Test", accelerator, outsideTextFields: true });
+  const list = [chord("undo", "CmdOrCtrl+Z"), chord("redo", "CmdOrCtrl+Shift+Z"), { id: "save", label: "Save", group: "Test", accelerator: "CmdOrCtrl+S" }];
+
+  it("matches the flagged accelerators only", () => {
+    expect(commandForChord(list, key("z", { ctrlKey: true }), false)).toBe("undo");
+    expect(commandForChord(list, key("Z", { ctrlKey: true, shiftKey: true }), false)).toBe("redo");
+    expect(commandForChord(list, key("z", { metaKey: true }), true)).toBe("undo");
+    expect(commandForChord(list, key("s", { ctrlKey: true }), false)).toBeUndefined();
+    expect(commandForChord(list, key("z"), false)).toBeUndefined();
+    expect(commandForChord(list, key("z", { ctrlKey: true, altKey: true }), false)).toBeUndefined();
+  });
+  it("leaves text fields to their own undo", () => {
+    expect(isTextField(el("TEXTAREA"))).toBe(true);
+    expect(isTextField(el("INPUT"))).toBe(true);
+    expect(isTextField(el("DIV", [], true))).toBe(true);
+    expect(isTextField({ ...el("INPUT"), type: "number" })).toBe(true);
+    expect(isTextField({ ...el("INPUT"), type: "checkbox" })).toBe(false);
+    expect(isTextField(el("BUTTON"))).toBe(false);
+    expect(isTextField(null)).toBe(false);
   });
 });

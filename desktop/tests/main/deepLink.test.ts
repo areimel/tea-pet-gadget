@@ -5,32 +5,32 @@ const ID = "0123456789abcdef";
 
 describe("parseDeepLink", () => {
   it("parses the three forms", () => {
-    expect(parseDeepLink("app-template://home")).toEqual({ view: "home" });
-    expect(parseDeepLink("app-template://settings")).toEqual({ view: "settings" });
-    expect(parseDeepLink("app-template://open/notes")).toEqual({ view: "app", appId: "notes" });
-    expect(parseDeepLink(`app-template://open/notes/${ID}`)).toEqual({ view: "app", appId: "notes", recordId: ID });
+    expect(parseDeepLink("tea-pet-studio://home")).toEqual({ view: "home" });
+    expect(parseDeepLink("tea-pet-studio://settings")).toEqual({ view: "settings" });
+    expect(parseDeepLink("tea-pet-studio://open/teas")).toEqual({ view: "app", appId: "teas" });
+    expect(parseDeepLink(`tea-pet-studio://open/teas/${ID}`)).toEqual({ view: "app", appId: "teas", recordId: ID });
   });
   it("accepts a trailing slash and any scheme case", () => {
-    expect(parseDeepLink("APP-TEMPLATE://open/tasks/")).toEqual({ view: "app", appId: "tasks" });
-    expect(parseDeepLink("app-template://home/")).toEqual({ view: "home" });
+    expect(parseDeepLink("TEA-PET-STUDIO://open/pets/")).toEqual({ view: "app", appId: "pets" });
+    expect(parseDeepLink("tea-pet-studio://home/")).toEqual({ view: "home" });
   });
   it("rejects other schemes and unknown hosts", () => {
-    for (const u of ["https://open/notes", "other://open/notes", "app-template://delete/notes", "app-template://", "app-template:open/notes", "", "notes"]) {
+    for (const u of ["https://open/teas", "other://open/teas", "tea-pet-studio://delete/notes", "tea-pet-studio://", "tea-pet-studio:open/teas", "", "notes"]) {
       expect(parseDeepLink(u)).toBeNull();
     }
   });
   it("rejects bad app ids and record ids", () => {
     for (const u of [
-      "app-template://open/", "app-template://open/Notes", "app-template://open/1notes", "app-template://open/no_tes",
-      `app-template://open/${"a".repeat(33)}`, "app-template://open/notes/xyz", `app-template://open/notes/${ID}0`,
-      "app-template://open/%6eotes", "app-template://open/../etc",
+      "tea-pet-studio://open/", "tea-pet-studio://open/Notes", "tea-pet-studio://open/1notes", "tea-pet-studio://open/no_tes",
+      `tea-pet-studio://open/${"a".repeat(33)}`, "tea-pet-studio://open/teas/xyz", `tea-pet-studio://open/teas/${ID}0`,
+      "tea-pet-studio://open/%6eotes", "tea-pet-studio://open/../etc",
     ]) expect(parseDeepLink(u)).toBeNull();
   });
   it("rejects extra segments, queries, fragments and long input", () => {
     for (const u of [
-      `app-template://open/notes/${ID}/more`, "app-template://home/x", "app-template://settings/x",
-      "app-template://open/notes?x=1", "app-template://open/notes#top", `app-template://open/${"a".repeat(300)}`,
-      "app-template://open/notes ", "app-template://open/no tes",
+      `tea-pet-studio://open/teas/${ID}/more`, "tea-pet-studio://home/x", "tea-pet-studio://settings/x",
+      "tea-pet-studio://open/teas?x=1", "tea-pet-studio://open/teas#top", `tea-pet-studio://open/${"a".repeat(300)}`,
+      "tea-pet-studio://open/teas ", "tea-pet-studio://open/no tes",
     ]) expect(parseDeepLink(u)).toBeNull();
   });
   it("never throws on non-strings", () => {
@@ -41,11 +41,11 @@ describe("parseDeepLink", () => {
 
 describe("argvLink", () => {
   it("finds the first deep link, skipping the executable, flags and other arguments", () => {
-    expect(argvLink(["app-template://settings", "--no-sandbox", ".", "app-template://bad", "app-template://open/styleguide", "app-template://home"]))
+    expect(argvLink(["tea-pet-studio://settings", "--no-sandbox", ".", "tea-pet-studio://bad", "tea-pet-studio://open/styleguide", "tea-pet-studio://home"]))
       .toEqual({ view: "app", appId: "styleguide" });
-    expect(argvLink(["app", "notes.md", "https://open/notes"])).toBeNull();
+    expect(argvLink(["app", "notes.md", "https://open/teas"])).toBeNull();
   });
   it("stops at a -- separator", () => {
-    expect(argvLink(["app", "--", "app-template://home"])).toBeNull();
+    expect(argvLink(["app", "--", "tea-pet-studio://home"])).toBeNull();
   });
 });

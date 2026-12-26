@@ -1,4 +1,5 @@
 import { build, context } from "esbuild";
+import { projectDefine } from "./lib/projectConfig.mjs";
 
 const options = {
   entryPoints: { main: "electron/main.ts", preload: "electron/preload.ts" },
@@ -9,6 +10,7 @@ const options = {
   target: "node22",
   external: ["electron"],
   sourcemap: true,
+  define: projectDefine(),
 };
 
 if (process.argv.includes("--watch")) {

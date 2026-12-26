@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { brand } from "./shared/brand";
+import { projectDefine } from "./scripts/lib/projectConfig.mjs";
 
 const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, "package.json"), "utf8")) as { version: string; author: string };
 
@@ -10,6 +11,7 @@ export default defineConfig(({ mode }) => ({
   root: resolve(import.meta.dirname, "renderer"),
   base: "./",
   define: {
+    ...projectDefine(),
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_AUTHOR__: JSON.stringify(pkg.author),
     // false only for `--mode release` (pnpm build:release): the dev-only styleguide screen is left out of packaged builds.
@@ -28,6 +30,10 @@ export default defineConfig(({ mode }) => ({
     // The CSP has no data: font-src: never inline font files (small subsets fall under the 4 KB default).
     assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
   },
-  server: { port: Number(process.env.APP_DEV_PORT) || 5173, strictPort: true },
+  server: {
+    port: Number(process.env.APP_DEV_PORT) || 5173, strictPort: true,
+    // This app and the shared packages only. Never the repo root: it holds secrets.yaml.
+    fs: { allow: [resolve(import.meta.dirname), resolve(import.meta.dirname, "../packages")] },
+  },
   test: { root: resolve(import.meta.dirname), include: ["tests/**/*.test.ts"] },
 }));

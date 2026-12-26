@@ -48,8 +48,6 @@ export interface DialogModel {
   /** Download progress bar: `percent` null means indeterminate. */
   progress: { percent: number | null; text: string } | null;
   indeterminate: boolean;
-  /** The terminal command block is always visible (method command) or behind a disclosure (method auto). */
-  command: "none" | "shown" | "disclosure";
   primary: UpdateAction | null;
   secondary: UpdateAction[];     // beside the primary: Cancel, Open the download page
   footer: UpdateAction[];        // quiet: Skip this version, Later
@@ -62,7 +60,7 @@ export function dialogModel(s: UpdateState): DialogModel {
     heading: s.release ? `Version ${v} is available` : "No update available",
     current: `You have ${s.currentVersion}`,
     showNotes: !!s.release?.notes.trim(),
-    lines: [], progress: null, indeterminate: false, command: "none",
+    lines: [], progress: null, indeterminate: false,
     primary: null, secondary: [], footer: [{ id: "later", label: "Later" }], error: s.error,
   };
   const skip: UpdateAction = { id: "skip", label: "Skip this version" };
@@ -96,10 +94,6 @@ export function dialogModel(s: UpdateState): DialogModel {
   m.footer = [skip, ...m.footer];
   if (s.method === "auto") {
     m.primary = { id: "download", label: s.error ? "Try again" : "Download and install" };
-    m.command = "disclosure";
-  } else if (s.method === "command") {
-    if (s.methodReason) m.lines = [s.methodReason];
-    m.command = "shown";
     m.secondary = [openPage];
   } else {
     if (s.methodReason) m.lines = [s.methodReason];

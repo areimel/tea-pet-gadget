@@ -1,8 +1,8 @@
 {
-  "name": "electron-app-template",
-  "productName": "App Template",
+  "name": "tea-pet-studio",
+  "productName": "Tea Pet Studio",
   "version": "0.1.0",
-  "description": "A starter for desktop apps, one sheet per skill",
+  "description": "Install and edit your Tea Pet Gadget's firmware",
   "main": "dist-electron/main.js",
   "license": "MIT",
   "private": true,
@@ -44,11 +44,11 @@
     "wait-on": "^9.5.1"
   },
   "author": "Alec Reimel",
-  "homepage": "https://example.com/",
+  "homepage": "https://areimel.github.io/tea-pet-gadget",
   "repository": {
     "type": "git",
-    "url": "https://github.com/areimel/electron-app-template.git"
+    "url": "https://github.com/areimel/tea-pet-gadget.git"
   },
   "packageManager": "pnpm@11.22.0",
-  "desktopName": "electron-app-template.desktop"
+  "desktopName": "tea-pet-studio.desktop"
 }

@@ -1,7 +1,7 @@
 import { brand } from "../../shared/brand";
 import type { DeepLink } from "../../shared/ipc/app";
 
-// app-template://home | app-template://settings | app-template://open/<appId>[/<recordId>]
+// tea-pet-studio://home | tea-pet-studio://settings | tea-pet-studio://open/<appId>[/<recordId>]
 const APP_ID = /^[a-z][a-z0-9-]{0,31}$/;
 const MAX_URL = 200;
 const RECORD_ID = /^[0-9a-f]{16}$/;

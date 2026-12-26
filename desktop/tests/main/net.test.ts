@@ -10,6 +10,9 @@ describe("isAllowedUrl", () => {
   it("allows https on allowlisted hosts", () => {
     for (const h of NET_HOSTS) expect(isAllowedUrl(`https://${h}/repos/o/r/releases/latest`)).toBe(true);
   });
+  it("allows the host the firmware is published on", () => {
+    expect(isAllowedUrl(`${__PROJECT__.updatesUrl}/index.json`)).toBe(true);
+  });
   it("blocks http, other hosts, lookalikes, credentials and odd ports", () => {
     for (const u of [
       "http://api.github.com/x.json", "https://example.com/", "https://api.github.com.evil.com/",

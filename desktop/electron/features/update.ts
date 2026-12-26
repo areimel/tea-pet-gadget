@@ -58,7 +58,7 @@ export function getUpdateState(): UpdateState {
   const m = method();
   return M.toState(core, {
     currentVersion: app.getVersion(), skippedVersion: getSettings().skippedVersion,
-    method: m.method, methodReason: m.reason, installCommand: brand.installCommand,
+    method: m.method, methodReason: m.reason,
   });
 }
 

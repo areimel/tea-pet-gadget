@@ -66,10 +66,10 @@ describe("installMethod", () => {
   it("is auto only when everything is in place", () => {
     expect(M.installMethod(ok)).toEqual({ method: "auto", reason: null });
   });
-  it("falls back to the command on Linux with a reason", () => {
+  it("falls back to the releases page on Linux with a reason", () => {
     for (const over of [{ arch: "arm64" }, { packaged: false }, { hasPkexec: false }, { hasApt: false }, { hasAssets: false }]) {
       const m = M.installMethod({ ...ok, ...over });
-      expect(m.method).toBe("command");
+      expect(m.method).toBe("page");
       expect(m.reason).toMatch(/^[A-Z]/);
     }
     expect(M.installMethod({ ...ok, packaged: false }).reason).toBe("This copy was not installed from a package");
@@ -109,7 +109,7 @@ describe("healCache", () => {
 
 describe("state transitions", () => {
   const rel = M.healRelease(payload(), facts);
-  const ctx = { currentVersion: "1.0.0", skippedVersion: null, method: "auto" as const, methodReason: null, installCommand: "cmd" };
+  const ctx = { currentVersion: "1.0.0", skippedVersion: null, method: "auto" as const, methodReason: null };
   it("newerOrNull and isFirstSighting", () => {
     expect(M.newerOrNull(rel, "1.0.0")).toBe(rel);
     expect(M.newerOrNull(rel, "1.2.0")).toBeNull();
@@ -153,7 +153,7 @@ describe("state transitions", () => {
     expect(M.canCheck("downloading")).toBe(false);
     expect(M.canCheck("idle")).toBe(true);
     expect(M.canDownload("available", "auto")).toBe(true);
-    expect(M.canDownload("available", "command")).toBe(false);
+    expect(M.canDownload("available", "page")).toBe(false);
     expect(M.canDownload("ready", "auto")).toBe(false);
   });
 });

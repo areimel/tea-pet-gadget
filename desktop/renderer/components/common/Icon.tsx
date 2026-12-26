@@ -4,14 +4,11 @@
  */
 const PATHS = {
   // Apps
-  notes: "M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7",
-  tasks: "M3.5 6l1.7 1.7L8 4.5 M11 6h10 M3.5 12l1.7 1.7L8 10.5 M11 12h10 M4 16.5h3.5V20H4z M11 18h10",
-  editor: "M8 7l-5 5 5 5 M16 7l5 5-5 5 M13.5 5l-3 14",
-  clipboard: "M8 5H5v16h14V5h-3 M8 3h8v4H8z M9 12h6 M9 16h4",
-  timer: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M10 2h4 M12 2v3 M12 9v4.5l2.5 2",
-  system: "M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M15 3v4 M9 17v4 M15 17v4 M3 9h4 M3 15h4 M17 9h4 M17 15h4",
-  news: "M4 4h13v16H6a2 2 0 0 1-2-2z M17 8h3v10a2 2 0 0 1-2 2 M7 8h7 M7 12h7 M7 16h4",
-  player: "M3 5h18v14H3z M10 9v6l5-3z",
+  usb: "M9 3h6v5H9z M7 8h10v7l-3 3h-4l-3-3z M12 18v3 M11 5.5h.01 M13 5.5h.01",
+  cup: "M5 10h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z M16 11h2a2.5 2.5 0 0 1 0 5h-2 M8 3v4 M12 3v4",
+  paw: "M12 12c3 0 5.5 3.5 5.5 6s-2 3-3 2.5l-2.5-.5-2.5.5c-1 .5-3 0-3-2.5s2.5-6 5.5-6z M5 10v2 M9 5v3 M15 5v3 M19 10v2",
+  palette: "M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.5s0-2.5 1.5-2.5h3c2 0 3-1 3-3 0-5.5-4-10-9-10z M7.5 11h.01 M10 7.5h.01 M15 7.5h.01",
+  hammer: "M3.5 20.5l9-9 M9 7l4-4 8 8-4 4z",
   styleguide: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M16.5 13v7 M13 16.5h7",
 
   // Shell
@@ -45,14 +42,6 @@ const PATHS = {
   minimize: "M6 12h12",
   maximize: "M6 6h12v12H6z",
   restore: "M6 9h9v9H6z M9 9V6h9v9h-3",
-
-  // Player
-  play: "M7 4.5v15l12-7.5z",
-  pause: "M6 5h4v14H6z M14 5h4v14h-4z",
-  fullscreen: "M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5",
-  exitFullscreen: "M9 4v5H4 M20 9h-5V4 M15 20v-5h5 M4 15h5v5",
-  volume: "M4 9.5h4l5-4.5v14l-5-4.5H4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11",
-  mute: "M4 9.5h4l5-4.5v14l-5-4.5H4z M17 9.5l4 5 M21 9.5l-4 5",
 } as const;
 
 export type IconName = keyof typeof PATHS;

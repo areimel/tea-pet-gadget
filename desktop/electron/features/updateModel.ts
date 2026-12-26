@@ -92,10 +92,10 @@ export interface MethodInput {
 /** How this copy can take an update. Only a packaged .deb install on Linux x64 with pkexec and apt-get is "auto". */
 export function installMethod(i: MethodInput): { method: UpdateMethod; reason: string | null } {
   if (i.platform !== "linux") return { method: "page", reason: "Updates are installed from the releases page on this system" };
-  if (i.arch !== "x64") return { method: "command", reason: "There is no installer file for this processor" };
-  if (!i.packaged) return { method: "command", reason: "This copy was not installed from a package" };
-  if (!i.hasPkexec || !i.hasApt) return { method: "command", reason: "This computer cannot install packages from the app" };
-  if (!i.hasAssets) return { method: "command", reason: "This release has no installer file for this computer" };
+  if (i.arch !== "x64") return { method: "page", reason: "There is no installer file for this processor" };
+  if (!i.packaged) return { method: "page", reason: "This copy was not installed from a package" };
+  if (!i.hasPkexec || !i.hasApt) return { method: "page", reason: "This computer cannot install packages from the app" };
+  if (!i.hasAssets) return { method: "page", reason: "This release has no installer file for this computer" };
   return { method: "auto", reason: null };
 }
 
@@ -147,7 +147,7 @@ export interface Core {
   error: string | null;
   checkedAt: number | null;
 }
-export interface StateContext { currentVersion: string; skippedVersion: string | null; method: UpdateMethod; methodReason: string | null; installCommand: string }
+export interface StateContext { currentVersion: string; skippedVersion: string | null; method: UpdateMethod; methodReason: string | null }
 
 export const initialCore = (): Core => ({ phase: "idle", release: null, progress: null, error: null, checkedAt: null });
 
@@ -160,7 +160,7 @@ export function toState(c: Core, x: StateContext): UpdateState {
     release: c.release ? { version: c.release.version, notes: c.release.notes, publishedAt: c.release.publishedAt, size: c.release.size } : null,
     skipped: c.release !== null && x.skippedVersion === c.release.version,
     progress: c.phase === "downloading" ? c.progress : null,
-    error: c.error, checkedAt: c.checkedAt, method: x.method, methodReason: x.methodReason, installCommand: x.installCommand,
+    error: c.error, checkedAt: c.checkedAt, method: x.method, methodReason: x.methodReason,
   };
 }
 

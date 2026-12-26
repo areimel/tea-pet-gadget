@@ -11,7 +11,7 @@ for (const name of DEMOS) {
 }
 
 test("Settings opens from a deep link", async ({ launch }) => {
-  const { page } = await launch("app-template://settings");
+  const { page } = await launch("tea-pet-studio://settings");
   await expectText(page, "Appearance", "Show data folder", "Reset all data");
   await expectNoErrorSheet(page);
 });

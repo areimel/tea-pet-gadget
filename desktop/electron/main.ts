@@ -1,4 +1,5 @@
 import { app, protocol } from "electron";
+import { join } from "node:path";
 import { brand } from "../shared/brand";
 import { setupDevCapture } from "./devCapture";
 import { deliverDeepLink, markRendererGone, registerDeepLinks } from "./features/deepLink";
@@ -24,6 +25,9 @@ function openMainWindow(): void {
 }
 setWindowOpener(openMainWindow);   // showWindow() reopens a closed window (macOS)
 
+// The product name has spaces and ESP toolchains can fail on such paths, so the data folder is named after the
+// package. Before anything reads userData; --user-data-dir (tests, captures) keeps its own folder.
+if (!app.commandLine.hasSwitch("user-data-dir")) app.setPath("userData", join(app.getPath("appData"), brand.packageName));
 if (process.platform === "win32") app.setAppUserModelId(brand.appId);
 protocol.registerSchemesAsPrivileged([APP_SCHEME_ENTRY]); // privileged schemes: once, before ready
 

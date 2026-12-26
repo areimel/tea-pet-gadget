@@ -3,7 +3,6 @@ import { Dialog } from "../components/common/Dialog";
 import { FieldError } from "../components/common/Field";
 import { Spinner } from "../components/common/Spinner";
 import type { UpdateApi } from "../hooks/useUpdate";
-import { UpdateCommand } from "./UpdateCommand";
 import { dialogModel, type UpdateAction, type UpdateActionId } from "./updateViewModel";
 
 /** The update sheet: what is new, then the steps for this build's update method. Opened from the title bar chip, About and the palette. */
@@ -18,8 +17,8 @@ export function UpdateDialog({ update, onClose }: { update: UpdateApi; onClose()
     skip: () => { update.skip(); onClose(); },
     later: onClose,
   };
-  // Initial focus (Dialog's [data-autofocus]): the primary action; with none, the copy button when the command shows, else the first quiet action.
-  const focusId = m.primary?.id ?? (m.command === "shown" ? null : (m.secondary[0] ?? m.footer[m.footer.length - 1])?.id ?? null);
+  // Initial focus (Dialog's [data-autofocus]): the primary action, else the first quiet action.
+  const focusId = m.primary?.id ?? (m.secondary[0] ?? m.footer[m.footer.length - 1])?.id ?? null;
   const btn = (a: UpdateAction, variant: "primary" | "quiet" | "link", extra?: { className?: string }) =>
     <Button key={a.id} variant={variant} className={extra?.className} onClick={run[a.id]} data-autofocus={a.id === focusId ? "" : undefined}>{a.label}</Button>;
   const [start, ...rest] = m.footer;
@@ -48,13 +47,6 @@ export function UpdateDialog({ update, onClose }: { update: UpdateApi; onClose()
       )}
       {m.indeterminate && <Spinner label={m.lines[0] ?? "Working"} />}
       {m.error && <FieldError id="update-error">{m.error}</FieldError>}
-      {m.command === "shown" && <UpdateCommand command={s.installCommand} autoFocus={focusId === null} />}
-      {m.command === "disclosure" && (
-        <details className="update-terminal">
-          <summary>Update from a terminal instead</summary>
-          <UpdateCommand command={s.installCommand} />
-        </details>
-      )}
     </Dialog>
   );
 }

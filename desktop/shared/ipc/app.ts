@@ -11,7 +11,7 @@ export interface LaunchOptions { linuxX11: boolean }
 export interface LaunchInfo extends LaunchOptions { displayServer: DisplayServer }
 /** canKeepOnTop is false on Wayland, where an app cannot keep itself above other windows. */
 export interface WindowFrameState { maximized: boolean; fullscreen: boolean; focused: boolean; canKeepOnTop: boolean }
-// app-template://home | app-template://settings | app-template://open/<appId>[/<recordId>]
+// tea-pet-studio://home | tea-pet-studio://settings | tea-pet-studio://open/<appId>[/<recordId>]
 // appId matches ^[a-z][a-z0-9-]{0,31}$, recordId is 16 hex characters; the renderer checks appId against its registry.
 
 export const appIpc = {

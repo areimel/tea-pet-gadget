@@ -41,6 +41,17 @@ describe("v checks", () => {
     expect(() => check({ n: 2 }, at)).toThrow(/#1\.label/);
     for (const x of [null, undefined, "x", 4, [1, 2]]) expect(() => check(x, at)).toThrow(IpcArgError);
   });
+  it("bytes, array and is", () => {
+    const data = new Uint8Array(4);
+    expect(v.bytes(4)(data, at)).toBe(data);
+    for (const x of [new Uint8Array(5), [1, 2], "ab", null]) expect(() => v.bytes(4)(x, at)).toThrow(IpcArgError);
+    expect(v.array(v.int(0, 9), 2)([1, 2], at)).toEqual([1, 2]);
+    expect(() => v.array(v.int(0, 9), 2)([1, 2, 3], at)).toThrow(IpcArgError);
+    expect(() => v.array(v.int(0, 9), 2)([1, "2"], at)).toThrow(/#1\[1\]/);
+    const word = v.is((x): x is "yes" => x === "yes", "yes");
+    expect(word("yes", at)).toBe("yes");
+    expect(() => word("no", at)).toThrow(/expected yes/);
+  });
   it("raw passes anything", () => {
     const o = {};
     expect(v.raw(o, at)).toBe(o);

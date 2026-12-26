@@ -36,7 +36,7 @@ export const entry = {
       render: () => (
         <div className="styleguide-row">
           <IconButton icon="folder" label="Open folder" disabled />
-          <IconButton icon="editor" label="Open terminal here" disabled />
+          <IconButton icon="save" label="Open terminal here" disabled />
         </div>
       ),
     },
@@ -75,10 +75,10 @@ export const entry = {
           {(pinned, set) => (
             <div className="styleguide-row">
               <IconButton icon="folder" label="Open folder" onClick={() => {}} />
-              <IconButton icon="editor" label="Open terminal here" onClick={() => {}} />
+              <IconButton icon="save" label="Open terminal here" onClick={() => {}} />
               <IconButton icon="copy" label="Copy path" onClick={() => {}} />
               <IconButton icon="pin" label="Pin to the top" aria-pressed={pinned} onClick={() => set(!pinned)} />
-              <IconButton icon="notes" label="Edit note" onClick={() => {}} />
+              <IconButton icon="info" label="Edit note" onClick={() => {}} />
             </div>
           )}
         </Live>

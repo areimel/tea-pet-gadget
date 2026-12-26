@@ -1,7 +1,7 @@
 # Keeps its own copy of the identity values; tests/brand.test.ts fails when they drift from shared/brand.ts.
-appId: com.example.apptemplate
-productName: App Template
-copyright: Copyright © Alec Reimel. MIT licence.
+appId: io.github.areimel.teapetstudio
+productName: Tea Pet Studio
+copyright: Copyright © Alec Reimel. Code under the MIT licence; Sprout Lands art by Cup Nooble is non-commercial (see CREDITS.md).
 directories:
   output: release
   buildResources: build
@@ -12,23 +12,23 @@ files:
 extraResources:
   - from: THIRD_PARTY_NOTICES.md
     to: THIRD_PARTY_NOTICES.md
-  - from: build/tray.png
-    to: tray.png
-# Deep links: app-template://open/notes
+  - from: ../CREDITS.md
+    to: CREDITS.md
+# Deep links: tea-pet-studio://open/teas
 protocols:
-  - name: App Template
+  - name: Tea Pet Studio
     schemes:
-      - app-template
+      - tea-pet-studio
 linux:
   target:
     - target: deb
       arch: x64
   category: Utility
-  executableName: electron-app-template
+  executableName: tea-pet-studio
   icon: build/icons
   maintainer: Alec Reimel <areimel@users.noreply.github.com>
   mimeTypes:
-    - x-scheme-handler/app-template
+    - x-scheme-handler/tea-pet-studio
 deb:
   depends:
     - libgtk-3-0
@@ -54,4 +54,4 @@ mac:
     - target: dmg
   category: public.app-category.developer-tools
   icon: build/icon.png
-artifactName: electron-app-template_${version}_${arch}.${ext}
+artifactName: tea-pet-studio_${version}_${arch}.${ext}

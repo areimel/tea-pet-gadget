@@ -8,7 +8,7 @@ test("home lists every app", async ({ launch }) => {
 });
 
 test("a deep link opens the styleguide", async ({ launch }) => {
-  const { page } = await launch("app-template://open/styleguide");
+  const { page } = await launch("tea-pet-studio://open/styleguide");
   await expect(page.locator(".app-root").first()).toBeVisible();
   await expectNoErrorSheet(page);
 });

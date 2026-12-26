@@ -10,6 +10,8 @@ export interface CommandSpec {
   keys?: readonly string[];   // renderer-handled plain keys: "n", "Shift+E", "?", "Delete", " "
   accelerator?: string;       // menu-handled: "CmdOrCtrl+K"; the menu sends menu:command
   menu?: boolean;             // in the native menu (default true)
+  /** The page also handles `accelerator`, only while focus is not in a text field (native undo keeps working there). */
+  outsideTextFields?: boolean;
   palette?: boolean;          // in the command palette (default true)
 }
 export const COMMAND_ID = /^[a-z][a-z0-9-]*\.[a-zA-Z0-9-]+$/;

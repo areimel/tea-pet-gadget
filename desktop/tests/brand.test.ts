@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import { brand } from "../shared/brand";
 
 const read = (file: string): string => readFileSync(resolve(__dirname, "..", file), "utf8");
@@ -24,7 +25,6 @@ describe("brand matches package.json", () => {
     expect(brand.repo).toMatch(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/);
     expect(brand.links.source).toBe(`https://github.com/${brand.repo}`);
     expect(brand.links.releases).toBe(`https://github.com/${brand.repo}/releases`);
-    expect(brand.installCommand).toMatch(/^curl -fsSL https:\/\/\S+\/install\.sh \| bash$/);
   });
   it("repository points at the source link", () => {
     expect(pkg.repository.url.replace(/\.git$/, "")).toBe(brand.links.source);
@@ -45,7 +45,15 @@ describe("brand matches electron-builder.yml", () => {
     expect(builder).toMatch(new RegExp(`^\\s+executableName: ${brand.packageName}$`, "m"));
     expect(yamlTop("artifactName")).toMatch(new RegExp(`^${brand.packageName}_`));
   });
-  it("ships the tray icon as a resource", () => {
-    expect(builder).toMatch(/from: build\/tray\.png\s*\n\s+to: tray\.png/);
+  it("ships the notices and the art credits as resources", () => {
+    expect(builder).toMatch(/from: THIRD_PARTY_NOTICES\.md\s*\n\s+to: THIRD_PARTY_NOTICES\.md/);
+    expect(builder).toMatch(/from: \.\.\/CREDITS\.md\s*\n\s+to: CREDITS\.md/);
+  });
+});
+
+describe("brand matches the firmware config", () => {
+  it("website is project.website of ../config.yaml", () => {
+    const config = parse(read("../config.yaml")) as { project: { website: string } };
+    expect(brand.links.website).toBe(config.project.website);
   });
 });

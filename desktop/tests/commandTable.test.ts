@@ -4,7 +4,7 @@ import type { AppDefinition } from "../renderer/apps/types";
 import { activeCommands, helpGroups, hintFor, keyFor, menuContext } from "../renderer/shell/commandTable";
 
 const app = (id: string, commands: AppDefinition["commands"] = []): AppDefinition =>
-  ({ id, name: id[0].toUpperCase() + id.slice(1), icon: "notes", summary: "", component: null as never, commands });
+  ({ id, name: id[0].toUpperCase() + id.slice(1), icon: "info", summary: "", component: null as never, commands });
 const notes = app("notes", [
   { id: "notes.new", label: "New note", group: "Notes", keys: ["n"] },
   { id: "notes.pin", label: "Pin note", group: "Notes" },

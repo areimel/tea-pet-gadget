@@ -11,10 +11,10 @@ export type UpdatePhase = "idle" | "checking" | "available" | "downloading" | "v
 export interface UpdateRelease { version: string; notes: string; publishedAt: number | null; size: number | null }
 
 /**
- * How this build can take the update: `auto` downloads and installs here, `command` shows the terminal
- * command, `page` opens the releases page. `methodReason` says why it is not `auto` (null when it is).
+ * How this build can take the update: `auto` downloads and installs here, `page` opens the releases page.
+ * `methodReason` says why it is not `auto` (null when it is).
  */
-export type UpdateMethod = "auto" | "command" | "page";
+export type UpdateMethod = "auto" | "page";
 
 export interface UpdateState {
   phase: UpdatePhase;
@@ -26,7 +26,6 @@ export interface UpdateState {
   checkedAt: number | null;           // ms; the last check that got an answer
   method: UpdateMethod;
   methodReason: string | null;
-  installCommand: string;             // brand.installCommand, shown as the fallback in every method
 }
 
 // No channel takes an argument: the release, its URLs and the file all live in main.

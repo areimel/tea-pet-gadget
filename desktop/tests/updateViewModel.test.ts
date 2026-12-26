@@ -4,7 +4,7 @@ import { aboutStatus, badgeModel, bytesText, dialogModel, progressPercent, progr
 
 const base: UpdateState = {
   phase: "idle", currentVersion: "0.1.0", release: null, skipped: false, progress: null, error: null,
-  checkedAt: null, method: "auto", methodReason: null, installCommand: "curl x | sh",
+  checkedAt: null, method: "auto", methodReason: null,
 };
 const rel = { version: "0.2.0", notes: "Fixes", publishedAt: 1, size: 98_000_000 };
 const st = (p: Partial<UpdateState>): UpdateState => ({ ...base, release: rel, phase: "available", ...p });
@@ -41,12 +41,12 @@ describe("badgeModel", () => {
 });
 
 describe("dialogModel", () => {
-  it("auto: download, with the terminal behind a disclosure", () => {
+  it("auto: download, with the releases page as the fallback", () => {
     const m = dialogModel(st({}));
     expect(m.heading).toBe("Version 0.2.0 is available");
     expect(m.current).toBe("You have 0.1.0");
     expect(m.primary).toEqual({ id: "download", label: "Download and install" });
-    expect(m.command).toBe("disclosure");
+    expect(m.secondary.map((a) => a.id)).toEqual(["openPage"]);
     expect(m.footer.map((a) => a.id)).toEqual(["skip", "later"]);
   });
   it("auto: an error offers to try again and keeps the message", () => {
@@ -54,15 +54,10 @@ describe("dialogModel", () => {
     expect(m.primary?.label).toBe("Try again");
     expect(m.error).toBe("The download failed.");
   });
-  it("command: shows the block, the reason and the page link", () => {
-    const m = dialogModel(st({ method: "command", methodReason: "Installed by a package manager." }));
-    expect(m.command).toBe("shown");
+  it("page: the page is the primary action and the reason shows", () => {
+    const m = dialogModel(st({ method: "page", methodReason: "Installed by a package manager." }));
     expect(m.lines).toEqual(["Installed by a package manager."]);
-    expect(m.primary).toBeNull();
-    expect(m.secondary.map((a) => a.id)).toEqual(["openPage"]);
-  });
-  it("page: the page is the primary action", () => {
-    expect(dialogModel(st({ method: "page" })).primary?.id).toBe("openPage");
+    expect(m.primary?.id).toBe("openPage");
   });
   it("walks the auto phases", () => {
     const d = dialogModel(st({ phase: "downloading", progress: { received: 1, total: 2 } }));

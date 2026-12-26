@@ -1,5 +1,6 @@
 // Pure parts of net.ts (no electron import, so tests can load them).
-export const NET_HOSTS = ["api.github.com"] as const;
+// The update check, and the site the stock firmware is published on (updates.url in ../config.yaml).
+export const NET_HOSTS: readonly string[] = ["api.github.com", new URL(__PROJECT__.updatesUrl).hostname];
 export const NET_MAX_BYTES = 2 * 1024 * 1024;
 
 export type NetErrorKind = "offline" | "timeout" | "http" | "blocked" | "parse";
@@ -12,7 +13,7 @@ export function isAllowedUrl(url: string): boolean {
   let u: URL;
   try { u = new URL(url); } catch { return false; }
   return u.protocol === "https:" && u.port === "" && u.username === "" && u.password === ""
-    && (NET_HOSTS as readonly string[]).includes(u.hostname);
+    && NET_HOSTS.includes(u.hostname);
 }
 
 /** Reads a body stream as UTF-8 text and stops at maxBytes. */

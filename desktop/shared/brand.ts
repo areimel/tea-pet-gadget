@@ -1,20 +1,19 @@
 export const brand = {
-  name: "App Template",                 // window title, About, tray tooltip, home heading
-  tagline: "A starter for desktop apps, one sheet per skill",
-  packageName: "electron-app-template", // package.json "name", .deb name, executable
-  appId: "com.example.apptemplate",     // electron-builder appId, Windows AppUserModelId
-  scheme: "app-template",               // deep links: app-template://open/notes
+  name: "Tea Pet Studio",               // window title, About, home heading
+  tagline: "Install and edit your Tea Pet Gadget's firmware",
+  packageName: "tea-pet-studio",        // package.json "name", .deb name, executable, userData folder
+  appId: "io.github.areimel.teapetstudio", // electron-builder appId, Windows AppUserModelId
+  scheme: "tea-pet-studio",             // deep links: tea-pet-studio://open/teas
   envPrefix: "APP",                     // APP_CAPTURE, APP_LOG_LEVEL, APP_WINDOW_BOUNDS
-  repo: "areimel/electron-app-template", // GitHub owner/name: the updater reads its releases (links.source must match)
-  // Terminal fallback of the updater; the script is the website's install.sh (website/src/config/site.ts).
-  installCommand: "curl -fsSL https://areimel.github.io/electron-app-template/install.sh | bash",
+  repo: "areimel/tea-pet-gadget",       // GitHub owner/name: the updater reads its releases (links.source must match)
   author: "Alec Reimel",
-  copyright: "Copyright © Alec Reimel. MIT licence.",
+  // The code is MIT; the art is not (CREDITS.md at the repo root).
+  copyright: "Copyright © Alec Reimel. Code under the MIT licence; Sprout Lands art by Cup Nooble is non-commercial (see CREDITS.md).",
   links: {
-    website: "https://example.com/",
-    issues: "https://github.com/areimel/electron-app-template/issues",
-    source: "https://github.com/areimel/electron-app-template",
-    releases: "https://github.com/areimel/electron-app-template/releases",
+    website: "https://areimel.github.io/tea-pet-gadget",   // project.website in ../config.yaml (tests/brand.test.ts)
+    issues: "https://github.com/areimel/tea-pet-gadget/issues",
+    source: "https://github.com/areimel/tea-pet-gadget",
+    releases: "https://github.com/areimel/tea-pet-gadget/releases",
   },
   defaultTheme: "blueprint",
   defaultMode: "system",
