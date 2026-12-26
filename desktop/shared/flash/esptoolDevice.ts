@@ -3,13 +3,43 @@
 import { ESPLoader, Transport } from "esptool-js";
 import type { ChipInfo, DeviceLink, WriteFile } from "./flashModel";
 
+/** The part of a Web Serial port that esptool-js uses. The browser's SerialPort fits it, and Node can supply its own. */
+export interface WebSerialLike {
+  getInfo(): { usbVendorId?: number; usbProductId?: number };
+  open(options: {
+    baudRate: number;
+    dataBits?: number;
+    stopBits?: number;
+    bufferSize?: number;
+    parity?: "none" | "even" | "odd";
+    flowControl?: "none" | "hardware";
+  }): Promise<void>;
+  readonly readable: ReadableStream<Uint8Array> | null;
+  readonly writable: WritableStream<Uint8Array> | null;
+  setSignals(signals: { dataTerminalReady?: boolean; requestToSend?: boolean; break?: boolean }): Promise<void>;
+  close(): Promise<void>;
+  setBaudRate?(baudRate: number): Promise<void>;
+}
+
+export interface LinkOptions {
+  /** Takes everything esptool-js would print. Without it esptool-js prints to the console. */
+  terminal?: (line: string) => void;
+}
+
 /** The stock ROM rate. On the chip's own USB port the number has no effect; keeping it avoids reopening the port. */
 const BAUD = 115200;
 const CLOSE_TIMEOUT_MS = 3000;
 
-export function openEsptoolLink(port: SerialPort): DeviceLink {
-  const transport = new Transport(port, false);
-  const loader = new ESPLoader({ transport, baudrate: BAUD, romBaudrate: BAUD });
+export function openEsptoolLink(port: WebSerialLike, options: LinkOptions = {}): DeviceLink {
+  const transport = new Transport(port as unknown as ConstructorParameters<typeof Transport>[0], false);
+  const print = options.terminal;
+  // Text written without a line end waits here for the rest of its line.
+  let pending = "";
+  const writeLine = (text: string): void => { print?.(pending + text); pending = ""; };
+  // The transport logs some lines even with tracing off.
+  if (print) transport.trace = writeLine;
+  const terminal = print && { clean: () => {}, writeLine, write: (text: string) => { pending += text; } };
+  const loader = new ESPLoader({ transport, baudrate: BAUD, romBaudrate: BAUD, terminal });
   return {
     async connect(): Promise<ChipInfo> {
       await loader.main("default_reset");
@@ -45,6 +75,7 @@ export function openEsptoolLink(port: SerialPort): DeviceLink {
     async close(): Promise<void> {
       // A port that has just re-enumerated can leave disconnect() waiting for ever.
       await Promise.race([transport.disconnect(), new Promise<void>((done) => setTimeout(done, CLOSE_TIMEOUT_MS))]);
+      if (pending) writeLine("");
     },
   };
 }

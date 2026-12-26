@@ -1,8 +1,8 @@
 // The running install lives here, not in a component, so leaving the Device section cannot stop it.
 
 import type { FlashableImageSet } from "../../../shared/firmware/imageSet";
-import { runInstall } from "./flashDevice";
-import { IDLE, type InstallDeps, type InstallState } from "./flashModel";
+import { runInstall } from "../../../shared/flash/flashDevice";
+import { IDLE, type InstallDeps, type InstallState } from "../../../shared/flash/flashModel";
 
 export interface FlashSession {
   get(): InstallState;

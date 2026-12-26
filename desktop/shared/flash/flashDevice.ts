@@ -1,10 +1,10 @@
 // The install sequence: connect, identify, check, (erase), write and verify, restart.
 // Nothing is written to flash unless every check passed.
 
-import { checkImageSet, type ImageHeads } from "../../../shared/firmware/checkImageSet";
-import { matchesPart } from "../../../shared/firmware/hash";
-import type { FlashableImageSet, ImagePartData } from "../../../shared/firmware/imageSet";
-import { errorMessage } from "../../utils/errorMessage";
+import { checkImageSet, type ImageHeads } from "../firmware/checkImageSet";
+import { matchesPart } from "../firmware/hash";
+import type { FlashableImageSet, ImagePartData } from "../firmware/imageSet";
+import { errorMessage } from "../errorMessage";
 import { installSteps, normalizeChip, portProblem, type ChipInfo, type DeviceLink, type InstallDeps, type InstallState, type StepId } from "./flashModel";
 import { WATCHDOG_CHIP, resetByWatchdog } from "./watchdogReset";
 

@@ -1,5 +1,5 @@
 /** Which screens of the parsed theme show the pet. Pure. */
-import { valueIn } from "../../content/values";
+import { valueIn } from "../../../shared/edits/values";
 
 /** In the order of `order` (the contract's screens), then the theme's own order. */
 export function screensWithPet(theme: unknown, order: readonly string[] = []): string[] {

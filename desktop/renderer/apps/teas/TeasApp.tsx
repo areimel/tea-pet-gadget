@@ -7,7 +7,7 @@ import { useShell } from "../../shell/ShellContext";
 import { TeaDetail } from "./TeaDetail";
 import { TeaList } from "./TeaList";
 import { TeaPreview } from "./TeaPreview";
-import { addTea, duplicateTea, moveTea, readTeas, removeTea, teaTitle } from "./teasModel";
+import { addTea, duplicateTea, moveTea, readTeas, removeTea, teaTitle } from "../../../shared/edits/teas";
 import "./teas.css";
 
 const COMMANDS = { save: "teas.save", undo: "teas.undo", redo: "teas.redo" };

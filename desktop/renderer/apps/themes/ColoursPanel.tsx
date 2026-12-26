@@ -1,6 +1,6 @@
 import { SectionHead } from "../../components/common/SectionHead";
 import { type ContentDocApi, YamlColorField } from "../../content";
-import { colourNames } from "./themesModel";
+import { colourNames } from "../../../shared/edits/themes";
 
 export function ColoursPanel({ doc }: { doc: ContentDocApi }) {
   return (

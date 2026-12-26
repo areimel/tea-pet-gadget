@@ -4,7 +4,7 @@ import { Segmented } from "../../components/common/Segmented";
 import { valueIn, type ContentDocApi } from "../../content";
 import { AnimationsTab } from "./AnimationsTab";
 import { BasicsTab } from "./BasicsTab";
-import { readImages } from "./petsModel";
+import { readImages } from "../../../shared/edits/pets";
 import { ReactionsTab } from "./ReactionsTab";
 import { gridOf } from "./sheetGrid";
 import { useLoadedImage } from "./useLoadedImage";

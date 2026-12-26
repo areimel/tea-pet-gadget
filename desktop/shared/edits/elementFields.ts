@@ -1,6 +1,6 @@
 /** Which fields an element shows: the editor's short list, cut down to what the contract allows its type. */
-import type { Contract } from "../../../shared/ipc/content";
-import { asMap, pointOf, shown } from "./themesModel";
+import type { Contract } from "../ipc/content";
+import { asMap, pointOf, shown } from "./themes";
 
 export type FieldKey = "text" | "style" | "align" | "chars" | "scale";
 

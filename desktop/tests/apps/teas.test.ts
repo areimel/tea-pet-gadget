@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { addSteep, addTea, duplicateTea, formatSeconds, freeName, moveTea, readTeas, removeSteep, removeTea, teaSummary, teaTitle }
-  from "../../renderer/apps/teas/teasModel";
+  from "../../shared/edits/teas";
 import { teaPreview } from "../../renderer/apps/teas/teasPreview";
-import { writeValue } from "../../renderer/content/values";
+import { writeValue } from "../../shared/edits/values";
 import type { Contract } from "../../shared/ipc/content";
 import { parse } from "../../shared/yaml";
 

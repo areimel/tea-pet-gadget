@@ -10,8 +10,8 @@ import { useContentItems } from "../content/useContentItems";
 import { useImageCache } from "../content/useImageCache";
 import { useAppEvent } from "../hooks/useAppEvent";
 import { errorMessage } from "../utils/errorMessage";
-import { artFiles, noticeFontName } from "./artFiles";
-import type { PreviewFonts } from "./scene";
+import { artFiles, noticeFontName } from "../../shared/preview/artFiles";
+import type { PreviewFonts } from "../../shared/preview/scene";
 import type { PreviewImages } from "./useScreenArt";
 
 export interface ContentArtOptions {

@@ -1,5 +1,5 @@
 /** Reading a parsed pet.yaml, which may hold anything. Pure. */
-import { valueIn } from "../../content/values";
+import { valueIn } from "./values";
 
 export interface Animation { name: string; frames: unknown[]; fps: unknown; loop: boolean }
 export interface Reaction { animation: string; motion: string }

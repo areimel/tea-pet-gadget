@@ -1,6 +1,6 @@
 /** Sample words for the two button labels and the notice in the preview. */
-import type { ScreenHints } from "../../../../packages/screen/src";
-import type { Contract } from "../../../shared/ipc/content";
+import type { ScreenHints } from "../../../packages/screen/src/types";
+import type { Contract } from "../ipc/content";
 
 type Limits = Pick<Contract, "maxLabelChars" | "maxNoticeChars" | "noticeLines">;
 

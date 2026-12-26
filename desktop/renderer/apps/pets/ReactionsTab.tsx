@@ -1,6 +1,6 @@
 import { useContract, type ContentDocApi } from "../../content";
 import { PetPreview } from "./PetPreview";
-import { readAnimations } from "./petsModel";
+import { readAnimations } from "../../../shared/edits/pets";
 import { ReactionRow } from "./ReactionRow";
 
 /** What the pet does in each state, beside a preview of it. */

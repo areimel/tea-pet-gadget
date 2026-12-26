@@ -3,10 +3,10 @@ import { KeyValue, KeyValueList } from "../../components/common/KeyValue";
 import { SectionHead } from "../../components/common/SectionHead";
 import type { Contract } from "../../../shared/ipc/content";
 import { type ContentDocApi, YamlDropdown, YamlNumberField, YamlTextField } from "../../content";
-import { atPath, elementPath } from "./dragModel";
-import { fieldsFor, type FieldKey } from "./elementFields";
+import { atPath, elementPath } from "../../../shared/edits/elements";
+import { fieldsFor, type FieldKey } from "../../../shared/edits/elementFields";
 import { options, Problem } from "./parts";
-import { describeElement, elementsOf, styleNames } from "./themesModel";
+import { describeElement, elementsOf, styleNames } from "../../../shared/edits/themes";
 
 interface Props { doc: ContentDocApi; contract: Contract | null; screen: string; index: number }
 

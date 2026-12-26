@@ -5,7 +5,8 @@
 import { useRef, useState } from "react";
 import type { ContentDocApi } from "../../content";
 import type { PreviewPointer } from "../../preview";
-import { dragTo, hasMoved, moveElement, startDrag, type Drag } from "./dragModel";
+import { moveElement } from "../../../shared/edits/elements";
+import { dragTo, hasMoved, startDrag, type Drag } from "./dragModel";
 
 export function useElementDrag(doc: ContentDocApi, screen: string, onSelect: (index: number | null) => void) {
   const held = useRef<Drag | null>(null);

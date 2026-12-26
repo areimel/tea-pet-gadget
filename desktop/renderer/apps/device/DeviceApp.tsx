@@ -7,7 +7,7 @@ import { Segmented } from "../../components/common/Segmented";
 import { useShell } from "../../shell/ShellContext";
 import { session } from "./deviceSession";
 import { canInstall, detailRows, percent, versionText } from "./deviceView";
-import { installWithConfirm } from "./flashModel";
+import { installWithConfirm } from "../../../shared/flash/flashModel";
 import { InstallStatus } from "./InstallStatus";
 import { useImageSets } from "./useImageSets";
 import "./device.css";

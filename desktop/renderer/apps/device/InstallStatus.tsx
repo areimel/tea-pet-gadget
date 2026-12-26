@@ -1,7 +1,7 @@
 import { StatusDot, type StatusTone } from "../../components/common/StatusDot";
 import { SectionHead } from "../../components/common/SectionHead";
 import { percent, progressText, stepViews, successText, type StepStatus } from "./deviceView";
-import type { InstallState } from "./flashModel";
+import type { InstallState } from "../../../shared/flash/flashModel";
 
 const LOOK: Record<StepStatus, { tone: StatusTone; word: string }> = {
   done: { tone: "success", word: "Done" },

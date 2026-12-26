@@ -1,7 +1,10 @@
 import { List, ListRow } from "../../components/common/List";
 import { StatusDot } from "../../components/common/StatusDot";
 import type { ContentDocApi } from "../../content";
-import { LAYOUT_ENTRY, problemsUnder, screenIds, screenName } from "./themesModel";
+import { problemsUnder, screenIds, screenName } from "../../../shared/edits/themes";
+
+/** The screen list's extra entry for the `layout` block. Screen ids are identifiers, so no clash. */
+export const LAYOUT_ENTRY = "@layout";
 
 export function ScreenList({ doc, chosen, onChoose }: { doc: ContentDocApi; chosen: string; onChoose(id: string): void }) {
   const entries = [...screenIds(doc.value).map((id) => ({ id, name: screenName(id), path: ["screens", id] })),

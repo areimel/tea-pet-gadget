@@ -2,8 +2,8 @@ import { FieldError } from "../../components/common/Field";
 import { useFieldError, YamlNumberField, YamlSwitch, type ContentDocApi } from "../../content";
 import { AnimationPlayer } from "./AnimationPlayer";
 import { FrameStrip } from "./FrameStrip";
-import { moveFrame, removeFrame } from "./petsEdits";
-import type { Animation } from "./petsModel";
+import { moveFrame, removeFrame } from "../../../shared/edits/petsEdits";
+import type { Animation } from "../../../shared/edits/pets";
 import type { SheetGridSize } from "./sheetGrid";
 import type { LoadedImage } from "./useLoadedImage";
 

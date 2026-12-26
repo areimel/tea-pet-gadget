@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createSession } from "../../renderer/apps/device/flashSession";
-import { IDLE, installSteps, type InstallState } from "../../renderer/apps/device/flashModel";
+import { IDLE, installSteps, type InstallState } from "../../shared/flash/flashModel";
 import { canInstall, detailRows, progressText, stepViews, successText, versionText } from "../../renderer/apps/device/deviceView";
-import { fakeDevice, makeImage } from "./deviceFakes";
+import { fakeDevice, makeImage } from "../flash/deviceFakes";
 
 const state = (patch: Partial<InstallState>): InstallState => ({ ...IDLE, steps: installSteps(false), ...patch });
 

@@ -2,7 +2,7 @@
 
 import type { FlashableImageSet, ImageSource } from "../../../shared/firmware/imageSet";
 import { formatBytes } from "../../utils/format";
-import type { InstallState, StepId } from "./flashModel";
+import type { InstallState, StepId } from "../../../shared/flash/flashModel";
 
 export const STEP_LABELS: Record<StepId, string> = {
   connect: "Connect to the device",

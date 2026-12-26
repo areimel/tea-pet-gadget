@@ -1,7 +1,7 @@
 /** The teas of a parsed teas.yaml, read defensively, and the text edits on the list. No limits here. */
-import { insertItem, insertKey, moveItem, parse, removeItem, setIn, YamlEditError } from "../../../shared/yaml";
-import { clockText } from "../../../../packages/screen/src";
-import { inputText, valueIn } from "../../content/values";
+import { insertItem, insertKey, moveItem, removeItem, setIn, YamlEditError } from "../yaml";
+import { clockText } from "../../../packages/screen/src/timerText";
+import { inputText, parsedValue, valueIn } from "./values";
 
 export interface Tea {
   /** False when the list item is not a set of fields, so it cannot be edited field by field. */
@@ -59,15 +59,9 @@ export function freeName(teas: readonly Tea[], base: string): string {
   return name;
 }
 
-function parsed(text: string): unknown {
-  const doc = parse(text);
-  if (!doc.ok) throw new YamlEditError("invalid", doc.message);
-  return doc.value;
-}
-
 /** Puts a tea at `index`, creating the list when the file has none. */
 function insertTea(text: string, index: number, tea: unknown): string {
-  const value = parsed(text);
+  const value = parsedValue(text);
   const list = valueIn(value, ["teas"]);
   if (list === undefined) return insertKey(text, [], "teas", [tea]);
   if (list === null) return setIn(text, ["teas"], [tea]);
@@ -76,13 +70,13 @@ function insertTea(text: string, index: number, tea: unknown): string {
 
 /** A new tea at the end of the list. */
 export function addTea(text: string): string {
-  const teas = readTeas(parsed(text)) ?? [];
+  const teas = readTeas(parsedValue(text)) ?? [];
   return insertTea(text, teas.length, { name: freeName(teas, NEW_NAME), temp_c: NEW_TEMP, steeps: [NEW_SECONDS] });
 }
 
 /** A copy of tea `index` right after it, under a free name. */
 export function duplicateTea(text: string, index: number): string {
-  const value = parsed(text);
+  const value = parsedValue(text);
   const source = valueIn(value, ["teas", index]);
   const teas = readTeas(value) ?? [];
   const tea = teas[index];
@@ -96,7 +90,7 @@ export const moveTea = (text: string, from: number, to: number): string => moveI
 
 /** A steep after the last one, starting from its time. */
 export function addSteep(text: string, tea: number): string {
-  const steeps = valueIn(parsed(text), ["teas", tea, "steeps"]);
+  const steeps = valueIn(parsedValue(text), ["teas", tea, "steeps"]);
   if (!Array.isArray(steeps)) {
     const path = ["teas", tea, "steeps"];
     return steeps === undefined ? insertKey(text, ["teas", tea], "steeps", [NEW_SECONDS]) : setIn(text, path, [NEW_SECONDS]);

@@ -1,7 +1,7 @@
 import { SectionHead } from "../../components/common/SectionHead";
 import { type ContentDocApi, YamlDropdown, YamlNumberField } from "../../content";
 import { Group, options } from "./parts";
-import { colourNames, styleNames } from "./themesModel";
+import { colourNames, styleNames } from "../../../shared/edits/themes";
 
 export function StylesPanel({ doc }: { doc: ContentDocApi }) {
   const colours = options(colourNames(doc.value));

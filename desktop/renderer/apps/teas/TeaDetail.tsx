@@ -1,7 +1,7 @@
 /** The selected tea's fields. Keyed by position by the caller, so typing state never moves between teas. */
 import { type ContentDocApi, YamlNumberField, YamlTextField } from "../../content";
 import { SteepsEditor } from "./SteepsEditor";
-import type { Tea } from "./teasModel";
+import type { Tea } from "../../../shared/edits/teas";
 
 export function TeaDetail({ doc, index, tea }: { doc: ContentDocApi; index: number; tea: Tea }) {
   if (!tea.readable) {

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { animationFrame } from "../../../../packages/screen/src";
 import { Button } from "../../components/common/Button";
 import { FrameSprite } from "./FrameSprite";
-import { playable, type Animation } from "./petsModel";
+import { playable, type Animation } from "../../../shared/edits/pets";
 import type { SheetGridSize } from "./sheetGrid";
 import type { LoadedImage } from "./useLoadedImage";
 

@@ -1,7 +1,7 @@
 /** What the preview shows for one tea. Screen and slot names are only used when the contract lists them. */
 import { clockText, positionText, steepsText, steepText, tempText } from "../../../../packages/screen/src";
 import type { Contract } from "../../../shared/ipc/content";
-import type { Tea } from "./teasModel";
+import type { Tea } from "../../../shared/edits/teas";
 
 /** The theme's one-tea-per-view screen. */
 const SCREEN = "tea_picker";

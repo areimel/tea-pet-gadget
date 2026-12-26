@@ -3,6 +3,7 @@
 Three rules. The file TEXT is the only state: every change is a pure `(text) => text` built with
 `shared/yaml`. Nothing is written until Save. The editors hold no limits: the build's checker
 reports, and the message appears beside the field (or in the banner).
+The edits themselves, and the readers of parsed files, are in `shared/edits` (the command line uses them too).
 
 ## A whole editor
 

@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { createImageCache, pngDataUrl } from "../../renderer/content/imageCache";
-import { selectedItem, slugFrom } from "../../renderer/content/items";
+import { selectedItem } from "../../renderer/content/items";
 import { checkStatus } from "../../renderer/content/statusLine";
-import { shownNumber, typedNumber, valueIn, writeValue } from "../../renderer/content/values";
+import { shownNumber } from "../../renderer/content/values";
+import { slugFrom } from "../../shared/edits/slug";
+import { switchValue, typedNumber, valueIn, writeValue } from "../../shared/edits/values";
 import { isContentSlug, type ContentItem } from "../../shared/ipc/content";
 import { parse } from "../../shared/yaml";
 
@@ -23,6 +25,12 @@ describe("values", () => {
     expect(writeValue(text, ["a", "z"], "", true)).toBe(text);
     expect(valueIn(value(text), ["a", "b"])).toBe(1);
     expect(valueIn(value(text), ["a", "toString"])).toBeUndefined();
+  });
+});
+
+describe("switchValue", () => {
+  it("leaves an optional field out when off", () => {
+    expect([switchValue(true, true), switchValue(false, true), switchValue(false)]).toEqual([true, "", false]);
   });
 });
 

@@ -1,7 +1,7 @@
 // The install's types and the small pure rules around it. No esptool, no DOM.
 
-import type { FlashableImageSet, ImagePartData, ImageSource, PartName } from "../../../shared/firmware/imageSet";
-import type { PortOutcome } from "../../../shared/ipc/flash";
+import type { FlashableImageSet, ImagePartData, ImageSource, PartName } from "../firmware/imageSet";
+import type { PortOutcome } from "../ipc/flash";
 
 export type StepId = "connect" | "identify" | "check" | "erase" | "write" | "verify" | "restart";
 

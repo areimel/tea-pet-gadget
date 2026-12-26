@@ -6,8 +6,8 @@ import type { Contract } from "../../../shared/ipc/content";
 import type { ContentDocApi } from "../../content";
 import { ScreenPreview, useContentArt } from "../../preview";
 import { withPosition } from "./dragModel";
-import { previewHints } from "./hintsModel";
-import { asMap, elementsOf, pointOf, screenName } from "./themesModel";
+import { previewHints } from "../../../shared/preview/hintsModel";
+import { asMap, elementsOf, pointOf, screenName } from "../../../shared/edits/themes";
 import type { useElementDrag } from "./useElementDrag";
 
 const ZOOMS = [1, 2, 3, 4].map((z) => ({ value: z, label: `${z}x` }));

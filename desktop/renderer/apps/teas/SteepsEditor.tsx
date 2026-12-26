@@ -3,7 +3,7 @@ import { Button } from "../../components/common/Button";
 import { FieldError } from "../../components/common/Field";
 import { IconButton } from "../../components/common/IconButton";
 import { type ContentDocApi, useFieldError, YamlNumberField } from "../../content";
-import { addSteep, formatSeconds, removeSteep } from "./teasModel";
+import { addSteep, formatSeconds, removeSteep } from "../../../shared/edits/teas";
 
 export function SteepsEditor({ doc, tea, steeps }: { doc: ContentDocApi; tea: number; steeps: unknown[] | null }) {
   const error = useFieldError(["teas", tea, "steeps"]);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ContentItem } from "../../shared/ipc/content";
-import { loadedText, SAVE_NOTICE } from "../../renderer/apps/build/shareModel";
+import { loadedText } from "../../renderer/apps/build/shareModel";
+import { SAVE_NOTICE } from "../../shared/edits/notice";
 import { itemLabel, itemRoute } from "../../renderer/content/itemRoute";
 
 const item = (id: ContentItem["id"], name: string): ContentItem =>

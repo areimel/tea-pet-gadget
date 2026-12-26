@@ -1,27 +1,21 @@
 /** Every change the editor makes to pet.yaml, as pure `text => text` functions. */
-import { insertItem, insertKey, moveItem, parse, removeItem, removeKey, renameKey, setIn, YamlEditError } from "../../../shared/yaml";
-import { valueIn, writeValue } from "../../content/values";
-import { readAnimations } from "./petsModel";
+import { insertItem, insertKey, moveItem, removeItem, removeKey, renameKey, setIn, YamlEditError } from "../yaml";
+import { parsedValue, valueIn, writeValue } from "./values";
+import { readAnimations } from "./pets";
 
 const NEW_FPS = 4;
-
-function valueOf(text: string): unknown {
-  const doc = parse(text);
-  if (!doc.ok) throw new YamlEditError("invalid", doc.message);
-  return doc.value;
-}
 
 const isMap = (v: unknown): boolean => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** Adds `key` to the mapping `parent`, making the mapping when the file has none. */
 function addTo(text: string, parent: string, key: string, value: unknown, before?: string): string {
-  const map = valueIn(valueOf(text), [parent]);
+  const map = valueIn(parsedValue(text), [parent]);
   if (isMap(map)) return insertKey(text, [parent], key, value, before === undefined ? {} : { before });
   return writeValue(text, [parent], { [key]: value });
 }
 
 const referring = (text: string, animation: string): string[] => {
-  const states = valueIn(valueOf(text), ["states"]);
+  const states = valueIn(parsedValue(text), ["states"]);
   if (!isMap(states)) return [];
   return Object.keys(states as object).filter((s) => valueIn(states, [s, "animation"]) === animation);
 };
@@ -43,10 +37,10 @@ export function renameAnimation(text: string, from: string, to: string): string 
 }
 
 const framesPath = (name: string) => ["animations", name, "frames"];
-const framesOf = (text: string, name: string) => readAnimations(valueOf(text)).find((a) => a.name === name)?.frames ?? [];
+const framesOf = (text: string, name: string) => readAnimations(parsedValue(text)).find((a) => a.name === name)?.frames ?? [];
 
 export function appendFrame(text: string, name: string, frame: number): string {
-  if (!Array.isArray(valueIn(valueOf(text), framesPath(name)))) return writeValue(text, framesPath(name), [frame]);
+  if (!Array.isArray(valueIn(parsedValue(text), framesPath(name)))) return writeValue(text, framesPath(name), [frame]);
   return insertItem(text, framesPath(name), framesOf(text, name).length, frame);
 }
 
@@ -59,7 +53,7 @@ export function moveFrame(text: string, name: string, from: number, to: number):
 
 /** "" removes the reaction. A new entry is written in the order of `order` (the contract's states). */
 export function setReactionAnimation(text: string, state: string, animation: string, order: readonly string[] = []): string {
-  const value = valueOf(text);
+  const value = parsedValue(text);
   const entry = valueIn(value, ["states", state]);
   if (animation === "") return entry === undefined ? text : removeKey(text, ["states", state]);
   if (isMap(entry)) return writeValue(text, ["states", state, "animation"], animation);
@@ -73,5 +67,5 @@ export function setReactionAnimation(text: string, state: string, animation: str
 export function setReactionMotion(text: string, state: string, motion: string): string {
   const path = ["states", state, "motion"];
   if (motion !== "" && motion !== "none") return writeValue(text, path, motion);
-  return valueIn(valueOf(text), path) === undefined ? text : removeKey(text, path);
+  return valueIn(parsedValue(text), path) === undefined ? text : removeKey(text, path);
 }

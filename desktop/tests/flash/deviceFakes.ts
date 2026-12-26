@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import type { FlashableImageSet, ImagePartData } from "../../shared/firmware/imageSet";
 import { sha256Hex } from "../../shared/firmware/hash";
 import type { PortOutcome } from "../../shared/ipc/flash";
-import type { ChipInfo, InstallDeps, InstallState, WriteFile } from "../../renderer/apps/device/flashModel";
+import type { ChipInfo, InstallDeps, InstallState, WriteFile } from "../../shared/flash/flashModel";
 import { imageHead, makeParts, partitionTable } from "../firmware/helpers";
 
 export const CHIP: ChipInfo = { chipName: "ESP32-S3", secureDownload: false, bootloaderOffset: 0, imageChipId: 9, flashSize: 0x1000000 };

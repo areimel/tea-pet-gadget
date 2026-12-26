@@ -2,7 +2,7 @@ import { FieldError } from "../../components/common/Field";
 import { useFieldError, YamlNumberField, YamlTextField, type ContentDocApi } from "../../content";
 import { CreditNote } from "./CreditNote";
 import { ImageRow } from "./ImageRow";
-import { readImages } from "./petsModel";
+import { readImages } from "../../../shared/edits/pets";
 import type { SheetGridSize } from "./sheetGrid";
 import type { LoadedImage } from "./useLoadedImage";
 

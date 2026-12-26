@@ -1,15 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { writeValue } from "../../renderer/content/values";
+import { writeValue } from "../../shared/edits/values";
+import { dragTo, hasMoved, nudgeDelta, nudgeMergeKey, startDrag, withPosition } from "../../renderer/apps/themes/dragModel";
+import { atPath, moveElement, nudgeElement } from "../../shared/edits/elements";
+import { fieldsFor } from "../../shared/edits/elementFields";
 import {
-  atPath, dragTo, hasMoved, moveElement, nudgeDelta, nudgeElement, nudgeMergeKey, startDrag, withPosition,
-} from "../../renderer/apps/themes/dragModel";
-import { fieldsFor } from "../../renderer/apps/themes/elementFields";
-import { filler, previewHints, SHORT_HINTS } from "../../renderer/apps/themes/hintsModel";
-import {
-  colourNames, describeElement, elementsOf, pointOf, problemsUnder, screenIds, screenName, spriteFiles, styleNames,
-} from "../../renderer/apps/themes/themesModel";
+  backgroundOptions, colourNames, describeElement, elementsOf, pointOf, problemsUnder, screenIds, screenName, spriteFiles, styleNames,
+} from "../../shared/edits/themes";
 import type { Contract, ValidationResult } from "../../shared/ipc/content";
 import { parse, setIn } from "../../shared/yaml";
 
@@ -143,13 +141,8 @@ describe("element fields", () => {
   });
 });
 
-describe("sample hints", () => {
-  it("fills the contract's longest words, else short ones", () => {
-    const limits = { maxLabelChars: 7, maxNoticeChars: 25, noticeLines: 2 };
-    const long = previewHints(limits, true);
-    expect([long.a.length, long.notice.length, long.notice[0]?.length]).toEqual([7, 2, 25]);
-    expect(filler(40).length).toBe(40);
-    expect(previewHints(limits, false)).toBe(SHORT_HINTS);
-    expect(previewHints(null, true)).toBe(SHORT_HINTS);
+describe("backgroundOptions", () => {
+  it("offers the pet's picture and each colour", () => {
+    expect(backgroundOptions(theme).map((o) => o.value)).toEqual(["pet", ...colourNames(theme)]);
   });
 });

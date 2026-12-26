@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createScreenRenderer, elementRect, type ScreenArt, type ScreenContext } from "../../../packages/screen/src";
-import { artFiles } from "../../renderer/preview/artFiles";
+import { artFiles } from "../../shared/preview/artFiles";
 import { hitTest, safeSquare, toCanvas } from "../../renderer/preview/geometry";
-import { buildSpec, lastGood, structureKey, type SceneInput } from "../../renderer/preview/scene";
+import { buildSpec, lastGood, structureKey, type SceneInput } from "../../shared/preview/scene";
 import { parse } from "../../shared/yaml";
 
 const repo = (path: string): unknown => {

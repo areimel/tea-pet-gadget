@@ -7,7 +7,7 @@ import { TextField } from "../components/common/TextField";
 import type { ContentId } from "../../shared/ipc/content";
 import { useShell } from "../shell/ShellContext";
 import { errorMessage } from "../utils/errorMessage";
-import { slugFrom } from "./items";
+import { slugFrom } from "../../shared/edits/slug";
 import type { ContentDocApi } from "./useContentDoc";
 import type { ItemSelection } from "./useContentItems";
 

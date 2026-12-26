@@ -3,7 +3,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { createScreenRenderer, type RenderSpec, type ScreenArt, type ScreenHints, type ScreenRenderer } from "../../../packages/screen/src";
 import { useLatest } from "../hooks/useLatest";
 import { errorMessage } from "../utils/errorMessage";
-import { structureKey } from "./scene";
+import { structureKey } from "../../shared/preview/scene";
 
 export interface Frame {
   spec: RenderSpec | null;

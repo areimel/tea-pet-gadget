@@ -1,7 +1,7 @@
 /** The tea picker as the device would draw it, with the theme and pet in use. */
 import { useContract } from "../../content";
 import { ScreenPreview, useContentArt } from "../../preview";
-import type { Tea } from "./teasModel";
+import type { Tea } from "../../../shared/edits/teas";
 import { teaPreview } from "./teasPreview";
 
 export function TeaPreview({ tea, index, count }: { tea: Tea; index: number; count: number }) {

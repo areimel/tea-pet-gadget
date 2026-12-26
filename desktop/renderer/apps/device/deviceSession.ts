@@ -3,7 +3,7 @@
 import { closeGuard } from "../../shell/closeGuard";
 import { INSTALL_HOLD } from "./deviceView";
 import { createSession } from "./flashSession";
-import { openEsptoolLink } from "./esptoolDevice";
+import { openEsptoolLink } from "../../../shared/flash/esptoolDevice";
 
 let held: typeof INSTALL_HOLD | null = null;
 

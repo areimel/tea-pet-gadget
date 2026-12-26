@@ -5,8 +5,8 @@ import { List, ListRow } from "../../components/common/List";
 import { TextField } from "../../components/common/TextField";
 import { useShell } from "../../shell/ShellContext";
 import type { ContentDocApi } from "../../content";
-import { addAnimation, deleteAnimation, renameAnimation } from "./petsEdits";
-import type { Animation } from "./petsModel";
+import { addAnimation, deleteAnimation, renameAnimation } from "../../../shared/edits/petsEdits";
+import type { Animation } from "../../../shared/edits/pets";
 
 interface Props { doc: ContentDocApi; animations: Animation[]; selected: string | null; onSelect(name: string | null): void }
 

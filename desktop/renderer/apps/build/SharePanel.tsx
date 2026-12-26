@@ -6,7 +6,8 @@ import { useRef, useState } from "react";
 import { Button } from "../../components/common/Button";
 import { useCommandHandlers, useShell } from "../../shell/ShellContext";
 import { errorMessage } from "../../utils/errorMessage";
-import { loadedText, SAVE_NOTICE } from "./shareModel";
+import { SAVE_NOTICE } from "../../../shared/edits/notice";
+import { loadedText } from "./shareModel";
 
 export function SharePanel() {
   const { toast, confirm } = useShell();

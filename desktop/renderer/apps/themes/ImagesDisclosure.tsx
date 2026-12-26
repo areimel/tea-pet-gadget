@@ -1,5 +1,5 @@
 import type { ContentDocApi } from "../../content";
-import { spriteFiles } from "./themesModel";
+import { spriteFiles } from "../../../shared/edits/themes";
 
 /** The theme's pictures, to look at only. */
 export function ImagesDisclosure({ doc }: { doc: ContentDocApi }) {

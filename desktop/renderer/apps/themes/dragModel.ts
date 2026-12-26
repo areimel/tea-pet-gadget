@@ -1,13 +1,8 @@
-/** Moving elements: pointer arithmetic, arrow keys and the edit of `at`. Canvas pixels, never clamped. */
-import { parse, setIn, type KeyPath } from "../../../shared/yaml";
-import { valueIn } from "../../content/values";
-import { asMap, elementsOf, pointOf, type Point } from "./themesModel";
+/** Moving elements in the page: pointer arithmetic and arrow keys. The edit of `at` is in shared/edits. */
+import { asMap, elementsOf, pointOf, type Point } from "../../../shared/edits/themes";
 
 export const NUDGE = 1;
 export const NUDGE_FAST = 8;
-
-export const elementPath = (screen: string, index: number): KeyPath => ["screens", screen, "elements", index];
-export const atPath = (screen: string, index: number): KeyPath => [...elementPath(screen, index), "at"];
 
 export interface Drag {
   screen: string;
@@ -36,16 +31,6 @@ export function withPosition(theme: unknown, screen: string, index: number, at: 
   const screens = asMap(asMap(theme)["screens"]);
   const elements = elementsOf(theme, screen).map((el, i) => (i === index ? { ...asMap(el), at } : el));
   return { ...asMap(theme), screens: { ...screens, [screen]: { ...asMap(screens[screen]), elements } } };
-}
-
-export const moveElement = (text: string, screen: string, index: number, at: Point): string =>
-  setIn(text, atPath(screen, index), at);
-
-/** Reads the position from the text, so quick key repeats add up. Unchanged when there is none. */
-export function nudgeElement(text: string, screen: string, index: number, [dx, dy]: Point): string {
-  const doc = parse(text);
-  const at = doc.ok ? pointOf(valueIn(doc.value, atPath(screen, index))) : null;
-  return at ? moveElement(text, screen, index, [at[0] + dx, at[1] + dy]) : text;
 }
 
 const ARROWS: Readonly<Record<string, Point>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };

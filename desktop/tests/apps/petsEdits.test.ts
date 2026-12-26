@@ -5,9 +5,9 @@ import { parse, renameKey, YamlEditError } from "../../shared/yaml";
 import {
   addAnimation, appendFrame, deleteAnimation, moveFrame, removeFrame, renameAnimation, setReactionAnimation,
   setReactionMotion,
-} from "../../renderer/apps/pets/petsEdits";
-import { readAnimations, readReaction } from "../../renderer/apps/pets/petsModel";
-import { writeValue } from "../../renderer/content/values";
+} from "../../shared/edits/petsEdits";
+import { readAnimations, readReaction } from "../../shared/edits/pets";
+import { writeValue } from "../../shared/edits/values";
 
 const sprout = readFileSync(resolve(import.meta.dirname, "../../../pets/sprout/pet.yaml"), "utf8");
 const ORDER = ["idle", "brewing", "almost_ready", "tea_ready", "session_done", "sleeping", "poked"];

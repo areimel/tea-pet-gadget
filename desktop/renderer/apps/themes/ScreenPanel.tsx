@@ -4,9 +4,9 @@ import { SectionHead } from "../../components/common/SectionHead";
 import { StatusDot } from "../../components/common/StatusDot";
 import type { Contract } from "../../../shared/ipc/content";
 import { type ContentDocApi, YamlDropdown } from "../../content";
-import { elementPath } from "./dragModel";
+import { elementPath } from "../../../shared/edits/elements";
 import { ElementEditor } from "./ElementEditor";
-import { colourNames, describeElement, elementsOf, problemsUnder, screenName } from "./themesModel";
+import { backgroundOptions, describeElement, elementsOf, problemsUnder, screenName } from "../../../shared/edits/themes";
 
 interface Props {
   doc: ContentDocApi;
@@ -18,8 +18,7 @@ interface Props {
 
 export function ScreenPanel({ doc, contract, screen, selected, onSelect }: Props) {
   const elements = elementsOf(doc.value, screen);
-  const backgrounds = [{ value: "pet", label: "The pet's picture" },
-    ...colourNames(doc.value).map((c) => ({ value: c, label: `Colour: ${c}` }))];
+  const backgrounds = backgroundOptions(doc.value);
   return (
     <>
       <SectionHead title={screenName(screen)} />

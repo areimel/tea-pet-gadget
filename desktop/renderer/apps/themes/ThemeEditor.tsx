@@ -3,14 +3,16 @@ import { useState, type KeyboardEvent } from "react";
 import { Segmented } from "../../components/common/Segmented";
 import { type ContentDocApi, useContract } from "../../content";
 import { ColoursPanel } from "./ColoursPanel";
-import { nudgeDelta, nudgeElement, nudgeMergeKey } from "./dragModel";
+import { nudgeElement } from "../../../shared/edits/elements";
+import { nudgeDelta, nudgeMergeKey } from "./dragModel";
 import { ImagesDisclosure } from "./ImagesDisclosure";
 import { LayoutPanel } from "./LayoutPanel";
 import { PreviewPane } from "./PreviewPane";
 import { ScreenList } from "./ScreenList";
 import { ScreenPanel } from "./ScreenPanel";
 import { StylesPanel } from "./StylesPanel";
-import { elementsOf, LAYOUT_ENTRY, screenIds } from "./themesModel";
+import { elementsOf, screenIds } from "../../../shared/edits/themes";
+import { LAYOUT_ENTRY } from "./ScreenList";
 import { useElementDrag } from "./useElementDrag";
 
 type Panel = "screen" | "colours" | "styles";

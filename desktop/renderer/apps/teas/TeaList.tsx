@@ -5,7 +5,7 @@ import { FieldError } from "../../components/common/Field";
 import { IconButton } from "../../components/common/IconButton";
 import { List, ListRow } from "../../components/common/List";
 import { useFieldError } from "../../content";
-import { teaSummary, teaTitle, type Tea } from "./teasModel";
+import { teaSummary, teaTitle, type Tea } from "../../../shared/edits/teas";
 
 interface Props {
   teas: Tea[];

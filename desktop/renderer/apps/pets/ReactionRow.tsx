@@ -2,8 +2,8 @@ import { useId } from "react";
 import { Dropdown } from "../../components/common/Dropdown";
 import { FieldError } from "../../components/common/Field";
 import { useFieldError, type ContentDocApi } from "../../content";
-import { setReactionAnimation, setReactionMotion } from "./petsEdits";
-import { readReaction } from "./petsModel";
+import { setReactionAnimation, setReactionMotion } from "../../../shared/edits/petsEdits";
+import { readReaction } from "../../../shared/edits/pets";
 import { motionLabel, stateDetail, stateLabel } from "./reactionLabels";
 
 interface Props {

@@ -1,12 +1,9 @@
-/** Reading theme.yaml for the editor. The document can hold anything: nothing here assumes a type. */
-import type { ContentId, ValidationResult } from "../../../shared/ipc/content";
-import { formatKeyPath, type KeyPath } from "../../../shared/yaml";
-import { valueIn } from "../../content/values";
+/** Reading a parsed theme.yaml. The document can hold anything: nothing here assumes a type. */
+import type { ContentId, ValidationResult } from "../ipc/content";
+import { formatKeyPath, type KeyPath } from "../yaml";
+import { valueIn } from "./values";
 
 export type Point = [number, number];
-
-/** The screen list's extra entry for the `layout` block. Screen ids are identifiers, so no clash. */
-export const LAYOUT_ENTRY = "@layout";
 
 export const asMap = (v: unknown): Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
@@ -17,6 +14,12 @@ export const keysAt = (theme: unknown, path: KeyPath): string[] => Object.keys(a
 export const screenIds = (theme: unknown): string[] => keysAt(theme, ["screens"]);
 export const colourNames = (theme: unknown): string[] => keysAt(theme, ["colors"]);
 export const styleNames = (theme: unknown): string[] => keysAt(theme, ["styles"]);
+
+/** What a screen's `background` may be: the pet's picture, or one of the theme's colours. */
+export const backgroundOptions = (theme: unknown): { value: string; label: string }[] => [
+  { value: "pet", label: "The pet's picture" },
+  ...colourNames(theme).map((c) => ({ value: c, label: `Colour: ${c}` })),
+];
 
 export function elementsOf(theme: unknown, screen: string): unknown[] {
   const list = valueIn(theme, ["screens", screen, "elements"]);

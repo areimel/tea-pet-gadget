@@ -7,7 +7,8 @@ import { TextField } from "../components/common/TextField";
 import { formatKeyPath, type KeyPath } from "../../shared/yaml";
 import { useFieldError } from "./fieldRegistry";
 import type { ContentDocApi } from "./useContentDoc";
-import { inputText, shownNumber, typedNumber, valueIn, writeValue, type Draft } from "./values";
+import { inputText, switchValue, typedNumber, valueIn, writeValue } from "../../shared/edits/values";
+import { shownNumber, type Draft } from "./values";
 
 export interface BoundProps {
   doc: ContentDocApi;
@@ -69,7 +70,7 @@ export function YamlSwitch(p: BoundProps) {
     <div className="bound-field">
       <Field label={p.label} hint={p.hint}>
         <Switch label={p.label} checked={value === true} disabled={p.disabled}
-          onChange={(on) => write(on || (p.optional ? "" : false))} />
+          onChange={(on) => write(switchValue(on, p.optional))} />
       </Field>
       {error && <FieldError id={errorId}>{error}</FieldError>}
     </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { runInstall } from "../../renderer/apps/device/flashDevice";
-import { ERASE_CONFIRM, installWithConfirm, normalizeChip } from "../../renderer/apps/device/flashModel";
-import { resetByWatchdog } from "../../renderer/apps/device/watchdogReset";
+import { runInstall } from "../../shared/flash/flashDevice";
+import { ERASE_CONFIRM, installWithConfirm, normalizeChip } from "../../shared/flash/flashModel";
+import { resetByWatchdog } from "../../shared/flash/watchdogReset";
 import { collect, fakeDevice, makeImage, type FakeOptions } from "./deviceFakes";
 
 async function install(over: Partial<FakeOptions> = {}, erase = false) {
