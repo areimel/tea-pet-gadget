@@ -1,4 +1,4 @@
-// project.website in ../config.yaml (tests/brand.test.ts).
+// project.website in firmware/config.yaml (checked by desktop/tests/brand.test.ts).
 const WEBSITE = "https://areimel.github.io/tea-pet-gadget";
 
 export const brand = {
@@ -24,3 +24,7 @@ export const brand = {
 } as const;
 
 export type LinkKey = keyof typeof brand.links;
+
+/** Release tags: the desktop app's are `desktop-vX.Y.Z` (desktop/docs/guides/updates.md), the firmware's `vX.Y.Z`. */
+export const APP_TAG_PREFIX = "desktop-v";
+export const FIRMWARE_TAG_PREFIX = "v";

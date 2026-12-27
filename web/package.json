@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^24.0.0"
   },
   "scripts": {
     "assets": "tsx scripts/sync-device-assets.ts",
-    "dev": "npm run assets && astro dev",
-    "build": "npm run assets && tsx scripts/check-firmware.ts && astro build",
+    "dev": "pnpm assets && astro dev",
+    "build": "pnpm assets && tsx scripts/check-firmware.ts && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "test": "tsx --test tests/*.test.ts",
@@ -17,6 +17,8 @@
   "dependencies": {
     "@fontsource-variable/nunito": "5.3.1",
     "@fontsource/jersey-15": "5.3.1",
+    "@tea-pet/brand": "workspace:*",
+    "@tea-pet/screen": "workspace:*",
     "astro": "7.3.8",
     "esp-web-tools": "10.5.2",
     "three": "0.187.0",

@@ -1,6 +1,6 @@
 """Regenerate title/arda_logo.png from title/arda_logo.svg.
 
-Run from the repo root: .venv/bin/python title/make_logo.py
+Run from the firmware folder: ../.venv/bin/python title/make_logo.py
 Needs Inkscape on the PATH. Output: the four ARDA letters only, hard pixels
 (opaque ink #4a352a or fully transparent), 84 px wide, to be drawn at scale 2.
 """

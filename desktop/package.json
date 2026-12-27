@@ -15,8 +15,8 @@
     "bundle:source": "node scripts/bundle-source.mjs",
     "build:electron": "node scripts/build-electron.mjs",
     "build": "pnpm typecheck && vite build --configLoader runner && pnpm build:electron",
-    "test": "vitest run --configLoader runner",
-    "test:cli": "pnpm build:electron && vitest run --configLoader runner --config vitest.cli.config.ts",
+    "test": "pnpm bundle:source && vitest run --configLoader runner",
+    "test:cli": "install-electron && pnpm build:electron && vitest run --configLoader runner --config vitest.cli.config.ts",
     "build:release": "pnpm typecheck && vite build --configLoader runner --mode release && pnpm build:electron && node scripts/check-release.mjs",
     "dist": "pnpm build:release && electron-builder --linux deb --x64",
     "dist:win": "pnpm build:release && electron-builder --win nsis --x64",
@@ -37,6 +37,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@tea-pet/brand": "workspace:*",
+    "@tea-pet/screen": "workspace:*",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -56,6 +58,5 @@
     "type": "git",
     "url": "https://github.com/areimel/tea-pet-gadget.git"
   },
-  "packageManager": "pnpm@11.22.0",
   "desktopName": "tea-pet-studio.desktop"
 }

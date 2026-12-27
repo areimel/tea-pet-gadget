@@ -1,7 +1,7 @@
 import { defineCommand, type Command } from "../command";
 import { readSourceInfo } from "../../electron/features/engine/source";
 import { host } from "../../electron/features/host";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { confirmed } from "../context";
 
 const version = defineCommand({

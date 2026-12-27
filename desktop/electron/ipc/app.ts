@@ -1,6 +1,6 @@
 import { app } from "electron";
 import { MENU_ACTIONS } from "../../shared/menuModel";
-import { brand, type LinkKey } from "../../shared/brand";
+import { brand, type LinkKey } from "@tea-pet/brand";
 import { cliInfo } from "../features/cliInfo";
 import { markRendererReady } from "../features/deepLink";
 import { openLink } from "../features/links";

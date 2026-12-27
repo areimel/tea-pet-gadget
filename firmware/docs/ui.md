@@ -4,11 +4,14 @@ Everything about how the screens look is data. A theme is a folder under
 `ui/themes/`; its `theme.yaml` says where every piece of text, button and image
 goes on every screen. You can re-skin the device without touching C++ or Python.
 The build validates the theme and fails with the path of the mistake. How the
-screen looks on the device is a pending check ([../TODO.md](../TODO.md)): the
+screen looks on the device is a pending check ([TODO.md](../../TODO.md)): the
 code compiles and the host tests pass, which is not an observation.
 
 The desktop app can edit a theme's colours, text styles, positions and words
-([desktop-app.md](desktop-app.md)); it cannot add elements or change pictures.
+([desktop-app.md](../../docs/desktop-app.md)); it cannot add elements or change pictures.
+
+Paths here are relative to `firmware/`, except root folders such as `.venv/`
+and `web/`. Commands run from the repository root.
 
 ## What a theme is
 
@@ -177,49 +180,8 @@ The firmware has these sixteen, in this order. A theme must define each.
 
 ### Slots
 
-What `bind` may name and which page fills it (a page shows `""` for slots it
-does not own). Slot text is at most 20 characters, except `website`, which is for a `qr` element.
-
-| Slot | Text | Supplied by |
-|---|---|---|
-| `pet_name` | active pet's name | no page supplies it yet |
-| `tea_name` | tea name | timer, tea picker |
-| `tea_temp` | e.g. `95C` | timer, tea picker |
-| `tea_steeps` | e.g. `7 STEEPS` | tea picker |
-| `tea_index` | e.g. `2/6` | tea picker |
-| `steep` | e.g. `STEEP 2/6` (on `between`, the next steep) | timer |
-| `time_left` | e.g. `0:25` | timer |
-| `next_time` | next steep's length, e.g. `0:30` | timer |
-| `status` | `PAUSED` while a steep is paused, or on About's Test view the last test run or touch (`TOUCH`) | timer, about |
-| `anim_name` | animation shown on Demo | demo |
-| `anim_index` | e.g. `3/7` | demo |
-| `project` | project name from `config.yaml` | about |
-| `version` | firmware version | about |
-| `website` | project website address from `config.yaml` (`project.website`); constant, shown as a QR code | about |
-| `battery` | e.g. `BATTERY 87` or `NO BATTERY` | about |
-| `wifi` | IP address, `CONNECTING`, `NO WIFI` or `WIFI OFF` | about |
-| `mute` | `MUTED` while the sound is off, else empty | timer |
-| `about_index` | position in the About views, e.g. `2/7` | about |
-| `ram` | internal memory used of total, e.g. `92K OF 341K` | about |
-| `psram` | extra memory used of total, e.g. `0.2M OF 8.0M`; `NONE` without PSRAM | about |
-| `app` | size of the running image of its partition, e.g. `1.3M OF 6.2M` | about |
-| `flash` | fitted flash, e.g. `16M FITTED` | about |
-| `chip` | chip and CPU clock, e.g. `ESP32-S3 240MHZ` | about |
-| `screen` | panel size, e.g. `466X466` | about |
-| `touch` | touch chip, listed and not checked, e.g. `CST820` | about |
-| `motion` | motion sensor and whether it answers: `BMI270 OK` or `NOT FOUND` | about |
-| `clock` | clock chip and whether it answers: `RX8130 OK` or `NOT FOUND` | about |
-| `microphone` | microphone codec, listed and not checked, e.g. `ES8311` | about |
-| `uptime` | time since boot, e.g. `4:12:09` or `1D 04:12` | about |
-| `ram_low` | least free internal memory since boot, e.g. `240K` | about |
-| `ram_block` | largest free internal block, e.g. `200K` | about |
-| `stack` | least free stack of the loop task, e.g. `5.1K` | about |
-| `volts` | battery voltage, e.g. `4.12V`; `NONE` when it cannot be read | about |
-| `reset` | why the chip last started, e.g. `POWER ON` | about |
-| `update_hint` | the new version on the Start Menu, e.g. `UPDATE v0.1.1`; empty when none is known | menu |
-| `update_new` | the release on offer, e.g. `NEW v0.1.1`; empty when none | about |
-| `update_status` | the state of the check or install: checking, up to date, no WiFi, battery low, failed | about |
-| `progress` | install progress, used of total, e.g. `0.6M OF 1.3M`; shown on `updating` | the install (not a page) |
+What `bind` may name, what each slot shows and which page fills it: the table is
+in [ui-reference.md](ui-reference.md#slots).
 
 ### Actions
 
@@ -265,7 +227,7 @@ still places the pet at rest. Undefined states use the `idle` entry. Emote
 bubbles and touch on the pet are not built.
 
 These behaviours are host-tested at the logic level and not yet observed on the
-device ([../TODO.md](../TODO.md)).
+device ([TODO.md](../../TODO.md)).
 
 ## Worked example
 

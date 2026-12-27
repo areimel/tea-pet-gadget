@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readRepoFile } from "../src/lib/device";
+import { readFirmwareFile } from "../src/lib/device";
 import { clockText, positionText, steepsText, steepText, tempText } from "../src/lib/screen";
 
 // The expected texts are read out of the firmware's own host tests, so the two cannot drift apart unseen.
-const source = readRepoFile("test/test_timer_text/test_main.cpp");
+const source = readFirmwareFile("test/test_timer_text/test_main.cpp");
 const formats: Record<string, (...args: number[]) => string> = {
   steep: (i, n) => steepText(i!, n!),
   steeps: (n) => steepsText(n!),

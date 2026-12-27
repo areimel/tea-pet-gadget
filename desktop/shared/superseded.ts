@@ -1,4 +1,4 @@
-import { brand } from "./brand";
+import { brand } from "@tea-pet/brand";
 
 /**
  * A request that was replaced by a newer one (a later open or restart) fails with this

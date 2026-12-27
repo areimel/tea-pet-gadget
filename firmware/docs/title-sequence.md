@@ -4,14 +4,17 @@ When the device starts, a short title sequence plays before the Start Menu. It
 is a list of cards, each drawn like a theme screen and shown in order. The
 cards are data: add, reorder or remove them in `title-sequence.yaml` and
 rebuild, with no C++ or Python changes. The design is in
-[superpowers/specs/2026-12-21-title-sequence-design.md](superpowers/specs/2026-12-21-title-sequence-design.md).
+[superpowers/specs/2026-12-21-title-sequence-design.md](../../docs/superpowers/specs/2026-12-21-title-sequence-design.md).
 
 Built and host-tested only; not yet observed on the device ([below](#what-is-pending)).
+
+Paths here are relative to `firmware/`, except root folders such as `.venv/`
+and `web/`. Commands run from the repository root.
 
 ## Files
 
 ```text
-title-sequence.yaml   the cards, their look and timing (repo root)
+title-sequence.yaml   the cards, their look and timing
 title/                the pictures the cards use (PNG), CREDITS.md, make_logo.py
 ```
 
@@ -72,10 +75,10 @@ pixels, drawn 168x50).
   loader converts it to RGBA. Alpha under 128 is transparent, and the picture
   may use at most 255 other colours.
 - `title/make_logo.py` redraws the ARDA letters from `title/arda_logo.svg`. It
-  needs Inkscape on the PATH. Run `.venv/bin/python title/make_logo.py` from the
-  repo root.
+  needs Inkscape on the PATH. Run
+  `.venv/bin/python firmware/title/make_logo.py` from the repo root.
 - The logo is the agency's mark. Its origin and licence are in
-  [title/CREDITS.md](../title/CREDITS.md) and [CREDITS.md](../CREDITS.md).
+  [title/CREDITS.md](../title/CREDITS.md) and [CREDITS.md](../../CREDITS.md).
 
 ## Turn it off
 
@@ -109,7 +112,7 @@ about 6.5 seconds without skipping.
 
 ## What is pending
 
-Each of these is pending on the device, and tracked in [../TODO.md](../TODO.md):
+Each of these is pending on the device, and tracked in [TODO.md](../../TODO.md):
 
 - the fades: smoothness, and whether brightness 0 is dark on this panel
 - the logo drop: its speed and frame rate

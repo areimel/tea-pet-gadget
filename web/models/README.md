@@ -1,6 +1,6 @@
 # 3D device models
 
-`npx tsx scripts/models/build-model.ts [id...]` (from `web/`) turns each
+`pnpm exec tsx scripts/models/build-model.ts [id...]` (from `web/`) turns each
 `models/<id>/model.yaml` into `public/models/<id>.glb`. The GLB is committed;
 the downloaded STL cache (`models/.cache/`) is gitignored.
 

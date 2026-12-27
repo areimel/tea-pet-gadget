@@ -10,8 +10,9 @@ import {
 } from "../../shared/edits/themes";
 import type { Contract, ValidationResult } from "../../shared/ipc/content";
 import { parse, setIn } from "../../shared/yaml";
+import { firmwareDir } from "../../scripts/lib/repoPaths.mjs";
 
-const sprout = readFileSync(resolve(__dirname, "../../../ui/themes/sprout/theme.yaml"), "utf8");
+const sprout = readFileSync(resolve(firmwareDir, "ui/themes/sprout/theme.yaml"), "utf8");
 const value = (text: string): unknown => { const r = parse(text); if (!r.ok) throw new Error(r.message); return r.value; };
 const theme = value(sprout);
 

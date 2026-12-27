@@ -4,9 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createBuildLog } from "../../../electron/features/engine/buildLog";
 import { initialBuildState, reduceBuild } from "../../../electron/features/engine/buildState";
 import { customVersion } from "../../../electron/features/engine/buildVersion";
+import { firmwareDir } from "../../../scripts/lib/repoPaths.mjs";
 
 describe("custom firmware version", () => {
-  const python = readFileSync(join(__dirname, "../../../../scripts/config/boards.py"), "utf8");
+  const python = readFileSync(join(firmwareDir, "scripts/config/boards.py"), "utf8");
   const pattern = new RegExp(`^(?:${/VERSION_OK = re\.compile\(r"(.+)"\)/.exec(python)![1]})$`);
   const max = Number(/MAX_VERSION = (\d+)/.exec(python)![1]);
 

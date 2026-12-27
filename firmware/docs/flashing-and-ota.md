@@ -4,14 +4,17 @@ Pick how you get firmware onto the Stopwatch: USB upload from PlatformIO, the
 browser installer built from a release, wireless upload for development builds,
 or the update the device fetches from the project site. Apart from the
 download-mode behavior below, none of these has been exercised on hardware; see
-[../TODO.md](../TODO.md).
+[TODO.md](../../TODO.md).
+
+Paths here are relative to `firmware/`, except root folders such as `.venv/`
+and `web/`. Commands run from the repository root.
 
 ## USB upload
 
 ```sh
 .venv/bin/pio device list                    # identify the board
-.venv/bin/pio run -e stopwatch -t upload
-.venv/bin/pio device monitor
+.venv/bin/pio run -d firmware -e stopwatch -t upload
+.venv/bin/pio device monitor -d firmware
 ```
 
 - Port names (`/dev/ttyACM0`, `COM5`) are examples, not stable identifiers.
@@ -30,7 +33,7 @@ download-mode behavior below, none of these has been exercised on hardware; see
 
 ### After an upload: download mode
 
-Observed on the Stopwatch (2026-12-11, see [../TODO.md](../TODO.md)): after
+Observed on the Stopwatch (2026-12-11, see [TODO.md](../../TODO.md)): after
 `pio run -t upload`, or any esptool run that ends with "Hard resetting via RTS
 pin", the board stays in ROM download mode (`boot:0x3 ... waiting for
 download`). This returns it to the app:
@@ -48,8 +51,8 @@ short press of the power button may also recover it; that is unverified.
 ### Recovery
 
 ```sh
-.venv/bin/pio run -e stopwatch -t erase      # erases the whole flash, including NVS
-.venv/bin/pio run -e stopwatch -t upload
+.venv/bin/pio run -d firmware -e stopwatch -t erase    # erases the whole flash, including NVS
+.venv/bin/pio run -d firmware -e stopwatch -t upload
 ```
 
 After an erase, WiFi must be provisioned again.
@@ -85,9 +88,10 @@ or that has OTA compiled in, because those are plaintext in `firmware.bin`.
 Move `secrets.yaml` aside and rebuild before packaging for publication.
 
 ```sh
-.venv/bin/pio run -e stopwatch
-.venv/bin/python scripts/package_firmware.py --version v0.1.0 --output web/public/firmware
-cd web && npm ci && npm run build
+.venv/bin/pio run -d firmware -e stopwatch
+.venv/bin/python firmware/scripts/package_firmware.py --version v0.1.0 --output web/public/firmware
+pnpm install
+pnpm -C web build
 ```
 
 | Option | Meaning |
@@ -96,7 +100,7 @@ cd web && npm ci && npm run build
 | `--version` | `vX.Y.Z` or `X.Y.Z` with optional suffix; default `TEAPET_FIRMWARE_VERSION` when set, else `git describe --tags --always --match 'v[0-9]*'`, else `0.0.0-dev` |
 | `--commit` | Full lowercase SHA; default `git rev-parse HEAD` |
 | `--env ENV` | Package only this env; repeat for several. Default: every env whose board id equals its env name |
-| `--project DIR` | Repository root; default is this repository |
+| `--project DIR` | PlatformIO project folder; default this repository's `firmware/` |
 | `--check-version` | Fail unless `firmware.bin` embeds `--version` as its own string. Release builds use it, so a device cannot be offered its own version forever |
 | `--allow-secrets` | Package even though `secrets.yaml` sets a value or OTA is compiled in; prints a warning. Local use only, never publish the output |
 
@@ -107,7 +111,7 @@ per board (`stopwatch/`) holding the four `.bin` files, `manifest.json` and
 plain `key value` lines with the version, the size and SHA-256 of `firmware.bin`,
 and its file name (the format is in `lib/update/src/UpdateRelease.h`).
 
-If `web/public/firmware/` is absent, `npm run build` still succeeds and the
+If `web/public/firmware/` is absent, `pnpm build` (in `web/`) still succeeds and the
 install page shows a "No release has been published yet" message. If it is present, the build
 verifies every part's size and SHA-256 and refuses to build on a mismatch.
 
@@ -138,7 +142,7 @@ prints the warning and continues without it. CI and release builds have no
 
 To use it on your own device:
 
-1. `cp secrets.example.yaml secrets.yaml` and set `ota_password` and, if needed,
+1. `cp firmware/secrets.example.yaml firmware/secrets.yaml` and set `ota_password` and, if needed,
    `wifi_ssid` and `wifi_password`.
 2. Keep `wifi.enabled: true` and `ota.enabled: true` in `config.yaml`.
 3. Build and flash once over USB. The build must not print
@@ -147,7 +151,7 @@ To use it on your own device:
    `platformio_override.ini.example` into `platformio_override.ini` and remove
    the leading `;`. It sets `upload_protocol = espota`, the host (`tea-pet.local`,
    `wifi.hostname` or the device IP) and `--host_port=38232`. Then run
-   `.venv/bin/pio run -e stopwatch_ota -t upload`.
+   `.venv/bin/pio run -d firmware -e stopwatch_ota -t upload`.
 
 The password is passed from `secrets.yaml` automatically
 (`scripts/platformio_config.py`). Never write it in `platformio_override.ini`.
@@ -168,7 +172,7 @@ Behavior and limits:
 - OTA needs room for a second app partition; the 16 MB partition table
   (`default_16MB.csv`) has two. Check the `firmware.bin` size, not only the
   `Flash:` line.
-- Not yet observed on hardware; see [../TODO.md](../TODO.md).
+- Not yet observed on hardware; see [TODO.md](../../TODO.md).
 
 ## Updates from the site
 
@@ -248,4 +252,4 @@ git push origin vX.Y.Z
 The workflow first ran for `v0.1.0` on 2026-12-17 and deployed the site.
 CI (`.github/workflows/ci.yml`) runs on pull requests and pushes to
 `main`: one build job per env, the host and packaging checks, and the site
-checks. Its jobs and local equivalents are in [testing.md](testing.md).
+checks. Its jobs and local equivalents are in [testing.md](../../docs/testing.md).

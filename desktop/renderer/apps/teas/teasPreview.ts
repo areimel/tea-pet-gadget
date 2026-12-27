@@ -1,5 +1,5 @@
 /** What the preview shows for one tea. Screen and slot names are only used when the contract lists them. */
-import { clockText, positionText, steepsText, steepText, tempText } from "../../../../packages/screen/src";
+import { clockText, positionText, steepsText, steepText, tempText } from "@tea-pet/screen";
 import type { Contract } from "../../../shared/ipc/content";
 import type { Tea } from "../../../shared/edits/teas";
 

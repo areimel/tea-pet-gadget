@@ -4,6 +4,9 @@ The project targets one board, the M5Stack Stopwatch. Facts are split on
 purpose: `boards/boards.yaml` says what the hardware has, `platformio.ini` says
 how to build for it. Nothing is stated twice.
 
+Paths here are relative to `firmware/`, except root folders such as `.venv/`
+and `web/`. Commands run from the repository root.
+
 ## Capability table (`boards/boards.yaml`)
 
 | Env / board id | Label | Chip | Driver | Buttons | Display | Battery |
@@ -34,10 +37,10 @@ versions. The screen stays dark unless the memory type is `qio_opi`.
 
 ## Hardware
 
-The first table comes from the [PRD](../PRD.md), which took it from a
+The first table comes from the [PRD](../../PRD.md), which took it from a
 third-party reference repo. Treat every row as unverified unless the last
 column says it was observed. Observations are recorded in
-[../TODO.md](../TODO.md#observed).
+[TODO.md](../../TODO.md#observed).
 
 | Part | Detail | Status |
 |---|---|---|
@@ -57,13 +60,13 @@ reads no data).
 
 | Env | Status |
 |---|---|
-| `stopwatch` | Compiles. One boot of an earlier build observed over USB serial (see [../TODO.md](../TODO.md#observed)); display, buttons, touch, sound, vibration, WiFi, OTA and everything else pending |
+| `stopwatch` | Compiles. One boot of an earlier build observed over USB serial (see [TODO.md](../../TODO.md#observed)); display, buttons, touch, sound, vibration, WiFi, OTA and everything else pending |
 | `native` | Unit tests pass on the host |
 
 ## Memory
 
 No memory measurement exists for the current build. Record one (flash and RAM
-from `pio run -e stopwatch`, and the `firmware.bin` size against the app
+from `pio run -d firmware -e stopwatch`, and the `firmware.bin` size against the app
 partition) before claiming headroom; these numbers move with every dependency,
 source or config change.
 
@@ -81,4 +84,4 @@ changes, the steps are:
 3. If the chip is new, extend `IMAGE_CLASSES` in `scripts/firmware_images.py`,
    and revisit `BOOTLOADER_OFFSET` if its bootloader is not at `0x0`.
 4. Build it and record the physical checks you still owe in
-   [../TODO.md](../TODO.md).
+   [TODO.md](../../TODO.md).

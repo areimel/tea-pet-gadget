@@ -5,7 +5,7 @@ import {
   CallToolRequestSchema, type CallToolResult, ErrorCode, ListResourcesRequestSchema, ListToolsRequestSchema, McpError,
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { errorMessage } from "../../shared/errorMessage";
 import { buildGuide, INSTRUCTIONS, renderGuideMarkdown } from "../guide";
 import { toCliError } from "../errors";

@@ -1,7 +1,8 @@
 // Pure parts of update.ts (no electron import, so tests can load them). The GitHub payload is untrusted:
 // healRelease builds a fresh object from checked fields, and only keeps asset URLs that point at this
 // repository's own release downloads. The repository also publishes the firmware (tags vX.Y.Z), so only
-// releases tagged APP_TAG_PREFIX + x.y.z are releases of this app.
+// releases tagged APP_TAG_PREFIX (@tea-pet/brand) + x.y.z are releases of this app.
+import { APP_TAG_PREFIX } from "@tea-pet/brand";
 import { VERSION } from "../../shared/settings";
 import type { UpdateMethod, UpdatePhase, UpdateState } from "../../shared/ipc/update";
 
@@ -11,8 +12,6 @@ export const PROGRESS_PUSH_MS = 250;   // about four pushes a second
 export const RELAUNCH_ARM_MS = 2 * 60_000;
 const MAX_URL = 2000;
 
-/** App releases are tagged `desktop-vX.Y.Z`; see docs/guides/updates.md. */
-export const APP_TAG_PREFIX = "desktop-v";
 /**
  * One page of releases is read, newest first, and no further pages. An app release buried under this many
  * newer releases (firmware ones included) is not seen, and the app reports that it is up to date.

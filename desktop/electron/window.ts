@@ -1,6 +1,6 @@
 import { BrowserWindow, app, nativeTheme, screen, session } from "electron";
 import { join } from "node:path";
-import { brand } from "../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { windowBackground, type Settings } from "../shared/settings";
 import { resolveVariant } from "../shared/theme";
 import { appUrl } from "./features/appProtocol";

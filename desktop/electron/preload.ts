@@ -2,7 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { IPC } from "../shared/ipc";
 import type { AppBridge } from "../shared/ipc/bridge";
 import { isContrast, isThemeId } from "../shared/theme";
-import { brand } from "../shared/brand";
+import { brand } from "@tea-pet/brand";
 
 const argValue = (name: string): string | undefined =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);

@@ -1,6 +1,6 @@
 /** The teas of a parsed teas.yaml, read defensively, and the text edits on the list. No limits here. */
 import { insertItem, insertKey, moveItem, removeItem, setIn, YamlEditError } from "../yaml";
-import { clockText } from "../../../packages/screen/src/timerText";
+import { clockText } from "@tea-pet/screen/timerText";
 import { inputText, parsedValue, valueIn } from "./values";
 
 export interface Tea {

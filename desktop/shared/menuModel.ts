@@ -1,7 +1,7 @@
 // Pure: the menu structure both the native menu (electron/menuTemplate.ts) and the in-app menu read.
 // Keeping it as data means the two menus cannot drift apart.
 import { SHELL_COMMANDS, goCommands, toAccelerator, type CommandSpec, type MenuContext } from "./commands";
-import { brand, type LinkKey } from "./brand";
+import { brand, type LinkKey } from "@tea-pet/brand";
 
 export const MENU_ACTIONS = ["undo", "redo", "cut", "copy", "paste", "selectAll", "reload", "forceReload", "toggleDevTools",
   "minimize", "toggleMaximize", "close", "quit", "about"] as const;

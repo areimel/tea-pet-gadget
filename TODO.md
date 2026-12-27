@@ -8,7 +8,7 @@ with a date, the build and who observed it. Never claim battery life.
 Before any flashing: identify the device (prefer its `/dev/serial/by-id/` path), confirm the chip
 and flash size match the env, and close serial monitors. Port names are examples. After an upload
 the board can stay in ROM download mode; see
-[docs/flashing-and-ota.md](docs/flashing-and-ota.md#after-an-upload-download-mode).
+[firmware/docs/flashing-and-ota.md](firmware/docs/flashing-and-ota.md#after-an-upload-download-mode).
 
 ## Observed
 
@@ -31,7 +31,7 @@ the board can stay in ROM download mode; see
 - 2026-12-11, same device, rendering spike (not in the repo), observed by Claude over USB serial:
   M5GFX reports the panel as 468x468 at 16 bits with 7.9 MB PSRAM free; a full-screen push takes
   about 31 ms and a 192x192 partial push about 6 ms. Full table in
-  [docs/rendering.md](docs/rendering.md).
+  [docs/rendering.md](firmware/docs/rendering.md).
 - 2026-12-11, same device, env `stopwatch`, build `b123009` plus the pet scene, observed by Claude
   over USB serial: boots, prints `pet Sprout (sprout): 7 animations, 19 frames`, and reports `scene:
   10 redraws, avg 8272 us, max 8308 us` every 5 s (the idle animation at 2 fps, each redraw
@@ -140,8 +140,33 @@ the board can stay in ROM download mode; see
   rule. The file downloaded again with the website's `curl -fLO` line matched `SHA256SUMS`, and the firmware
   release `v0.1.0` kept the "Latest" mark. Not observed: installing the package (`apt install` was not run),
   starting the installed app, its updater, and anything on a device.
+- 2026-12-26, branch `feat/monorepo-rebuild` (item 7.18), observer: Claude Code session
+  `electron-desktop-monorepo-architecture`, on the owner's Linux computer. The firmware project was moved into
+  `firmware/`. With the same version string, source path and build time, `firmware.bin` and `firmware.elf` built
+  from `main` and from the branch were byte-identical; the generated headers, compiler defines, package file
+  list, manifest and flash offsets matched. `pnpm check` passed (229 native, 317 Python, 72 site, 1564 app and
+  115 command line tests) and so did the 41 Playwright specs of the app; a fresh clone passed the site and app
+  checks. The app's bundled source kept its 136 paths, and the stock hashes of the Sprout pet and theme equal
+  those computed from `main`. All six site pages were looked at in Chromium at desktop and phone width with no
+  console errors or failed requests, and the 3D device and pet animated. Not observed: any workflow on GitHub
+  (`ci.yml` with its path filters, `release.yml` with the new paths, the new `release-desktop.yml`), a build with
+  `secrets.yaml` or OTA on from the new place, the old released app reading data after an upgrade in its window,
+  Windows and macOS, and anything on a device (nothing was flashed).
+- 2026-12-26, pull request 17 (`feat/monorepo-rebuild` at `e4f6bc3`), observed by the same session with
+  `gh pr checks`: the new `ci.yml` ran on GitHub for the first time and `changes`, `envs`, `build (stopwatch)`,
+  `test`, `web`, `desktop` and `ci-ok` all passed. Every area was checked because the pull request touches
+  `.github/`. Not observed there: `release.yml` and `release-desktop.yml`, which wait for a tag.
 
 ## Pending
+
+Repository layout (item 7.18), for the owner. Nothing below has been observed:
+
+- [ ] CI on GitHub after the merge to `main` (a push, compared with the commit before it). On pull request 17
+  the first run passed with every area checked, the desktop job included (see Observed).
+- [ ] `release.yml` on the next firmware tag: builds from `firmware/`, publishes the site with pnpm.
+- [ ] `release-desktop.yml` on the next `desktop-vX.Y.Z` tag: builds the `.deb`, writes `SHA256SUMS`, publishes
+  with firmware keeping the "Latest" mark.
+- [ ] A wireless (OTA) build from `firmware/` with `firmware/secrets.yaml` in place.
 
 Command line (`tea-pet`, build `abfa01e` or later), for the owner. Nothing below has been observed;
 the tests use a fake port and fake tools:
@@ -305,7 +330,7 @@ Connectivity and install:
 - [ ] Install is refused under 30% battery when not charging.
 - [ ] From release v0.1.1 on: a check against the live site over HTTPS works, and the release build
   rejects a wireless upload (nothing listens).
-- [ ] USB upload with `pio run -e stopwatch -t upload` keeps stored WiFi credentials.
+- [ ] USB upload with `pio run -d firmware -e stopwatch -t upload` keeps stored WiFi credentials.
 - [ ] Web installer: a normal install keeps NVS (WiFi credentials survive), choosing erase removes
   them, and the Improv prompt appears when `wifi.enabled` is true.
 - [ ] Download-mode quirk: a short power-button press returns the board to the app after an upload
@@ -325,7 +350,7 @@ Site:
 ## Known limitations
 
 - Hardware facts other than those under Observed come from a third-party reference (see the table in
-  [docs/boards.md](docs/boards.md)).
+  [firmware/docs/boards.md](firmware/docs/boards.md)).
 - Release and CI builds have no wireless upload; they update from the project site.
 - Releases are not signed: HTTPS and a checksum protect the download only.
 - No battery-life measurement exists.

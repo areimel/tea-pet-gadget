@@ -1,6 +1,17 @@
 {
-  "name": "tea-pet-screen",
+  "name": "@tea-pet/screen",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./art-files": "./src/art-files.ts",
+    "./parse": "./src/parse.ts",
+    "./parse-pet": "./src/parse-pet.ts",
+    "./pet": "./src/pet.ts",
+    "./renderer": "./src/renderer.ts",
+    "./scene": "./src/scene.ts",
+    "./timerText": "./src/timerText.ts",
+    "./types": "./src/types.ts"
+  }
 }

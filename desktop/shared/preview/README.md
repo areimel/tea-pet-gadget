@@ -1,21 +1,25 @@
 # Drawing one screen from Node
 
-`packages/screen` (repository root) does the drawing; this folder turns the
-parsed YAML into its input. Import both by relative path.
+`@tea-pet/screen` (`packages/screen`) does the drawing; this folder turns the
+parsed YAML into its input and keeps the last good one. `artFiles`,
+`noticeFontName` and `buildSpec` come from the package (`@tea-pet/screen/art-files`
+and `/scene`).
 
 1. Read and parse (`parse(text)` from `../yaml` returns `{ ok, value }`):
    `ui/themes/<id>/theme.yaml`, `font.yaml` and `pets/<id>/pet.yaml`.
-2. `noticeFontName(theme)` (`artFiles.ts`): when it names a file, read and parse
-   that file from the theme folder as `noticeFont`; else leave it undefined.
-3. `artFiles(theme, font, noticeFont, pet)`: the PNG names. `font`,
+2. `noticeFontName(theme)` (`@tea-pet/screen/art-files`): when it names a file,
+   read and parse that file from the theme folder as `noticeFont`; else leave it
+   undefined.
+3. `artFiles(theme, font, noticeFont, pet)` (same file): the PNG names. `font`,
    `noticeFont` and `themeSprites` are in the theme folder, `petSheet` and
    `background` in the pet folder. A name is null when the YAML lacks it.
 4. Load each PNG with `loadImage` from `@napi-rs/canvas`.
 5. `buildSpec({ theme, fonts: { font, noticeFont }, pet, screen, sheet:
-   [petSheet.width, petSheet.height] })` (`scene.ts`). It throws on bad input.
+   [petSheet.width, petSheet.height] })` (`@tea-pet/screen/scene`). It throws on
+   bad input.
 6. Make a canvas `spec.size * scale` square.
 7. `createScreenRenderer(ctx, spec, art, { scale, createCanvas })` from
-   `packages/screen/src`, with `art = { background, sprites: petSheet, font,
+   `@tea-pet/screen`, with `art = { background, sprites: petSheet, font,
    noticeFont, themeSprites: { <sprite name>: image } }`.
 8. `renderer.draw(slots, 0, hints)`, then encode the canvas as PNG.
    `slots` is the contract's `slotExamples` (`scripts/print_contract.py`);

@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
-import { brand } from "./shared/brand";
+import { brand } from "@tea-pet/brand";
 import { projectDefine } from "./scripts/lib/projectConfig.mjs";
 
 const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, "package.json"), "utf8")) as { version: string; author: string };
@@ -32,8 +32,9 @@ export default defineConfig(({ mode }) => ({
   },
   server: {
     port: Number(process.env.APP_DEV_PORT) || 5173, strictPort: true,
-    // This app and the shared packages only. Never the repo root: it holds secrets.yaml.
-    fs: { allow: [resolve(import.meta.dirname), resolve(import.meta.dirname, "../packages")] },
+    // This app, the shared packages and the workspace's installed dependencies (fonts load from there) only.
+    // Never the repo root: firmware/secrets.yaml is under it.
+    fs: { allow: [resolve(import.meta.dirname), resolve(import.meta.dirname, "../packages"), resolve(import.meta.dirname, "../node_modules")] },
   },
   test: { root: resolve(import.meta.dirname), include: ["tests/**/*.test.ts"] },
 }));

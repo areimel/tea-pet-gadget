@@ -2,6 +2,8 @@
 
 Some or all art assets in this project are made by Cup Nooble (Sprout Lands), used under the free Basic pack licences. The project's code licence (see LICENSE) does not cover these assets.
 
+The art paths below (`pets/`, `ui/`, `title/`) are relative to the firmware project: the `firmware/` folder in the repository, and the top folder in the copy shipped with Tea Pet Studio and in exported packs.
+
 ## Sprout Lands - Sprites - Basic pack
 
 - Author: Cup Nooble
@@ -49,14 +51,14 @@ Some or all art assets in this project are made by Cup Nooble (Sprout Lands), us
 
 ## Desktop app
 
-The desktop app (`desktop/`) ships the firmware source it builds from, and so the art above that is in this repository: the Sprout Lands files, under their terms (some are non-commercial only), and the ARDA logo in `title/`. It ships this file beside them, and a content pack exported from it carries a copy. The app's libraries and fonts are in [desktop/THIRD_PARTY_NOTICES.md](desktop/THIRD_PARTY_NOTICES.md).
+The desktop app (`desktop/`) ships the firmware source it builds from, and so the art above that is in this repository: the Sprout Lands files, under their terms (some are non-commercial only), and the ARDA logo in `title/`. It ships this file beside them, and a content pack exported from it carries a copy. The app's libraries and fonts are in `desktop/THIRD_PARTY_NOTICES.md`.
 
 ## Title sequence logo
 
 - The ARDA logo (Advanced Research & Development Agency, https://advancedresearch.dev),
   the project owner's agency, in `title/`. Used with the owner's permission. It is the
   agency's mark and is not covered by the project's code licence. Details and the
-  changes made to the files are in [title/CREDITS.md](title/CREDITS.md).
+  changes made to the files are in `title/CREDITS.md`.
 
 ## Open question
 

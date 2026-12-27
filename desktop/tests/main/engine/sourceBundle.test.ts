@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ALLOWED, denyReason, isAllowed, selectFiles } from "../../../scripts/bundle-source.mjs";
+import { ALLOWED, denyReason, isAllowed, selectFiles, trackedFiles } from "../../../scripts/bundle-source.mjs";
 
 // One file for every allowlist entry, so nothing is "missing".
 const tracked = ALLOWED.map((a) => (a.endsWith("/") ? `${a}file` : a));
@@ -22,5 +24,16 @@ describe("bundle allowlist", () => {
     expect(() => selectFiles([...tracked, "lib/x/secrets.yaml"])).toThrow("Refusing to bundle");
     expect(() => selectFiles([...tracked, "title/logos.zip"])).toThrow("logos.zip");
     expect(() => selectFiles(tracked.filter((f) => f !== "teas.yaml"))).toThrow("teas.yaml");
+  });
+});
+
+describe("bundle layout", () => {
+  it("is the file list released apps know", () => {
+    const expected = readFileSync(resolve(import.meta.dirname, "../../fixtures/bundle-files.txt"), "utf8").trim().split("\n");
+    expect(
+      selectFiles(trackedFiles()).sort(),
+      "tests/fixtures/bundle-files.txt is a compatibility contract with released apps (users' saved edits mirror "
+        + "these paths). Update it only deliberately, when firmware files are added or removed.",
+    ).toEqual(expected.sort());
   });
 });

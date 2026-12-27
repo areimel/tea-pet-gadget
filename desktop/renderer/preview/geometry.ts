@@ -1,5 +1,5 @@
 /** Preview arithmetic, all in canvas pixels. */
-import { CANVAS_SIZE, elementRect, type Rect, type RenderSpec, type SpriteSizes } from "../../../packages/screen/src";
+import { CANVAS_SIZE, elementRect, type Rect, type RenderSpec, type SpriteSizes } from "@tea-pet/screen";
 
 /** The canvas pixel under a pointer; `box` is the canvas element's client rectangle. */
 export function toCanvas(

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { goCommands } from "../../shared/commands";
 import type { AppDefinition } from "../apps/types";
 import { Kbd } from "../components/common/Kbd";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loadScreenArt, type ScreenArt } from "../../../packages/screen/src";
+import { loadScreenArt, type ScreenArt } from "@tea-pet/screen";
 import { errorMessage } from "../utils/errorMessage";
 
 export interface PreviewImages {

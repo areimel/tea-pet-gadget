@@ -9,6 +9,7 @@ import { levelFrom, readDone, removeMarkers, stageKeys, writeMarker } from "../.
 import * as paths from "../../../electron/features/engine/toolchainPaths";
 import { PYTHON_HOSTS, PYTHON_VERSION, selectPythonPin } from "../../../electron/features/engine/toolchainPins";
 import { detailOf, initialState, reduce, type ToolchainEvent } from "../../../electron/features/engine/toolchainState";
+import { firmwareDir } from "../../../scripts/lib/repoPaths.mjs";
 
 const desktop = resolve(import.meta.dirname, "../../..");
 
@@ -37,8 +38,8 @@ describe("lock files", () => {
     const text = await readFile(path, "utf8");
     return new Map([...text.matchAll(/^([A-Za-z0-9_.-]+)==([^\s;\\]+)/gm)].map((m) => [m[1]!.toLowerCase(), m[2]!]));
   };
-  it("pin what ../requirements.txt pins, every entry with a hash", async () => {
-    const wanted = await pinsIn(resolve(desktop, "../requirements.txt"));
+  it("pin what firmware/requirements.txt pins, every entry with a hash", async () => {
+    const wanted = await pinsIn(resolve(firmwareDir, "requirements.txt"));
     for (const [name, names] of [["basic", ["pyyaml", "pillow"]], ["full", [...wanted.keys()]]] as const) {
       const file = resolve(desktop, `resources/python/${name}.lock.txt`);
       const locked = await pinsIn(file);

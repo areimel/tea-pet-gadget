@@ -1,7 +1,8 @@
 // The command line runs without Electron, where require("electron") throws: nothing it loads may import it.
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { resolveImport } from "../helpers/resolveImport";
 
 const root = resolve(__dirname, "../..");
 
@@ -19,21 +20,14 @@ function specifiers(source: string): string[] {
   return [...found].map((m) => m[1]);
 }
 
-function resolveRelative(from: string, specifier: string): string | null {
-  const base = resolve(dirname(from), specifier);
-  const tries = [base, `${base}.ts`, `${base}.mjs`, join(base, "index.ts")];
-  return tries.find((p) => existsSync(p) && statSync(p).isFile()) ?? null;
-}
-
 /** The chain of files from `entry` to the first one that imports electron, or null. */
 function chainToElectron(entry: string, seen: Set<string>): string[] | null {
   if (seen.has(entry)) return null;
   seen.add(entry);
   for (const specifier of specifiers(readFileSync(entry, "utf8"))) {
     if (specifier === "electron" || specifier.startsWith("electron/")) return [relative(root, entry)];
-    if (!specifier.startsWith(".")) continue;
-    const next = resolveRelative(entry, specifier);
-    if (!next) throw new Error(`${relative(root, entry)}: cannot resolve ${specifier}`);
+    const next = resolveImport(entry, specifier);
+    if (!next) continue;
     const chain = chainToElectron(next, seen);
     if (chain) return [relative(root, entry), ...chain];
   }

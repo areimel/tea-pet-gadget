@@ -6,14 +6,14 @@ The app can tell the user that a newer release of the app exists and, on a Linux
 
 ## Tag scheme
 
-One repository (`brand.repo` in `shared/brand.ts`) publishes two things:
+One repository (`brand.repo` in `packages/brand`) publishes two things:
 
 | Release | Tag | Marked "latest" |
 | --- | --- | --- |
 | Firmware (`.github/workflows/release.yml`) | `vX.Y.Z` | yes; the firmware's update feed and the website rely on it |
 | This app | `desktop-vX.Y.Z` | never |
 
-The app only counts tags made of `desktop-v` (`APP_TAG_PREFIX` in `updateModel.ts`) and a plain `x.y.z`. Firmware releases, pre-releases, drafts and any other tag are ignored.
+The app only counts tags made of `desktop-v` (`APP_TAG_PREFIX` in `@tea-pet/brand`) and a plain `x.y.z`. Firmware releases, pre-releases, drafts and any other tag are ignored.
 
 ## How it works
 
@@ -37,7 +37,11 @@ An installable release has two assets, named exactly:
 - `tea-pet-studio_<version>_amd64.deb` (`<packageName>`; what `pnpm dist` writes to `release/`)
 - `SHA256SUMS`, one line for the `.deb` in `sha256sum` output
 
-`<version>` is a plain `x.y.z`, the same as `version` in `package.json`. From `desktop/`:
+`<version>` is a plain `x.y.z`, the same as `version` in `package.json`.
+
+Pushing a `desktop-vX.Y.Z` tag that matches `version` in `desktop/package.json` runs `.github/workflows/release-desktop.yml`, which tests the app, builds the Linux x64 `.deb`, writes `SHA256SUMS` and publishes both as a release with `--latest=false`; it can also be run by hand for an existing tag that has no release. The release notes are that version's section of `desktop/CHANGELOG.md`, so add it before tagging. The workflow has not yet run.
+
+The manual commands below remain as a fallback. `gh release create` also creates the tag, which would start the workflow, so use one way or the other, never both for one version. From `desktop/`:
 
 ```bash
 pnpm dist
@@ -96,7 +100,7 @@ Delete, then run `pnpm typecheck && pnpm test`:
 5. `renderer/settings/AboutSection.tsx`: the "Updates" `Field` and its imports and hooks.
 6. `shared/commands.ts`: the `shell.checkUpdates` command.
 7. `shared/settings.ts`: `autoCheckUpdates`, `skippedVersion`, the `VERSION` pattern, their defaults and their lines in `healSettingsPatch`; update the settings tests that list the keys (`tests/store/settings.test.ts`).
-8. `shared/brand.ts`: `repo` and `links.releases`, and the matching test in `tests/brand.test.ts`. If nothing else uses `api.github.com`, take it out of `NET_HOSTS` (`electron/features/netCore.ts`) and fix any test that lists the hosts.
+8. `packages/brand/src/index.ts`: `repo` and `links.releases`, and the matching test in `tests/brand.test.ts`. If nothing else uses `api.github.com`, take it out of `NET_HOSTS` (`electron/features/netCore.ts`) and fix any test that lists the hosts.
 9. Docs: the update lines in `README.md` and `AGENTS.md`, this guide, and the changelog line.
 
 An existing `update-cache.json` in a user's data folder is left behind, harmless.
@@ -104,7 +108,7 @@ An existing `update-cache.json` in a user's data folder is left behind, harmless
 ## Not covered
 
 - Never run by a person or a machine for this app (`tea-pet update` included): a check against the live repository, the download of a real release, the `pkexec` password prompt and the `apt-get install`, the restart into the new version, the native notification, and the dialog on a real screen. The logic has unit tests (`tests/main/updateModel.test.ts`, `tests/main/updateDownload.test.ts`, `tests/updateViewModel.test.ts`).
-- There is no workflow that builds or publishes an app release; the steps above are manual.
+- The release workflow has not yet run, and builds only the Linux x64 `.deb`.
 - Windows and macOS only open the releases page. There is no `electron-updater`, no signing and no delta update.
 - The only integrity check is the sha256 from the `SHA256SUMS` of the same release. It catches a damaged or swapped download, not a release published by someone who controls the repository.
 - Debian and Ubuntu family only: other Linux systems get the releases page.

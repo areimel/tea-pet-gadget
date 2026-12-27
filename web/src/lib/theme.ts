@@ -1,24 +1,22 @@
 import { resolve } from "node:path";
 import { parse } from "yaml";
-import { readPet, readRepoFile, REPO_ROOT, SITE_PET } from "./device";
+import { FIRMWARE_ROOT, readFirmwareFile, readSheetSize, SITE_PET } from "./device";
 import {
+  artFiles,
+  buildSpec,
   CANVAS_SIZE,
-  parseFont as fontSpec,
-  parseLayout as layoutSpec,
-  parseScreen as screenContent,
-  type FontSpec,
-  type GlobalLayoutSpec,
-  type ScreenContent,
+  noticeFontName,
   type ScreenSpec,
+  type ThemeFonts,
 } from "./screen";
 
 export { CANVAS_SIZE };
 
 /**
- * The active UI theme, read at build time from ui/themes/<id>/ (the same files
- * the firmware build compiles). The site copies no position, colour or font
- * metric by hand. The Python build is the validator; the shape checks are in
- * packages/screen.
+ * The active UI theme, read at build time from the firmware project's
+ * ui/themes/<id>/ (the same files the firmware build compiles). The site copies
+ * no position, colour or font metric by hand. The Python build is the validator;
+ * the shape checks are in @tea-pet/screen.
  */
 
 /** Where sync-device-assets.ts puts the art, relative to the site base. */
@@ -32,46 +30,38 @@ function fail(file: string, message: string): never {
 }
 
 /** `ui.theme` from config.yaml; sprout when it is absent. */
-export function activeThemeId(root: string = REPO_ROOT): string {
-  const id = (parse(readRepoFile("config.yaml", root)) as { ui?: { theme?: unknown } } | null)?.ui?.theme;
+export function activeThemeId(firmwareRoot: string = FIRMWARE_ROOT): string {
+  const id = (parse(readFirmwareFile("config.yaml", firmwareRoot)) as { ui?: { theme?: unknown } } | null)?.ui?.theme;
   return typeof id === "string" ? id : "sprout";
 }
 
-/** Path of a file in the theme's folder, relative to the repository root. */
+/** Path of a file in the theme's folder, relative to the firmware project. */
 export const themeFile = (id: string, name: string) => `ui/themes/${id}/${name}`;
 
-export function parseFont(text: string, file = FONT_YAML): FontSpec {
-  return fontSpec(parse(text), file);
-}
-
-/** The `layout` block every screen shares. */
-export function parseLayout(themeText: string, file = "theme.yaml"): GlobalLayoutSpec {
-  return layoutSpec(parse(themeText), file);
-}
-
-export function parseScreen(themeText: string, screen: string, petScale: number, file = "theme.yaml"): ScreenContent {
-  return screenContent(parse(themeText), screen, { petScale, file });
+/** The parsed YAML one screen of the active theme is built from. */
+export function readSceneSource(
+  firmwareRoot: string = FIRMWARE_ROOT,
+  petId: string = SITE_PET,
+): { themeId: string; theme: unknown; fonts: ThemeFonts; pet: unknown } {
+  const themeId = activeThemeId(firmwareRoot);
+  const yaml = (path: string): unknown => parse(readFirmwareFile(path, firmwareRoot));
+  const theme = yaml(themeFile(themeId, "theme.yaml"));
+  const notice = noticeFontName(theme);
+  const fonts = {
+    font: yaml(themeFile(themeId, FONT_YAML)),
+    noticeFont: notice ? yaml(themeFile(themeId, notice)) : undefined,
+  };
+  return { themeId, theme, fonts, pet: yaml(`pets/${petId}/pet.yaml`) };
 }
 
 /** One screen of the active theme with the pet and font it needs. */
-export function readScreen(screen: string, root: string = REPO_ROOT, petId: string = SITE_PET): ScreenSpec {
-  const theme = activeThemeId(root);
-  const pet = readPet(petId, root);
-  const petScale = pet.scale;
-  const font = (file: string) => parseFont(readRepoFile(themeFile(theme, file), root), file);
-  const themeText = readRepoFile(themeFile(theme, "theme.yaml"), root);
-  const { background, elements } = parseScreen(themeText, screen, petScale);
-  const layout = parseLayout(themeText);
+export function readScreen(screen: string, firmwareRoot: string = FIRMWARE_ROOT, petId: string = SITE_PET): ScreenSpec {
+  const { themeId, theme, fonts, pet } = readSceneSource(firmwareRoot, petId);
+  const sheet = readSheetSize(petId, pet, firmwareRoot);
   return {
-    theme,
+    theme: themeId,
     screen,
-    size: CANVAS_SIZE,
-    background,
-    elements,
-    layout,
-    font: font(FONT_YAML),
-    noticeFont: font(layout.notice.font ?? FONT_YAML),
-    pet: { frame: pet.frame, columns: pet.grid.columns, animations: pet.animations, states: pet.states },
+    ...buildSpec({ theme, fonts, pet, sheet, screen }),
     art: {
       background: `${ART_DIR}/background.png`,
       sprites: `${ART_DIR}/sprites.png`,
@@ -81,13 +71,21 @@ export function readScreen(screen: string, root: string = REPO_ROOT, petId: stri
   };
 }
 
-/** The theme's font sheets, for the sync script. */
-export function fontSheetPaths(root: string = REPO_ROOT): { font: string; notice: string } {
-  const theme = activeThemeId(root);
-  const sheet = (file: string) => {
-    const name = (parse(readRepoFile(themeFile(theme, file), root)) as { sheet?: unknown } | null)?.sheet;
-    return resolve(root, themeFile(theme, typeof name === "string" ? name : fail(file, "no sheet")));
+/** The pictures the site shows, as absolute paths, for the sync script. */
+export function artPaths(
+  firmwareRoot: string = FIRMWARE_ROOT,
+  petId: string = SITE_PET,
+): { sprites: string; background: string; font: string; noticeFont: string } {
+  const { themeId, theme, fonts, pet } = readSceneSource(firmwareRoot, petId);
+  const files = artFiles(theme, fonts.font, fonts.noticeFont, pet);
+  const petYaml = `pets/${petId}/pet.yaml`;
+  const at = (path: string, name: string | null, yamlFile: string, key: string) =>
+    resolve(firmwareRoot, path, name ?? fail(yamlFile, `no ${key}`));
+  const inTheme = themeFile(themeId, "");
+  return {
+    sprites: at(`pets/${petId}`, files.petSheet, petYaml, "sprite.sheet"),
+    background: at(`pets/${petId}`, files.background, petYaml, "background"),
+    font: at(inTheme, files.font, themeFile(themeId, FONT_YAML), "sheet"),
+    noticeFont: at(inTheme, files.noticeFont, themeFile(themeId, noticeFontName(theme) ?? FONT_YAML), "sheet"),
   };
-  const { notice } = parseLayout(readRepoFile(themeFile(theme, "theme.yaml"), root));
-  return { font: sheet(FONT_YAML), notice: sheet(notice.font ?? FONT_YAML) };
 }

@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { host, type Host } from "./host";
 
 // userData/logs/<the host's log file>, rotates at 1 MB to <name>.old.log; shown by the host in dev. Logging never throws.

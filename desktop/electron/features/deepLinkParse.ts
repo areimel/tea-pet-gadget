@@ -1,4 +1,4 @@
-import { brand } from "../../shared/brand";
+import { brand } from "@tea-pet/brand";
 import type { DeepLink } from "../../shared/ipc/app";
 
 // tea-pet-studio://home | tea-pet-studio://settings | tea-pet-studio://open/<appId>[/<recordId>]

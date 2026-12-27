@@ -1,5 +1,5 @@
 // Pure parts of net.ts (no electron import, so tests can load them).
-// The update check, and the site the stock firmware is published on (updates.url in ../config.yaml).
+// The update check, and the site the stock firmware is published on (updates.url in ../firmware/config.yaml).
 export const NET_HOSTS: readonly string[] = ["api.github.com", new URL(__PROJECT__.updatesUrl).hostname];
 export const NET_MAX_BYTES = 2 * 1024 * 1024;
 

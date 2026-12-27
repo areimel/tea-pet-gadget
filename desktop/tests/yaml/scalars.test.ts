@@ -11,7 +11,8 @@ import {
   parseKeyPath,
   setIn,
 } from "../../shared/yaml";
-import { changedLines, read, repo } from "./helpers";
+import { repoDir } from "../../scripts/lib/repoPaths.mjs";
+import { changedLines, read } from "./helpers";
 
 const AWKWARD = [
   "No", "no", "on", "OFF", "yes", "True", "~", "null", "NULL", "", " lead", "trail ", "1e3", "1.5",
@@ -106,7 +107,7 @@ describe("flow style", () => {
   });
 });
 
-const PYTHON = resolve(repo, ".venv/bin/python");
+const PYTHON = resolve(repoDir, ".venv/bin/python");
 const hasPyYaml = existsSync(PYTHON) && spawnSync(PYTHON, ["-c", "import yaml"]).status === 0;
 
 describe.skipIf(!hasPyYaml)("PyYAML reads back the same values", () => {

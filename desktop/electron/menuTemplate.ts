@@ -2,7 +2,7 @@
 // Imports electron types only, so tests can load it. menu.ts turns the result into a real Menu.
 import type { MenuItemConstructorOptions } from "electron";
 import { COMMAND_ID, type CommandSpec, type MenuContext } from "../shared/commands";
-import type { LinkKey } from "../shared/brand";
+import type { LinkKey } from "@tea-pet/brand";
 import { ACCELERATOR, buildMenuModel, type MenuAction, type MenuEntry, type MenuGroupId } from "../shared/menuModel";
 import { IpcArgError } from "./ipc/validate";
 

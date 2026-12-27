@@ -1,3 +1,6 @@
+# Node dependencies of every workspace package (one pnpm-lock.yaml, at the root)
+node_modules/
+
 # PlatformIO build outputs and downloaded dependencies
 .pio/
 .pioenvs/
@@ -28,7 +31,6 @@ Thumbs.db
 *.tmp
 
 # Astro app and generated release artifacts
-web/node_modules/
 web/.astro/
 web/dist/
 web/public/firmware/
@@ -50,7 +52,3 @@ assets/
 
 # STL downloads for the 3D model pipeline (web/models/README.md)
 web/models/.cache/
-# The site uses npm (package-lock.json); other package managers' lockfiles stay out.
-web/pnpm-lock.yaml
-web/pnpm-workspace.yaml
-web/yarn.lock

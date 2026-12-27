@@ -1,5 +1,5 @@
 import { app, shell } from "electron";
-import { brand, type LinkKey } from "../../shared/brand";
+import { brand, type LinkKey } from "@tea-pet/brand";
 
 /** Fixed outside links. Only brand.links keys are ever opened; the renderer never supplies a URL. */
 export function openLink(key: LinkKey): void {

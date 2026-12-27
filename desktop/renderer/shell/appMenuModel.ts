@@ -1,5 +1,5 @@
 // Pure: the shared menu model as the items the common Menu draws.
-import type { LinkKey } from "../../shared/brand";
+import type { LinkKey } from "@tea-pet/brand";
 import { formatKey, keysOf } from "../../shared/commands";
 import type { MenuAction, MenuEntry, MenuGroup } from "../../shared/menuModel";
 import type { MenuItem } from "../components/common/menuNav";

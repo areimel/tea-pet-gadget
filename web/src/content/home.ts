@@ -1,3 +1,5 @@
+import { firmwarePath } from "../lib/device";
+
 /** Copy for the home page. Teas and the version are read from the repository, not written here. */
 export const home = {
   hero: {
@@ -18,7 +20,7 @@ export const home = {
   teas: {
     title: "The teas",
     intro: "Each tea has a water temperature and a list of steep times, one per infusion. Later steeps run longer, as the leaves have less left to give.",
-    sourceBefore: "The teas live in teas.yaml, and you can change them. See",
+    sourceBefore: `The teas live in ${firmwarePath("teas.yaml")}, and you can change them. See`,
     sourceLink: "make your own",
     sourceAfter: "for how.",
   },

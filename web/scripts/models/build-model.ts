@@ -1,5 +1,5 @@
 // Build public/models/<id>.glb from models/<id>/model.yaml. Run from web/:
-//   npx tsx scripts/models/build-model.ts [id...]
+//   pnpm exec tsx scripts/models/build-model.ts [id...]
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

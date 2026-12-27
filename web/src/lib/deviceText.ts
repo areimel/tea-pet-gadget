@@ -1,6 +1,6 @@
 /** Text as the device writes it. Pure, so the page's script can use it too. */
 
-import { clockText, steepText } from "../../../packages/screen/src/timerText";
+import { clockText, steepText } from "@tea-pet/screen/timerText";
 
 /** "0:15", "1:30": whole seconds as the device's m:ss clock. */
 export const formatSteep = (seconds: number): string => clockText(seconds * 1000);

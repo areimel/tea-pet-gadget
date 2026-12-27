@@ -1,6 +1,6 @@
 import { app, protocol } from "electron";
 import { join } from "node:path";
-import { brand } from "../shared/brand";
+import { brand } from "@tea-pet/brand";
 import { setupDevCapture } from "./devCapture";
 import { electronHost } from "./electronHost";
 import { deliverDeepLink, markRendererGone, registerDeepLinks } from "./features/deepLink";
