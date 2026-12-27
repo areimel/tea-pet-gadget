@@ -1,0 +1,78 @@
+name: Site
+
+# Builds and deploys the website, always from the head of `main` plus the firmware release marked
+# "Latest" (its files are the browser installer's download and the devices' update feed). Every run
+# therefore publishes the current site, whatever started it, and a queued run may replace another.
+on:
+  push:
+    branches: [main]
+  # Also the way to retry a failed deploy.
+  workflow_dispatch:
+  # release.yml calls this: a release made with GITHUB_TOKEN starts no other workflow.
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Not the group of release.yml: a called workflow waiting for its caller's group would never start.
+concurrency:
+  group: pages-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Called from a release, the default would be the tag, which can be behind `main`.
+          ref: main
+      - name: Validate Pages configuration
+        uses: actions/configure-pages@v5
+      - uses: ./.github/actions/setup
+        with:
+          node: 'true'
+      # Without a tag, `gh release download` takes the "Latest" release; app releases never hold that mark.
+      # A failure stops the run, so the site is never deployed without its installer files.
+      - name: Fetch the latest released firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          release="$RUNNER_TEMP/firmware-release"
+          gh release download --pattern index.json --pattern '*.zip' --dir "$release"
+          mkdir -p web/public/firmware
+          cp "$release/index.json" web/public/firmware/
+          for zip in "$release"/*.zip; do unzip -q "$zip" -d web/public/firmware; done
+          jq -r '"Firmware \(.version) (\(.commit))"' web/public/firmware/index.json
+      # The build checks every firmware part against the index (web/scripts/check-firmware.ts).
+      - name: Check, test and build the site
+        working-directory: web
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+          SITE_URL: https://${{ github.repository_owner }}.github.io
+        run: |
+          pnpm check
+          pnpm test
+          pnpm build
+      - name: Stage Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the website
+        id: deployment
+        uses: actions/deploy-pages@v4

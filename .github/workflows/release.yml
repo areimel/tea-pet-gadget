@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish-stable-pages
+  group: release-firmware
   cancel-in-progress: false
 
 env:
@@ -63,6 +63,7 @@ jobs:
       - run: bash firmware/scripts/check.sh
       - name: Package the validated firmware build
         run: python firmware/scripts/package_firmware.py --version "$VERSION" --check-version --output web/public/firmware
+      # A gate before publishing; site.yml builds the site that is deployed.
       - name: Build the site with the release bundle
         working-directory: web
         env:
@@ -72,10 +73,6 @@ jobs:
           pnpm check
           pnpm test
           pnpm build
-      - name: Stage Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: web/dist
       - name: Publish the same firmware bundle on GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,16 +83,12 @@ jobs:
           for dir in */; do zip -qr "${dir%/}.zip" "$dir"; done
           gh release create "$VERSION" index.json *.zip --verify-tag --latest --title "$TITLE $VERSION" --generate-notes
 
-  deploy:
+  # Deploys the site with the release just published. If this fails, run site.yml again: this workflow
+  # rejects a tag that already has a release.
+  site:
     needs: release
-    runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy the validated release website
-        id: deployment
-        uses: actions/deploy-pages@v4
+    uses: ./.github/workflows/site.yml
