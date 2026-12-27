@@ -6,15 +6,12 @@ name: Site
 on:
   push:
     branches: [main]
-  # Also the way to retry a failed deploy.
+  # release.yml starts this after publishing (its `site` job says why). Also the way to retry a deploy.
   workflow_dispatch:
-  # release.yml calls this: a release made with GITHUB_TOKEN starts no other workflow.
-  workflow_call:
 
 permissions:
   contents: read
 
-# Not the group of release.yml: a called workflow waiting for its caller's group would never start.
 concurrency:
   group: pages-site
   cancel-in-progress: false
@@ -28,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Called from a release, the default would be the tag, which can be behind `main`.
+          # The current head, even for a run that waited in the queue or was started from another branch.
           ref: main
       - name: Validate Pages configuration
         uses: actions/configure-pages@v5
