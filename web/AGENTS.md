@@ -9,6 +9,9 @@ The independent Astro site in `web/`. Paths here are from the repository root. T
 the command line (`/cli/`). It reads the packaged `index.json` (`web/public/firmware/`) and its own
 `web/src/content/*.ts` copy. `/three-js-test/` is an unlisted reference page for the 3D viewer.
 
+A push to `main` deploys the site (`.github/workflows/site.yml`) with the latest released firmware, so copy
+about firmware features can go live before a release has them. Do not name a feature as released until it is.
+
 ## What it reads at build time
 
 - From the firmware project, through `web/src/lib/device.ts` (`FIRMWARE_PROJECT`, `FIRMWARE_ROOT`,

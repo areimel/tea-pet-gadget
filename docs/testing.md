@@ -117,7 +117,9 @@ by the site's `pnpm test`.
 
 Tooling comes from the composite action `.github/actions/setup` (Python 3.12,
 `firmware/requirements.txt`, a cache of `~/.platformio`, and optionally pnpm,
-Node and `pnpm install`). The release workflow reuses it; see
+Node and `pnpm install`). The release and site workflows reuse it.
+`.github/workflows/site.yml` checks, tests, builds and deploys the site on every
+push to `main`; see
 [flashing-and-ota.md](../firmware/docs/flashing-and-ota.md).
 
 ## Before you claim something works

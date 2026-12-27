@@ -225,14 +225,26 @@ manually with an existing tag). The workflow:
 4. Runs `scripts/check.sh` (native tests and Python tests).
 5. Runs `scripts/package_firmware.py --version <tag> --check-version --output web/public/firmware`,
    which also writes `update.txt` into each board folder.
-6. Builds the site with `BASE_PATH=/<repo-name>/` and
-   `SITE_URL=https://<owner>.github.io`, so a fork needs no edits.
+6. Checks, tests and builds the site with that package, with `BASE_PATH=/<repo-name>/` and
+   `SITE_URL=https://<owner>.github.io`, so a fork needs no edits. This is a
+   gate: a site that does not build stops the release.
 7. Creates the GitHub Release with `index.json` and one `<board>.zip` per
-   packaged board (each zip holds `update.txt` too), then deploys the site to Pages.
+   packaged board (each zip holds `update.txt` too).
+8. Calls the `Site` workflow, which deploys the site with the new release.
 
 Devices from v0.1.1 on update themselves from the site. Devices running v0.1.0
 have no updater, so they need one install from the install page (USB, in a
 browser) to gain it.
+
+The site itself is deployed by `.github/workflows/site.yml`, on every push to
+`main`, after each release, and when run by hand. It always builds the head of
+`main` with the files of the firmware release marked "Latest", so website changes
+need no firmware tag. If a deploy fails after the release was published, run it
+again; the `Release` workflow rejects a tag that already has a release:
+
+```sh
+gh workflow run site.yml
+```
 
 Prerequisites, once per repository (done for this one on 2026-12-17):
 
