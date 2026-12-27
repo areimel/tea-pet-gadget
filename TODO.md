@@ -156,14 +156,26 @@ the board can stay in ROM download mode; see
   `gh pr checks`: the new `ci.yml` ran on GitHub for the first time and `changes`, `envs`, `build (stopwatch)`,
   `test`, `web`, `desktop` and `ci-ok` all passed. Every area was checked because the pull request touches
   `.github/`. Not observed there: `release.yml` and `release-desktop.yml`, which wait for a tag.
+- 2026-12-27, no device involved, `main` at `486d256` (item 6.4f), observed by Claude Code session
+  `deploy-site-on-main` with `gh`, `curl` and headless Chromium: CI passed on `main` after the merges of pull
+  requests 17 and 18. The new `site.yml` deployed the site on the push to `main`. `release.yml` ran for `v0.1.1`
+  from `firmware/` with pnpm and published `index.json` and `stopwatch.zip`, marked "Latest"; its site deploy
+  reported success, but the live site kept the earlier build for over 10 minutes (actions/deploy-pages issue
+  383). Running `site.yml` by hand on the same commit published it: `index.json`, `manifest.json` and
+  `update.txt` say `v0.1.1`, the four parts match their SHA-256, and the five pages load at 1280 and 390 px
+  with no console errors or failed requests. Not observed: `release.yml` starting `site.yml` and waiting for
+  the live version (changed after this release), and anything on a device.
 
 ## Pending
 
 Repository layout (item 7.18), for the owner. Nothing below has been observed:
 
-- [ ] CI on GitHub after the merge to `main` (a push, compared with the commit before it). On pull request 17
-  the first run passed with every area checked, the desktop job included (see Observed).
-- [ ] `release.yml` on the next firmware tag: builds from `firmware/`, publishes the site with pnpm.
+- [x] CI on GitHub after the merge to `main` (a push, compared with the commit before it). Done 2026-12-27
+  (see Observed).
+- [x] `release.yml` on the next firmware tag: builds from `firmware/`, publishes the site with pnpm. Done
+  2026-12-27 with `v0.1.1`; the site needed a second run (see Observed).
+- [ ] `release.yml` on the firmware tag after `v0.1.1`: its `site` job starts `site.yml` and ends once the live
+  site serves the new version.
 - [ ] `release-desktop.yml` on the next `desktop-vX.Y.Z` tag: builds the `.deb`, writes `SHA256SUMS`, publishes
   with firmware keeping the "Latest" mark.
 - [ ] A wireless (OTA) build from `firmware/` with `firmware/secrets.yaml` in place.
