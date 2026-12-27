@@ -128,9 +128,8 @@ Paths are from the repository root.
 - CI (`.github/workflows/ci.yml`) starts with a `changes` job that runs only the changed areas' jobs (the
   dependency lists are in that job's script) and ends with `ci-ok`, the one check to require. `site.yml`
   deploys the site to Pages on every push to `main`, with the firmware release marked "Latest". Releases:
-  `release.yml` (firmware `vX.Y.Z` tags, then calls `site.yml`) and `release-desktop.yml` (`desktop-vX.Y.Z` tags,
-  see `desktop/docs/guides/updates.md`). These workflows, as changed for this layout, are not yet run on
-  GitHub.
+  `release.yml` (firmware `vX.Y.Z` tags, then starts `site.yml`) and `release-desktop.yml` (`desktop-vX.Y.Z` tags,
+  see `desktop/docs/guides/updates.md`; not yet run on GitHub).
 
 ## Flashing safety
 

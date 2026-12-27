@@ -230,7 +230,10 @@ manually with an existing tag). The workflow:
    gate: a site that does not build stops the release.
 7. Creates the GitHub Release with `index.json` and one `<board>.zip` per
    packaged board (each zip holds `update.txt` too).
-8. Calls the `Site` workflow, which deploys the site with the new release.
+8. Starts the `Site` workflow, which deploys the site with the new release, and
+   waits until the live site serves that version. It is started, not called:
+   GitHub Pages silently ignores a deploy from a tag's run when its commit was
+   already deployed (seen with `v0.1.1`; actions/deploy-pages issue 383).
 
 Devices from v0.1.1 on update themselves from the site. Devices running v0.1.0
 have no updater, so they need one install from the install page (USB, in a

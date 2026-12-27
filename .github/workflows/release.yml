@@ -83,12 +83,32 @@ jobs:
           for dir in */; do zip -qr "${dir%/}.zip" "$dir"; done
           gh release create "$VERSION" index.json *.zip --verify-tag --latest --title "$TITLE $VERSION" --generate-notes
 
-  # Deploys the site with the release just published. If this fails, run site.yml again: this workflow
-  # rejects a tag that already has a release.
+  # GitHub Pages reports success for a deploy made by a tag's run, but does not serve it when that commit
+  # was already deployed, as the head of `main` always is (actions/deploy-pages#383; seen with v0.1.1).
+  # A dispatched run is served. So this starts site.yml and then asks the live site which version it has.
+  # If this job fails, run site.yml by hand: this workflow rejects a tag that already has a release.
   site:
     needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/site.yml
+      actions: write
+    steps:
+      - name: Start the site deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run site.yml --ref main
+      # A deploy takes about 2 minutes, and the site's cache may hold the old file for 10 more.
+      - name: Wait until the live site has this release
+        env:
+          INDEX_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/firmware/index.json
+        run: |
+          for _ in $(seq 60); do
+            live=$(curl -sf --max-time 10 "$INDEX_URL" | jq -r .version) || live=unknown
+            echo "Live: $live"
+            if [ "$live" = "$VERSION" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::The live site still has $live, not $VERSION. See the latest run of site.yml."
+          exit 1
