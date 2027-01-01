@@ -13,6 +13,12 @@ function text(value, path) {
   return value;
 }
 
+function count(config, section, key) {
+  const value = config?.[section]?.[key];
+  if (!Number.isInteger(value) || value < 1) throw new Error(`Missing config.yaml ${section}.${key}`);
+  return value;
+}
+
 export function projectFacts() {
   const config = read("config.yaml");
   const board = read("boards/boards.yaml")?.[BOARD_ID];
@@ -23,6 +29,15 @@ export function projectFacts() {
       id: BOARD_ID,
       label: text(board?.label, `boards.yaml ${BOARD_ID}.label`),
       chip: text(board?.chip, `boards.yaml ${BOARD_ID}.chip`),
+    },
+    timing: {
+      doubleClickMs: count(config, "gestures", "double_click_ms"),
+      longPressMs: count(config, "gestures", "long_press_ms"),
+      alertRepeatMs: count(config, "alert", "repeat_s") * 1000,
+      alertPlays: count(config, "alert", "plays"),
+      idleTimeoutMs: count(config, "idle", "timeout_s") * 1000,
+      brightness: count(config, "display", "brightness"),
+      dimBrightness: count(config, "idle", "dim_brightness"),
     },
   };
 }
