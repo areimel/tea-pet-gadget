@@ -24,7 +24,7 @@ function TeaRow({ tea, index, selected, onSelect }: { tea: Tea; index: number; s
   const error = useFieldError(["teas", index]);
   return (
     <ListRow selected={selected} onSelect={onSelect} title={teaTitle(tea)}
-      secondary={error ? <span className="field-error block whitespace-pre-line wrap-anywhere text-danger">{error}</span> : teaSummary(tea)} />
+      secondary={error ? <span className="field-error block text-sm font-bold whitespace-pre-line wrap-anywhere text-danger">{error}</span> : teaSummary(tea)} />
   );
 }
 

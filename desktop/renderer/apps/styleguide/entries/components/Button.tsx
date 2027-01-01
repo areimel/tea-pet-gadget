@@ -10,8 +10,8 @@ export const entry = {
   exports: ["Button", "ButtonVariant", "ButtonSize"],
   purpose: "The text button for a command on a screen or in a dialog. Primary (amber, with a darker foot) is the one action a surface asks for; quiet (sand) is every other command; dark (bark) sets one extra action apart; ghost has no fill until pointed at; danger is for a destructive command; link is a text action inside a sentence or a line.",
   useFor: [
-    "Commands with a visible label: Save changes, Add snippet, Refresh, Export data.",
-    "Leading icon on a command that has a well-known mark: plus, refresh, trash, code.",
+    "Commands with a visible label: Save changes, Add a tea, Refresh, Build and install.",
+    "Leading icon on a command that has a well-known mark: plus, refresh, trash.",
     "Destructive commands in settings and dialogs, as variant danger (Reset all data).",
   ],
   notFor: [
@@ -19,7 +19,7 @@ export const entry = {
     "A menu of choices or a mode switch: use Segmented or Dropdown.",
     "Navigation or a web link: Button variant link is for an in-text action that runs a command (About, a retry); a plain anchor is for a page.",
   ],
-  snippet: "<Button size=\"lg\" onClick={install}>Build and install</Button>\n<Button variant=\"primary\" disabled={invalid || saving} onClick={save}>Save changes</Button>\n<Button variant=\"quiet\" icon=\"plus\" onClick={add}>Add snippet</Button>",
+  snippet: "<Button size=\"lg\" onClick={install}>Build and install</Button>\n<Button variant=\"primary\" disabled={invalid || saving} onClick={save}>Save changes</Button>\n<Button variant=\"quiet\" icon=\"plus\" onClick={add}>Add a tea</Button>",
   specimens: [
     {
       label: "Primary",
@@ -65,7 +65,7 @@ export const entry = {
       label: "With icon",
       render: () => (
         <div className="styleguide-row">
-          <Button variant="primary" icon="plus">Add a snippet</Button>
+          <Button variant="primary" icon="plus">Add a tea</Button>
           <Button variant="quiet" icon="refresh">Refresh</Button>
           <Button variant="quiet" icon="refresh" disabled>Refresh</Button>
         </div>
@@ -84,7 +84,7 @@ export const entry = {
       label: "Link",
       render: () => (
         <p>
-          Your links could not be loaded. <Button variant="link">Try again</Button>.
+          Your teas could not be loaded. <Button variant="link">Try again</Button>.
         </p>
       ),
     },

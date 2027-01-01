@@ -12,7 +12,7 @@ export interface ShellApi {
   navigate(action: RouterAction): void;
   toast(kind: ToastKind, message: string, action?: ToastAction): void;
   confirm(o: ConfirmOptions): Promise<boolean>;
-  /** Tooltip text for a command id of the active sheet or the shell ("Pin note (Ctrl+P)"), from the command table. */
+  /** Tooltip text for a command id of the active screen or the shell ("Pin note (Ctrl+P)"), from the command table. */
   hint(id: string): string;
   /** Opens the update dialog (the header chip, Settings > About and the palette command all come here). */
   openUpdate(): void;
@@ -67,7 +67,7 @@ export function useCommandHandlers(handlers: Record<string, () => void>): void {
   }, [registry, ids, latest]);
 }
 
-/** While `message` is set, leaving the sheet or closing the window asks first. Also tells main (window:set-guard). */
+/** While `message` is set, leaving the screen or closing the window asks first. Also tells main (window:set-guard). */
 export function useNavigationGuard(message: string | null): void {
   const { setGuard } = need(useContext(InternalsContext));
   useEffect(() => {

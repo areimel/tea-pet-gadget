@@ -52,7 +52,7 @@ export function InstallOutcome({ view }: { view: BuildAndInstallView }) {
       {(view.error || view.installProblems.length > 0) && (
         <Notice tone="danger" role="alert">
           {view.error && <p>{view.error}</p>}
-          {view.installProblems.length > 0 && <ul>{view.installProblems.map((p) => <li key={p}>{p}</li>)}</ul>}
+          {view.installProblems.length > 0 && <ul className="list-disc pl-5">{view.installProblems.map((p) => <li key={p}>{p}</li>)}</ul>}
         </Notice>
       )}
       <ProblemList groups={view.problems}

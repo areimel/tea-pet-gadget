@@ -1,22 +1,15 @@
 /** The drawn gadget: its round screen as the firmware would show it, the keys A and B, and the moments. */
 import { CANVAS_SIZE } from "@tea-pet/screen/types";
-import { useSyncExternalStore } from "react";
 import { Button } from "../components/common/Button";
 import { Hint } from "../components/common/Hint";
 import { Notice } from "../components/common/Notice";
 import { Spinner } from "../components/common/Spinner";
 import { useContract } from "../content";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { ScreenPreview, type ContentArtProps } from "../preview";
 import { cn } from "../utils/cn";
 import { dimShade, JUMP_PROBLEMS, keyLabels, momentStrip, NOT_SIMULATED } from "./gadgetStrip";
 import type { VirtualGadgetApi } from "./useVirtualGadget";
-
-const REDUCED = "(prefers-reduced-motion: reduce)";
-function watchMotion(changed: () => void): () => void {
-  const query = window.matchMedia(REDUCED);
-  query.addEventListener("change", changed);
-  return () => query.removeEventListener("change", changed);
-}
 
 /** Until the tools have told the contract's circle: the whole canvas, which is round on the device. */
 const WHOLE = { center: CANVAS_SIZE / 2, radius: CANVAS_SIZE / 2 };
@@ -39,23 +32,24 @@ interface Props {
 
 export function VirtualGadget({ gadget, art, artProblem, onOpenTeas }: Props) {
   const { contract } = useContract();
-  const still = useSyncExternalStore(watchMotion, () => window.matchMedia(REDUCED).matches);
+  const still = useReducedMotion();
   const { view, problem } = gadget;
   const headline = view?.headline ?? "Your gadget has no tea to show";
   const labels = keyLabels(view?.hints ?? null);
   const { brightness, dimBrightness } = __PROJECT__.timing;
 
   return (
-    <section aria-label="Virtual gadget" className="@container flex min-w-0 flex-[1_1_540px] flex-col items-center gap-[22px]">
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <h1 className="text-4xl wrap-anywhere">{headline}</h1>
+    <section aria-label="Virtual gadget" className="@container flex min-w-0 flex-[1_1_320px] flex-col [@media(max-height:900px)]:self-start items-center gap-[22px]">
+      <div className="flex flex-col items-center gap-1.5 bg-meadow px-3 py-1 text-center">
+        <h1 className="text-4xl wrap-anywhere [@media(max-height:600px)]:text-3xl">{headline}</h1>
         <p className="font-semibold">A virtual Tea Pet Gadget. Its A and B buttons work.</p>
       </div>
 
-      <div className="relative h-[532px] w-[524px] flex-none [zoom:0.6] @min-[420px]:[zoom:0.8] @min-[524px]:[zoom:1]">
+      <div className="relative h-[532px] w-[524px] flex-none [zoom:0.6] @min-[368px]:[zoom:0.7] @min-[420px]:[zoom:0.8] @min-[524px]:[zoom:1] [@media(max-height:600px)]:![zoom:0.6]">
         <button type="button" className={cn(KEY, KEY_A)} aria-label={labels.a} title={labels.a} {...gadget.keyA} />
         <button type="button" className={cn(KEY, KEY_B)} aria-label={labels.b} title={labels.b} {...gadget.keyB} />
-        <div className="relative">
+        {/* Drawn over the keys, whose square boxes reach into its corners: it must not take their clicks. */}
+        <div className="pointer-events-none relative">
           {view && art ? (
             <ScreenPreview {...art} screen={view.screen} slots={view.slots} hints={view.hints} petState={view.petState}
               circle={contract?.circle ?? WHOLE} bezel scale={2} still={still} label={`Gadget screen: ${headline}`} />
@@ -66,7 +60,7 @@ export function VirtualGadget({ gadget, art, artProblem, onOpenTeas }: Props) {
           )}
           {view?.dimmed && art && (
             // The preview's body is 28px wide around its 468px screen.
-            <div aria-hidden="true" className="pointer-events-none absolute top-7 left-7 size-[468px] rounded-full bg-dusk"
+            <div aria-hidden="true" className="absolute top-7 left-7 size-[468px] rounded-full bg-dusk"
               style={{ opacity: dimShade(brightness, dimBrightness) }} />
           )}
         </div>

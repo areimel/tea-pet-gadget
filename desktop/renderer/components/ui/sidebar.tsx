@@ -15,6 +15,7 @@ export function Sidebar({ open, className, ...props }: ComponentProps<"aside"> &
       <aside
         data-slot="sidebar" data-state={open ? "open" : "closed"}
         className={cn("dusk flex min-h-0 shrink-0 flex-col gap-5 overflow-x-hidden overflow-y-auto bg-dusk-side px-3 py-4 text-cream",
+          "[@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:py-2",
           open ? "w-sidebar" : "w-sidebar-closed", className)}
         {...props}
       />
@@ -23,7 +24,7 @@ export function Sidebar({ open, className, ...props }: ComponentProps<"aside"> &
 }
 
 export function SidebarContent({ className, ...props }: ComponentProps<"nav">) {
-  return <nav data-slot="sidebar-content" className={cn("flex flex-auto flex-col gap-5", className)} {...props} />;
+  return <nav data-slot="sidebar-content" className={cn("flex flex-auto flex-col gap-5 [@media(max-height:600px)]:gap-2", className)} {...props} />;
 }
 
 export function SidebarGroup({ className, ...props }: ComponentProps<"div">) {
@@ -52,6 +53,7 @@ export function SidebarMenuButton({ asChild, isActive, className, ...props }: Co
     <Part
       data-slot="sidebar-menu-button" data-active={isActive || undefined}
       className={cn("flex h-control-lg w-full items-center gap-3.5 px-2 text-left font-bold whitespace-nowrap no-underline",
+        "[@media(max-height:600px)]:h-control-sm [@media(max-height:600px)]:shrink-0",
         isActive ? "bg-amber font-extrabold text-ink shadow-[inset_0_-4px_0_var(--color-amber-edge)] focus-visible:outline-ink!" : "hover:bg-dusk-hover",
         className)}
       {...props}

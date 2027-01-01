@@ -11,8 +11,8 @@ export const entry = {
   exports: ["Switch"],
   purpose: "A square on/off toggle (bark when on) for one setting that takes effect at once. Use it where a setting is either on or off, and say what it is in the label beside it.",
   useFor: [
-    "A yes/no setting in Settings, such as Notifications.",
-    "A true or false value of an item in an editor (YamlSwitch).",
+    "A yes/no setting in Settings, such as Notifications, Keep on top or Check for updates automatically.",
+    "A true or false value of a field in an editor (YamlFields).",
   ],
   notFor: [
     "Choosing between three or more options: use Segmented.",
@@ -24,17 +24,17 @@ export const entry = {
     {
       label: "On",
       render: () => (
-        <Live initial={true}>{(on, set) => <Switch checked={on} label="Pin to the top" onChange={set} />}</Live>
+        <Live initial={true}>{(on, set) => <Switch checked={on} label="Keep on top" onChange={set} />}</Live>
       ),
     },
     {
       label: "Off",
       render: () => (
-        <Live initial={false}>{(on, set) => <Switch checked={on} label="Pin to the top" onChange={set} />}</Live>
+        <Live initial={false}>{(on, set) => <Switch checked={on} label="Keep on top" onChange={set} />}</Live>
       ),
     },
-    { label: "Disabled, on", render: () => <Switch checked label="Pin to the top" disabled onChange={() => {}} /> },
-    { label: "Disabled, off", render: () => <Switch checked={false} label="Pin to the top" disabled onChange={() => {}} /> },
+    { label: "Disabled, on", render: () => <Switch checked label="Keep on top" disabled onChange={() => {}} /> },
+    { label: "Disabled, off", render: () => <Switch checked={false} label="Keep on top" disabled onChange={() => {}} /> },
     {
       label: "In a field", wide: true,
       render: () => (
@@ -42,8 +42,8 @@ export const entry = {
           <Field label="Notifications">
             <Live initial={true}>{(on, set) => <Switch checked={on} label="Notifications" onChange={set} />}</Live>
           </Field>
-          <Field label="Pinned">
-            <Live initial={false}>{(on, set) => <Switch checked={on} label="Pin to the top" onChange={set} />}</Live>
+          <Field label="Keep on top">
+            <Live initial={false}>{(on, set) => <Switch checked={on} label="Keep on top" onChange={set} />}</Live>
           </Field>
         </div>
       ),

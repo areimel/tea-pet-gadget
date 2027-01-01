@@ -9,9 +9,9 @@ import { percent, progressText, STEP_LABELS, stepViews } from "./deviceView";
 export type BuildStep = "preparing" | "validating" | "compiling" | "packaging";
 const BUILD_STEPS: readonly BuildStep[] = ["preparing", "validating", "compiling", "packaging"];
 
-export type FlowStepStatus = "done" | "current" | "failed" | "pending";
-export interface FlowStep { id: string; label: string; status: FlowStepStatus }
-export type FlowButtonId = "start" | "installNow" | "cancel" | "setUp";
+type FlowStepStatus = "done" | "current" | "failed" | "pending";
+interface FlowStep { id: string; label: string; status: FlowStepStatus }
+type FlowButtonId = "start" | "installNow" | "cancel" | "setUp";
 export interface FlowButton { id: FlowButtonId; label: string; disabled?: boolean }
 
 export interface BuildAndInstallView {

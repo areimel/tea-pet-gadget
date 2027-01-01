@@ -4,7 +4,7 @@ import type { CatalogueEntry } from "../../types";
 
 const noop = () => {};
 const ITEMS: MenuItem[] = [
-  { kind: "item", id: "new", label: "New note", shortcut: "Ctrl+N", onSelect: noop },
+  { kind: "item", id: "new", label: "New tea", shortcut: "Ctrl+N", onSelect: noop },
   { kind: "item", id: "find", label: "Find", shortcut: "Ctrl+F", onSelect: noop },
   { kind: "separator" },
   { kind: "submenu", id: "edit", label: "Edit", items: [
@@ -23,9 +23,9 @@ export const entry = {
   family: "overlays",
   source: "renderer/components/common/Menu.tsx",
   exports: ["Menu", "MenuItem"],
-  purpose: "An icon button that opens a list of actions, with submenus that cascade to the side. It knows nothing about commands: the caller maps its own actions to rows. Use it for a command menu such as the title bar's.",
+  purpose: "An icon button that opens a list of actions, with submenus that cascade to the side. It knows nothing about commands: the caller maps its own actions to rows. Use it for a command menu such as the app's menu in the header.",
   useFor: [
-    "The overflow menu in the title bar, with the app's commands grouped in submenus.",
+    "The app menu in the header (AppMenu), with the app's commands grouped in submenus.",
     "A short list of actions, some with a keyboard shortcut shown on the right.",
   ],
   notFor: [
@@ -33,7 +33,7 @@ export const entry = {
     "Settings with labels and controls: use the Settings screen's fields.",
     "Anything that needs a form or a decision: use FormDialog or a confirm dialog.",
   ],
-  snippet: "<Menu icon=\"more\" label=\"Menu\" items={[\n  { kind: \"item\", id: \"new\", label: \"New note\", shortcut: \"Ctrl+N\", onSelect: newNote },\n  { kind: \"separator\" },\n  { kind: \"submenu\", id: \"edit\", label: \"Edit\", items: [...] },\n]} />",
+  snippet: "<Menu icon=\"more\" label=\"Menu\" items={[\n  { kind: \"item\", id: \"new\", label: \"New tea\", shortcut: \"Ctrl+N\", onSelect: newTea },\n  { kind: \"separator\" },\n  { kind: \"submenu\", id: \"edit\", label: \"Edit\", items: [...] },\n]} />",
   specimens: [
     { label: "Closed", render: () => <Menu icon="more" label="Menu" items={ITEMS} /> },
     { label: "Open", minHeight: 230, render: () => wrap(<Menu icon="more" label="Menu" items={ITEMS} defaultOpen />) },

@@ -34,6 +34,8 @@
 /* Dark chrome (header, sidebar, footer): the focus ring turns amber and sits inside. */
 @utility dusk {
   &:focus-visible, & :focus-visible { outline-color: var(--color-focus-dusk); outline-offset: -3px; }
+  /* A menu opened from there is cream again. */
+  & [role="menu"] :focus-visible { outline-color: var(--color-focus); }
 }
 
 @utility pixelated {

@@ -13,11 +13,11 @@ export interface SidebarItem {
   tooltip?: string;
   action: RouterAction;
 }
-export interface SidebarSection { id: string; label?: string; items: SidebarItem[] }
+interface SidebarSection { id: string; label?: string; items: SidebarItem[] }
 export interface SidebarModel { sections: SidebarSection[]; foot: SidebarItem[] }
 
 /** A badge per app id: "2 edited". */
-export type Badges = Readonly<Record<string, string>>;
+type Badges = Readonly<Record<string, string>>;
 
 const GROUPS: readonly [AppGroup, string][] = [["customise", "Customise"], ["gadget", "Gadget"], ["developer", "Developer"]];
 

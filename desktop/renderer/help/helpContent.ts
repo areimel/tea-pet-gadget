@@ -2,7 +2,7 @@
 import { brand, type LinkKey } from "@tea-pet/brand";
 import { SIZE_NOTE } from "../../shared/toolSizes";
 
-export interface HelpStep { title: string; text: string }
+interface HelpStep { title: string; text: string }
 
 export const STEPS: readonly HelpStep[] = [
   { title: "Change", text: "Change teas, pets or themes in their sections, or teas on Home." },
@@ -61,10 +61,6 @@ export const SECTION_HELP: readonly { id: string; name: string; text: string }[]
       + "on the gadget now.",
   },
 ];
-
-// The same words as the Device section.
-export const NOT_FOUND = "Try another cable or USB port. On Linux, install the app from its package "
-  + "(it sets up USB access) or add yourself to the “dialout” group, then sign out and in again.";
 
 export const OWN_BUILD: readonly string[] = [
   "A build you make here has updates and wireless upload turned off, and its version ends in "

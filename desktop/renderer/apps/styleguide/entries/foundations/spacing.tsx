@@ -15,7 +15,7 @@ export const entry = {
   source: "renderer/theme/utilities.css",
   exports: ["px-border", "px-card", "px-button", "press", "tufts", "dusk"],
   purpose: "Square pixel shapes: a 3px bark border, hard edges and named control sizes. Radius is 0 everywhere and there are no soft shadows.",
-  useFor: ["px-card for a card or sheet, px-button for a primary action, px-border for everything else framed.", "Spacing from Tailwind's scale (gap-2, p-4) and named sizes (h-control-md, w-sidebar)."],
+  useFor: ["px-card for a card, px-button for a primary action, px-border for everything else framed.", "Spacing from Tailwind's scale (gap-2, p-4) and named sizes (h-control-md, w-sidebar)."],
   notFor: ["Rounded corners or blurred shadows.", "A frame with no room around it: the border is drawn outside the box, so leave 3px."],
   snippet: "<div className=\"px-card bg-cream p-4\">...</div>\n<button className=\"px-button press h-control-md bg-amber px-4\">Install</button>",
   specimens: [

@@ -25,7 +25,7 @@ function List({ title, items }: { title: string; items: string[] }) {
   return (
     <div className="styleguide-use">
       <h3 className="styleguide-use-head label">{title}</h3>
-      <ul>{items.map((t) => <li key={t}>{t}</li>)}</ul>
+      <ul className="list-disc pl-5">{items.map((t) => <li key={t}>{t}</li>)}</ul>
     </div>
   );
 }

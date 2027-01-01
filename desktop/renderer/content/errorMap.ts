@@ -3,7 +3,7 @@ import type { ContentId, ValidationError, ValidationResult } from "../../shared/
 import { formatKeyPath, parseKeyPath, type KeyPath } from "../../shared/yaml";
 import { isOutdated, type SinceCheck } from "./staleness";
 
-export interface BannerLine {
+interface BannerLine {
   text: string;
   /** The file and raw key path, for the details disclosure; null when the check gave neither. */
   detail: string | null;

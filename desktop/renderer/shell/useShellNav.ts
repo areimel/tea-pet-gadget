@@ -9,7 +9,7 @@ const APP_IDS = APPS.map((a) => a.id);
 const reducer = (route: Route, action: RouterAction): Route => routerReducer(route, action, APP_IDS);
 
 /**
- * Route state plus the navigation guard. `navigate` asks `confirm` first when a sheet has set a guard message
+ * Route state plus the navigation guard. `navigate` asks `confirm` first when a screen has set a guard message
  * and the move would leave that screen; the router itself stays pure.
  */
 export function useShellNav(confirm: (o: ConfirmOptions) => Promise<boolean>) {
@@ -20,7 +20,7 @@ export function useShellNav(confirm: (o: ConfirmOptions) => Promise<boolean>) {
   const navigate = useCallback((action: RouterAction) => {
     const message = guard.current;
     if (!message || !leavesSheet(routeRef.current, reducer(routeRef.current, action))) { dispatch(action); return; }
-    void confirm({ title: "Leave this sheet?", body: message, confirmLabel: "Leave sheet", cancelLabel: "Stay here", danger: true })
+    void confirm({ title: "Leave this screen?", body: message, confirmLabel: "Leave screen", cancelLabel: "Stay here", danger: true })
       .then((ok) => { if (ok) dispatch(action); });
   }, [confirm, routeRef]);
 

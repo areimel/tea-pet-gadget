@@ -37,18 +37,18 @@ export function CliSection() {
       {!info && !failed && <p className="font-semibold text-muted">Loading</p>}
       {info && client && (
         <>
-          <Field label="Run it" hint="Type this in a terminal (PowerShell on Windows), followed by what you want done.">
+          <Field stacked label="Run it" hint="Type this in a terminal (PowerShell on Windows), followed by what you want done.">
             <div className={STACK}>
               <CopyField label="Command" value={info.command} />
             </div>
           </Field>
-          <Field label="An assistant that runs commands" hint="Such as Claude Code.">
+          <Field stacked label="An assistant that runs commands" hint="Such as Claude Code.">
             <div className={STACK}>
               <p>Tell your assistant this:</p>
               <CopyField label="Instruction for your assistant" value={`Run \`${info.guideCommand}\` and follow the guide it prints.`} />
             </div>
           </Field>
-          <Field label="An assistant that uses MCP" hint="MCP is a way for an assistant to use other programs. Choose yours.">
+          <Field stacked label="An assistant that uses MCP" hint="MCP is a way for an assistant to use other programs. Choose yours.">
             <div className={STACK}>
               <Segmented label="Assistant" value={client.id} onChange={setChosen}
                 options={info.clients.map((c) => ({ value: c.id, label: c.label }))} />
@@ -56,7 +56,7 @@ export function CliSection() {
               <CopyField label="Settings for your assistant" value={client.config} />
             </div>
           </Field>
-          <Field label="Commands to try" hint={info.installedOnPath ? undefined : "Where a command starts with tea-pet, type the whole command above in its place."}>
+          <Field stacked label="Commands to try" hint={info.installedOnPath ? undefined : "Where a command starts with tea-pet, type the whole command above in its place."}>
             <ul className="cli-examples grid min-w-0 flex-1 gap-3 font-semibold">
               {info.firstCommands.map((c) => (
                 <li key={c.name} className="grid gap-1">

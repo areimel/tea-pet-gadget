@@ -11,7 +11,7 @@ const MOMENTS: readonly { moment: Moment; label: string }[] = [
   { moment: "asleep", label: "Asleep" },
 ];
 
-export interface MomentButton {
+interface MomentButton {
   moment: Moment;
   label: string;
   pressed: boolean;

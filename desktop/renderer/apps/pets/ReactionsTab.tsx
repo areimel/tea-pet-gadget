@@ -12,7 +12,7 @@ export function ReactionsTab({ doc }: { doc: ContentDocApi }) {
   const animations = readAnimations(doc.value).map((a) => a.name);
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <div className="min-w-0 flex-[1_1_420px]">
+      <div className="min-w-0 flex-[1_1_296px]">
         <SectionCard title="Reactions">
           <ul className="m-0 list-none p-0">
             {contract.petStates.map((state) => (

@@ -13,9 +13,9 @@ export const entry = {
   exports: ["Card", "CardHeader", "CardTitle", "CardContent", "CardBody", "CardFooter"],
   purpose: "A cream box with a hard border and a green step under it, for one group of things on the meadow ground. Compose it from a header (title, with room for a badge or action), content and a footer of actions.",
   useFor: [
-    "A group on a screen with its own heading, such as the teas or the install changes.",
-    "A record on a grid, as a list item.",
-    "Muting a card whose source is missing and marking the chosen one as selected.",
+    "A group on a screen with its own heading, such as the Build tools card or an animation's details in Pets.",
+    "A block of facts or controls with a title and a footer, as the Device and Themes panels do.",
+    "A card with a header badge or action on the right, such as the count on a Home card.",
   ],
   notFor: [
     "A heading on the ground without a box: use SectionHead.",
@@ -47,9 +47,9 @@ export const entry = {
     {
       label: "Muted (missing source)", width: 320, notInUse: true,
       render: () => (
-        <Card muted aria-label="Old theme">
-          <CardHeader><CardTitle level={3}>Old theme</CardTitle></CardHeader>
-          <CardContent><p>The folder was moved or renamed.</p></CardContent>
+        <Card muted aria-label="Old pet">
+          <CardHeader><CardTitle level={3}>Old pet</CardTitle></CardHeader>
+          <CardContent><p>The pet's folder was moved or renamed.</p></CardContent>
         </Card>
       ),
     },

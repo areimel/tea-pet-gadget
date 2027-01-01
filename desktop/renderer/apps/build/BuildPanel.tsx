@@ -23,10 +23,11 @@ export function BuildPanel({ model: m, onBuild, onCancel, onSetUp, onOpenSection
   return (
     <>
       <div className={ACTIONS}>
-        <Button size="lg" className="min-w-44" icon="hammer" disabled={!m.canBuild} onClick={onBuild}
-          aria-describedby={m.reason ? "build-reason" : undefined}>Build</Button>
+        {/* Without the tools, setting them up is the one thing to do here: it leads, and Build steps back. */}
+        {m.offerSetup && <Button size="lg" onClick={onSetUp}>Set up building</Button>}
+        <Button size="lg" variant={m.offerSetup ? "quiet" : "primary"} className="min-w-44" icon="hammer" disabled={!m.canBuild}
+          onClick={onBuild} aria-describedby={m.reason ? "build-reason" : undefined}>Build</Button>
         {m.running && <Button variant="quiet" size="lg" onClick={onCancel}>Cancel</Button>}
-        {m.offerSetup && <Button variant="quiet" size="lg" onClick={onSetUp}>Set up building</Button>}
       </div>
       {m.reason && <Hint id="build-reason">{m.reason}</Hint>}
       <p className="m-0 flex items-center gap-3 font-display text-2xl" role="status">

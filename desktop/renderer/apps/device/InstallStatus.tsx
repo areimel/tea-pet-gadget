@@ -43,7 +43,7 @@ export function InstallStatus({ state }: { state: InstallState }) {
           {state.status === "failed" && (
             <Notice tone="danger" role="alert">
               <p>{state.error}</p>
-              {state.problems.length > 0 && <ul>{state.problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+              {state.problems.length > 0 && <ul className="list-disc pl-5">{state.problems.map((p) => <li key={p}>{p}</li>)}</ul>}
             </Notice>
           )}
           {state.status === "done" && <Notice tone="success" title="Installed.">{successText(state.restarted)}</Notice>}

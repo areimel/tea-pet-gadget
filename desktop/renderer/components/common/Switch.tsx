@@ -9,6 +9,6 @@ interface Props {
 
 export function Switch({ checked, label, onChange, disabled }: Props) {
   return (
-    <SwitchRoot className="switch" checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} title={label} />
+    <SwitchRoot checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} title={label} />
   );
 }

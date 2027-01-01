@@ -32,7 +32,8 @@ export interface ScreenPreviewProps {
   scale?: number;
   /** contract.circle; needed by `bezel` and `safeArea`. */
   circle?: { center: number; radius: number };
-  bezel?: boolean;
+  /** The gadget's body around the screen; "slim" narrows it to its rim. */
+  bezel?: boolean | "slim";
   safeArea?: boolean;
   selected?: number | null;
   hovered?: number | null;
@@ -46,6 +47,7 @@ const NO_HINTS: ScreenHints = { a: "", b: "", notice: [] };
 const NO_SLOTS: Record<string, string> = {};
 /** The body around the round screen, as a share of its width. */
 const BEZEL = 0.06;
+const SLIM_BEZEL = 3;
 
 export function ScreenPreview(p: ScreenPreviewProps) {
   const scale = Math.max(1, Math.trunc(p.scale ?? 2));
@@ -83,12 +85,12 @@ export function ScreenPreview(p: ScreenPreviewProps) {
   const round = p.bezel ? p.circle : undefined;
   const clip = round && `circle(${(round.radius / CANVAS_SIZE) * 100}% at ${(round.center / CANVAS_SIZE) * 100}% ${(round.center / CANVAS_SIZE) * 100}%)`;
   return (
-    <figure className="screen-preview m-0 grid justify-items-center gap-2">
+    <figure className="m-0 grid justify-items-center gap-2">
       {/* The border is on this wrapper: pointer positions are measured from the canvas's own rectangle. */}
       <div className={cn(round
         ? "mb-2 rounded-full bg-gadget-body shadow-[inset_0_0_0_6px_var(--color-gadget-rim),0_8px_0_var(--color-gadget-rim)]"
         : "m-[3px] px-border")}
-        style={round && { padding: Math.round(side * BEZEL) }}>
+        style={round && { padding: p.bezel === "slim" ? SLIM_BEZEL : Math.round(side * BEZEL) }}>
         <div className="relative" style={{ width: side, height: side }}>
           <canvas ref={canvas} width={side} height={side} role="img" aria-label={p.label ?? `Preview of the ${p.screen} screen`}
             className="pixelated block touch-none" style={{ clipPath: clip }}

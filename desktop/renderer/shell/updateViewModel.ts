@@ -20,7 +20,7 @@ export function progressText(p: UpdateState["progress"]): string {
   return p.total && p.total > 0 ? `${bytesText(p.received)} of ${bytesText(p.total)}` : bytesText(p.received);
 }
 
-export interface BadgeModel { version: string; label: string; title: string }
+interface BadgeModel { version: string; label: string; title: string }
 
 /** The title bar chip: null when there is nothing to say. A skipped release stays hidden until it is being installed. */
 export function badgeModel(s: UpdateState | null): BadgeModel | null {
@@ -39,7 +39,7 @@ export function badgeModel(s: UpdateState | null): BadgeModel | null {
   }
 }
 
-export interface DialogModel {
+interface DialogModel {
   heading: string;
   /** "You have 0.1.0" */
   current: string;

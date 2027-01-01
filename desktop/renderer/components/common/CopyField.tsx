@@ -19,7 +19,7 @@ export function CopyField({ label, value }: { label: string; value: string }) {
     <div className="copy-field grid min-w-0 justify-items-start gap-2 [&>.text-area-wrap]:justify-self-stretch">
       {/* A read-only box as tall as its text. */}
       <TextArea ref={box} className="field-sizing-content min-h-0 resize-none wrap-anywhere" label={label} hideLabel mono readOnly rows={1} spellCheck={false} value={value} onChange={() => {}} />
-      <div className="copy-field-actions flex items-center gap-3 text-sm font-semibold text-muted-strong">
+      <div className="flex items-center gap-3 text-sm font-semibold text-muted-strong">
         <Button variant="quiet" icon="copy" aria-label={`Copy: ${label}`} onClick={copy}>Copy</Button>
         <span role="status">{copied ? "Copied" : ""}</span>
       </div>

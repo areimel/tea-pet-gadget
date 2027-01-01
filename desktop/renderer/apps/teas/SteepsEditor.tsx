@@ -49,7 +49,7 @@ export function SteepsEditor({ doc, tea, steeps }: Props) {
 
   return (
     <div className="grid min-w-0 gap-3">
-      <span className="text-field-label">Steep times</span>
+      <span className="text-sm font-bold text-muted-strong">Steep times</span>
       {values.map((_, i) => <SteepClaim key={i} tea={tea} steep={i} onError={onError} />)}
       {values.length > 0 && <SteepBars steeps={values.map((v, i) => steepBar(v, !!errors[i]))} selected={at} onSelect={select} />}
       {!steeps && <Hint>This tea has no list of steep times yet.</Hint>}

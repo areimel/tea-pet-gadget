@@ -30,7 +30,7 @@ export default function HomeScreen() {
   }
   return (
     <div className="app-root tufts overflow-y-auto">
-      <div className="flex min-h-full flex-wrap content-center items-center justify-center gap-8 px-7 py-6">
+      <div className="flex min-h-full flex-wrap content-center items-center justify-center gap-8 px-7 pt-6 pb-8">
         <VirtualGadget gadget={gadget} art={art.props} artProblem={art.problem}
           onOpenTeas={teas.length === 0 ? () => navigate({ type: "open", appId: "teas" }) : undefined} />
         <section aria-label="Your gadget" className="flex max-w-[540px] min-w-0 flex-[1_1_440px] flex-col gap-6">

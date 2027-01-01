@@ -3,7 +3,7 @@ import { Live } from "../../Live";
 import type { CatalogueEntry } from "../../types";
 
 const noop = () => {};
-const NOTES = "Move the booking widget above the fold before the call.";
+const NOTES = "Brew the green tea at 80 degrees for two minutes.";
 
 export const entry = {
   id: "text-area",
@@ -13,13 +13,13 @@ export const entry = {
   exports: ["TextArea"],
   purpose: "A multi-line input with its label above it, for prose the owner writes. It is resizable by default and keeps at least a few lines of height.",
   useFor: [
-    "A note body or a snippet in an edit dialog.",
-    "Free text in a form (plain text, rows set to 4).",
+    "Free text across several lines in a form or a dialog (plain text, rows set to 4).",
     "Any value longer than a line that the owner types freely.",
+    "A read-only block of text to copy: CopyField uses it for its box.",
   ],
   notFor: [
     "A single-line value: use TextField.",
-    "Secrets or passwords. Records are stored unencrypted in the data folder and in exports.",
+    "Secrets or passwords.",
   ],
   snippet: "<TextArea\n  label=\"Description\"\n  value={draft.body}\n  rows={3}\n  onChange={(v) => set(\"body\", v)}\n  placeholder=\"Write something\"\n  maxLength={2000}\n/>",
   specimens: [
@@ -48,7 +48,7 @@ export const entry = {
   ],
   notes: [
     "The same box as TextField, from components/ui/textarea.tsx.",
-    "mono is meant for the Editor only; no screen in this app uses it. fill takes the full height of its parent and turns resizing off, so the parent needs a set height.",
+    "mono is for code-like text; no screen uses it yet. fill takes the full height of its parent and turns resizing off, so the parent needs a set height.",
     "Inside a form-grid a TextArea spans both columns on its own; a TextField needs form-wide to do that.",
     "rows and maxLength pass through to the native element. error shows the words under the field; invalid alone only draws the border.",
   ],

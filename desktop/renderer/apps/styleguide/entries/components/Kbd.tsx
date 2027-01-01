@@ -9,7 +9,7 @@ export const entry = {
   exports: ["Kbd"],
   purpose: "A small bold key label that shows a shortcut; sand on a card, dusk on dark chrome. It takes the accelerator spelling the code already uses (CmdOrCtrl+O) and writes it as the platform reads it: Ctrl on Linux and Windows, the symbols on macOS.",
   useFor: [
-    "The shortcut beside a command in the command palette and the title bar's search button.",
+    "The shortcut beside a command in the command palette and the header's search button.",
     "A row of keys in the keyboard shortcuts help, one Kbd per key.",
   ],
   notFor: [
@@ -33,9 +33,9 @@ export const entry = {
       label: "Beside a command",
       render: () => (
         <div className="styleguide-row">
-          <span>Search commands</span>
+          <span>Command palette</span>
           <Kbd k="CmdOrCtrl+K" mac={false} />
-          <span>Go home</span>
+          <span>Go to home</span>
           <Kbd k="CmdOrCtrl+Shift+H" mac={false} />
         </div>
       ),
@@ -57,6 +57,6 @@ export const entry = {
     },
   ],
   notes: [
-    "Shortcuts are listed in the shared command table, so the cap and the menu cannot disagree. The ? sheet shows every one.",
+    "Shortcuts are listed in the shared command table, so the cap and the menu cannot disagree. The keyboard shortcuts dialog (the ? key) lists every one.",
   ],
 } satisfies CatalogueEntry;

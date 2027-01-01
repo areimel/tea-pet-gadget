@@ -9,10 +9,15 @@ const STATUS = [
   { value: "archived", label: "Archived" },
 ];
 
-const MODES = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "System" },
+const PARTS = [
+  { value: "colours", label: "Colours" },
+  { value: "layout", label: "Layout" },
+  { value: "styles", label: "Text styles" },
+];
+
+const ZOOM = [
+  { value: "fit", label: "Fit" },
+  { value: "actual", label: "Actual size" },
 ];
 
 const RANGE = [
@@ -30,20 +35,20 @@ export const entry = {
   exports: ["Segmented", "SegmentOption"],
   purpose: "A green strip of options where exactly one is chosen, the chosen one filled bark. Use it for a short, fixed set of choices that reads better side by side than in a menu.",
   useFor: [
-    "Switching between parts of an editor: Part of the pet to edit, What to change.",
-    "A few exclusive choices: What to install, Zoom, Reaction to play.",
+    "Switching between parts of an editor: Part of the pet to edit (Pets), What to change (Themes).",
+    "A few exclusive choices on a preview: Zoom on the Themes preview, and the Assistant to set up in Settings.",
   ],
   notFor: [
     "Yes/no settings: use Switch.",
     "Long lists or options that come from data: use a Dropdown.",
-    "Moving between screens: the title bar buttons do that.",
+    "Moving between screens: use the sidebar.",
   ],
-  snippet: "<Segmented label=\"Mode\" value={mode}\n  options={[{ value: \"light\", label: \"Light\" },\n    { value: \"dark\", label: \"Dark\" }]}\n  onChange={setMode} />",
+  snippet: "<Segmented label=\"Zoom\" value={zoom}\n  options={[{ value: \"fit\", label: \"Fit\" },\n    { value: \"actual\", label: \"Actual size\" }]}\n  onChange={setZoom} />",
   specimens: [
     {
       label: "Two options",
       render: () => (
-        <Live initial={"light"}>{(v, set) => <Segmented label="Mode" options={MODES.slice(0, 2)} value={v} onChange={set} />}</Live>
+        <Live initial={"fit"}>{(v, set) => <Segmented label="Zoom" options={ZOOM} value={v} onChange={set} />}</Live>
       ),
     },
     {
@@ -67,8 +72,8 @@ export const entry = {
     {
       label: "In a field", wide: true,
       render: () => (
-        <Field label="Mode">
-          <Live initial={"system"}>{(v, set) => <Segmented label="Mode" options={MODES} value={v} onChange={set} />}</Live>
+        <Field label="What to change">
+          <Live initial={"layout"}>{(v, set) => <Segmented label="What to change" options={PARTS} value={v} onChange={set} />}</Live>
         </Field>
       ),
     },

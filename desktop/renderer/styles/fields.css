@@ -1,5 +1,0 @@
-/* The field text classes, which section screens also put on their own elements (legends, notes, row errors).
-   The field parts themselves are in components/common/ on components/ui/. */
-.field-label { font-size: var(--text-sm); font-weight: 700; color: var(--color-muted-strong); }
-.field-hint { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted-strong); }
-.field-error { font-size: var(--text-sm); font-weight: 700; color: var(--color-danger); }

@@ -47,7 +47,7 @@ export function Dropdown<T extends string | number>(p: Props<T>) {
   const content = (
     <>
       {p.icon && <Icon name={p.icon} size={12} />}
-      {p.buttonText && <span className="dropdown-text whitespace-nowrap">{p.buttonText}</span>}
+      {p.buttonText && <span className="whitespace-nowrap">{p.buttonText}</span>}
       {p.buttonText && <Icon name="chevronDown" size={12} />}
     </>
   );

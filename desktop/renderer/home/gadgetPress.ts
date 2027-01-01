@@ -5,7 +5,7 @@ export interface BPress {
   held: boolean;
 }
 
-export type BRelease = "press" | "hold" | "none";
+type BRelease = "press" | "hold" | "none";
 
 /** "hold" covers a release after the hold time whose timer has not run yet. */
 export function releaseB(press: BPress | null, now: number, longPressMs: number): BRelease {

@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 import { useLatest } from "./useLatest";
 
-export type DismissReason = "escape" | "outside";
+type DismissReason = "escape" | "outside";
 
 interface Options {
   enabled?: boolean;

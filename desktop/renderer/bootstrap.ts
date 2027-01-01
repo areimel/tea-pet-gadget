@@ -3,6 +3,5 @@
 import "@fontsource-variable/nunito";
 import "@fontsource/jersey-15/400.css";
 import "./theme/index.css";
-import "./styles/index.css";
 
 document.documentElement.dataset.platform = window.app.platform;

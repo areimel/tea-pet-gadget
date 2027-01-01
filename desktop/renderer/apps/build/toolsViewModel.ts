@@ -5,7 +5,7 @@ import { SIZE_NOTE, TOOL_STEP_NAMES } from "../../../shared/toolSizes";
 /** What the user last asked for, so "Try again" repeats it. */
 export type ToolsRequest = "basic" | "full" | "repair" | "remove";
 export type ToolsActionId = "setup-basic" | "setup-full" | "retry" | "cancel" | "repair" | "remove";
-export interface ToolsAction { id: ToolsActionId; label: string; variant: "primary" | "quiet" | "danger"; disabled?: boolean }
+interface ToolsAction { id: ToolsActionId; label: string; variant: "primary" | "quiet" | "danger"; disabled?: boolean }
 
 export interface ToolsModel {
   headline: string;

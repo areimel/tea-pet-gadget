@@ -7,7 +7,7 @@ export const entry = {
   family: "display",
   source: "renderer/components/common/Hint.tsx",
   exports: ["Hint", "HintProps"],
-  purpose: "A small muted line of help, in the darker muted colour on the meadow.",
+  purpose: "A small muted line of help. On a card it uses the muted colour; on the meadow (tone onGround) it uses the darker muted-strong colour.",
   useFor: ["A sentence under or beside a control that needs explaining."],
   notFor: [
     "Something that went wrong with a control: use FieldError.",
@@ -15,7 +15,7 @@ export const entry = {
   ],
   snippet: "<Hint>Keep the USB cable plugged in.</Hint>\n<Hint tone=\"onGround\">Saved on this computer.</Hint>",
   specimens: [
-    { label: "On a card", render: () => <div className="bg-cream p-3"><Hint>Keeps your WiFi and mute settings.</Hint></div> },
-    { label: "On the ground", render: () => <div className="bg-meadow p-3"><Hint tone="onGround">Keeps your WiFi and mute settings.</Hint></div> },
+    { label: "On a card", render: () => <div className="bg-cream p-3"><Hint>Saved on this computer.</Hint></div> },
+    { label: "On the ground", render: () => <div className="bg-meadow p-3"><Hint tone="onGround">Saved on this computer.</Hint></div> },
   ],
 } satisfies CatalogueEntry;

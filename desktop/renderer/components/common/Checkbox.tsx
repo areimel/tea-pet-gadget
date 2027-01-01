@@ -13,7 +13,7 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "on
 /** A native checkbox drawn as a hard-edged pixel box, with its label beside it. */
 export function Checkbox({ checked, label, onChange, hideLabel, className, ...rest }: Props) {
   return (
-    <label className={cn("checkbox relative inline-flex min-h-6 cursor-pointer items-center gap-2 has-disabled:cursor-default", className)}>
+    <label className={cn("relative inline-flex min-h-6 cursor-pointer items-center gap-2 has-disabled:cursor-default", className)}>
       {/* The input is unseen over the box: keyboard, focus and screen readers use the native control. */}
       <input {...rest} type="checkbox" className="peer absolute inset-y-0 left-0 m-0 w-5 cursor-pointer opacity-0 disabled:cursor-default"
         checked={checked} aria-label={hideLabel ? label : undefined} onChange={(e) => onChange(e.currentTarget.checked)} />

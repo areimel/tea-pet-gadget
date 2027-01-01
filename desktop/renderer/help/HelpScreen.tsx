@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { SHELL_COMMANDS, keysOf } from "../../shared/commands";
+import { NOT_FOUND, NOT_FOUND_TITLE } from "../apps/device/deviceText";
 import { Button } from "../components/common/Button";
 import { Kbd } from "../components/common/Kbd";
 import { PageHeader } from "../components/common/PageHeader";
 import { SectionCard } from "../components/common/SectionCard";
-import { LINKS, NOT_FOUND, OWN_BUILD, SECTION_HELP, SHARING, STEPS, STEPS_NOTE } from "./helpContent";
+import { LINKS, OWN_BUILD, SECTION_HELP, SHARING, STEPS, STEPS_NOTE } from "./helpContent";
 
 /** The key of a shell command, taken from the command table. */
 function CommandKey({ id }: { id: string }) {
@@ -46,7 +47,7 @@ export default function HelpScreen() {
             </dl>
           </Prose>
         </SectionCard>
-        <SectionCard title="Device not found?"><Paragraphs lines={[NOT_FOUND]} /></SectionCard>
+        <SectionCard title={NOT_FOUND_TITLE}><Paragraphs lines={[NOT_FOUND]} /></SectionCard>
         <SectionCard title="Your own build"><Paragraphs lines={OWN_BUILD} /></SectionCard>
         <SectionCard title="Sharing and art"><Paragraphs lines={SHARING} /></SectionCard>
         <SectionCard title="Links">

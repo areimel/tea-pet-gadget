@@ -17,7 +17,7 @@ export const entry = {
   ],
   snippet: "<Notice tone=\"danger\" title=\"This did not build\" role=\"alert\" action={<Button onClick={retry}>Try again</Button>}>\n  {message}\n</Notice>",
   specimens: [
-    { label: "Plain", wide: true, render: () => <Notice>Building needs about 2 GB of free space.</Notice> },
+    { label: "Plain", wide: true, render: () => <Notice>Building can take a few minutes.</Notice> },
     { label: "Danger, with title and action", wide: true, render: () => <Notice tone="danger" title="This did not build" action={<Button variant="quiet">Try again</Button>}>A tea has no name.</Notice> },
     { label: "Success", wide: true, render: () => <Notice tone="success" title="Installed">Your gadget restarted with the new teas.</Notice> },
   ],

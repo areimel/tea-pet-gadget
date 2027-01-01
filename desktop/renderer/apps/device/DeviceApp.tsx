@@ -13,6 +13,7 @@ import { ProgressBar } from "../../components/common/ProgressBar";
 import { SectionCard } from "../../components/common/SectionCard";
 import { useShell } from "../../shell/ShellContext";
 import { session } from "./deviceSession";
+import { NOT_FOUND, NOT_FOUND_TITLE } from "./deviceText";
 import { canInstall, detailRows, percent, versionText } from "./deviceView";
 import { InstallStatus } from "./InstallStatus";
 import { useImageSets } from "./useImageSets";
@@ -93,10 +94,7 @@ export default function DeviceApp() {
             </details>
           </Card>
         )}
-        <Hint tone="onGround">
-          Device not found? Try another cable or USB port. On Linux, install the app from its package (it sets up USB access)
-          or add yourself to the “dialout” group, then sign out and in again.
-        </Hint>
+        <Hint tone="onGround" className="bg-meadow py-1">{NOT_FOUND_TITLE} {NOT_FOUND}</Hint>
       </div>
     </div>
   );

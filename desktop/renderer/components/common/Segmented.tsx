@@ -22,7 +22,7 @@ function keepArrows(e: KeyboardEvent) {
 export function Segmented<T>({ options, value, label, onChange }: Props<T>) {
   const current = options.findIndex((o) => o.value === value);
   return (
-    <RadioGroup className="segmented" aria-label={label} value={current < 0 ? "" : String(current)}
+    <RadioGroup aria-label={label} value={current < 0 ? "" : String(current)}
       onValueChange={(i) => onChange(options[Number(i)].value)} onKeyDown={keepArrows}>
       {options.map((o, i) => <RadioGroupItem key={i} value={String(i)}>{o.label}</RadioGroupItem>)}
     </RadioGroup>

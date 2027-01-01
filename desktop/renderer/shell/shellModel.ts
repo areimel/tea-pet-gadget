@@ -1,6 +1,6 @@
 import type { SaveState, TitleInfo } from "./ShellContext";
 
-export const SAVE_LABEL: Record<SaveState, string> = {
+const SAVE_LABEL: Record<SaveState, string> = {
   saved: "Saved", saving: "Saving", unsaved: "Unsaved changes", error: "Save failed",
 };
 

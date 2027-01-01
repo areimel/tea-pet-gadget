@@ -12,7 +12,7 @@ export const entry = {
   exports: ["TextField"],
   purpose: "A single-line input with its label above it, for one free value the owner types. It takes every native input attribute (placeholder, maxLength, disabled, inputMode) besides the ones it controls.",
   useFor: [
-    "Plain text values in dialogs and forms: a title, a name, an address.",
+    "Plain text values in dialogs and forms: a tea's name, a pet animation's name, an address.",
     "A date (type \"date\") and the search box in a list (type \"search\", hidden label).",
     "Showing what is wrong with a value through the error prop.",
   ],
@@ -23,19 +23,19 @@ export const entry = {
   ],
   snippet: "<TextField\n  label=\"Address\"\n  value={draft.url}\n  onChange={(v) => set(\"url\", v)}\n  error={problem ?? undefined}\n  placeholder=\"https://\"\n  spellCheck={false}\n  inputMode=\"url\"\n/>",
   specimens: [
-    { label: "Text with a value", render: () => <TextField label="Client" value="Harbour Street Cafe" onChange={noop} /> },
-    { label: "Empty with placeholder", render: () => <TextField label="Name" value="" placeholder="Netlify" onChange={noop} /> },
-    { label: "Search, hidden label", render: () => <TextField type="search" label="Search notes" hideLabel placeholder="Search notes" value="" onChange={noop} /> },
+    { label: "Text with a value", render: () => <TextField label="Tea name" value="Sencha" onChange={noop} /> },
+    { label: "Empty with placeholder", render: () => <TextField label="Name" value="" placeholder="Green tea" onChange={noop} /> },
+    { label: "Search, hidden label", render: () => <TextField type="search" label="Search teas" hideLabel placeholder="Search teas" value="" onChange={noop} /> },
     { label: "Number", notInUse: true, render: () => <TextField type="number" label="Pages" value="12" onChange={noop} /> },
     { label: "Date", render: () => <TextField type="date" label="Due date" value="2026-12-01" onChange={noop} /> },
-    { label: "Disabled", notInUse: true, render: () => <TextField label="Client" value="Harbour Street Cafe" disabled onChange={noop} /> },
+    { label: "Disabled", notInUse: true, render: () => <TextField label="Tea name" value="Sencha" disabled onChange={noop} /> },
     { label: "Invalid border only", notInUse: true, render: () => <TextField label="Name" value="" invalid onChange={noop} /> },
     { label: "With an error message", render: () => <TextField label="Address" value="http://example.com" error="Use an https address." onChange={noop} /> },
     {
       label: "Live: type to edit",
       render: () => (
-        <Live initial="Harbour Street Cafe">
-          {(value, set) => <TextField label="Client" value={value} onChange={set} onEnter={noop} />}
+        <Live initial="Sencha">
+          {(value, set) => <TextField label="Tea name" value={value} onChange={set} onEnter={noop} />}
         </Live>
       ),
     },
@@ -43,7 +43,7 @@ export const entry = {
   notes: [
     "A paper box with a 2px sand edge (components/ui/input.tsx); the edge turns danger red when invalid.",
     "onChange receives the string, not the event. onEnter fires on Enter; inside a FormDialog the form submit already handles Enter, so dialogs do not pass it.",
-    "invalid only draws the border and sets aria-invalid. error does both and also shows the words under the field, linked with aria-describedby. Prefer error; no screen uses invalid alone.",
+    "invalid only draws the border and sets aria-invalid. error does both and also shows the words under the field, linked with aria-describedby. Prefer error.",
     "data-autofocus on the first field of a dialog tells Dialog where to put focus. The ref prop reaches the inner input.",
   ],
 } satisfies CatalogueEntry;

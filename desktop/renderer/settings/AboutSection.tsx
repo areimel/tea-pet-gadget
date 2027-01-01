@@ -32,14 +32,14 @@ export function AboutSection() {
 
   return (
     <SettingsCard title="About">
-      <Field label={brand.name} hint={brand.tagline}>
+      <Field stacked label={brand.name} hint={brand.tagline}>
         <KeyValueList className="min-w-0 flex-1">
           <KeyValue label="Version">{info?.version ?? CREDITS.version}</KeyValue>
           <KeyValue label="Electron">{info?.electron ?? "Not available"}</KeyValue>
           <KeyValue label="Chrome">{info?.chrome ?? "Not available"}</KeyValue>
         </KeyValueList>
       </Field>
-      <Field label="Updates">
+      <Field stacked label="Updates">
         <div className="grid min-w-0 flex-1 gap-3">
           <p className="font-semibold" role="status">{aboutStatus(update.state, Date.now())}</p>
           {progress && <ProgressBar label={progress.label} value={progress.value} />}
@@ -55,13 +55,13 @@ export function AboutSection() {
         ))}
       </Field>
       {recent.length > 0 && (
-        <Field label="Recent changes">
+        <Field stacked label="Recent changes">
           <ul className="grid gap-1 font-semibold">
             {recent.map((c) => <li key={c.version}>{c.version}{c.date ? `, ${c.date}` : ""}</li>)}
           </ul>
         </Field>
       )}
-      <Field label="Credits" hint={brand.copyright}>
+      <Field stacked label="Credits" hint={brand.copyright}>
         {CREDITS.thirdParty.length > 0
           ? <ul className="grid gap-1 font-semibold">{CREDITS.thirdParty.map((t) => <li key={t}>{t}</li>)}</ul>
           : <span className="font-semibold text-muted">No third-party notices listed.</span>}

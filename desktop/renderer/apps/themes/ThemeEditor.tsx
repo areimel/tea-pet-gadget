@@ -69,8 +69,8 @@ export function ThemeEditor({ doc }: { doc: ContentDocApi }) {
   // The padding inside each column keeps the cards' borders and feet inside the scrolling box.
   const column = "flex min-w-0 flex-col gap-4 px-[3px] pt-[3px] pb-[9px] @min-[640px]:min-h-0 @min-[640px]:overflow-auto @min-[640px]:[scrollbar-gutter:stable]";
   return (
-    <div className="themes-editor @container h-full min-h-0" onKeyDown={onKeyDown}>
-      <div className="grid h-full grid-cols-1 content-start gap-3 overflow-auto p-3 @min-[640px]:grid-cols-[minmax(0,1fr)_312px] @min-[640px]:grid-rows-[minmax(0,1fr)] @min-[640px]:content-stretch @min-[640px]:overflow-hidden">
+    <div className="@container h-full min-h-0" onKeyDown={onKeyDown}>
+      <div className="grid h-full grid-cols-1 content-start gap-3 overflow-auto p-3 @min-[640px]:grid-cols-[minmax(0,1fr)_336px] @min-[640px]:grid-rows-[minmax(0,1fr)] @min-[640px]:content-stretch @min-[640px]:overflow-hidden">
         <div className={column}>
           <ScreenList doc={doc} chosen={onLayout ? LAYOUT_ENTRY : screen} onChoose={chooseScreen} />
           {error && <Notice>Some choices and the sample words are missing: {error}</Notice>}

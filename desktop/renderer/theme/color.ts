@@ -1,6 +1,9 @@
 /** Pure colour helpers: WCAG contrast and readable ink. Hex only (`#rgb` or `#rrggbb`). */
 
-export type Rgb = [number, number, number];
+/** What a native colour box shows while the text beside it is not a colour. */
+export const COLOR_INPUT_EMPTY = "#000000";
+
+type Rgb = [number, number, number];
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 export const isHex = (s: unknown): s is string => typeof s === "string" && HEX.test(s);

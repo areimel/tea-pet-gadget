@@ -7,6 +7,7 @@ import { Segmented } from "../../components/common/Segmented";
 import { Spinner } from "../../components/common/Spinner";
 import type { Contract } from "../../../shared/ipc/content";
 import type { ContentDocApi } from "../../content";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { ScreenPreview, useContentArt } from "../../preview";
 import { withPosition } from "./dragModel";
 import { previewHints } from "../../../shared/preview/hintsModel";
@@ -43,6 +44,7 @@ function useZoom() {
 export function PreviewPane({ doc, contract, screen, selected, pointer }: Props) {
   const art = useContentArt({ doc });
   const { stage, zoom, setZoom } = useZoom();
+  const reducedMotion = useReducedMotion();
   const [safe, setSafe] = useState(false);
   const [longest, setLongest] = useState(true);
   const { drag } = pointer;
@@ -56,10 +58,10 @@ export function PreviewPane({ doc, contract, screen, selected, pointer }: Props)
         <Checkbox label="Longest button words" checked={longest && contract !== null} onChange={setLongest} disabled={!contract} />
       </div>
       {art.props ? (
-        // The gadget's body is narrowed to its rim, so that 2x fits beside the panel in the default window.
-        <div className="max-w-full overflow-auto pb-1 [&_.screen-preview>div]:p-[3px]!">
+        // A slim body, so that 2x fits beside the panel in the default window.
+        <div className="max-w-full overflow-auto pb-1">
           <ScreenPreview {...art.props} theme={theme} screen={screen} slots={contract?.slotExamples} circle={contract?.circle}
-            bezel safeArea={safe} scale={zoom} hints={previewHints(contract, longest)} selected={selected}
+            bezel="slim" still={reducedMotion} safeArea={safe} scale={zoom} hints={previewHints(contract, longest)} selected={selected}
             hovered={drag ? null : pointer.hovered} onPointer={pointer.onPointer} label={`Preview: ${screenName(screen)}`} />
         </div>
       ) : art.problem ? null : <Spinner label="Drawing" />}

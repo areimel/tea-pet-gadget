@@ -15,8 +15,7 @@ export function IconButton({ icon, label, active, size = "sm", className, ...res
   return (
     <Button
       variant="ghost" size={size === "lg" ? "icon-lg" : "icon"} title={label} aria-label={label}
-      // `icon-btn` and `is-active` are hooks for the shell's style sheet.
-      className={cn("icon-btn", active && "is-active bg-amber-selected text-ink", className)} {...rest}
+      className={cn(active && "bg-amber-selected text-ink", className)} {...rest}
     >
       <Icon name={icon} />
     </Button>

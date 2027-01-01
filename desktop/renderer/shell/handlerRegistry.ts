@@ -1,4 +1,4 @@
-export type Handlers = Record<string, () => void>;
+type Handlers = Record<string, () => void>;
 
 /**
  * Live command handlers, from the shell and from whichever app is mounted. The newest registration for an id

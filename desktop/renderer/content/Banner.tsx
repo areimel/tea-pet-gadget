@@ -14,7 +14,7 @@ export function Banner({ warnings }: { warnings: string[] }) {
   const details = banner.filter((line) => line.detail);
   const failed = banner.length > 0 || elsewhere.length > 0;
   return (
-    <div className="editor-banner max-h-[30%] shrink-0 overflow-auto px-6 pt-4 pb-1">
+    <div className="max-h-[30%] shrink-0 overflow-auto px-6 pt-4 pb-1">
       <Notice tone={failed ? "danger" : "plain"} role="group" aria-label="Problems" className="mb-3 text-sm whitespace-pre-line">
         <ul className="m-0 list-none p-0">
           {banner.map((line, i) => <li key={`e${i}`} className="text-danger">{line.text}</li>)}

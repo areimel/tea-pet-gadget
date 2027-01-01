@@ -9,7 +9,7 @@ export type ChangeRow =
   | { kind: "tea"; key: string; what: string; from: string; to: string; undo: TeaChange["undo"] }
   | { kind: "item"; key: string; what: string; open: { appId: SectionId; recordId: string | null } | null };
 
-export interface ChangesModel {
+interface ChangesModel {
   title: string;
   badge: string | null;
   rows: ChangeRow[];
@@ -50,7 +50,7 @@ export function changesModel({ baseline, changes, known, names, status }: Change
   const sourceNote = baseline?.sourceChanged ? "The app's firmware is newer than your last install." : null;
   const nothingToInstall = known && installed && rows.length === 0 && !baseline.sourceChanged;
   const working = WORKING[status];
-  const count = rows.length === 1 ? "1 change" : `${rows.length} changes`;
+  const count = rows.length === 0 ? null : rows.length === 1 ? "1 change" : `${rows.length} changes`;
   const model = { rows, sourceNote, nothingToInstall, empty: null, badge: working ? "In progress" : count };
   if (working) return { ...model, title: working };
   if (rows.length > 0) return { ...model, title: "Not on your gadget yet" };

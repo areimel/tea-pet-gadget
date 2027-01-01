@@ -25,7 +25,7 @@ export function PetPreview({ doc, contract }: { doc: ContentDocApi; contract: Co
       <div className="flex flex-col items-stretch gap-3">
         <ReactionTiles states={contract.petStates} value={state} onChange={setState} />
         <ScreenPreview {...art.props} screen={screen} petState={state} slots={contract.slotExamples}
-          circle={contract.circle} bezel />
+          circle={contract.circle} bezel="slim" scale={1} />
         <div className="self-start">
           <Dropdown label="Screen to preview" selected={screen} buttonText={`Screen: ${screenLabel(screen)}`}
             options={screens.map((s) => ({ value: s, label: screenLabel(s) }))} onSelect={setScreen} />

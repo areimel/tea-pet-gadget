@@ -4,7 +4,7 @@ import type { FlashableImageSet, ImageSource } from "../../../shared/firmware/im
 import { runInstall } from "../../../shared/flash/flashDevice";
 import { IDLE, type InstallDeps, type InstallState } from "../../../shared/flash/flashModel";
 
-export interface SessionDeps<P> extends InstallDeps<P> {
+interface SessionDeps<P> extends InstallDeps<P> {
   /** Keeps a note of what is now on the device. */
   recordInstall(source: ImageSource, id: string): Promise<void>;
 }

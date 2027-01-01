@@ -1,9 +1,7 @@
-/* The app's one look: Tailwind, our tokens, the custom utilities, the shared helper classes, and the old raw
-   token names the section CSS still reads. Tailwind scans renderer/ only. */
+/* The app's one look: Tailwind, our tokens, the custom utilities and the shared helper classes. Tailwind scans renderer/ only. */
 @import "tailwindcss" source(none);
 @source "../";
 
 @import "./tokens.css";
 @import "./utilities.css";
 @import "./helpers.css" layer(components);
-@import "./legacy.css";

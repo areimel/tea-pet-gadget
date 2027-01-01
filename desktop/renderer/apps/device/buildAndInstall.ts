@@ -32,7 +32,7 @@ export interface BuildAndInstallState {
   message: string | null;
 }
 
-export interface BuildAndInstallDeps<P> {
+interface BuildAndInstallDeps<P> {
   requestPort(): Promise<P>;
   portAlive(port: P): Promise<boolean>;
   session: FlashSession<P>;
@@ -40,7 +40,7 @@ export interface BuildAndInstallDeps<P> {
   onBuildChanged(listener: (state: BuildState) => void): () => void;
 }
 
-export interface BuildAndInstall {
+interface BuildAndInstall {
   get(): BuildAndInstallState;
   subscribe(listener: () => void): () => void;
   /** Call directly from a click: the browser only gives a port then. Ignored while a run is under way. */

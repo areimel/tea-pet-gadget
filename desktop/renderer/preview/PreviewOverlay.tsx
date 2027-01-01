@@ -1,7 +1,7 @@
 import { CANVAS_SIZE, type Rect } from "@tea-pet/screen";
 import { safeSquare } from "./geometry";
 
-export interface OverlayProps {
+interface OverlayProps {
   circle?: { center: number; radius: number };
   safe?: boolean;
   selected?: Rect | null;

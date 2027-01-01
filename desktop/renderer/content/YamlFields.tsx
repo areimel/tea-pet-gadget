@@ -1,4 +1,5 @@
 /** Fields bound to one key path of a document. No limits here: the build's checker owns them. */
+import { COLOR_INPUT_EMPTY } from "../theme/color";
 import { useId, useState } from "react";
 import { Dropdown, type Option } from "../components/common/Dropdown";
 import { Field, FieldError } from "../components/common/Field";
@@ -35,7 +36,7 @@ export function useBoundValue(doc: ContentDocApi, path: KeyPath, optional?: bool
   };
 }
 
-const BOUND = "bound-field grid min-w-0 content-start gap-1 [&_.field-error]:whitespace-pre-line";
+const BOUND = "grid min-w-0 content-start gap-1 [&_.field-error]:whitespace-pre-line";
 const Note = ({ text }: { text?: string }) => (text ? <Hint tone="onGround">{text}</Hint> : null);
 
 export function YamlTextField(p: BoundProps & { placeholder?: string }) {
@@ -119,7 +120,7 @@ export function YamlColorField(p: BoundProps) {
           invalid={!!error} aria-describedby={error ? errorId : undefined} disabled={p.disabled} />
         <input type="color" aria-label={`${p.label}: pick a colour`} disabled={p.disabled}
           className="size-control-md shrink-0 cursor-pointer border-2 border-bark bg-paper p-0.5 disabled:cursor-default disabled:opacity-55"
-          value={/^#[0-9a-f]{6}$/i.test(text) ? text.toLowerCase() : "#000000"} onChange={(e) => write(e.target.value)} />
+          value={/^#[0-9a-f]{6}$/i.test(text) ? text.toLowerCase() : COLOR_INPUT_EMPTY} onChange={(e) => write(e.target.value)} />
       </div>
       {error && <FieldError id={errorId}>{error}</FieldError>}
       <Note text={p.hint} />

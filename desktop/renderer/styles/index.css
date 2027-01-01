@@ -1,2 +1,0 @@
-/* The shared parts' styles until each moves to components/ui. In the components layer, so utilities win. */
-@import "./fields.css" layer(components);

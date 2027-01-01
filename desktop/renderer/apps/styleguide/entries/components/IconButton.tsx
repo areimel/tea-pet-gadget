@@ -8,18 +8,18 @@ export const entry = {
   family: "actions",
   source: "renderer/components/common/IconButton.tsx",
   exports: ["IconButton"],
-  purpose: "A square (36, or 44 with size lg) ghost button that shows only a pixel icon. The label is required: it becomes the tooltip and the accessible name. Use it where the icon is already understood, such as a card's footer or the title bar.",
+  purpose: "A square (36, or 44 with size lg) ghost button that shows only a pixel icon. The label is required: it becomes the tooltip and the accessible name. Use it where the icon is already understood, such as a row's move or delete buttons.",
   useFor: [
-    "Secondary actions in a row or card footer: copy, edit, delete, pin.",
+    "Row actions in a list: move up, move down, duplicate and delete a tea.",
+    "Undo and redo in an editor's bar, and Undo on a Home change.",
     "Close and dismiss controls on dialogs and toasts.",
-    "Pin toggles, with aria-pressed to show the state.",
   ],
   notFor: [
     "A command that needs words to be understood: use Button with a label, icon optional.",
     "A two-state option set: use Segmented.",
     "An icon-only action with no label to give it: the component will not accept one, so write a Button instead.",
   ],
-  snippet: "<IconButton icon=\"folder\" label=\"Open folder\" disabled={gone}\n  onClick={() => open(item.id)} />\n<IconButton icon=\"pin\" label=\"Pin to the top\" aria-pressed={item.pinned}\n  onClick={() => togglePin(item.id)} />",
+  snippet: "<IconButton icon=\"copy\" label=\"Duplicate\" onClick={onDuplicate} />\n<IconButton icon=\"trash\" label=\"Delete\" onClick={onDelete} />\n<IconButton icon=\"chevronUp\" label=\"Move up (Alt+Up)\" disabled={!up} onClick={() => move(-1)} />",
   specimens: [
     {
       label: "Default",
@@ -39,13 +39,13 @@ export const entry = {
       label: "Disabled",
       render: () => (
         <div className="styleguide-row">
-          <IconButton icon="folder" label="Open folder" disabled />
-          <IconButton icon="save" label="Open terminal here" disabled />
+          <IconButton icon="chevronUp" label="Move up (Alt+Up)" disabled />
+          <IconButton icon="trash" label="Delete" disabled />
         </div>
       ),
     },
     {
-      label: "Pressed (aria-pressed)",
+      label: "Pressed (aria-pressed)", notInUse: true,
       render: () => (
         <div className="styleguide-row">
           <IconButton icon="pin" label="Pin to the top" aria-pressed={false} onClick={() => {}} />
@@ -54,7 +54,7 @@ export const entry = {
       ),
     },
     {
-      label: "Active (active prop)",
+      label: "Active (active prop)", notInUse: true,
       render: () => (
         <div className="styleguide-row">
           <IconButton icon="settings" label="Settings" active={false} onClick={() => {}} />
@@ -63,7 +63,7 @@ export const entry = {
       ),
     },
     {
-      label: "Toggled, live",
+      label: "Toggled, live", notInUse: true,
       render: () => (
         <Live initial={false}>
           {(pinned, set) => (
@@ -82,7 +82,7 @@ export const entry = {
               <IconButton icon="save" label="Open terminal here" onClick={() => {}} />
               <IconButton icon="copy" label="Copy path" onClick={() => {}} />
               <IconButton icon="pin" label="Pin to the top" aria-pressed={pinned} onClick={() => set(!pinned)} />
-              <IconButton icon="info" label="Edit note" onClick={() => {}} />
+              <IconButton icon="info" label="Edit tea" onClick={() => {}} />
             </div>
           )}
         </Live>
@@ -90,6 +90,6 @@ export const entry = {
     },
   ],
   notes: [
-    "The label is the tooltip and the accessible name: it should say the command in full, as the cards do.",
+    "The label is the tooltip and the accessible name: it should say the command in full, such as Move up (Alt+Up).",
   ],
 } satisfies CatalogueEntry;

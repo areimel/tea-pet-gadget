@@ -48,7 +48,7 @@ export interface BuildModel {
   canBuild: boolean;
   /** Why Build is disabled, when it is and the phase does not already say so. */
   reason: string | null;
-  /** Offer "Set up building" next to the Build button. */
+  /** Offer "Set up building" as the panel's primary button, ahead of Build. */
   offerSetup: boolean;
   elapsed: string | null;
   compiled: string | null;

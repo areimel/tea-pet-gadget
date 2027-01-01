@@ -19,16 +19,16 @@ export const entry = {
   exports: ["Dialog", "ConfirmDialog"],
   purpose: "The modal window for a form or a short list that needs the owner's full attention, plus ConfirmDialog for a yes or no question. Reach for Dialog when work should finish or be cancelled before returning to the screen.",
   useFor: [
-    "The Clipboard snippet dialog (md) and any small form, with Save and Cancel in the footer.",
-    "The shortcut help (lg) and the command palette (md), which close with Escape.",
-    "ConfirmDialog for destructive or irreversible questions such as removing a resource link, with danger on the confirm button.",
+    "The update dialog (md) and any small form, with Save and Cancel in the footer.",
+    "The keyboard shortcuts help (lg) and the command palette (md), which close with Escape.",
+    "ConfirmDialog for destructive or irreversible questions such as removing a tea or a pet, with danger on the confirm button.",
   ],
   notFor: [
     "Asking a yes or no question from a screen: call useShell().confirm(options). The shell renders the one ConfirmDialog.",
     "Feedback after an action, such as \"Note removed\" with Undo: use Toast.",
     "A choice from a short list: use Dropdown. Settings is its own screen, not a dialog.",
   ],
-  snippet: "<Dialog\n  title=\"Add a link\"\n  size=\"md\"\n  onClose={onClose}\n  footer={<>\n    <Button variant=\"quiet\" onClick={onClose}>Cancel</Button>\n    <Button onClick={save}>Save</Button>\n  </>}\n>\n  <TextField label=\"Name\" value={name} onChange={setName} />\n</Dialog>",
+  snippet: "<Dialog\n  title=\"Add a tea\"\n  size=\"md\"\n  onClose={onClose}\n  footer={<>\n    <Button variant=\"quiet\" onClick={onClose}>Cancel</Button>\n    <Button onClick={save}>Save</Button>\n  </>}\n>\n  <TextField label=\"Name\" value={name} onChange={setName} />\n</Dialog>",
   specimens: [
     { label: "Size sm", wide: true, render: () => <Dialog inline title="Small dialog" size="sm" onClose={noop} footer={footer}><p>Sm is 360px wide.</p></Dialog> },
     { label: "Size md (default)", wide: true, render: () => <Dialog inline title="Medium dialog" size="md" onClose={noop} footer={footer}><p>Md is 480px wide.</p></Dialog> },
@@ -44,8 +44,8 @@ export const entry = {
         </div>
       ),
     },
-    { label: "ConfirmDialog", wide: true, render: () => <ConfirmDialog inline title="Replace your data?" body="Importing replaces the notes and tasks stored here." confirmLabel="Import" onConfirm={noop} onCancel={noop} /> },
-    { label: "ConfirmDialog, danger", wide: true, render: () => <ConfirmDialog inline danger title="Remove this snippet?" body="The snippet is deleted." confirmLabel="Remove" onConfirm={noop} onCancel={noop} /> },
+    { label: "ConfirmDialog", wide: true, render: () => <ConfirmDialog inline title="Replace your data?" body="Importing replaces the teas and pets stored here." confirmLabel="Import" onConfirm={noop} onCancel={noop} /> },
+    { label: "ConfirmDialog, danger", wide: true, render: () => <ConfirmDialog inline danger title="Remove this tea?" body="The tea is deleted." confirmLabel="Remove" onConfirm={noop} onCancel={noop} /> },
   ],
   notes: [
     "Every specimen here is shown in place with the inline prop: no backdrop, no focus move, and nothing closes it. Never pass inline in a screen.",

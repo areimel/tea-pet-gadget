@@ -21,7 +21,7 @@ export function TextField({ label, hideLabel, value, onChange, onEnter, invalid,
   const inputId = id ?? auto;
   const errorId = `${inputId}-error`;
   return (
-    <div className={cn("text-field flex min-w-0 flex-col gap-1", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <FieldLabel htmlFor={inputId} hidden={hideLabel}>{label}</FieldLabel>
       <Input {...rest} id={inputId} aria-invalid={invalid || error ? true : undefined}
         aria-describedby={joinIds(rest["aria-describedby"], error && errorId)}

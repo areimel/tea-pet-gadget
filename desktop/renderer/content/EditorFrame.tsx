@@ -26,7 +26,7 @@ interface Props {
 
 function Body({ doc, children }: { doc: ContentDocApi; children: ReactNode }) {
   const { toast, confirm } = useShell();
-  if (doc.status === "loading") return <div className="editor-wait grid place-items-center p-12"><Spinner label="Opening" /></div>;
+  if (doc.status === "loading") return <div className="grid place-items-center p-12"><Spinner label="Opening" /></div>;
   if (doc.status === "failed") {
     return <EmptyState icon="warning" title="This could not be opened" body={doc.loadError ?? undefined}
       action={<Button onClick={() => void doc.reload()}>Try again</Button>} />;
@@ -54,8 +54,8 @@ export function EditorFrame({ title, doc, commands, picker, className, children 
   const status = checkStatus(doc);
   return (
     <FieldRegistryProvider doc={doc}>
-      <div className={cn("app-root editor-frame flex h-full min-h-0 flex-col", className)}>
-        <div className="shrink-0 px-6 pt-5 pb-4">
+      <div className={cn("app-root flex h-full min-h-0 flex-col", className)}>
+        <div className="shrink-0 bg-meadow px-6 pt-5 pb-4 [@media(max-height:600px)]:pt-2 [@media(max-height:600px)]:pb-2">
           <PageHeader title={title}
             status={
               <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
@@ -72,9 +72,9 @@ export function EditorFrame({ title, doc, commands, picker, className, children 
               </Button>
             </>} />
         </div>
-        {picker && <div className="editor-picker shrink-0 border-y-3 border-bark bg-cream px-6 py-2.5 empty:hidden">{picker}</div>}
+        {picker && <div className="shrink-0 border-y-3 border-bark bg-cream px-6 py-2.5 empty:hidden [@media(max-height:600px)]:py-1">{picker}</div>}
         <Banner warnings={doc.validation?.warnings ?? []} />
-        <div className="editor-body tufts min-h-0 flex-1 overflow-auto"><Body doc={doc}>{children}</Body></div>
+        <div className="tufts min-h-0 flex-1 overflow-auto"><Body doc={doc}>{children}</Body></div>
       </div>
     </FieldRegistryProvider>
   );
