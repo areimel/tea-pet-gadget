@@ -4,7 +4,11 @@ import type { FlashableImageSet, ImageSource } from "../../../shared/firmware/im
 import { runInstall } from "../../../shared/flash/flashDevice";
 import { IDLE, type InstallDeps, type InstallState } from "../../../shared/flash/flashModel";
 
+export const NOT_NOTED = "Installed, but the app could not note what was installed, so Home compares with the original teas.";
+
 interface SessionDeps<P> extends InstallDeps<P> {
+  /** Drops the note of what is on the device: it is about to be overwritten. */
+  forgetInstall(): Promise<void>;
   /** Keeps a note of what is now on the device. */
   recordInstall(source: ImageSource, id: string): Promise<void>;
 }
@@ -22,6 +26,10 @@ export interface FlashSession<P = unknown> {
 export function createSession<P>(deps: SessionDeps<P>): FlashSession<P> {
   let state = IDLE;
   const listeners = new Set<() => void>();
+  const publish = (next: InstallState): void => {
+    state = next;
+    for (const l of listeners) l();
+  };
   return {
     get: () => state,
     subscribe(listener) {
@@ -30,14 +38,17 @@ export function createSession<P>(deps: SessionDeps<P>): FlashSession<P> {
     },
     start(set, erase, port) {
       if (state.status === "running") return false;
-      const used: InstallDeps<P> = port === undefined ? deps : { ...deps, requestPort: async () => port };
+      const used: InstallDeps<P> = {
+        ...deps, beforeWrite: () => deps.forgetInstall(),
+        ...(port === undefined ? {} : { requestPort: async () => port }),
+      };
       void runInstall(set, erase, used, (next) => {
-        state = next;
-        // The device has the firmware whether or not the note can be saved.
-        if (next.status === "done") {
-          deps.recordInstall(set.source, set.id).catch((e: unknown) => console.warn("flash:record-install failed:", e));
-        }
-        for (const l of listeners) l();
+        if (next.status !== "done") return publish(next);
+        // "Done" waits for the note, so that it can say when there is none. The device has the firmware either way.
+        void deps.recordInstall(set.source, set.id).then(() => publish(next), (e: unknown) => {
+          console.warn("flash:record-install failed:", e);
+          publish({ ...next, note: NOT_NOTED });
+        });
       });
       return true;
     },

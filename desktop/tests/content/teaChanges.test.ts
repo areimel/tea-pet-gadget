@@ -79,4 +79,19 @@ describe("tea changes", () => {
     const [first] = teaChanges(BASE, BASE.replace("temp_c: 80", "temp_c: 1"));
     expect(first!.undo!("teas: [")).toBe("teas: [");
   });
+
+  it("undoes the tea it listed when another has the same name", () => {
+    const renamed = BASE.replace("name: Oolong", "name: Green");
+    const name = teaChanges(BASE, renamed).find((c) => c.what.endsWith(", name"))!;
+    expect(name.undo!(renamed)).toBe(BASE);
+    const added = `${BASE}  - name: Green\n    temp_c: 70\n    steeps: [5]\n`;
+    expect(brief(added)).toEqual([["Green, new tea", "none", "added"]]);
+    expect(undoAll(added)).toBe(BASE);
+  });
+
+  it("pairs a renamed tea by what it holds when another was deleted", () => {
+    const text = "teas:\n  - {name: Sencha, temp_c: 95, steeps: [20, 90]}\n";
+    expect(brief(text)).toEqual([["Sencha, name", "Oolong", "Sencha"], ["Green, tea", "in the list", "removed"]]);
+    expect(undoAll(text)).toContain("name: Oolong, temp_c: 95");
+  });
 });

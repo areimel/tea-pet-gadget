@@ -75,8 +75,10 @@ const idOf = (kind: "pet" | "theme", slug: string | null): ContentId | null => (
 
 /** `installed` null: the baseline is the stock content. */
 export function compareBaseline(
-  installed: { version: string; installedAt: number; content: BuildContent } | null, stock: BuildContent, now: BuildContent,
+  installed: { version: string; installedAt: number; content: BuildContent; contentKnown: boolean } | null,
+  stock: BuildContent, now: BuildContent,
 ): Baseline {
+  const contentKnown = installed?.contentKnown ?? true;
   const base = installed?.content ?? stock;
   const changedItems: ContentId[] = [];
   for (const id of [idOf("pet", now.pet), idOf("theme", now.theme), "title" as const]) {
@@ -93,7 +95,9 @@ export function compareBaseline(
     pet: idOf("pet", base.pet),
     theme: idOf("theme", base.theme),
     changedItems,
-    sourceChanged: installed !== null && (base.source.version !== now.source.version || base.source.commit !== now.source.commit),
+    sourceChanged: installed !== null
+      && (!contentKnown || base.source.version !== now.source.version || base.source.commit !== now.source.commit),
+    contentKnown,
   };
 }
 

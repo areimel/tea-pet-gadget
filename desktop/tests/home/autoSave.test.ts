@@ -15,6 +15,10 @@ describe("autosave", () => {
     expect(shouldAutoSave(input({ text: "c", attempted: "b" }))).toBe(true);
   });
 
+  it("does not retry a text that a save started elsewhere failed to write", () => {
+    expect(nextAttempted(input({ saving: true, sending: "b" }))).toBe("b");
+  });
+
   it("does not retry the text that failed", () => {
     expect(shouldAutoSave(input({ attempted: "b" }))).toBe(false);
     expect(saveStateOf(input({ attempted: "b" }))).toBe("failed");

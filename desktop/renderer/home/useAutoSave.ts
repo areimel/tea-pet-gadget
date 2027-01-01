@@ -6,14 +6,15 @@ interface Doc {
   text: string;
   dirty: boolean;
   saving: boolean;
+  sending: string | null;
   save(): Promise<void>;
 }
 
 /** Saves the document shortly after it changes, and again when it changed while a save was under way. */
-export function useAutoSave({ text, dirty, saving, save }: Doc): { saveState: SaveStateWord; saveNow(): void } {
+export function useAutoSave({ text, dirty, saving, sending, save }: Doc): { saveState: SaveStateWord; saveNow(): void } {
   const attempted = useRef<string | null>(null);
   const latest = useLatest({ text, dirty, saving, save });
-  attempted.current = nextAttempted({ text, dirty, saving, attempted: attempted.current });
+  attempted.current = nextAttempted({ text, dirty, saving, sending, attempted: attempted.current });
 
   const saveNow = useCallback(() => {
     const now = latest.current;

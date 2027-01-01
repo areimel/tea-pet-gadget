@@ -3,6 +3,7 @@ import type { Route, RouterAction } from "./router";
 import type { ToastAction, ToastKind } from "../components/common/Toast";
 import type { HandlerRegistry } from "./handlerRegistry";
 import { useLatest } from "../hooks/useLatest";
+import type { Settle } from "./closeGuard";
 
 export type SaveState = "saved" | "saving" | "unsaved" | "error";
 export interface TitleInfo { count?: string; saveState?: SaveState }      // the footer shows saveState
@@ -22,7 +23,7 @@ export interface ShellApi {
 export interface ShellInternals {
   registry: HandlerRegistry;
   setTitleInfo(info: TitleInfo | null): void;
-  setGuard(message: string | null): void;
+  setGuard(message: string | null, settle?: Settle): void;
 }
 
 const ApiContext = createContext<ShellApi | null>(null);
@@ -67,11 +68,14 @@ export function useCommandHandlers(handlers: Record<string, () => void>): void {
   }, [registry, ids, latest]);
 }
 
-/** While `message` is set, leaving the screen or closing the window asks first. Also tells main (window:set-guard). */
-export function useNavigationGuard(message: string | null): void {
+/**
+ * While `message` is set, leaving the screen or closing the window asks first. Also tells main (window:set-guard).
+ * With `settle` (which saves), it is tried first and the question comes only if it fails.
+ */
+export function useNavigationGuard(message: string | null, settle?: Settle): void {
   const { setGuard } = need(useContext(InternalsContext));
   useEffect(() => {
-    setGuard(message);
+    setGuard(message, settle);
     return () => setGuard(null);
-  }, [setGuard, message]);
+  }, [setGuard, message, settle]);
 }

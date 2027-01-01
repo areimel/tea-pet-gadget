@@ -35,6 +35,10 @@ export default function PetsApp() {
 }
 ```
 
+`doc.save()` is one write at a time (`saver.ts`) and `doc.flush()` resolves once the latest text is
+on disk. A screen that saves by itself (Home) passes `{ saveOnLeave: true }`: leaving it or closing
+the window then saves first and asks only if that fails.
+
 ## What the frame looks like
 
 `EditorFrame` is a `PageHeader` (title, unsaved and check status, Undo, Redo, Save), a cream band

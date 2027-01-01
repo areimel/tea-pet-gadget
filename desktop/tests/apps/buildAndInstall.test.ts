@@ -1,7 +1,7 @@
 // The one-click flow with a fake port, fake main and the fake device: no serial port, network or process.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  BUILDING_ELSEWHERE, createBuildAndInstall, INSTALLING_ELSEWHERE, NO_FIRMWARE, PORT_LOST,
+  BUILDING_ELSEWHERE, createBuildAndInstall, INSTALLING_ELSEWHERE, NO_FIRMWARE, NOT_SAVED, PORT_LOST,
 } from "../../renderer/apps/device/buildAndInstall";
 import { buildAndInstallView } from "../../renderer/apps/device/buildAndInstallModel";
 import { createSession } from "../../renderer/apps/device/flashSession";
@@ -32,7 +32,7 @@ async function setup(o: Options = {}) {
   const calls: string[] = [];
   const port = { alive: true, asked: 0, none: !!o.noDevice };
   const recordInstall = vi.fn(async () => {});
-  const session = createSession({ ...device.deps, recordInstall });
+  const session = createSession({ ...device.deps, recordInstall, forgetInstall: async () => {} });
   let listener: ((s: BuildState) => void) | null = null;
   const flow = createBuildAndInstall<string>({
     requestPort: async () => {
@@ -93,6 +93,26 @@ describe("build and install", () => {
     expect(t.view().success).toContain("Start Menu");
     expect(statuses(t.view()).every((s) => s === "done")).toBe(true);
     expect(t.listening()).toBe(false);
+  });
+
+  it("builds only once what must happen first has", async () => {
+    const t = await setup();
+    let saved = (_ok: boolean): void => {};
+    t.flow.start(() => { t.calls.push("before"); return new Promise((done) => { saved = done; }); });
+    expect(t.port.asked).toBe(1);          // the port is still asked for on the click
+    await vi.waitFor(() => expect(t.calls).toContain("before"));
+    expect(t.calls).not.toContain("build:start");
+    saved(true);
+    await vi.waitFor(() => expect(t.calls).toContain("build:start"));
+  });
+
+  it("builds nothing when the teas could not be saved", async () => {
+    const t = await setup();
+    t.flow.start(async () => false);
+    await t.until("failed");
+    expect(t.view().error).toBe(NOT_SAVED);
+    expect(ids(t.view())).toEqual(["start"]);
+    expect(t.calls).not.toContain("build:start");
   });
 
   it("ignores a second click and an older build's state", async () => {

@@ -52,11 +52,8 @@ export function ChangesCard({ home }: { home: HomeTeas }) {
     names: new Map(items.map((i) => [i.id, i.name])),
   });
   const stopped = !view.working && flow.status !== "idle";
-  // The build reads the file, so what is on screen is written first; a failed save would build older teas.
-  const start = () => {
-    home.saveNow();
-    buildAndInstall.start();
-  };
+  // The build reads the file, so it waits until what is on screen is written; a failed save would build older teas.
+  const start = () => buildAndInstall.start(home.flush);
 
   return (
     <SectionCard title={model.title} aside={model.badge && <Badge>{model.badge}</Badge>}

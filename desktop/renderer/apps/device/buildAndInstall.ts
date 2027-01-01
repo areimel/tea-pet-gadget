@@ -43,8 +43,11 @@ interface BuildAndInstallDeps<P> {
 interface BuildAndInstall {
   get(): BuildAndInstallState;
   subscribe(listener: () => void): () => void;
-  /** Call directly from a click: the browser only gives a port then. Ignored while a run is under way. */
-  start(): void;
+  /**
+   * Call directly from a click: the browser only gives a port then. Ignored while a run is under way.
+   * `before` runs once the port is granted; a false answer stops the run before anything is built.
+   */
+  start(before?: () => Promise<boolean>): void;
   /** Call directly from a click. Installs the finished build; ignored before there is one. */
   installNow(): void;
   /** Stops a build. An install is never interrupted. */
@@ -54,6 +57,7 @@ interface BuildAndInstall {
 export const BUILDING_ELSEWHERE = "A build is already running. Wait for it to finish, then try again.";
 export const INSTALLING_ELSEWHERE = "An install is already running. Wait for it to finish, then try again.";
 export const PORT_LOST = "The device is no longer connected. Plug it in, then press Install now.";
+export const NOT_SAVED = "Your teas could not be saved, so nothing was built. Save them, then try again.";
 export const NO_FIRMWARE = "The build finished, but its firmware could not be found. Build again.";
 
 const START: BuildAndInstallState = {
@@ -109,21 +113,28 @@ export function createBuildAndInstall<P>(deps: BuildAndInstallDeps<P>): BuildAnd
     deps.session.start(image, false, port);
   }
 
-  async function buildThenInstall(mine: number, asked: ReturnType<typeof askPort>): Promise<void> {
+  async function buildThenInstall(
+    mine: number, asked: ReturnType<typeof askPort>, before?: () => Promise<boolean>,
+  ): Promise<void> {
     const tools = await deps.invoke("toolchain:state");
-    const before = await deps.invoke("build:state");
+    const earlier = await deps.invoke("build:state");
     check(mine);
-    if (tools.level !== "full" || tools.phase !== "idle") return set({ status: "needsTools", tools, build: before });
-    if (isBuilding(before.phase)) return set({ status: "failed", message: BUILDING_ELSEWHERE });
+    if (tools.level !== "full" || tools.phase !== "idle") return set({ status: "needsTools", tools, build: earlier });
+    if (isBuilding(earlier.phase)) return set({ status: "failed", message: BUILDING_ELSEWHERE });
     const answer = await asked;
     check(mine);
     if ("problem" in answer) return set({ status: "failed", message: answer.problem });
+    if (before) {
+      const ready = await before();
+      check(mine);
+      if (!ready) return set({ status: "failed", message: NOT_SAVED });
+    }
 
     let off = (): void => {};
     const ended = new Promise<BuildState>((resolve) => {
       off = deps.onBuildChanged((s) => {
         // Only the build started here: an older one keeps its own start time.
-        if (mine !== run || s.startedAt === null || s.startedAt === before.startedAt) return;
+        if (mine !== run || s.startedAt === null || s.startedAt === earlier.startedAt) return;
         if (isBuilding(s.phase)) set({ build: s, buildStep: s.phase as BuildStep });
         else resolve(s);
       });
@@ -154,12 +165,12 @@ export function createBuildAndInstall<P>(deps: BuildAndInstallDeps<P>): BuildAnd
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    start() {
+    start(before) {
       if (busy(state.status)) return;
       const mine = ++run;
       if (deps.session.get().status === "running") return set({ ...START, status: "failed", message: INSTALLING_ELSEWHERE });
       set({ ...START, status: "preparing" });
-      guard(mine, buildThenInstall(mine, askPort()));
+      guard(mine, buildThenInstall(mine, askPort(), before));
     },
     installNow() {
       if (!state.built || (state.status !== "needsInstallClick" && state.status !== "failed")) return;

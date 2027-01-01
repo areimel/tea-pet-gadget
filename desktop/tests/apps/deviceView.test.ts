@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSession } from "../../renderer/apps/device/flashSession";
+import { createSession, NOT_NOTED } from "../../renderer/apps/device/flashSession";
 import { IDLE, installSteps, type InstallState } from "../../shared/flash/flashModel";
 import { successText } from "../../shared/flash/flashModel";
 import { canInstall, detailRows, progressText, stepViews, versionText } from "../../renderer/apps/device/deviceView";
@@ -38,7 +38,7 @@ describe("flash session", () => {
     const { set, parts } = await makeImage();
     const fake = fakeDevice({ parts });
     const recordInstall = vi.fn(async () => {});
-    const session = createSession({ ...fake.deps, recordInstall });
+    const session = createSession({ ...fake.deps, recordInstall, forgetInstall: async () => {} });
     const leave = session.subscribe(() => {});
     session.start(set, false);
     session.start(set, true);
@@ -56,11 +56,40 @@ describe("flash session", () => {
     const fake = fakeDevice({ parts, failWrite: new Error("port lost") });
     const requestPort = vi.fn(fake.deps.requestPort);
     const recordInstall = vi.fn(async () => {});
-    const session = createSession({ ...fake.deps, requestPort, recordInstall });
+    const session = createSession({ ...fake.deps, requestPort, recordInstall, forgetInstall: async () => {} });
     expect(session.start(set, false, "held")).toBe(true);
     expect(session.start(set, false, "held")).toBe(false);
     await vi.waitFor(() => expect(session.get().status).toBe("failed"));
     expect(requestPort).not.toHaveBeenCalled();
     expect(recordInstall).not.toHaveBeenCalled();
+  });
+
+  it("drops the old record when writing begins, and not before", async () => {
+    const { set, parts } = await makeImage();
+    const run = async (options: Partial<Parameters<typeof fakeDevice>[0]>, erase: boolean) => {
+      const fake = fakeDevice({ parts, ...options });
+      const session = createSession({
+        ...fake.deps, recordInstall: async () => {}, forgetInstall: async () => { fake.log.push("forget"); },
+      });
+      session.start(set, erase);
+      await vi.waitFor(() => expect(session.get().status).not.toBe("running"));
+      return fake.log;
+    };
+    expect(await run({ failWrite: new Error("port lost") }, false)).toEqual(["connect", "forget", "write", "close"]);
+    expect(await run({}, true)).toEqual(["connect", "forget", "erase", "write", "close"]);
+    expect(await run({ chip: { chipName: "ESP32-C3" } }, false)).toEqual(["connect", "close"]);
+  });
+
+  it("says so when the install worked but could not be noted", async () => {
+    const { set, parts } = await makeImage();
+    const session = createSession({
+      ...fakeDevice({ parts }).deps, forgetInstall: async () => {},
+      recordInstall: async () => { throw new Error("replaced"); },
+    });
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    session.start(set, false);
+    await vi.waitFor(() => expect(session.get().status).toBe("done"));
+    expect(session.get().note).toBe(NOT_NOTED);
+    vi.restoreAllMocks();
   });
 });

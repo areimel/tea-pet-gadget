@@ -28,25 +28,39 @@ function read(text: string): Side | null {
   }
 }
 
-/** For each current tea the base tea it was: by name (ignoring case), then by position. */
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** The same water and steep times, both known: what a renamed tea still shares with itself. */
+const sameBrew = (a: Tea, b: Tea): boolean => !!a.steeps && same(a.temp, b.temp) && same(a.steeps, b.steeps);
+
+/**
+ * For each current tea the base tea it was: by name (ignoring case), then by an equal temperature and steeps
+ * (a renamed tea, even when one above it was deleted), then by position.
+ */
 function match(base: Tea[], now: Tea[]): (number | null)[] {
   const free = new Set(base.keys());
-  const take = (j: number): number => { free.delete(j); return j; };
-  const pairs = now.map((tea) => {
-    const j = [...free].find((i) => base[i]!.name.toLowerCase() === tea.name.toLowerCase());
-    return j === undefined ? null : take(j);
+  const pairs: (number | null)[] = now.map(() => null);
+  const pass = (is: (was: Tea, tea: Tea) => boolean): void => now.forEach((tea, i) => {
+    if (pairs[i] !== null) return;
+    const j = [...free].find((k) => is(base[k]!, tea));
+    if (j !== undefined) { free.delete(j); pairs[i] = j; }
   });
-  return pairs.map((j, i) => j ?? (free.has(i) ? take(i) : null));
+  pass((was, tea) => was.name.toLowerCase() === tea.name.toLowerCase());
+  pass(sameBrew);
+  return pairs.map((j, i) => j ?? (free.delete(i) ? i : null));
 }
 
-const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 const timeText = (v: unknown): string => formatSeconds(v) || inputText(v);
 const temperature = (v: unknown): string => tempLabel(v) || "none";
 
-/** An edit of the tea called `name` (else the one at `index`); the text comes back unchanged if it cannot be made. */
+/**
+ * An edit of the tea at `index` while it is still called `name`, else of the first one called so (names can
+ * repeat, so the place comes first); the text comes back unchanged if the edit cannot be made.
+ */
 const onTea = (name: string, index: number, edit: (text: string, at: number) => string) => (text: string): string => {
   try {
-    const found = read(text)?.teas.findIndex((t) => t.name === name) ?? -1;
+    const teas = read(text)?.teas ?? [];
+    const found = teas[index]?.name === name ? index : teas.findIndex((t) => t.name === name);
     return edit(text, found >= 0 ? found : index);
   } catch (e) {
     if (e instanceof YamlEditError) return text;

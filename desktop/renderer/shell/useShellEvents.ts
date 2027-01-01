@@ -22,7 +22,8 @@ export function useShellEvents({ navigate, confirm }: Options): void {
   useEffect(() => { fire(() => window.app.invoke("app:ready"), "Announcing the window"); }, []);
 
   useAppEvent("window:close-requested", () => {
-    void askToClose(closeGuard.questions(), ask.current)
+    void closeGuard.closing()
+      .then((questions) => askToClose(questions, ask.current))
       .then((ok) => { if (ok) fire(() => window.app.invoke("window:confirm-close"), "Closing the window"); });
   });
 }

@@ -6,7 +6,7 @@ import type { Baseline } from "../shared/ipc/content";
 
 const installed: Baseline = {
   from: "installed", version: "v9.8.7", installedAt: 1, teas: "", pet: null, theme: null,
-  changedItems: [], sourceChanged: false,
+  changedItems: [], sourceChanged: false, contentKnown: true,
 };
 const base: FooterInput = { link: "unknown", baseline: null, status: null, credit: "Art by someone" };
 const texts = (over: Partial<FooterInput>) =>

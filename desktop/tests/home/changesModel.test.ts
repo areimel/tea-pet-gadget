@@ -4,7 +4,7 @@ import type { Baseline } from "../../shared/ipc/content";
 
 const baseline: Baseline = {
   from: "installed", version: "v9.8.7", installedAt: 1, teas: "", pet: null, theme: null,
-  changedItems: [], sourceChanged: false,
+  changedItems: [], sourceChanged: false, contentKnown: true,
 };
 const change = { key: "tea:0:temp", tea: "Oolong", what: "Oolong, water", from: "90 °C", to: "85 °C", undo: null };
 const model = (over: Partial<ChangesInput>) =>
@@ -35,6 +35,14 @@ describe("changesModel", () => {
     expect(newer.sourceNote).toContain("newer");
     expect(model({ baseline: null }).nothingToInstall).toBe(false);
     expect(model({ known: false }).nothingToInstall).toBe(false);
+  });
+
+  it("says what it compares with when the installed content is not known", () => {
+    const unknown = { ...baseline, sourceChanged: true, contentKnown: false };
+    const note = "Compared with the original teas of this app; your gadget has firmware v9.8.7.";
+    expect(model({ baseline: unknown })).toMatchObject({ title: "Changes", nothingToInstall: false, sourceNote: note });
+    expect(model({ baseline: unknown }).empty).not.toMatch(/since (the|your) last install/i);
+    expect(model({ baseline: unknown, changes: [change] })).toMatchObject({ title: "Changes from the original teas", sourceNote: note });
   });
 
   it("says a run is in progress", () => {

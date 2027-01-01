@@ -8,8 +8,9 @@ import type { FlashableImageSet } from "../../../shared/firmware/imageSet";
 import { SOURCE, fixture, png, writeFiles } from "./contentFixture";
 
 const ID = "a".repeat(64);
-const set = (source: "stock" | "local") => ({ id: ID, source, version: "v9.9.9" }) as FlashableImageSet;
-const images = { imageSet: async (source: "stock" | "local") => set(source) };
+const set = (source: "stock" | "local", version: string) => ({ id: ID, source, version }) as FlashableImageSet;
+const imagesOf = (version: string) => ({ imageSet: async (source: "stock" | "local") => set(source, version) });
+const images = imagesOf("v1.0.0");       // the version of the bundled source below
 
 let f: Awaited<ReturnType<typeof fixture>>;
 let events: string[];
@@ -48,7 +49,7 @@ describe("baseline", () => {
     const m = await modules();
     expect(await m.record.readBaseline()).toEqual({
       from: "stock", version: null, installedAt: null, teas: SOURCE["teas.yaml"],
-      pet: "pet:sprout", theme: "theme:sprout", changedItems: [], sourceChanged: false,
+      pet: "pet:sprout", theme: "theme:sprout", changedItems: [], sourceChanged: false, contentKnown: true,
     });
     await save(m, "pet:sprout", "name: Mine\n");
     expect((await m.record.readBaseline()).changedItems).toEqual(["pet:sprout"]);
@@ -60,10 +61,18 @@ describe("baseline", () => {
     await m.record.recordInstall("stock", ID, images);
     expect(events).toEqual(["content:baseline-changed"]);
     expect(await m.record.readBaseline()).toMatchObject({
-      from: "installed", version: "v9.9.9", teas: SOURCE["teas.yaml"], changedItems: [], sourceChanged: false,
+      from: "installed", version: "v1.0.0", teas: SOURCE["teas.yaml"], changedItems: [], sourceChanged: false, contentKnown: true,
     });
     await writeFile(join(f.source, "source.json"), JSON.stringify({ version: "v1.1.0", commit: "def" }));
     expect((await m.record.readBaseline()).sourceChanged).toBe(true);
+  });
+
+  it("does not claim to know a release that is not the bundled source's version", async () => {
+    const m = await modules();
+    await m.record.recordInstall("stock", ID, imagesOf("v1.0.1"));
+    expect(await m.record.readBaseline()).toMatchObject({
+      from: "installed", version: "v1.0.1", teas: SOURCE["teas.yaml"], contentKnown: false, sourceChanged: true,
+    });
   });
 
   it("is what the build tree held for a local build, whatever is saved afterwards", async () => {
@@ -109,9 +118,18 @@ describe("recording an install", () => {
   it("forgets the record after installing a local build whose content is not known", async () => {
     const m = await modules();
     await m.record.recordInstall("stock", ID, images);
-    expect(JSON.parse(await readFile(file(), "utf8"))).toMatchObject({ source: "stock", id: ID, version: "v9.9.9" });
+    expect(JSON.parse(await readFile(file(), "utf8"))).toMatchObject({ source: "stock", id: ID, version: "v1.0.0" });
     await m.record.recordInstall("local", ID, images);
     expect(existsSync(file())).toBe(false);
+  });
+
+  it("drops the record when an install begins writing", async () => {
+    const m = await modules();
+    await m.record.recordInstall("stock", ID, images);
+    await m.record.forgetInstall();
+    expect(existsSync(file())).toBe(false);
+    expect(events).toEqual(["content:baseline-changed", "content:baseline-changed"]);
+    expect(await m.record.readBaseline()).toMatchObject({ from: "stock" });
   });
 
   it("waits for the firmware lock", async () => {

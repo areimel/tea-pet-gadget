@@ -9,6 +9,8 @@ export interface AutoSaveInput {
   saving: boolean;
   /** The text of the last save that was started; null once the file holds what is on screen. */
   attempted: string | null;
+  /** The text of the write under way, whoever started it. */
+  sending?: string | null;
 }
 
 export type SaveStateWord = "saved" | "saving" | "unsaved" | "failed";
@@ -18,8 +20,10 @@ export const shouldAutoSave = ({ text, dirty, saving, attempted }: AutoSaveInput
   dirty && !saving && text !== attempted;
 
 /** A clean document forgets the attempt, so the same text is saved again if it comes back. */
-export const nextAttempted = ({ dirty, saving, attempted }: AutoSaveInput): string | null =>
-  !dirty && !saving ? null : attempted;
+export const nextAttempted = ({ dirty, saving, attempted, sending }: AutoSaveInput): string | null => {
+  if (saving) return sending ?? attempted;
+  return dirty ? attempted : null;
+};
 
 export function saveStateOf({ text, dirty, saving, attempted }: AutoSaveInput): SaveStateWord {
   if (saving) return "saving";

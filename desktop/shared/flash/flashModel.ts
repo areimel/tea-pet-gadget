@@ -22,6 +22,8 @@ export interface InstallState {
   error: string;
   /** After success: false means the user has to restart the device by hand. */
   restarted: boolean;
+  /** After success: something about this computer's side that the user should know. */
+  note?: string;
 }
 
 export const IDLE: InstallState = { status: "idle", steps: [], step: "connect", progress: null, problems: [], error: "", restarted: false };
@@ -62,6 +64,8 @@ export interface InstallDeps<Port = unknown> {
   portOutcome(): Promise<PortOutcome>;
   openLink(port: Port): DeviceLink;
   readImage(source: ImageSource, id: string): Promise<ImagePartData[]>;
+  /** Awaited once every check has passed, just before the device is first changed. A failure stops the install. */
+  beforeWrite?(): Promise<void>;
   sleep(ms: number): Promise<void>;
 }
 

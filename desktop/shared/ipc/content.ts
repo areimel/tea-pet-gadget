@@ -46,6 +46,11 @@ export interface Baseline {
   theme: ContentId | null;
   changedItems: ContentId[];         // the in-use pet, theme or title where it differs now from the baseline
   sourceChanged: boolean;            // the app's bundled firmware source is not the one that was installed
+  /**
+   * False after installing an official release that is not the bundled source's version: the app does not
+   * hold its content, so the fields above are the bundled original content (and sourceChanged is true).
+   */
+  contentKnown: boolean;
 }
 
 export const contentIpc = {

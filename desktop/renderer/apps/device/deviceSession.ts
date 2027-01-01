@@ -20,6 +20,7 @@ export const session = createSession<SerialPort>({
   openLink: openEsptoolLink,
   readImage: (source, id) => window.app.invoke("flash:read-image", source, id),
   sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+  forgetInstall: () => window.app.invoke("flash:forget-install"),
   recordInstall: (source, id) => window.app.invoke("flash:record-install", source, id),
 });
 

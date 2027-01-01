@@ -147,8 +147,9 @@ function dropGuard(): void {
 }
 
 export function setCloseGuard(message: string | null): void {
-  if (message === null) dropGuard();
-  else guard = message;
+  guard = message;
+  // A quit that is waiting stays a quit: the page may clear the guard by saving just before it confirms.
+  if (message === null) guardConfirmed = false;
 }
 
 /** The renderer confirmed: close the window, or finish the quit that was waiting for it. */

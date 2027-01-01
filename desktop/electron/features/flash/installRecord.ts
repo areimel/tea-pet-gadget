@@ -37,6 +37,15 @@ export async function readInstallRecord(): Promise<InstallRecord | null> {
   }
 }
 
+const locked = (work: () => Promise<unknown>): Promise<unknown> =>
+  withLock(lockFile("firmware"), work, { waitMs: 30_000, what: "saving firmware" });
+
+/** Call when an install is about to change the device: from then on the record no longer describes it. */
+export async function forgetInstall(): Promise<void> {
+  await locked(() => rm(recordFile(), { force: true }));
+  host().emit("content:baseline-changed");
+}
+
 /**
  * Call after a successful install. Only the source and the id come from the caller, and they must name the set
  * saved here; the version and the content are read from our own files. A local build with no saved content (made
@@ -45,7 +54,7 @@ export async function readInstallRecord(): Promise<InstallRecord | null> {
 export async function recordInstall(
   source: ImageSource, id: string, images: Pick<ImageSetService, "imageSet"> = imageSets(),
 ): Promise<void> {
-  await withLock(lockFile("firmware"), async () => {
+  await locked(async () => {
     const set = await images.imageSet(source);
     if (!set || set.id !== id) throw new ImageSetError("That firmware has been replaced or removed. Choose it again.");
     let content: BuildContent | null;
@@ -59,14 +68,21 @@ export async function recordInstall(
     await mkdir(dirname(file), { recursive: true });
     const record: InstallRecord = { source, id, version: set.version, installedAt: Date.now(), content };
     await writeFileAtomic(file, JSON.stringify(record));
-  }, { waitMs: 30_000, what: "saving firmware" });
+  });
   host().emit("content:baseline-changed");
 }
+
+/**
+ * A release is kept with the bundled source's content, which is its content only when the versions are equal.
+ * A local build's content was captured from the build itself.
+ */
+const contentKnown = (r: InstallRecord): boolean => r.source === "local" || r.version === r.content.source.version;
 
 export async function readBaseline(): Promise<Baseline> {
   const source = await sourceInfo();
   const record = await readInstallRecord();
   const now = await currentContent(contentStore(), source);
   // The stock content is only read when it is the baseline.
-  return compareBaseline(record, record?.content ?? await stockContent(contentStore(), source), now);
+  const installed = record && { ...record, contentKnown: contentKnown(record) };
+  return compareBaseline(installed, record?.content ?? await stockContent(contentStore(), source), now);
 }

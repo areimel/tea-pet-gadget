@@ -41,6 +41,13 @@ async function imageSet(ctx: CommandContext, source: ImageSource): Promise<Flash
     : "You have not built your own firmware yet. Build it first (see 'tea-pet build --help').");
 }
 
+/** The device is about to be changed, so the note of what is on it goes first. */
+async function forget(ctx: CommandContext): Promise<void> {
+  await useEngine(ctx);
+  const { forgetInstall } = await import("../../../electron/features/flash/installRecord");
+  await forgetInstall();
+}
+
 /** Keeps what was installed, for 'content changes'. The install has happened, so a failure here is only said. */
 async function record(ctx: CommandContext, set: FlashableImageSet): Promise<boolean> {
   try {
@@ -107,6 +114,10 @@ function installDeps(ctx: CommandContext, chosen: ListedPort, open: OpenLink, po
       const parts = await (await deviceDeps().images()).readImage(source, id);
       stopIfAsked();
       return parts;
+    },
+    beforeWrite: async () => {
+      await forget(ctx);
+      stopIfAsked();
     },
     sleep: deviceDeps().sleep,
   };

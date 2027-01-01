@@ -46,7 +46,12 @@ export function InstallStatus({ state }: { state: InstallState }) {
               {state.problems.length > 0 && <ul className="list-disc pl-5">{state.problems.map((p) => <li key={p}>{p}</li>)}</ul>}
             </Notice>
           )}
-          {state.status === "done" && <Notice tone="success" title="Installed.">{successText(state.restarted)}</Notice>}
+          {state.status === "done" && (
+            <Notice tone="success" title="Installed.">
+              <p>{successText(state.restarted)}</p>
+              {state.note && <p className="font-bold">{state.note}</p>}
+            </Notice>
+          )}
         </div>
       </div>
     </SectionCard>

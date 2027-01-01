@@ -47,14 +47,19 @@ export function changesModel({ baseline, changes, known, names, status }: Change
     ...(baseline?.changedItems ?? []).map((id) => itemRow(id, names)),
   ];
   const installed = baseline?.from === "installed";
-  const sourceNote = baseline?.sourceChanged ? "The app's firmware is newer than your last install." : null;
+  // An official release of another version: what it holds is not known here.
+  const unknown = installed && !baseline.contentKnown;
+  const sourceNote = unknown
+    ? `Compared with the original teas of this app; your gadget has firmware ${baseline.version}.`
+    : baseline?.sourceChanged ? "The app's firmware is newer than your last install." : null;
   const nothingToInstall = known && installed && rows.length === 0 && !baseline.sourceChanged;
   const working = WORKING[status];
   const count = rows.length === 0 ? null : rows.length === 1 ? "1 change" : `${rows.length} changes`;
   const model = { rows, sourceNote, nothingToInstall, empty: null, badge: working ? "In progress" : count };
   if (working) return { ...model, title: working };
-  if (rows.length > 0) return { ...model, title: "Not on your gadget yet" };
+  if (rows.length > 0) return { ...model, title: unknown ? "Changes from the original teas" : "Not on your gadget yet" };
   if (!baseline || !known) return { ...model, title: "Changes", badge: null, empty: "Looking for changes…" };
+  if (unknown) return { ...model, title: "Changes", empty: "Your teas are the same as the original teas of this app." };
   return installed
     ? { ...model, title: "No changes since your last install", empty: "Nothing has changed since the last install from this app." }
     : { ...model, title: "Nothing changed yet", empty: "These are the original teas. Change a steep below and it will show up here." };

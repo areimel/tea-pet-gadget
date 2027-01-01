@@ -81,7 +81,7 @@ export function buildAndInstallView(s: BuildAndInstallState, now: number): Build
       };
     }
     case "needsInstallClick": return { ...view, headline: "Your firmware is ready", buttons: [NOW, CANCEL] };
-    case "done": return { ...view, headline: "Installed", success: successText(s.install.restarted) };
+    case "done": return { ...view, headline: "Installed", success: [successText(s.install.restarted), s.install.note].filter(Boolean).join(" ") };
     case "cancelled": return { ...view, headline: PHASE_WORDS.cancelled };
     case "failed": {
       if (s.message) return { ...view, headline: "It could not be done", buttons: s.built ? [NOW, AGAIN] : [AGAIN] };

@@ -711,7 +711,7 @@
           "name": "content changes",
           "usage": "tea-pet content changes [options]",
           "summary": "Show what you have changed since the firmware you last installed from here.",
-          "details": "With nothing installed from this computer yet, your content is compared with the shipped content. Installing with the app or with 'device install' sets the point to compare with.",
+          "details": "With nothing installed from this computer yet, your content is compared with the shipped content. Installing with the app or with 'device install' sets the point to compare with. After installing an official release of another version than this app's firmware, what it holds is not known, so the original content is compared.",
           "args": [],
           "flags": [],
           "examples": [
