@@ -1,6 +1,6 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import { expect, expectText, invokeIn, test } from "./app";
+import { expect, expectText, invokeIn, sidebarLink, test } from "./app";
 import { contentItems, hasUserFile, sectionLink } from "./studio";
 import type { ElectronApplication } from "@playwright/test";
 
@@ -40,7 +40,7 @@ test("saves the user's content to a file and loads it again from the Build secti
 test("an editor with unsaved changes asks before its sheet can be left", async ({ launch }) => {
   const { page } = await launch(sectionLink("teas"));
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await page.getByRole("button", { name: /^Go to home/i }).click();   // the only way from a sheet to another
+  await sidebarLink(page, "Home").click();
   const dialog = page.getByRole("dialog", { name: "Leave this sheet?" });
   await expect(dialog).toContainText("unsaved changes");
   await dialog.getByRole("button", { name: "Stay here" }).click();

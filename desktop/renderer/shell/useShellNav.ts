@@ -10,7 +10,7 @@ const reducer = (route: Route, action: RouterAction): Route => routerReducer(rou
 
 /**
  * Route state plus the navigation guard. `navigate` asks `confirm` first when a sheet has set a guard message
- * and the move would leave that sheet; the router itself stays pure.
+ * and the move would leave that screen; the router itself stays pure.
  */
 export function useShellNav(confirm: (o: ConfirmOptions) => Promise<boolean>) {
   const [route, dispatch] = useReducer(reducer, { view: "home" } as Route);

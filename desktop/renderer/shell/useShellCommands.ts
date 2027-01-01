@@ -18,6 +18,7 @@ interface Options {
   navigate(action: RouterAction): void;
   togglePalette(): void;
   toggleHelp(): void;
+  toggleSidebar(): void;
   openMenu(): void;
   checkUpdates(): void;
   /** False while a dialog owns the keyboard: neither keys nor menu accelerators run commands then. */
@@ -29,7 +30,7 @@ interface Options {
  * (`menu:command`), and the palette (which calls `registry.run`). Also tells the native menu which app is active.
  */
 export function useShellCommands(o: Options): void {
-  const { registry, commands, activeApp, navigate, togglePalette, toggleHelp, openMenu, checkUpdates } = o;
+  const { registry, commands, activeApp, navigate, togglePalette, toggleHelp, openMenu, checkUpdates, toggleSidebar } = o;
   const [keepOnTop, setKeepOnTop] = useSetting("keepOnTop");
   const { canKeepOnTop } = useWindowFrame();
 
@@ -37,6 +38,8 @@ export function useShellCommands(o: Options): void {
     const handlers: Record<string, () => void> = {
       "shell.settings": () => navigate({ type: "settings" }),
       "shell.home": () => navigate({ type: "home" }),
+      "shell.help": () => navigate({ type: "help" }),
+      "shell.sidebar": toggleSidebar,
       "shell.palette": togglePalette,
       "shell.shortcuts": toggleHelp,
       "shell.menu": openMenu,
@@ -47,7 +50,7 @@ export function useShellCommands(o: Options): void {
     if (canKeepOnTop) handlers["shell.keepOnTop"] = () => setKeepOnTop(!keepOnTop);
     for (const a of APPS) handlers[`go.${a.id}`] = () => navigate({ type: "open", appId: a.id });
     return registry.register(handlers);
-  }, [registry, navigate, togglePalette, toggleHelp, openMenu, checkUpdates, canKeepOnTop, keepOnTop, setKeepOnTop]);
+  }, [registry, navigate, togglePalette, toggleHelp, openMenu, checkUpdates, toggleSidebar, canKeepOnTop, keepOnTop, setKeepOnTop]);
 
   useShortcuts(commands, registry.table, o.commandsEnabled);
 

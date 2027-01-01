@@ -5,18 +5,16 @@ import type { HandlerRegistry } from "./handlerRegistry";
 import { useLatest } from "../hooks/useLatest";
 
 export type SaveState = "saved" | "saving" | "unsaved" | "error";
-export interface TitleInfo { count?: string; saveState?: SaveState }      // count: "12 notes"
+export interface TitleInfo { count?: string; saveState?: SaveState }      // the footer shows saveState
 export interface ConfirmOptions { title: string; body?: string; confirmLabel: string; cancelLabel?: string; danger?: boolean }
 export interface ShellApi {
   route: Route;
-  /** `index` is 0-based (registry position); the title block prints index + 1. */
-  sheet: { index: number; total: number } | null;     // null on home and settings
   navigate(action: RouterAction): void;
   toast(kind: ToastKind, message: string, action?: ToastAction): void;
   confirm(o: ConfirmOptions): Promise<boolean>;
   /** Tooltip text for a command id of the active sheet or the shell ("Pin note (Ctrl+P)"), from the command table. */
   hint(id: string): string;
-  /** Opens the update dialog (the title bar chip, Settings > About and the palette command all come here). */
+  /** Opens the update dialog (the header chip, Settings > About and the palette command all come here). */
   openUpdate(): void;
 }
 
@@ -48,7 +46,7 @@ export function useShell(): ShellApi { return need(useContext(ApiContext)); }
 /** Tooltip text for a command id, read from the command table. */
 export function useHint(): (id: string) => string { return useShell().hint; }
 
-/** Sets the title block's count and save state while mounted, and clears them on unmount. */
+/** Sets the screen's count and save state while mounted, and clears them on unmount. */
 export function useTitleInfo(info: TitleInfo): void {
   const { setTitleInfo } = need(useContext(InternalsContext));
   useEffect(() => {

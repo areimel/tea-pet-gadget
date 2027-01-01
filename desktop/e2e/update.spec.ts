@@ -14,7 +14,7 @@ const release = (body: string) => ({
 test.describe("without a feed", () => {
   test("no chip is shown", async ({ launch }) => {
     const { page } = await launch();
-    await expect(page.getByRole("list", { name: "Sheet index" })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Sidebar" })).toBeVisible();
     await expect(page.locator(".update-chip")).toHaveCount(0);
   });
 });

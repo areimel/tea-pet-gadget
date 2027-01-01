@@ -3,6 +3,7 @@ import type { AppDefinition } from "../types";
 
 export const themes: AppDefinition = {
   id: "themes",
+  group: "customise",
   name: "Themes",
   icon: "palette",
   summary: "Recolour and rearrange the screens",

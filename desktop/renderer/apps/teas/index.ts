@@ -3,6 +3,7 @@ import type { AppDefinition } from "../types";
 
 export const teas: AppDefinition = {
   id: "teas",
+  group: "customise",
   name: "Teas",
   icon: "cup",
   summary: "Edit the teas, temperatures and steep times",

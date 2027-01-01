@@ -1,9 +1,18 @@
-import { expect, test } from "./app";
+import { expect, sidebarLink, test } from "./app";
 
 // The custom window frame: in-app window controls and the "..." menu.
 test("window controls are present", async ({ launch }) => {
   const { page } = await launch();
   for (const name of ["Minimize", "Maximize", "Close"]) await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+});
+
+test("the sidebar closes to icons and keeps its names", async ({ launch }) => {
+  const { page } = await launch();
+  const toggle = page.getByRole("button", { name: "Show or hide the sidebar" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(sidebarLink(page, "Teas")).toHaveAttribute("title", /^Teas/);
 });
 
 test("the pin keeps the window on top (X11 display)", async ({ launch }) => {

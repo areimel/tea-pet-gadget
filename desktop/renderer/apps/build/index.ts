@@ -3,6 +3,7 @@ import type { AppDefinition } from "../types";
 
 export const build: AppDefinition = {
   id: "build",
+  group: "gadget",
   name: "Build",
   icon: "hammer",
   summary: "Build your own firmware and install it",

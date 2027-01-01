@@ -91,8 +91,8 @@ export type Invoke = (channel: string, ...args: unknown[]) => Promise<unknown>;
 export const invokeIn = <T = unknown>(page: Page, channel: string, ...args: unknown[]): Promise<T> =>
   page.evaluate(([c, a]) => (window as unknown as { app: { invoke: Invoke } }).app.invoke(c as string, ...(a as unknown[])), [channel, args] as const) as Promise<T>;
 
-/** Names of the apps on the sheet index (the registry names are the capitalised ids). The e2e build includes the dev apps. */
-export const DEMOS = ["Device", "Teas", "Pets", "Themes", "Build", "Styleguide"] as const;
+/** Names of the sections in sidebar order (the capitalised registry ids). The e2e build includes the dev apps. */
+export const DEMOS = ["Teas", "Pets", "Themes", "Build", "Device", "Styleguide"] as const;
 
 /** Fails when the shell shows an error sheet ("This sheet stopped working") instead of the app. */
 export async function expectNoErrorSheet(page: Page): Promise<void> {
@@ -100,10 +100,11 @@ export async function expectNoErrorSheet(page: Page): Promise<void> {
   await expect(page.locator(".error-sheet")).toHaveCount(0);
 }
 
-/** Opens a demo by its registry id ("notes"): goes home if needed, then clicks its sheet-index row. */
+/** A sidebar link by its words. A badge ("2 edited") may follow them. */
+export const sidebarLink = (page: Page, name: string) =>
+  page.getByRole("complementary", { name: "Sidebar" }).getByRole("link", { name: new RegExp(`^${name}`) });
+
+/** Opens a section by its registry id ("teas") from the sidebar. */
 export async function openApp(page: Page, appId: string): Promise<void> {
-  const name = appId.charAt(0).toUpperCase() + appId.slice(1);   // registry names are the capitalised ids
-  const row = page.locator(".sheet-row").filter({ has: page.locator(".sheet-name", { hasText: new RegExp(`^${name}$`) }) });
-  if (!(await row.isVisible())) await page.getByRole("button", { name: /^Go to home/i }).click();
-  await row.click();
+  await sidebarLink(page, appId.charAt(0).toUpperCase() + appId.slice(1)).click();   // registry names are the capitalised ids
 }

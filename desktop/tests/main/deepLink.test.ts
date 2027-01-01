@@ -4,7 +4,8 @@ import { argvLink, parseDeepLink } from "../../electron/features/deepLinkParse";
 const ID = "0123456789abcdef";
 
 describe("parseDeepLink", () => {
-  it("parses the three forms", () => {
+  it("parses the known forms", () => {
+    expect(parseDeepLink("tea-pet-studio://help")).toEqual({ view: "help" });
     expect(parseDeepLink("tea-pet-studio://home")).toEqual({ view: "home" });
     expect(parseDeepLink("tea-pet-studio://settings")).toEqual({ view: "settings" });
     expect(parseDeepLink("tea-pet-studio://open/teas")).toEqual({ view: "app", appId: "teas" });
@@ -28,7 +29,7 @@ describe("parseDeepLink", () => {
   });
   it("rejects extra segments, queries, fragments and long input", () => {
     for (const u of [
-      `tea-pet-studio://open/teas/${ID}/more`, "tea-pet-studio://home/x", "tea-pet-studio://settings/x",
+      `tea-pet-studio://open/teas/${ID}/more`, "tea-pet-studio://home/x", "tea-pet-studio://help/x", "tea-pet-studio://settings/x",
       "tea-pet-studio://open/teas?x=1", "tea-pet-studio://open/teas#top", `tea-pet-studio://open/${"a".repeat(300)}`,
       "tea-pet-studio://open/teas ", "tea-pet-studio://open/no tes",
     ]) expect(parseDeepLink(u)).toBeNull();

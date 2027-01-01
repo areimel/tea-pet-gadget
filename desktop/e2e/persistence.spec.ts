@@ -9,4 +9,5 @@ test("settings survive a relaunch", async ({ launch, relaunch }) => {
 
   ({ page } = await relaunch());
   expect(await invokeIn<{ notifications: boolean; sidebarOpen: boolean }>(page, "settings:get")).toMatchObject({ notifications: false, sidebarOpen: false });
+  await expect(page.getByRole("button", { name: "Show or hide the sidebar" })).toHaveAttribute("aria-expanded", "false");
 });

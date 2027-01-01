@@ -14,14 +14,14 @@ interface State { error: Error | null; attempt: number; key: string }
 function Fallback({ error, onReload }: { error: Error; onReload(): void }) {
   const { navigate } = useShell();
   return (
-    <div className="app-root error-sheet">
+    <div className="app-root error-sheet grid place-items-center p-5">
       <EmptyState
         icon="warning" title="This sheet stopped working"
         body={`Something went wrong while drawing it: ${error.message || "unknown error"}. Your saved data is not affected.`}
         action={(
-          <div className="error-sheet-actions">
+          <div className="flex justify-center gap-3">
             <Button onClick={onReload}>Reload this sheet</Button>
-            <Button variant="quiet" onClick={() => navigate({ type: "home" })}>Back to index</Button>
+            <Button variant="quiet" onClick={() => navigate({ type: "home" })}>Go to home</Button>
           </div>
         )}
       />

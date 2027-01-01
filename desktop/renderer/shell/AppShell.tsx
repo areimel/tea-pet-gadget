@@ -3,30 +3,33 @@ import { brand } from "@tea-pet/brand";
 import { APPS } from "../apps/registry";
 import { Spinner } from "../components/common/Spinner";
 import { ToastHost, useToasts } from "../components/common/Toast";
+import { home } from "../home/homeDefinition";
+import { useEditedTeas } from "../hooks/useEditedTeas";
+import { useSetting } from "../hooks/useSettings";
 import { useUpdate } from "../hooks/useUpdate";
-import { CREDITS } from "../utils/credits";
 import { IS_MAC } from "../utils/platform";
+import { AppSidebar } from "./AppSidebar";
 import { CommandPalette } from "./CommandPalette";
 import { ErrorBoundary } from "./ErrorBoundary";
-import { Home } from "./Home";
-import { Rail } from "./Rail";
+import { Header } from "./Header";
 import { ShellProvider, type ShellApi, type ShellInternals, type TitleInfo } from "./ShellContext";
 import { ShortcutHelp } from "./ShortcutHelp";
-import { TitleBar } from "./TitleBar";
-import { TitleBlock } from "./TitleBlock";
+import { StatusFooter } from "./StatusFooter";
 import { UpdateDialog } from "./UpdateDialog";
 import { activeCommands, hintFor, keyFor } from "./commandTable";
 import { createHandlerRegistry } from "./handlerRegistry";
 import { fire } from "./ipcSafe";
-import { titleBlockModel } from "./shellModel";
+import { saveStatus } from "./shellModel";
+import { editedBadges, sidebarModel } from "./sidebarModel";
 import { useConfirm } from "./useConfirm";
 import { useShellCommands } from "./useShellCommands";
 import { useShellEvents } from "./useShellEvents";
 import { useShellNav } from "./useShellNav";
 
 const SettingsScreen = lazy(() => import("../settings/SettingsScreen").then((m) => ({ default: m.SettingsScreen })));
+const HelpScreen = lazy(() => import("../help/HelpScreen"));
 
-/** The frame: title bar, rail, the sheet that is open, and the footer with the title block. */
+/** The frame: header, sidebar, the screen that is open, and the status footer. */
 export function AppShell() {
   const toasts = useToasts();
   const confirm = useConfirm();
@@ -34,16 +37,18 @@ export function AppShell() {
   const [registry] = useState(createHandlerRegistry);
   const [titleInfo, setTitleInfo] = useState<TitleInfo | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useSetting("sidebarOpen");
+  const editedTeas = useEditedTeas();
   const update = useUpdate();
 
-  const appIndex = route.view === "app" ? APPS.findIndex((a) => a.id === route.appId) : -1;
-  const app = appIndex >= 0 ? APPS[appIndex] : null;
+  const app = route.view === "home" ? home : route.view === "app" ? APPS.find((a) => a.id === route.appId) ?? null : null;
   const commands = useMemo(() => activeCommands(app, APPS), [app]);
   const togglePalette = useCallback(() => setPaletteOpen((v) => !v), []);
-  const toggleHelp = useCallback(() => setHelpOpen((v) => !v), []);
+  const toggleShortcuts = useCallback(() => setShortcutsOpen((v) => !v), []);
+  const toggleSidebar = useCallback(() => setSidebarOpen(!sidebarOpen), [sidebarOpen, setSidebarOpen]);
   const openMenu = useCallback(() => setMenuOpen(true), []);
   const openUpdate = useCallback(() => setUpdateOpen(true), []);
   const { check: checkNow } = update;
@@ -53,54 +58,50 @@ export function AppShell() {
       else toasts.push(s ? "info" : "error", s ? "You have the latest version." : "Could not check for updates.");
     });
   }, [checkNow, toasts.push]);
-  const commandsEnabled = !paletteOpen && !helpOpen && !confirm.open && !updateOpen;
+  const commandsEnabled = !paletteOpen && !shortcutsOpen && !confirm.open && !updateOpen;
 
   useShellCommands({
-    registry, commands, activeApp: app, navigate, togglePalette, toggleHelp, openMenu, checkUpdates, commandsEnabled,
+    registry, commands, activeApp: app, navigate, togglePalette, toggleHelp: toggleShortcuts, toggleSidebar, openMenu,
+    checkUpdates, commandsEnabled,
   });
   useShellEvents({ navigate, confirm: confirm.confirm });
 
-  const name = app?.name ?? (route.view === "settings" ? "Settings" : "Sheet index");
+  const name = app?.name ?? (route.view === "help" ? "Help" : "Settings");
   useEffect(() => { document.title = route.view === "home" ? brand.name : `${name} - ${brand.name}`; }, [route.view, name]);
 
   const hintOf = useCallback((id: string) => hintFor(commands, id, IS_MAC), [commands]);
   const api = useMemo<ShellApi>(() => ({
-    route, sheet: appIndex >= 0 ? { index: appIndex, total: APPS.length } : null,
-    navigate, toast: toasts.push, confirm: confirm.confirm, hint: hintOf, openUpdate,
-  }), [route, appIndex, navigate, toasts.push, confirm.confirm, hintOf, openUpdate]);
+    route, navigate, toast: toasts.push, confirm: confirm.confirm, hint: hintOf, openUpdate,
+  }), [route, navigate, toasts.push, confirm.confirm, hintOf, openUpdate]);
   const internals = useMemo<ShellInternals>(() => ({ registry, setTitleInfo, setGuard }), [registry, setGuard]);
 
   const logError = (e: Error) => fire(() => window.app.invoke("log:write", "error", `${name}: ${e.stack ?? e.message}`.slice(0, 2000)), "Writing the log");
   const runnable = paletteOpen ? commands.filter((c) => registry.has(c.id)) : [];
-
-  let content;
-  if (route.view === "home") {
-    content = <Home apps={APPS} onOpen={(appId) => navigate({ type: "open", appId })} />;
-  } else {
-    const Sheet = app ? app.component : SettingsScreen;
-    content = (
-      <ErrorBoundary resetKey={app?.id ?? "settings"} onError={logError}>
-        <Suspense fallback={<div className="app-root shell-loading"><Spinner label={`Loading ${name}`} /></div>}><Sheet /></Suspense>
-      </ErrorBoundary>
-    );
-  }
+  const Screen = app ? app.component : route.view === "help" ? HelpScreen : SettingsScreen;
+  const sidebar = sidebarModel({ home, apps: APPS, route, open: sidebarOpen, badges: editedBadges(editedTeas) });
 
   return (
     <ShellProvider api={api} internals={internals}>
-      <div className="shell" data-view={route.view}>
-        <TitleBar
-          name={name} hintOf={hintOf} paletteKey={keyFor(commands, "shell.palette")} onPalette={togglePalette}
-          onSettings={() => navigate({ type: "settings" })}
+      <div className="relative flex h-full flex-col" data-view={route.view}>
+        <Header
+          name={name} sidebarOpen={sidebarOpen} onSidebar={toggleSidebar} hintOf={hintOf}
+          paletteKey={keyFor(commands, "shell.palette")} onPalette={togglePalette}
           app={app} registry={registry} commandsEnabled={commandsEnabled} menuOpen={menuOpen} onMenuOpenChange={setMenuOpen}
           update={update.state} onUpdate={openUpdate}
         />
-        {route.view !== "home" && <Rail apps={APPS} route={route} hintOf={hintOf} navigate={navigate} />}
-        <main className="shell-content" id="content">{content}</main>
-        <footer className="shell-footer">
-          <TitleBlock model={titleBlockModel(route, brand.name, APPS.length, appIndex, titleInfo ?? {}, CREDITS.version)} />
-        </footer>
+        <div className="flex min-h-0 flex-1">
+          <AppSidebar model={sidebar} open={sidebarOpen} navigate={navigate} />
+          <main className="tufts relative min-h-0 min-w-0 flex-1 overflow-auto" id="content">
+            <ErrorBoundary resetKey={app?.id ?? route.view} onError={logError}>
+              <Suspense fallback={<div className="app-root grid place-items-center"><Spinner label={`Loading ${name}`} /></div>}><Screen /></Suspense>
+            </ErrorBoundary>
+          </main>
+        </div>
+        <StatusFooter status={saveStatus(titleInfo)} />
+        {/* A failed save is the one state worth interrupting for; "Saving" and "Saved" would be read on every pause in typing. */}
+        {titleInfo?.saveState === "error" && <span role="alert" className="visually-hidden">Save failed</span>}
         {paletteOpen && <CommandPalette commands={runnable} onRun={(id) => registry.run(id)} onClose={() => setPaletteOpen(false)} />}
-        {helpOpen && <ShortcutHelp commands={commands} onClose={() => setHelpOpen(false)} />}
+        {shortcutsOpen && <ShortcutHelp commands={commands} onClose={() => setShortcutsOpen(false)} />}
         {updateOpen && <UpdateDialog update={update} onClose={() => setUpdateOpen(false)} />}
         {confirm.node}
         <ToastHost items={toasts.items} onDismiss={toasts.dismiss} />
