@@ -1,6 +1,7 @@
 // One build, step by step: sync the tree, check it, compile, package, register. Everything it touches is passed in.
 import { join } from "node:path";
 import type { ValidationResult } from "../../../shared/ipc/content";
+import type { BuildContent } from "./baseline";
 import type { BuildEvent, StepPhase } from "./buildState";
 import type { RunOptions, RunResult } from "./process";
 import type { Command } from "./toolchainPaths";
@@ -16,7 +17,8 @@ export interface StepDeps {
   run(o: RunOptions): Promise<RunResult>;
   makeOutputDir(): Promise<string>;
   removeDir(dir: string): Promise<void>;
-  register(dir: string): Promise<unknown>;
+  capture(tree: string): Promise<BuildContent>;      // what the tree holds, before anything can change it
+  register(dir: string): Promise<{ id: string }>;    // the saved image set
 }
 
 export interface StepInput { version: string; commit: string; signal: AbortSignal }
@@ -40,8 +42,13 @@ export class BuildFailure extends Error {
   constructor(readonly phase: StepPhase, detail: string) { super(detail); }
 }
 
-/** Returns the hash of the content that was built, or null when it changed while the tree was copied. */
-export async function runBuildSteps(d: StepDeps, input: StepInput, hooks: StepHooks): Promise<string | null> {
+export interface BuiltResult {
+  planHash: string | null;                           // null when the content changed while the tree was copied
+  image: string;                                     // the saved image set's id
+  content: BuildContent;
+}
+
+export async function runBuildSteps(d: StepDeps, input: StepInput, hooks: StepHooks): Promise<BuiltResult> {
   const { signal, version } = input;
   let phase: StepPhase = "preparing";
   const enter = (next: StepPhase): void => {
@@ -67,7 +74,8 @@ export async function runBuildSteps(d: StepDeps, input: StepInput, hooks: StepHo
     if (!python) throw new Error("Python is not installed");
     const before = await d.planHash();
     const tree = await d.prepareTree();
-    const built = before === (await d.planHash()) ? before : null;
+    const planHash = before === (await d.planHash()) ? before : null;
+    const content = await d.capture(tree);
 
     enter("validating");
     const result = await d.check(tree, python, signal);
@@ -85,8 +93,8 @@ export async function runBuildSteps(d: StepDeps, input: StepInput, hooks: StepHo
       join(tree, "scripts", "package_firmware.py"), "--project", tree, "--output", output, "--env", d.envName,
       "--version", version, "--commit", input.commit, "--check-version",
     ], tree, d.toolEnv());
-    await d.register(output);
-    return built;
+    const { id: image } = await d.register(output);
+    return { planHash, image, content };
   } catch (e) {
     if (signal.aborted || e instanceof BuildFailure) throw e;
     throw new BuildFailure(phase, e instanceof Error ? e.message : String(e));

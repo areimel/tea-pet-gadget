@@ -708,6 +708,22 @@
           "longRunning": false
         },
         {
+          "name": "content changes",
+          "usage": "tea-pet content changes [options]",
+          "summary": "Show what you have changed since the firmware you last installed from here.",
+          "details": "With nothing installed from this computer yet, your content is compared with the shipped content. Installing with the app or with 'device install' sets the point to compare with.",
+          "args": [],
+          "flags": [],
+          "examples": [
+            "tea-pet content changes",
+            "tea-pet content changes --json"
+          ],
+          "changes": "nothing",
+          "destructive": false,
+          "overwrites": false,
+          "longRunning": false
+        },
+        {
           "name": "content image list",
           "usage": "tea-pet content image list <item> [options]",
           "summary": "List an item's pictures and their sizes.",
@@ -3084,7 +3100,7 @@
           "flags": [],
           "examples": [
             "tea-pet settings get",
-            "tea-pet settings get mode --json"
+            "tea-pet settings get notifications --json"
           ],
           "changes": "nothing",
           "destructive": false,
@@ -3108,19 +3124,19 @@
             },
             {
               "name": "value",
-              "description": "The new value; 'none' clears the accent or the skipped version",
+              "description": "The new value; 'none' clears the skipped version",
               "required": true,
               "variadic": false,
               "type": "string",
               "choices": null,
-              "note": "The new value; 'none' clears the accent or the skipped version (needed)"
+              "note": "The new value; 'none' clears the skipped version (needed)"
             }
           ],
           "flags": [],
           "examples": [
-            "tea-pet settings set mode dark",
             "tea-pet settings set notifications no",
-            "tea-pet settings set accent none"
+            "tea-pet settings set keepOnTop yes",
+            "tea-pet settings set skippedVersion none"
           ],
           "changes": "settings",
           "destructive": false,

@@ -38,11 +38,16 @@ export function readTeas(value: unknown): Tea[] | null {
 
 export const teaTitle = (tea: Tea): string => tea.name.trim() || "Unnamed tea";
 
+/** A water temperature as the app writes it. Empty when there is none. */
+export function tempLabel(value: unknown): string {
+  const temp = inputText(value);
+  return temp === "" ? "" : `${temp} °C`;
+}
+
 export function teaSummary(tea: Tea): string {
   if (!tea.readable) return "Not set up as a tea";
-  const temp = inputText(tea.temp);
   const count = tea.steeps?.length ?? 0;
-  return `${temp === "" ? "No temperature" : `${temp} °C`} · ${count === 1 ? "1 steep" : `${count} steeps`}`;
+  return `${tempLabel(tea.temp) || "No temperature"} · ${count === 1 ? "1 steep" : `${count} steeps`}`;
 }
 
 /** 90 -> "1:30". Empty for anything that is not a whole number of seconds. */

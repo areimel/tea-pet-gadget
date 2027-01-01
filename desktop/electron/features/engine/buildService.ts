@@ -3,6 +3,7 @@
 import { isBuilding } from "../../../shared/buildPhases";
 import type { BuildState } from "../../../shared/ipc/build";
 import type { ToolchainState } from "../../../shared/ipc/toolchain";
+import { healContent, type BuildContent } from "./baseline";
 import { createBuildLog } from "./buildLog";
 import { initialBuildState, reduceBuild, type BuildEvent } from "./buildState";
 import { BUILD_ERRORS, BuildFailure, runBuildSteps, type StepDeps } from "./buildSteps";
@@ -13,13 +14,21 @@ export const RUNNING_MESSAGE = "A build is already running.";
 export const NOT_READY_MESSAGE = "Set up the build tools first, then build.";
 
 /** The last successful build, kept across restarts. */
-export interface LastBuild { version: string; planHash: string | null; time: number; toolsKey: string }
+export interface LastBuild {
+  version: string; planHash: string | null; time: number; toolsKey: string;
+  image?: string;                           // the saved image set's id
+  content?: BuildContent;                   // what went into it, for the install record
+}
 
 export function healLastBuild(x: unknown): LastBuild | null {
   const o = (x ?? {}) as Record<string, unknown>;
   const { version, planHash, time, toolsKey } = o;
   if (typeof version !== "string" || typeof time !== "number" || typeof toolsKey !== "string") return null;
-  return { version, time, toolsKey, planHash: typeof planHash === "string" ? planHash : null };
+  const content = healContent(o.content);
+  return {
+    version, time, toolsKey, planHash: typeof planHash === "string" ? planHash : null,
+    ...(typeof o.image === "string" && content ? { image: o.image, content } : {}),
+  };
 }
 
 export interface BuildDeps extends StepDeps {
@@ -73,8 +82,8 @@ export function createBuildService(d: BuildDeps) {
   async function build(signal: AbortSignal, release: () => void): Promise<void> {
     const { firmwareVersion: version, sourceCommit: commit } = state.workspace;
     try {
-      const planHash = await runBuildSteps(d, { version, commit, signal }, { event: dispatch, line });
-      last = { version, planHash, time: (d.now ?? Date.now)(), toolsKey: await d.toolsKey() };
+      const built = await runBuildSteps(d, { version, commit, signal }, { event: dispatch, line });
+      last = { version, ...built, time: (d.now ?? Date.now)(), toolsKey: await d.toolsKey() };
       await d.writeLast(last).catch((e: unknown) => d.log(`Could not save the build's summary: ${String(e)}`));
       await refresh();
       buildLog.flush();

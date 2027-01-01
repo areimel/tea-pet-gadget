@@ -11,6 +11,7 @@ import { writeFileAtomic } from "../features/engine/sourceFs";
 import { validateContent } from "../features/engine/validate";
 import { contentStore, sourceDir } from "../features/engine/workspace";
 import { confirmReplace, pickOpenFile, pickSaveFile } from "../features/files";
+import { readBaseline } from "../features/flash/installRecord";
 import { getWindow } from "../window";
 import { emit, handle } from "./handle";
 import { v } from "./validate";
@@ -67,7 +68,11 @@ async function importContent() {
 }
 
 export function register(): void {
-  contentStore().onChange((items) => emit("content:changed", items));
+  contentStore().onChange((items) => {
+    emit("content:changed", items);
+    emit("content:baseline-changed");
+  });
+  handle("content:baseline", v.none, readBaseline);
   handle("content:list", v.none, () => contentStore().list());
   handle("content:read", v.args(id), (i) => contentStore().read(i));
   handle("content:read-other", v.args(id, fileName), (i, name) => contentStore().readOther(i, name));

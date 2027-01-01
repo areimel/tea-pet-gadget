@@ -182,6 +182,26 @@ describe("device install", () => {
   });
 });
 
+describe("the install record", () => {
+  it("notes what was installed, which 'content changes' then compares with", async () => {
+    fakes();
+    const own = await tempDir("tea-installed-");
+    const run = (argv: string[]) => cli([...argv, "--data-dir", own]);
+    const before = await run(["content", "changes", "--json"]);
+    expect(lines(before.out).at(-1).data).toMatchObject({ from: "stock", version: null, teaChanges: [], changedItems: [] });
+    const done = await run(["device", "install", "--yes", "--json"]);
+    expect(lines(done.out).at(-1).data).toMatchObject({ recorded: true });
+    expect((await run(["content", "set", "teas", "teas[0].temp_c", "75", "--no-check"])).code).toBe(0);
+    const after = await run(["content", "changes", "--json"]);
+    expect(lines(after.out).at(-1).data).toMatchObject({
+      from: "installed", version: "v1.0.0", editedTeas: 1, sourceChanged: false,
+      teaChanges: [{ what: "Green, water", from: "80 °C", to: "75 °C" }],
+    });
+    expect((await run(["content", "changes"])).out).toContain("Green, water: 80 °C -> 75 °C");
+    await rm(own, { recursive: true, force: true });
+  });
+});
+
 describe("device info", () => {
   it("needs --yes, because it restarts the device", async () => {
     const f = fakes();

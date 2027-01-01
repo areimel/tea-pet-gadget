@@ -144,7 +144,8 @@ export class ContentStore {
     return { sourceFiles, userFiles, items, state, activePet, activeTheme };
   }
 
-  private async stockTheme(sourceFiles: readonly string[]): Promise<string | null> {
+  /** The theme the stock config.yaml names. */
+  async stockTheme(sourceFiles: readonly string[]): Promise<string | null> {
     if (!sourceFiles.includes("config.yaml")) return null;
     try {
       const theme = getIn(String(await this.readSource("config.yaml")), ["ui", "theme"]);

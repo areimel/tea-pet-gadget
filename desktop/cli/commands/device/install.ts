@@ -1,5 +1,6 @@
 import { defineCommand, type CommandContext } from "../../command";
 import { confirmed } from "../../context";
+import { useEngine } from "../../engine";
 import { cancelled, failed, usageError } from "../../errors";
 import { type InstallDeps, type InstallState, type StepId, successText } from "../../../shared/flash/flashModel";
 import type { FlashableImageSet, ImageSource } from "../../../shared/firmware/imageSet";
@@ -38,6 +39,19 @@ async function imageSet(ctx: CommandContext, source: ImageSource): Promise<Flash
   throw failed(source === "stock"
     ? "The official release has not been downloaded yet. Run 'tea-pet firmware fetch' first, or add --fetch."
     : "You have not built your own firmware yet. Build it first (see 'tea-pet build --help').");
+}
+
+/** Keeps what was installed, for 'content changes'. The install has happened, so a failure here is only said. */
+async function record(ctx: CommandContext, set: FlashableImageSet): Promise<boolean> {
+  try {
+    await useEngine(ctx);
+    const { recordInstall } = await import("../../../electron/features/flash/installRecord");
+    await recordInstall(set.source, set.id, await deviceDeps().images());
+    return true;
+  } catch (e) {
+    ctx.emitProgress({ message: `Installed, but this could not be noted down: ${e instanceof Error ? e.message : String(e)}` });
+    return false;
+  }
 }
 
 function plan(set: FlashableImageSet, port: string, erase: boolean): string {
@@ -148,7 +162,9 @@ export const install = defineCommand({
       const details = { ...(state.problems.length ? { problems: state.problems } : {}), ...(hint ? { hint } : {}) };
       throw failed(state.error, Object.keys(details).length ? details : undefined);
     }
+    const recorded = await record(ctx, set);
     return {
+      recorded,
       status: state.status, port: path, source: set.source, version: set.version, erased: erase,
       steps: state.steps, restarted: state.restarted, problems: state.problems,
     };
