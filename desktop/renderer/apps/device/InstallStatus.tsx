@@ -1,45 +1,54 @@
+import { successText, type InstallState } from "../../../shared/flash/flashModel";
+import { Icon, type IconName } from "../../components/common/Icon";
+import { Notice } from "../../components/common/Notice";
+import { ProgressBar } from "../../components/common/ProgressBar";
+import { SectionCard } from "../../components/common/SectionCard";
 import { StatusDot, type StatusTone } from "../../components/common/StatusDot";
-import { SectionHead } from "../../components/common/SectionHead";
-import { successText } from "../../../shared/flash/flashModel";
+import { cn } from "../../utils/cn";
 import { percent, progressText, stepViews, type StepStatus } from "./deviceView";
-import type { InstallState } from "../../../shared/flash/flashModel";
 
-const LOOK: Record<StepStatus, { tone: StatusTone; word: string }> = {
-  done: { tone: "success", word: "Done" },
-  current: { tone: "accent", word: "Working" },
-  failed: { tone: "danger", word: "Stopped" },
-  waiting: { tone: "muted", word: "Waiting" },
+const LOOK: Record<StepStatus, { tone: StatusTone; word: string; icon: IconName | null; row?: string }> = {
+  done: { tone: "success", word: "Done", icon: "check" },
+  current: { tone: "accent", word: "Working", icon: "chevronRight", row: "bg-sand font-extrabold" },
+  failed: { tone: "danger", word: "Stopped", icon: "close", row: "font-extrabold text-danger" },
+  waiting: { tone: "muted", word: "Waiting", icon: null, row: "text-muted" },
 };
 
 /** Where the install is, what went wrong, and what to expect when it worked. */
 export function InstallStatus({ state }: { state: InstallState }) {
   return (
-    <section className="device-status" aria-labelledby="device-progress">
-      <SectionHead title="Progress" id="device-progress" />
-      <ol className="device-steps">
-        {stepViews(state).map((s) => (
-          <li key={s.id} className={`device-step is-${s.status}`} aria-current={s.status === "current" ? "step" : undefined}>
-            <span>{s.label}</span>
-            <StatusDot tone={LOOK[s.status].tone}>{LOOK[s.status].word}</StatusDot>
-          </li>
-        ))}
-      </ol>
-      {state.status === "running" && <p>Keep the device plugged in and the app open.</p>}
-      {state.progress && (
-        <>
-          <progress className="device-bar" max={100} value={percent(state.progress.overall)} aria-label="Install progress" />
-          <p className="device-note">{progressText(state)}</p>
-        </>
-      )}
-      <div aria-live="polite">
-        {state.status === "failed" && (
-          <div className="device-error" role="alert">
-            <p>{state.error}</p>
-            {state.problems.length > 0 && <ul>{state.problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+    <SectionCard title="Progress">
+      <div className="flex flex-col gap-3">
+        <ol className="m-0 list-none p-0">
+          {stepViews(state).map((s) => {
+            const look = LOOK[s.status];
+            return (
+              <li key={s.id} aria-current={s.status === "current" ? "step" : undefined}
+                className={cn("flex min-h-control-sm items-center gap-3 border-b-2 border-sand px-2 font-semibold", look.row)}>
+                <span className="grid w-3 flex-none place-items-center">{look.icon && <Icon name={look.icon} size={12} />}</span>
+                <span className="min-w-0 flex-1">{s.label}</span>
+                <StatusDot tone={look.tone}>{look.word}</StatusDot>
+              </li>
+            );
+          })}
+        </ol>
+        {state.status === "running" && <p className="font-bold">Keep the device plugged in and the app open.</p>}
+        {state.progress && (
+          <div className="flex flex-col gap-1.5">
+            <ProgressBar label="Install progress" value={percent(state.progress.overall)} />
+            <p className="text-sm font-semibold text-muted">{progressText(state)}</p>
           </div>
         )}
-        {state.status === "done" && <p><strong>Installed.</strong> {successText(state.restarted)}</p>}
+        <div aria-live="polite">
+          {state.status === "failed" && (
+            <Notice tone="danger" role="alert">
+              <p>{state.error}</p>
+              {state.problems.length > 0 && <ul>{state.problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+            </Notice>
+          )}
+          {state.status === "done" && <Notice tone="success" title="Installed.">{successText(state.restarted)}</Notice>}
+        </div>
       </div>
-    </section>
+    </SectionCard>
   );
 }
