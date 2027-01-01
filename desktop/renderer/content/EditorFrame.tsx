@@ -3,16 +3,15 @@ import type { ReactNode } from "react";
 import { Button } from "../components/common/Button";
 import { EmptyState } from "../components/common/EmptyState";
 import { IconButton } from "../components/common/IconButton";
+import { PageHeader } from "../components/common/PageHeader";
 import { Spinner } from "../components/common/Spinner";
-import { Toolbar } from "../components/common/Toolbar";
 import { useHint, useShell } from "../shell/ShellContext";
-import { cx } from "../utils/cx";
+import { cn } from "../utils/cn";
 import { errorMessage } from "../utils/errorMessage";
 import { Banner } from "./Banner";
 import { FieldRegistryProvider } from "./fieldRegistry";
 import { checkStatus } from "./statusLine";
 import type { ContentDocApi, SectionCommands } from "./useContentDoc";
-import "./content.css";
 
 interface Props {
   title: string;
@@ -27,7 +26,7 @@ interface Props {
 
 function Body({ doc, children }: { doc: ContentDocApi; children: ReactNode }) {
   const { toast, confirm } = useShell();
-  if (doc.status === "loading") return <div className="editor-wait"><Spinner label="Opening" /></div>;
+  if (doc.status === "loading") return <div className="editor-wait grid place-items-center p-12"><Spinner label="Opening" /></div>;
   if (doc.status === "failed") {
     return <EmptyState icon="warning" title="This could not be opened" body={doc.loadError ?? undefined}
       action={<Button onClick={() => void doc.reload()}>Try again</Button>} />;
@@ -55,21 +54,27 @@ export function EditorFrame({ title, doc, commands, picker, className, children 
   const status = checkStatus(doc);
   return (
     <FieldRegistryProvider doc={doc}>
-      <div className={cx("app-root", "editor-frame", className)}>
-        <Toolbar label={title} inset="page" end={<>
-          <IconButton icon="chevronLeft" label={hint(commands.undo) || "Undo"} disabled={!doc.canUndo} onClick={doc.undo} />
-          <IconButton icon="chevronRight" label={hint(commands.redo) || "Redo"} disabled={!doc.canRedo} onClick={doc.redo} />
-          <Button icon="save" title={hint(commands.save)} disabled={!doc.dirty || doc.saving} onClick={() => void doc.save()}>
-            {doc.saving ? "Saving" : "Save"}
-          </Button>
-        </>}>
-          <h3>{title}</h3>
-          {doc.dirty && <span className="label editor-dirty">Unsaved changes</span>}
-          <span className={`editor-check tone-${status.tone}`} role="status">{status.text}</span>
-        </Toolbar>
-        {picker && <div className="editor-picker">{picker}</div>}
+      <div className={cn("app-root editor-frame flex h-full min-h-0 flex-col", className)}>
+        <div className="shrink-0 px-6 pt-5 pb-4">
+          <PageHeader title={title}
+            status={
+              <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                {doc.dirty && <span className="editor-dirty font-extrabold text-bark">Unsaved changes</span>}
+                <span className={`editor-check tone-${status.tone} text-(--tone-text)`} role="status">{status.text}</span>
+              </div>
+            }
+            actions={<>
+              <IconButton icon="undo" label={hint(commands.undo) || "Undo"} disabled={!doc.canUndo} onClick={doc.undo} />
+              <IconButton icon="undo" className="[&_svg]:-scale-x-100" label={hint(commands.redo) || "Redo"}
+                disabled={!doc.canRedo} onClick={doc.redo} />
+              <Button size="md" icon="save" title={hint(commands.save)} disabled={!doc.dirty || doc.saving} onClick={() => void doc.save()}>
+                {doc.saving ? "Saving" : "Save"}
+              </Button>
+            </>} />
+        </div>
+        {picker && <div className="editor-picker shrink-0 border-y-3 border-bark bg-cream px-6 py-2.5 empty:hidden">{picker}</div>}
         <Banner warnings={doc.validation?.warnings ?? []} />
-        <div className="editor-body"><Body doc={doc}>{children}</Body></div>
+        <div className="editor-body tufts min-h-0 flex-1 overflow-auto"><Body doc={doc}>{children}</Body></div>
       </div>
     </FieldRegistryProvider>
   );

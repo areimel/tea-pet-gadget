@@ -3,6 +3,7 @@ import { Badge } from "../components/common/Badge";
 import { Button } from "../components/common/Button";
 import { Dropdown } from "../components/common/Dropdown";
 import { FormDialog } from "../components/common/FormDialog";
+import { Hint } from "../components/common/Hint";
 import { TextField } from "../components/common/TextField";
 import type { ContentId } from "../../shared/ipc/content";
 import { useShell } from "../shell/ShellContext";
@@ -21,7 +22,7 @@ export function ItemPicker({ selection, doc }: { selection?: ItemSelection; doc:
   const { toast, confirm } = useShell();
   const [copyName, setCopyName] = useState<string | null>(null);
   const item = selection ? selection.items.find((i) => i.id === selection.selected) : doc.item;
-  if (!item) return selection ? <p className="hint">{selection.error ?? `Looking for ${selection.kind}s`}</p> : null;
+  if (!item) return selection ? <Hint>{selection.error ?? `Looking for ${selection.kind}s`}</Hint> : null;
 
   const mayLeave = async () => !doc.dirty || confirm({
     title: "Drop your unsaved changes?", body: `"${item.name}" has changes that are not saved.`,
@@ -67,7 +68,7 @@ export function ItemPicker({ selection, doc }: { selection?: ItemSelection; doc:
 
   const choose = async (id: ContentId) => { if (id !== item.id && (await mayLeave())) selection?.select(id); };
   return (
-    <div className="item-picker">
+    <div className="item-picker flex flex-wrap items-center gap-2">
       {selection && (
         <Dropdown label={`Choose a ${selection.kind}`} selected={item.id} buttonText={item.name} onSelect={(id) => void choose(id)}
           options={selection.items.map((i) => ({ value: i.id, label: i.active ? `${i.name} (on device)` : i.name }))} />
@@ -75,7 +76,7 @@ export function ItemPicker({ selection, doc }: { selection?: ItemSelection; doc:
       <Badge variant="quiet">{ORIGIN[item.origin]}</Badge>
       {selection && item.active && <Badge variant="solid">On device</Badge>}
       {item.stockChanged && <Badge title="The original has been updated since you changed this one. Reset to get the new version.">Original updated</Badge>}
-      <span className="btn-row item-picker-actions">
+      <span className="ml-auto flex flex-wrap items-center gap-2">
         {selection && <>
           <Button variant="quiet" icon="copy" onClick={() => void mayLeave().then((ok) => { if (ok) setCopyName(`${item.name} copy`); })}>Duplicate</Button>
           <Button variant="quiet" icon="check" disabled={item.active} onClick={() => void useOnDevice()}>Use on device</Button>
