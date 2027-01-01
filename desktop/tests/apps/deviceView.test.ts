@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createSession } from "../../renderer/apps/device/flashSession";
 import { IDLE, installSteps, type InstallState } from "../../shared/flash/flashModel";
 import { successText } from "../../shared/flash/flashModel";
@@ -37,7 +37,8 @@ describe("flash session", () => {
   it("keeps one install running without a listener", async () => {
     const { set, parts } = await makeImage();
     const fake = fakeDevice({ parts });
-    const session = createSession(fake.deps);
+    const recordInstall = vi.fn(async () => {});
+    const session = createSession({ ...fake.deps, recordInstall });
     const leave = session.subscribe(() => {});
     session.start(set, false);
     session.start(set, true);
@@ -47,5 +48,19 @@ describe("flash session", () => {
     });
     expect(session.get().status).toBe("done");
     expect(fake.log).toEqual(["connect", "write", "close"]);
+    expect(recordInstall.mock.calls).toEqual([[set.source, set.id]]);
+  });
+
+  it("uses a port it is given without asking, and records nothing when the install fails", async () => {
+    const { set, parts } = await makeImage();
+    const fake = fakeDevice({ parts, failWrite: new Error("port lost") });
+    const requestPort = vi.fn(fake.deps.requestPort);
+    const recordInstall = vi.fn(async () => {});
+    const session = createSession({ ...fake.deps, requestPort, recordInstall });
+    expect(session.start(set, false, "held")).toBe(true);
+    expect(session.start(set, false, "held")).toBe(false);
+    await vi.waitFor(() => expect(session.get().status).toBe("failed"));
+    expect(requestPort).not.toHaveBeenCalled();
+    expect(recordInstall).not.toHaveBeenCalled();
   });
 });
