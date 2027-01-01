@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { playable, readAnimations, readImages, readReaction } from "../../shared/edits/pets";
 import { screensWithPet } from "../../shared/edits/themes";
+import { shownStep, stepAfterRemove } from "../../renderer/apps/pets/frameSteps";
 import { motionLabel, stateDetail, stateLabel } from "../../renderer/apps/pets/reactionLabels";
 import { frameAt, frameRect, gridOf, MAX_CELLS, zoomFor } from "../../renderer/apps/pets/sheetGrid";
 
@@ -72,5 +73,19 @@ describe("labels", () => {
     expect(stateLabel("constructor")).toBe("constructor");
     expect(stateDetail("dancing")).toBe("");
     expect(motionLabel("spin")).toBe("spin");
+  });
+});
+
+describe("frame strip selection", () => {
+  it("forgets a step the list no longer has", () => {
+    expect(shownStep(2, 3)).toBe(2);
+    expect(shownStep(3, 3)).toBeNull();
+    expect(shownStep(null, 3)).toBeNull();
+  });
+
+  it("stays in place after a removal", () => {
+    expect(stepAfterRemove(1, 4)).toBe(1);
+    expect(stepAfterRemove(3, 4)).toBe(2);
+    expect(stepAfterRemove(0, 1)).toBeNull();
   });
 });

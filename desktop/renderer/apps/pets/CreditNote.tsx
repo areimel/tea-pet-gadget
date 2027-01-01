@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Hint } from "../../components/common/Hint";
+import { SectionCard } from "../../components/common/SectionCard";
 import type { ContentItem } from "../../../shared/ipc/content";
 
 const FILE = "CREDITS.md";
@@ -17,14 +19,15 @@ export function CreditNote({ item }: { item: ContentItem | null }) {
     return () => { live = false; };
   }, [id]);
   return (
-    <section className="pets-credit" aria-label="Picture licence">
-      <h4>About the pictures</h4>
-      <p className="hint">
-        The art that comes with the app (Sprout Lands, by Cup Nooble) is for non-commercial use only, and its credit
-        must stay with it. If you replace it with your own art, the credit note should say who made yours. This app
-        can't edit the note yet.
-      </p>
-      {id && note?.id === id && <pre>{note.text}</pre>}
-    </section>
+    <SectionCard title="About the pictures">
+      <div className="flex flex-col gap-3">
+        <Hint>
+          The art that comes with the app (Sprout Lands, by Cup Nooble) is for non-commercial use only, and its credit
+          must stay with it. If you replace it with your own art, the credit note should say who made yours. This app
+          can't edit the note yet.
+        </Hint>
+        {id && note?.id === id && <pre className="max-h-56 overflow-auto text-sm whitespace-pre-wrap">{note.text}</pre>}
+      </div>
+    </SectionCard>
   );
 }

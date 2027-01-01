@@ -5,9 +5,9 @@ import { frameRect, type SheetGridSize } from "./sheetGrid";
 export function FrameSprite({ sheet, grid, frame, zoom }: { sheet: LoadedImage; grid: SheetGridSize; frame: unknown; zoom: number }) {
   const rect = frameRect(grid, frame);
   const style = { width: grid.frameW * zoom, height: grid.frameH * zoom };
-  if (!rect) return <span className="pets-sprite pets-sprite-missing" style={style}>?</span>;
+  if (!rect) return <span className="grid flex-none place-items-center text-muted" style={style}>?</span>;
   return (
-    <span className="pets-sprite" aria-hidden="true" style={{
+    <span className="pixelated inline-block flex-none bg-no-repeat" aria-hidden="true" style={{
       ...style,
       backgroundImage: `url("${sheet.url}")`,
       backgroundPosition: `${-rect.x * zoom}px ${-rect.y * zoom}px`,
