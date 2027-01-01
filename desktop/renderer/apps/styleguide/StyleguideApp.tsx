@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useShell, useTitleInfo } from "../../shell/ShellContext";
-import "../../settings/settings.css";
 import { ENTRIES } from "./catalogue";
 import { IndexRail } from "./IndexRail";
 import { PlateHeader } from "./PlateHeader";

@@ -1,6 +1,7 @@
 import { Button } from "../components/common/Button";
 import { Dialog } from "../components/common/Dialog";
 import { FieldError } from "../components/common/Field";
+import { ProgressBar } from "../components/common/ProgressBar";
 import { Spinner } from "../components/common/Spinner";
 import type { UpdateApi } from "../hooks/useUpdate";
 import { dialogModel, type UpdateAction, type UpdateActionId } from "./updateViewModel";
@@ -38,10 +39,7 @@ export function UpdateDialog({ update, onClose }: { update: UpdateApi; onClose()
       {m.lines.map((l) => <p key={l} className="font-semibold text-muted">{l}</p>)}
       {m.progress && (
         <div className="grid gap-2">
-          <div className="h-2.5 overflow-hidden bg-sand px-border" role="progressbar" aria-label="Download progress" aria-valuemin={0} aria-valuemax={100}
-            aria-valuenow={m.progress.percent ?? undefined}>
-            <span className="block h-full bg-bar-on" style={{ width: `${m.progress.percent ?? 0}%` }} />
-          </div>
+          <ProgressBar label="Download progress" value={m.progress.percent} />
           <p className="font-semibold text-muted">{m.progress.percent === null ? m.progress.text || "Starting the download" : `${m.progress.percent}%, ${m.progress.text}`}</p>
         </div>
       )}

@@ -3,6 +3,7 @@ import { Dropdown } from "../../../../components/common/Dropdown";
 import { Field, FieldError, FieldLabel } from "../../../../components/common/Field";
 import { Segmented } from "../../../../components/common/Segmented";
 import { Switch } from "../../../../components/common/Switch";
+import { SETTINGS_ROWS } from "../../../../settings/rows";
 import { Live } from "../../Live";
 import type { CatalogueEntry } from "../../types";
 
@@ -45,7 +46,7 @@ export const entry = {
     {
       label: "Settings look: label left, control right", wide: true,
       render: () => (
-        <div className="settings" style={{ overflow: "visible" }}>
+        <div className={SETTINGS_ROWS}>
           <Live initial="dark">
             {(value, set) => (
               <Field label="Mode" hint="System follows your operating system.">
@@ -73,7 +74,7 @@ export const entry = {
   notes: [
     "The label is bold and muted, the hint muted, the error in the danger colour. FieldLabel is built on components/ui/label.tsx.",
     "Pass htmlFor only when the control has an id to point at. Switch and Segmented carry their own aria-label, so the Field label is the visible copy of it and the call sites pass no htmlFor.",
-    "Two looks, one component. Settings wraps its sections in .settings, where from 760px viewport width a field becomes two columns: label and hint on the left (15rem), control on the right. Below that width it stacks, like everywhere else. The dialogs use .form-grid, where each field stays stacked (label above, control below) inside the dialog's two equal columns. The component is identical; the screen's wrapper class decides. The settings specimen above only goes two-column in a window at least 760px wide.",
+    "Two looks, one component. Settings wraps the rows of each card in SETTINGS_ROWS (renderer/settings/rows.ts), where from 760px viewport width a field becomes two columns: label and hint on the left (13rem), control on the right. Below that width it stacks, like everywhere else. The dialogs use .form-grid, where each field stays stacked (label above, control below) inside the dialog's two equal columns. The component is identical; the screen's wrapper class decides. The settings specimen above only goes two-column in a window at least 760px wide.",
     "FieldLabel has a hidden prop that keeps the label for assistive tech only; FieldError takes an id, which the input links with aria-describedby (use joinIds from fieldModel to combine ids).",
   ],
 } satisfies CatalogueEntry;

@@ -1,6 +1,0 @@
-/* The update parts still drawn by class: Settings > About and the Build progress bar. Tokens only. */
-.update-bar { height: 8px; border: var(--line-w) solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
-.update-bar-fill { display: block; height: 100%; background: var(--accent); }
-.update-status { margin: 0 0 var(--sp-2); font-size: var(--fs-md); }
-.update-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.update-auto { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); font-size: var(--fs-md); }
