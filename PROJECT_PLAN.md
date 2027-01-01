@@ -171,6 +171,7 @@ successful compile proves nothing about the hardware. Do not push unless asked.
 - [ ] 7.19 Align `@types/node` (22 in `web/`, 26 in `desktop/`) and `typescript` (5 and 7) across the workspace. A change of `@types/node` re-resolves an optional peer of `@astrojs/check` (`@emnapi/runtime`) to a beta that crashes `astro check`; pin or override that first (found in 7.18)
 - [ ] 7.20 Small findings of the 7.18 QA round: `FIRMWARE_TAG_PREFIX` in `packages/brand` is unused (`updateModel.ts` strips a literal `v`); `TEAPET_FIRMWARE_VERSION=0.0.0-dev` is rejected although it is the fallback version; the site's `activeThemeId` falls back to `sprout` where the firmware takes the first theme folder; the "is a plain mapping" check is written about ten times in `desktop/` beside `shared/heal.ts` `isObject`; the stock content hashes are of raw bytes, so a Windows checkout with CRLF would differ (`.gitattributes`)
 - [ ] 7.21 Upgrade the GitHub Actions that target Node 20 (`checkout`, `setup-python`, `setup-node`, `cache`, `github-script`, the Pages and artifact actions) in all workflows; GitHub already runs them on Node 24 and warns (found in 6.4f)
+- [~] 7.22 Redesign the app's page from the Claude Design artboard (Home, in the Sprout Lands pixel look): Tailwind and shadcn/ui, one look in place of the five app themes, a sidebar shell, a Home with a virtual gadget, a change list and a quick tea editor, and the same look across Teas, Pets, Themes, Build, Device, Settings and Help (requested by the owner) — [tea-pet-studio-desktop-redesign] started 2027-01-01
 
 ---
 
