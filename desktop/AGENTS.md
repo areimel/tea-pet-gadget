@@ -4,9 +4,12 @@ The desktop app in `desktop/`. The repository's rules in `../AGENTS.md` apply
 too. What the app and its command line do for a user is in `README.md`; how they
 relate to the firmware is in `../docs/desktop-app.md`; the designs are
 `../docs/superpowers/specs/2026-12-26-desktop-app-design.md` and
-`...-desktop-cli-design.md`. The code wins over all of them.
+`...-desktop-cli-design.md`, and the look and shell in
+`...2027-01-01-desktop-app-redesign-design.md`. The code wins over all of them.
 
-The app's sections are Device, Teas, Pets, Themes and Build. It ships the tracked
+The app has Home (`renderer/home/`, not in the registry), the sections Teas,
+Pets, Themes, Build and Device (in sidebar order, also Ctrl/Cmd+1..5), and the
+routes Help (`renderer/help/`) and Settings. It ships the tracked
 firmware source, keeps the user's edits apart from it, and builds with updates and
 OTA off, only the chosen pet, and a `-custom` version. `tea-pet` is the same
 engine without a window (under the app's binary in Node mode), sharing the app's
@@ -69,11 +72,15 @@ shared/                        both sides; never imports electron or React
   edits/                       tea, pet and theme edits (edits/README.md)
   flash/                       install sequence, esptool-js link, watchdog reset
   preview/                     the scene of a screen preview (preview/README.md)
+  gadget/                      the timer and tea picker of Home's virtual gadget
   yaml/                        pure text-to-text YAML edits
 renderer/
   apps/                        registry.ts and one folder per section
+  home/ help/ settings/        Home, Help and Settings
   content/ preview/            the editing model and screen preview (see content/README.md)
-  shell/ settings/ components/common/ theme/ hooks/
+  shell/                       header, sidebar, status footer, routes, commands
+  components/common/ ui/       the parts screens use; shadcn/ui files under them
+  theme/ hooks/ utils/         the look's tokens and utilities; utils/cn.ts
 resources/python/              pinned Python (pins.json) and hashed lock files
 scripts/                       dev, build, bundle-source, release and theme checks,
                                cli-docs (the website's reference)
@@ -122,9 +129,19 @@ scripts/                       dev, build, bundle-source, release and theme chec
 - **Never take a `config.yaml`** from a user or a pack: it can name a `schema:`
   Python module that the checker and the build execute.
 - **Words.** Plain language, sentence case: the users do not code.
-- **Parts.** Reuse `renderer/components/common/*` and the tokens in
-  `renderer/theme/`; the styleguide shows each (`docs/guides/styleguide.md`).
-  No raw colours outside `renderer/theme/`. No new dependency without need.
+- **Parts.** Screens import from `renderer/components/common/`, never from
+  `components/ui/` (hand-copied shadcn/ui files that `common/` is built on; only
+  the shell's sidebar imports `ui/sidebar` directly). The styleguide shows each
+  common part (`docs/guides/styleguide.md`). No new dependency without need.
+- **Look.** One look, Tailwind v4, tokens in `renderer/theme/`; no raw colours
+  outside it. Radius 0, no soft shadows or gradients. Secondary text is `muted`
+  on cream and `muted-strong` on the meadow (never `muted` there: contrast).
+  `bg-muted` is a dark text colour here; use `bg-sand`.
+- **Virtual gadget.** `shared/gadget/` mirrors the firmware's timer session, tea
+  picker, button words and timing; it does not simulate the Start Menu, mute,
+  sound or vibration. `tests/gadget/firmware.test.ts` compares them with the
+  firmware source and pins the hashes of the mirrored files: after a firmware
+  change, re-check the model, then update the hash.
 - **Tests.** Branching logic goes in a pure module with a test in `tests/`.
 - **Layering.** `shared/` imports neither `electron` nor React; `electron/`
   never imports from `renderer/`. `cli/`, and everything it loads, imports neither
@@ -153,7 +170,7 @@ files naming their process (`processLock.ts`); a dead holder's lock is cleared.
 | `locks/check.lock` | a content check | waits, then `BusyError` |
 | `locks/settings.lock` | re-reading and writing settings | waits briefly |
 | `locks/work.lock` | a whole build or tools change | is refused at once |
-| `locks/firmware.lock` | saving a firmware set | waits, then `BusyError` |
+| `locks/firmware.lock` | saving a firmware set or the install record (`firmware/installed.json`) | waits, then `BusyError` |
 
 `BusyError` is exit code 4 in `tea-pet`. The app (`startEngine({ watch: true })`,
 `initUpdates`) watches for content, settings, the update check, tools and builds
@@ -163,8 +180,8 @@ a lock, and a watcher if the app caches it.
 ## Add a section
 
 A folder `renderer/apps/<id>/` and an entry in `BASE_APPS` in
-`renderer/apps/registry.ts`; steps in `docs/guides/add-an-app.md`. An editor
-uses `useContentDoc` and `EditorFrame` from `renderer/content/`.
+`renderer/apps/registry.ts`, with a sidebar `group`; steps in
+`docs/guides/add-an-app.md`. An editor uses `useContentDoc` and `EditorFrame` from `renderer/content/`.
 
 ## Guides
 

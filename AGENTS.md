@@ -10,12 +10,13 @@ title sequence at start (cards from `firmware/title-sequence.yaml`), button and 
 (device facts, a website QR code, updates, self-test), WiFi provisioning over Improv Serial, development OTA
 and updates from the project site (release builds). The website also shows a 3D preview of the device with the
 pet running on its screen. A desktop app, Tea Pet Studio (`desktop/`), installs the firmware over USB, edits
-teas, pets and themes and builds a user's own firmware, from its window or its command line, `tea-pet`; its
+teas, pets and themes and builds a user's own firmware, from its window (which has a Home screen with a
+virtual gadget) or its command line, `tea-pet`; its
 screen renderer, `packages/screen/`, is shared with the website. Everything else is planned: see
 `PROJECT_PLAN.md`. The alert, mute, idle, pet, title sequence, OTA and update paths, and the standard buttons
 (A+B, hold B), are built and host-tested but not yet observed on the device; neither is anything the app or
-`tea-pet` installs on a device (`tea-pet` has only listed a plugged-in one), and the editors have not been
-used by a person in the running app.
+`tea-pet` installs on a device (`tea-pet` has only listed a plugged-in one), and the app's screens and editors have
+not been used by a person in the running app.
 
 ## Repository layout
 
@@ -73,6 +74,8 @@ Paths are from the repository root.
 | Site project copy | the packaged `web/public/firmware/index.json` (from `firmware/config.yaml`), then `web/src/content/site.ts` | duplicated literals |
 | UI look and layout: colours, text styles, sprites, font, the global layout, position of every element on every screen | `firmware/ui/themes/<id>/theme.yaml` | C++, docs copies of coordinates |
 | Words of the button labels and notice | the page's `hints()` in `firmware/src/screens/` | `theme.yaml` |
+| The desktop app's look: colours, type, sizes | `desktop/renderer/theme/tokens.css` | raw colour values in components |
+| The virtual gadget's behaviour: timer session, tea picker, button words, timing | the firmware source (`desktop/shared/gadget/` mirrors it; `desktop/tests/gadget/firmware.test.ts` checks it) | other desktop code |
 | UI contract: the screens, value slots and button actions a theme may use | `firmware/scripts/config/ui_contract.py` | `theme.yaml`, C++ enums (emitted from it), docs copies of the lists |
 | Teas: names, temperatures, steep times | `firmware/teas.yaml` | firmware, docs copies |
 | Title cards: order, look, timing, chime | `firmware/title-sequence.yaml` (images in `firmware/title/`) | firmware, `theme.yaml`, docs copies |

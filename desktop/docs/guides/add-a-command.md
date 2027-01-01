@@ -23,6 +23,9 @@ command palette entry and the `?` help.
 3. Tooltips use `useHint()`: never type the key into a label.
 4. `tests/registry.test.ts` fails on duplicate ids, keys or accelerators.
 
+Home's commands are in `renderer/home/homeDefinition.ts`, with the prefix
+`home`.
+
 ## A shell command
 
 Add it to `SHELL_COMMANDS` in `shared/commands.ts` and its handler in

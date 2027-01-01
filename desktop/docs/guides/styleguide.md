@@ -4,7 +4,7 @@ The styleguide is a dev-only section, `renderer/apps/styleguide/`, that shows ev
 
 It is dev-only. `__STYLEGUIDE__` (set in `vite.config.ts`, false only for `--mode release`) removes it from release builds: `pnpm build:release` (which `pnpm dist`, `dist:win` and `dist:mac` run) builds with the flag off, and `scripts/check-release.mjs` fails the build if `dist-renderer` still holds styleguide code.
 
-Open it from the sheet index (it is the last sheet, so the numbers of the other sections never move), or with "Go to Styleguide" in the command palette. In `pnpm dev` and plain `pnpm build` it is always there.
+Open it from the sidebar (under Developer; it is last in the registry, so the `Ctrl/Cmd` numbers of the other sections never move), or with "Go to Styleguide" in the command palette. In `pnpm dev` and plain `pnpm build` it is always there.
 
 ## The rule
 
@@ -82,7 +82,7 @@ export interface CatalogueEntry {
 
 ## Add a sheet
 
-1. **File.** A new common component `Foo.tsx` gets `entries/components/Foo.tsx` (the coverage test compares the two folders by file name). A pattern gets `entries/patterns/<kebab-name>.tsx`; a foundation goes in `entries/foundations/`. Copy a neighbour, for example `entries/components/Toolbar.tsx`.
+1. **File.** A new common component `Foo.tsx` gets `entries/components/Foo.tsx` (the coverage test compares the two folders by file name). A pattern gets `entries/patterns/<kebab-name>.tsx`; a foundation goes in `entries/foundations/`. Copy a neighbour, for example `entries/components/SectionHead.tsx`.
 2. **Shape.** `export const entry = { ... } satisfies CatalogueEntry;`. The test checks for exactly `export const entry = ` and `satisfies CatalogueEntry;`.
 3. **Source.** `source: "renderer/components/common/Foo.tsx"` for a component, written exactly like that: the test looks for that string and that the file exists. A pattern points at the app file it documents.
 4. **Family.** One of the `Family` values. The sheet's place in the rail follows from it.
@@ -129,12 +129,12 @@ All captures go through `scripts/capture.mjs` (its header lists the options and 
 ```bash
 pnpm exec vite build --configLoader runner && pnpm build:electron
 node scripts/capture.mjs --out /tmp/sheet.png --link tea-pet-studio://open/styleguide --delay 5000 --eval "new Promise((done) => {
-  document.getElementById('styleguide-toolbar').scrollIntoView({ block: 'start' });
+  document.getElementById('styleguide-section-head').scrollIntoView({ block: 'start' });
   setTimeout(() => done('ok'), 600);
 })"
 ```
 
-Swap `styleguide-toolbar` for another sheet's id. The profile is seeded by default (`--empty` for none). See `AGENTS.md` ("Verifying without a person") for the rest.
+Swap `styleguide-section-head` for another sheet's id. The profile is seeded by default (`--empty` for none). See `AGENTS.md` ("Verifying without a person") for the rest.
 
 ## Checklist
 

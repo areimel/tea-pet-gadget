@@ -64,6 +64,14 @@ When set and not empty, it is the firmware version, instead of `git describe`
 (`firmware/scripts/config/boards.py`). The app's copy of the source has no git history,
 so the app sets it.
 
+### What the app mirrors
+
+Home's virtual gadget is the one place the app repeats firmware behaviour: the timer session, the tea picker, the
+button words and the timing, in `desktop/shared/gadget/` (timing values come from `config.yaml`).
+`desktop/tests/gadget/firmware.test.ts` compares it with the C++ and pins the hashes of the mirrored files, so a
+change to one of them fails the desktop tests until the model is checked and the hash updated. It has no Start
+Menu, mute, sound or vibration.
+
 ## The bundled source
 
 `desktop/scripts/bundle-source.mjs` copies the firmware source (`firmware/`,

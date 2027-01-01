@@ -218,6 +218,22 @@ Desktop app (Tea Pet Studio), for the owner:
 - [ ] Windows and macOS builds.
 - [ ] Measure the tool download size (about 750 MB is an estimate).
 
+Desktop app redesign (branch `feat/desktop-redesign`), for the owner. All pending: the new screens
+have been seen only in first-paint captures, and nothing was tried on a device:
+
+- [ ] Pending: "Build and install" on Home with a real device: the port is asked for on the click,
+  stays held through the build, and the install follows.
+- [ ] Pending: after the port goes stale during a build (unplug and replug), "Install now" installs.
+- [ ] Pending: the install record after an install from the app and after `tea-pet device install`:
+  Home's change list and the footer's "Last installed from this app" agree with what was written.
+- [ ] Pending: the footer's "Device plugged in by USB" on first launch, on plug and on unplug
+  (Linux).
+- [ ] Pending: the same footer states on Windows and macOS.
+- [ ] Pending: the virtual gadget compared with the real device through a full session (screens,
+  button words, double-click and hold, pet reactions, alert repeats, dimming).
+- [ ] Pending: a person uses every redesigned screen in the running app (Home, Teas, Pets, Themes,
+  Build, Device, Help, Settings, the sidebar open and closed, the keyboard shortcuts).
+
 Pages (build `fca3831` or later). Serial lines to expect are in backticks:
 
 - [x] Start Menu: grass background, `TEA PET` title and three buttons (TIMER, DEMO, ABOUT) inside
