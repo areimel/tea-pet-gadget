@@ -1,19 +1,23 @@
 /** The selected tea's fields. Keyed by position by the caller, so typing state never moves between teas. */
-import { type ContentDocApi, YamlNumberField, YamlTextField } from "../../content";
+import { Hint } from "../../components/common/Hint";
+import { SectionCard } from "../../components/common/SectionCard";
+import { type ContentDocApi, YamlTextField } from "../../content";
 import { SteepsEditor } from "./SteepsEditor";
-import type { Tea } from "../../../shared/edits/teas";
+import { WaterStepper } from "./WaterStepper";
+import { teaTitle, type Tea } from "../../../shared/edits/teas";
 
 export function TeaDetail({ doc, index, tea }: { doc: ContentDocApi; index: number; tea: Tea }) {
-  if (!tea.readable) {
-    return <p className="field-hint">This entry in the file is not set up as a tea. Delete it, then add a new one.</p>;
-  }
   return (
-    <>
-      <div className="form-grid">
-        <YamlTextField doc={doc} path={["teas", index, "name"]} label="Name" />
-        <YamlNumberField doc={doc} path={["teas", index, "temp_c"]} label="Water temperature (°C)" />
-      </div>
-      <SteepsEditor doc={doc} tea={index} steeps={tea.steeps} />
-    </>
+    <SectionCard title={teaTitle(tea)}>
+      {tea.readable ? (
+        <div className="grid min-w-0 gap-4">
+          <YamlTextField doc={doc} path={["teas", index, "name"]} label="Name" />
+          <WaterStepper doc={doc} tea={index} />
+          <SteepsEditor doc={doc} tea={index} steeps={tea.steeps} />
+        </div>
+      ) : (
+        <Hint>This entry in the file is not set up as a tea. Delete it, then add a new one.</Hint>
+      )}
+    </SectionCard>
   );
 }

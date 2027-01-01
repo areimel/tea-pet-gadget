@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { Button } from "../../components/common/Button";
 import { EmptyState } from "../../components/common/EmptyState";
-import { SplitPane } from "../../components/common/SplitPane";
 import { EditorFrame, ItemPicker, useContentDoc } from "../../content";
 import { useShell } from "../../shell/ShellContext";
 import { TeaDetail } from "./TeaDetail";
 import { TeaList } from "./TeaList";
 import { TeaPreview } from "./TeaPreview";
 import { addTea, duplicateTea, moveTea, readTeas, removeTea, teaTitle } from "../../../shared/edits/teas";
-import "./teas.css";
 
 const COMMANDS = { save: "teas.save", undo: "teas.undo", redo: "teas.redo" };
 
@@ -36,21 +34,27 @@ export default function TeasApp() {
       return <EmptyState icon="cup" title="No teas yet" body="Add a tea with its water temperature and steep times."
         action={<Button icon="plus" onClick={add}>Add a tea</Button>} />;
     }
+    // Container queries, not screen widths: the sidebar opens and closes.
     return (
-      <SplitPane label="Teas" startLabel="Tea list"
-        start={<TeaList teas={teas} selected={selected} onSelect={setChosen} onAdd={add} onDelete={() => void remove()}
-          onDuplicate={() => change((t) => duplicateTea(t, selected), selected + 1)}
-          onMove={(to) => change((t) => moveTea(t, selected, to), to)} />}
-        end={
-          <div className="teas-detail">
-            <TeaDetail key={selected} doc={doc} index={selected} tea={tea} />
-            <TeaPreview tea={tea} index={selected} count={teas.length} />
+      <div className="@container p-5">
+        <div className="grid items-start gap-6 pb-2 @2xl:grid-cols-[17rem_minmax(0,1fr)]">
+          <TeaList teas={teas} selected={selected} onSelect={setChosen} onAdd={add} onDelete={() => void remove()}
+            onDuplicate={() => change((t) => duplicateTea(t, selected), selected + 1)}
+            onMove={(to) => change((t) => moveTea(t, selected, to), to)} />
+          <div className="teas-detail @container min-w-0">
+            <div className="grid items-start gap-6 @2xl:grid-cols-[minmax(0,1fr)_auto]">
+              <TeaDetail key={selected} doc={doc} index={selected} tea={tea} />
+              <TeaPreview tea={tea} index={selected} count={teas.length} />
+            </div>
           </div>
-        } />
+        </div>
+      </div>
     );
   };
 
   return (
-    <EditorFrame title="Teas" doc={doc} commands={COMMANDS} picker={<ItemPicker doc={doc} />}>{body()}</EditorFrame>
+    <EditorFrame title="Teas" doc={doc} commands={COMMANDS} picker={<ItemPicker doc={doc} />}>
+      <div className="tufts min-h-full">{body()}</div>
+    </EditorFrame>
   );
 }
