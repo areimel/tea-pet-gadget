@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../components/common/Button";
+import { Hint } from "../../components/common/Hint";
 import { isAtBottom } from "./logModel";
 
 /** The build's output, hidden until asked for. It follows new lines unless the user has scrolled up. */
@@ -19,9 +20,10 @@ export function BuildLog({ lines, warnings = [] }: { lines: readonly string[]; w
       <div className="btn-row">
         <Button variant="link" aria-expanded={open} onClick={toggle}>{open ? "Hide details" : "Show details"}</Button>
       </div>
-      {open && warnings.map((w, i) => <p key={`${i} ${w}`} className="hint build-detail">{w}</p>)}
+      {open && warnings.map((w, i) => <Hint key={`${i} ${w}`} className="wrap-anywhere">{w}</Hint>)}
       {open && (
-        <pre ref={box} className="build-log" tabIndex={0} role="region" aria-label="Build details"
+        <pre ref={box} tabIndex={0} role="region" aria-label="Build details"
+          className="dusk m-0 h-64 overflow-auto bg-dusk p-3 font-mono text-xs whitespace-pre-wrap text-dusk-text select-text wrap-anywhere"
           onScroll={(e) => { follow.current = isAtBottom(e.currentTarget); }}>
           {lines.length ? lines.join("\n") : "Nothing to show yet."}
         </pre>
