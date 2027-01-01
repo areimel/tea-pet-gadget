@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { editedTeaCount, teaChanges, type TeaChange } from "../../shared/edits/teaChanges";
 import type { Baseline } from "../../shared/ipc/content";
 import { useAppEvent } from "./useAppEvent";
 
@@ -20,4 +21,14 @@ export function useBaseline(): Baseline | null {
   }, [load]);
   useAppEvent("content:baseline-changed", load);
   return baseline;
+}
+
+export interface Changes { baseline: Baseline | null; changes: TeaChange[]; editedTeas: number }
+
+/** How `text` (teas.yaml, null while unknown) differs from the baseline's. No changes until both are known. */
+export function useChanges(text: string | null): Changes {
+  const baseline = useBaseline();
+  const base = baseline?.teas;
+  const changes = useMemo(() => (base === undefined || text === null ? [] : teaChanges(base, text)), [base, text]);
+  return { baseline, changes, editedTeas: editedTeaCount(changes) };
 }
