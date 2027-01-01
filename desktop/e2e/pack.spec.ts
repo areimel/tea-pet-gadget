@@ -37,11 +37,11 @@ test("saves the user's content to a file and loads it again from the Build secti
 });
 
 // So nothing can be unsaved while content is loaded: the Build section is only reached by giving the changes up.
-test("an editor with unsaved changes asks before its sheet can be left", async ({ launch }) => {
+test("an editor with unsaved changes asks before it can be left", async ({ launch }) => {
   const { page } = await launch(sectionLink("teas"));
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await sidebarLink(page, "Home").click();
-  const dialog = page.getByRole("dialog", { name: "Leave this sheet?" });
+  const dialog = page.getByRole("dialog", { name: "Leave this screen?" });
   await expect(dialog).toContainText("unsaved changes");
   await dialog.getByRole("button", { name: "Stay here" }).click();
   await page.getByRole("button", { name: "Undo" }).click();   // so that the fixture can close the window

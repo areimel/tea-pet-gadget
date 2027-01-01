@@ -94,7 +94,7 @@ export const invokeIn = <T = unknown>(page: Page, channel: string, ...args: unkn
 /** Names of the sections in sidebar order (the capitalised registry ids). The e2e build includes the dev apps. */
 export const DEMOS = ["Teas", "Pets", "Themes", "Build", "Device", "Styleguide"] as const;
 
-/** Fails when the shell shows an error sheet ("This sheet stopped working") instead of the app. */
+/** Fails when the shell shows its error screen ("This screen stopped working") instead of the app. */
 export async function expectNoErrorSheet(page: Page): Promise<void> {
   const { expect } = await import("@playwright/test");
   await expect(page.locator(".error-sheet")).toHaveCount(0);
