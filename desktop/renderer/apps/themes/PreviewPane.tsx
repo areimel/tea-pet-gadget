@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { CANVAS_SIZE } from "@tea-pet/screen";
 import { Checkbox } from "../../components/common/Checkbox";
+import { Hint } from "../../components/common/Hint";
+import { Notice } from "../../components/common/Notice";
 import { Segmented } from "../../components/common/Segmented";
 import { Spinner } from "../../components/common/Spinner";
 import type { Contract } from "../../../shared/ipc/content";
@@ -9,6 +12,7 @@ import { withPosition } from "./dragModel";
 import { previewHints } from "../../../shared/preview/hintsModel";
 import { asMap, elementsOf, pointOf, screenName } from "../../../shared/edits/themes";
 import type { useElementDrag } from "./useElementDrag";
+import { fitZoom } from "./zoomModel";
 
 const ZOOMS = [1, 2, 3, 4].map((z) => ({ value: z, label: `${z}x` }));
 
@@ -20,29 +24,48 @@ interface Props {
   pointer: ReturnType<typeof useElementDrag>;
 }
 
+/** The zoom follows the stage's width until one is picked. */
+function useZoom() {
+  const stage = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [picked, setZoom] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => setWidth(element.clientWidth));
+    observer.observe(element);
+    setWidth(element.clientWidth);
+    return () => observer.disconnect();
+  }, []);
+  return { stage, zoom: picked ?? fitZoom(width, CANVAS_SIZE), setZoom };
+}
+
 export function PreviewPane({ doc, contract, screen, selected, pointer }: Props) {
   const art = useContentArt({ doc });
-  const [zoom, setZoom] = useState(() => (window.innerWidth < 1000 ? 1 : 2));   // 1x fits a small window
+  const { stage, zoom, setZoom } = useZoom();
   const [safe, setSafe] = useState(false);
   const [longest, setLongest] = useState(true);
   const { drag } = pointer;
   const theme = drag ? withPosition(art.props?.theme, screen, drag.index, drag.at) : art.props?.theme;
   const at = drag?.at ?? (selected === null ? null : pointOf(asMap(elementsOf(doc.value, screen)[selected])["at"]));
   return (
-    <div className="themes-preview">
-      <div className="themes-preview-tools">
+    <div ref={stage} className="flex min-w-0 flex-col items-center gap-3 text-center">
+      <div className="flex flex-wrap items-center justify-center gap-4">
         <Segmented label="Zoom" options={ZOOMS} value={zoom} onChange={setZoom} />
         <Checkbox label="Safe area" checked={safe} onChange={setSafe} />
         <Checkbox label="Longest button words" checked={longest && contract !== null} onChange={setLongest} disabled={!contract} />
       </div>
       {art.props ? (
-        <ScreenPreview {...art.props} theme={theme} screen={screen} slots={contract?.slotExamples} circle={contract?.circle}
-          bezel safeArea={safe} scale={zoom} hints={previewHints(contract, longest)} selected={selected}
-          hovered={drag ? null : pointer.hovered} onPointer={pointer.onPointer} label={`Preview: ${screenName(screen)}`} />
+        // The gadget's body is narrowed to its rim, so that 2x fits beside the panel in the default window.
+        <div className="max-w-full overflow-auto pb-1 [&_.screen-preview>div]:p-[3px]!">
+          <ScreenPreview {...art.props} theme={theme} screen={screen} slots={contract?.slotExamples} circle={contract?.circle}
+            bezel safeArea={safe} scale={zoom} hints={previewHints(contract, longest)} selected={selected}
+            hovered={drag ? null : pointer.hovered} onPointer={pointer.onPointer} label={`Preview: ${screenName(screen)}`} />
+        </div>
       ) : art.problem ? null : <Spinner label="Drawing" />}
-      {art.problem && <p className="hint" role="alert">The preview can't be drawn: {art.problem}</p>}
-      <p className="hint themes-position">{at ? `Selected: ${at[0]} across, ${at[1]} down` : "Click something on the screen to select it."}</p>
-      <p className="hint">Drag to move. Arrow keys move 1 pixel, with Shift 8. Escape lets go.</p>
+      {art.problem && <Notice tone="danger" role="alert" className="text-left">The preview can't be drawn: {art.problem}</Notice>}
+      <Hint className="themes-position">{at ? `Selected: ${at[0]} across, ${at[1]} down` : "Click something on the screen to select it."}</Hint>
+      <Hint>Drag to move. Arrow keys move 1 pixel, with Shift 8. Escape lets go.</Hint>
     </div>
   );
 }

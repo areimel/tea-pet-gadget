@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { writeValue } from "../../shared/edits/values";
 import { dragTo, hasMoved, nudgeDelta, nudgeMergeKey, startDrag, withPosition } from "../../renderer/apps/themes/dragModel";
+import { fitZoom } from "../../renderer/apps/themes/zoomModel";
 import { atPath, moveElement, nudgeElement } from "../../shared/edits/elements";
 import { fieldsFor } from "../../shared/edits/elementFields";
 import {
@@ -145,5 +146,11 @@ describe("element fields", () => {
 describe("backgroundOptions", () => {
   it("offers the pet's picture and each colour", () => {
     expect(backgroundOptions(theme).map((o) => o.value)).toEqual(["pet", ...colourNames(theme)]);
+  });
+});
+
+describe("the preview's starting zoom", () => {
+  it("is 2x only where the picture and its rim fit", () => {
+    expect([fitZoom(0, 100), fitZoom(205, 100), fitZoom(206, 100), fitZoom(2000, 100)]).toEqual([1, 1, 2, 2]);
   });
 });

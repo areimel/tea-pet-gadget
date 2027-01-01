@@ -1,5 +1,8 @@
 /** Screen list, preview and properties of one open theme. */
 import { useState, type KeyboardEvent } from "react";
+import { Card } from "../../components/common/Card";
+import { Notice } from "../../components/common/Notice";
+import { SectionCard } from "../../components/common/SectionCard";
 import { Segmented } from "../../components/common/Segmented";
 import { type ContentDocApi, useContract } from "../../content";
 import { ColoursPanel } from "./ColoursPanel";
@@ -8,11 +11,10 @@ import { nudgeDelta, nudgeMergeKey } from "./dragModel";
 import { ImagesDisclosure } from "./ImagesDisclosure";
 import { LayoutPanel } from "./LayoutPanel";
 import { PreviewPane } from "./PreviewPane";
-import { ScreenList } from "./ScreenList";
+import { LAYOUT_ENTRY, ScreenList } from "./ScreenList";
 import { ScreenPanel } from "./ScreenPanel";
 import { StylesPanel } from "./StylesPanel";
 import { elementsOf, screenIds } from "../../../shared/edits/themes";
-import { LAYOUT_ENTRY } from "./ScreenList";
 import { useElementDrag } from "./useElementDrag";
 
 type Panel = "screen" | "colours" | "styles";
@@ -63,24 +65,35 @@ export function ThemeEditor({ doc }: { doc: ContentDocApi }) {
     e.preventDefault();
   };
 
+  // Two columns that scroll by themselves where there is room; else one, and the whole editor scrolls.
+  // The padding inside each column keeps the cards' borders and feet inside the scrolling box.
+  const column = "flex min-w-0 flex-col gap-4 px-[3px] pt-[3px] pb-[9px] @min-[640px]:min-h-0 @min-[640px]:overflow-auto @min-[640px]:[scrollbar-gutter:stable]";
   return (
-    <div className="themes-editor" onKeyDown={onKeyDown}>
-      <div className="themes-screens">
-        <ScreenList doc={doc} chosen={onLayout ? LAYOUT_ENTRY : screen} onChoose={chooseScreen} />
-        <ImagesDisclosure doc={doc} />
-      </div>
-      {/* Focusable, so that the arrow keys work after a click on the preview. */}
-      <div className="themes-stage" tabIndex={0} aria-label="Screen preview">
-        {error && <p className="hint">Some choices and the sample words are missing: {error}</p>}
-        <PreviewPane doc={doc} contract={contract} screen={screen} selected={selected} pointer={pointer} />
-      </div>
-      <div className="themes-panel">
-        <Segmented<Panel> label="What to change" value={panel} onChange={setPanel} options={[
-          { value: "screen", label: "This screen" }, { value: "colours", label: "Colours" }, { value: "styles", label: "Text styles" }]} />
-        {panel === "colours" && <ColoursPanel doc={doc} />}
-        {panel === "styles" && <StylesPanel doc={doc} />}
-        {panel === "screen" && (onLayout ? <LayoutPanel doc={doc} />
-          : <ScreenPanel doc={doc} contract={contract} screen={screen} selected={selected} onSelect={select} />)}
+    <div className="themes-editor @container h-full min-h-0" onKeyDown={onKeyDown}>
+      <div className="grid h-full grid-cols-1 content-start gap-3 overflow-auto p-3 @min-[640px]:grid-cols-[minmax(0,1fr)_312px] @min-[640px]:grid-rows-[minmax(0,1fr)] @min-[640px]:content-stretch @min-[640px]:overflow-hidden">
+        <div className={column}>
+          <ScreenList doc={doc} chosen={onLayout ? LAYOUT_ENTRY : screen} onChoose={chooseScreen} />
+          {error && <Notice>Some choices and the sample words are missing: {error}</Notice>}
+          <div className="flex-none">
+            <SectionCard title="Preview">
+              {/* Focusable, so that the arrow keys work after a click on the preview. */}
+              <div className="themes-stage" tabIndex={0} aria-label="Screen preview">
+                <PreviewPane doc={doc} contract={contract} screen={screen} selected={selected} pointer={pointer} />
+              </div>
+            </SectionCard>
+          </div>
+          <ImagesDisclosure doc={doc} />
+        </div>
+        <div className={column}>
+          <Card as="div" className="themes-panel flex-none p-3">
+            <Segmented<Panel> label="What to change" value={panel} onChange={setPanel} options={[
+              { value: "screen", label: "This screen" }, { value: "colours", label: "Colours" }, { value: "styles", label: "Text styles" }]} />
+            {panel === "colours" && <ColoursPanel doc={doc} />}
+            {panel === "styles" && <StylesPanel doc={doc} />}
+            {panel === "screen" && (onLayout ? <LayoutPanel doc={doc} />
+              : <ScreenPanel doc={doc} contract={contract} screen={screen} selected={selected} onSelect={select} />)}
+          </Card>
+        </div>
       </div>
     </div>
   );
