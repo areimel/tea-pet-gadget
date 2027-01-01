@@ -10,7 +10,7 @@ test("every section opens by id without page errors", async ({ launch }) => {
   const { page } = await launch();
   const errors = watchErrors(page);
   for (const [id, words] of [
-    ["device", "Plug in your"], ["teas", "Steep times, in seconds"], ["pets", "Sprite sheet"],
+    ["device", "Plug in your"], ["teas", "Steep times"], ["pets", "Sprite sheet"],
     ["themes", "Start menu"], ["build", "Build tools"],
   ] as const) {
     await openApp(page, id);

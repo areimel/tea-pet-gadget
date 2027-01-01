@@ -1,19 +1,23 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "../../utils/cn";
+import { Button } from "../ui/button";
 import { Icon, type IconName } from "./Icon";
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface Props extends ComponentProps<"button"> {
   icon: IconName;
   label: string;
   active?: boolean;
+  /** 36 square, or 44 for navigation. */
+  size?: "sm" | "lg";
 }
 
-export function IconButton({ icon, label, active, className = "", ...rest }: Props) {
+export function IconButton({ icon, label, active, size = "sm", className, ...rest }: Props) {
   return (
-    <button
-      type="button" title={label} aria-label={label}
-      className={`icon-btn ${active ? "is-active" : ""} ${className}`} {...rest}
+    <Button
+      variant="ghost" size={size === "lg" ? "icon-lg" : "icon"} title={label} aria-label={label}
+      className={cn(active && "bg-amber-selected text-ink", className)} {...rest}
     >
       <Icon name={icon} />
-    </button>
+    </Button>
   );
 }

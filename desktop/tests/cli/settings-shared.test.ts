@@ -21,14 +21,14 @@ describe("two programs on one settings file", () => {
   it("see each other's writes and do not undo them", async () => {
     const app = await open();
     const cli = await open();
-    expect(app.getSettings().mode).toBe("system");
-    cli.updateSettings({ mode: "dark" });
-    expect(app.getSettings().mode).toBe("dark");
+    expect(app.getSettings().notifications).toBe(true);
+    cli.updateSettings({ notifications: false });
+    expect(app.getSettings().notifications).toBe(false);
     cli.updateSettings({ skippedVersion: "9.9.9" });
     app.updateSettings({ keepOnTop: true });
-    expect(cli.getSettings()).toMatchObject({ mode: "dark", skippedVersion: "9.9.9", keepOnTop: true });
+    expect(cli.getSettings()).toMatchObject({ notifications: false, skippedVersion: "9.9.9", keepOnTop: true });
     cli.resetSettings();
-    expect(app.getSettings()).toMatchObject({ mode: "system", skippedVersion: null, keepOnTop: false });
+    expect(app.getSettings()).toMatchObject({ notifications: true, skippedVersion: null, keepOnTop: false });
   });
 
   it("tells the listeners about an outside change once, and about its own only once", async () => {
@@ -37,18 +37,18 @@ describe("two programs on one settings file", () => {
     const heard = vi.fn();
     app.onSettingsChanged(heard);
     const stop = app.watchSettings({ debounceMs: 10 });
-    app.updateSettings({ mode: "light" });
+    app.updateSettings({ sidebarOpen: false });
     await pause();
     expect(heard).toHaveBeenCalledTimes(1);
-    cli.updateSettings({ mode: "dark" });
+    cli.updateSettings({ notifications: false });
     await vi.waitFor(() => expect(heard).toHaveBeenCalledTimes(2));
-    expect(heard.mock.lastCall?.[0]).toMatchObject({ mode: "dark" });
+    expect(heard.mock.lastCall?.[0]).toMatchObject({ notifications: false });
     await pause();
     expect(heard).toHaveBeenCalledTimes(2);
     cli.resetSettings();
     await vi.waitFor(() => expect(heard).toHaveBeenCalledTimes(3));
     stop();
-    cli.updateSettings({ mode: "light" });
+    cli.updateSettings({ keepOnTop: true });
     await pause();
     expect(heard).toHaveBeenCalledTimes(3);
   });
@@ -57,8 +57,8 @@ describe("two programs on one settings file", () => {
     const app = await open();
     const { tryLock } = await import("../../electron/features/engine/processLock");
     const release = tryLock(join(dir, "locks", "settings.lock"), "a test");
-    expect(() => app.updateSettings({ mode: "dark" })).toThrow("busy");
+    expect(() => app.updateSettings({ keepOnTop: true })).toThrow("busy");
     release();
-    expect(app.updateSettings({ mode: "dark" }).mode).toBe("dark");
+    expect(app.updateSettings({ keepOnTop: true }).keepOnTop).toBe(true);
   });
 });

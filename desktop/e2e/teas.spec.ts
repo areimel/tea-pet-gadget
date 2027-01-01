@@ -29,6 +29,31 @@ test("adds a tea, keeps the file's comments, survives a relaunch and resets", as
   expect(hasUserFile(profile, "teas.yaml")).toBe(false);
 });
 
+test("steps and types the water and steep times", async ({ launch, profile }) => {
+  const { page } = await launch(sectionLink("teas"));
+  await page.getByRole("button", { name: "5 degrees hotter" }).click();
+  await expect(page.getByRole("textbox", { name: "Water temperature" })).toHaveValue("85");
+
+  await page.getByRole("button", { name: "Steep 2, 0:20" }).click();
+  const steep = page.getByRole("textbox", { name: "Steep 2" });
+  await expect(steep).toHaveValue("0:20");
+  await page.getByRole("button", { name: "5 seconds more" }).click();
+  await expect(steep).toHaveValue("0:25");
+  await steep.fill("1:05");
+  await steep.press("Tab");
+  await expect(page.getByRole("button", { name: "Steep 2, 1:05" })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: "Add a steep" }).click();
+  await expect(page.getByRole("textbox", { name: "Steep 7" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove this steep" }).click();
+  await expect(page.getByRole("textbox", { name: "Steep 6" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Save" }).click();
+  await expectSaved(page);
+  expect(userText(profile, "teas.yaml")).toContain("temp_c: 85");
+  expect(userText(profile, "teas.yaml")).toMatch(/15, 65, 25/);
+});
+
 test("closing with unsaved changes asks first", async ({ launch }) => {
   const { page } = await launch(sectionLink("teas"));
   await page.getByRole("button", { name: "Add", exact: true }).click();

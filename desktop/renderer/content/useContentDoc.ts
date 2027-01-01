@@ -8,6 +8,8 @@ import { errorMessage } from "../utils/errorMessage";
 import { isDirty, openState, reduce, type DocAction, type DocState, type PendingImages } from "./docState";
 import { pendingUrl } from "./imageCache";
 import { saveContent } from "./saveDoc";
+import { createSaver } from "./saver";
+import { useLatest } from "../hooks/useLatest";
 import { useImageCache } from "./useImageCache";
 import { changesSince, type SinceCheck } from "./staleness";
 
@@ -25,6 +27,8 @@ export interface ContentDocApi {
   parseError: { message: string; line: number } | null;
   dirty: boolean;
   saving: boolean;
+  /** The text of the write under way. */
+  sending: string | null;
   canUndo: boolean;
   canRedo: boolean;
   images: PendingImages;
@@ -38,6 +42,8 @@ export interface ContentDocApi {
   undo(): void;
   redo(): void;
   save(): Promise<void>;
+  /** True once the latest text is on disk (waiting for a write under way); false when a write fails. */
+  flush(): Promise<boolean>;
   /** Back to the file on disk, dropping unsaved changes. */
   reload(): Promise<void>;
   validation: ValidationResult | null;
@@ -49,8 +55,13 @@ export interface ContentDocApi {
   validate(): Promise<void>;
 }
 
-/** The one hook of an editor. Use it once per section: it owns the commands, the leave guard and the title mark. */
-export function useContentDoc(contentId: ContentId | null, commands: SectionCommands): ContentDocApi {
+/**
+ * The one hook of an editor. Use it once per section: it owns the commands, the leave guard and the title mark.
+ * `saveOnLeave` (a screen that saves by itself): leaving or closing saves first and asks only if that fails.
+ */
+export function useContentDoc(
+  contentId: ContentId | null, commands: SectionCommands, options: { saveOnLeave?: boolean } = {},
+): ContentDocApi {
   const { toast, confirm } = useShell();
   const stateRef = useRef<DocState>(openState(contentId));
   const [, render] = useReducer((n: number) => n + 1, 0);
@@ -65,7 +76,7 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
   const [validation, setValidation] = useState<ValidationResult | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
-  const busy = useRef(false);
+  const sending = useRef<string | null>(null);
   const checkRun = useRef(0);
   const cache = useImageCache();
 
@@ -115,7 +126,7 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
   useAppEvent("content:changed", (items) => {
     const current = stateRef.current;
     setItem(items.find((i) => i.id === current.id) ?? null);
-    if (!contentId || !current.loaded || isDirty(current) || busy.current) return;
+    if (!contentId || !current.loaded || isDirty(current) || saver.busy()) return;
     window.app.invoke("content:read", contentId).then((doc) => {
       const now = stateRef.current;
       if (now.id !== contentId || isDirty(now) || doc.revision === now.revision) return;
@@ -158,10 +169,10 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
     }
   };
 
-  const save = async () => {
+  const write = async (): Promise<boolean> => {
     const start = stateRef.current;
-    if (!contentId || !start.loaded || !isDirty(start) || busy.current) return;
-    busy.current = true;
+    if (!contentId || !start.loaded || !isDirty(start)) return !isDirty(start);
+    sending.current = start.text;
     setSaving(true);
     const sent = { text: start.text, images: start.images };
     const outcome = await saveContent({
@@ -169,26 +180,30 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
       read: () => window.app.invoke("content:read", contentId),
       confirm,
     }, sent, start.revision);
-    busy.current = false;
     setSaving(false);
     setSaveFailed(outcome.kind === "failed");
     if (outcome.kind === "failed") toast("error", `Not saved: ${outcome.message}`);
-    if (outcome.kind === "reload") {
-      dispatch({ type: "load", id: contentId, doc: outcome.doc });
-      await validate();
-    }
+    if (outcome.kind === "reload") dispatch({ type: "load", id: contentId, doc: outcome.doc });
     if (outcome.kind === "saved") {
       cache.invalidate();
       dispatch({ type: "saved", id: contentId, doc: outcome.doc, sent });
-      await validate();
     }
+    // Not waited for: the check takes a while, and the file is already as it will stay.
+    if (outcome.kind === "reload" || outcome.kind === "saved") void validate();
+    return outcome.kind === "saved";
   };
+
+  const latestWrite = useLatest(write);
+  const [saver] = useState(() => createSaver({ dirty: () => isDirty(stateRef.current), write: () => latestWrite.current() }));
+  const save = useCallback(async () => { await saver.save(); }, [saver]);
+  /** For leaving: nothing is lost either when the owner chose the newer file over their changes. */
+  const settle = useCallback(async () => (await saver.flush()) || !isDirty(stateRef.current), [saver]);
 
   const undo = () => dispatch({ type: "undo" });
   const redo = () => dispatch({ type: "redo" });
 
   useCommandHandlers({ [commands.save]: () => void save(), [commands.undo]: undo, [commands.redo]: redo });
-  useNavigationGuard(dirty ? "You have unsaved changes. Leaving will lose them." : null);
+  useNavigationGuard(dirty ? "You have unsaved changes. Leaving will lose them." : null, options.saveOnLeave ? settle : undefined);
   useTitleInfo({ saveState: saving ? "saving" : saveFailed ? "error" : dirty ? "unsaved" : "saved" });
 
   return {
@@ -198,7 +213,7 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
     text: state.text,
     value: parsed?.ok ? parsed.value : undefined,
     parseError: parsed && !parsed.ok ? { message: parsed.message, line: parsed.line } : null,
-    dirty, saving,
+    dirty, saving, sending: saving ? sending.current : null,
     canUndo: state.undo.length > 0,
     canRedo: state.redo.length > 0,
     images: state.images,
@@ -207,7 +222,7 @@ export function useContentDoc(contentId: ContentId | null, commands: SectionComm
       const pending = state.images[name];
       return pending ? pendingUrl(pending) : contentId ? cache.get(contentId, name) : undefined;
     },
-    undo, redo, save, reload,
+    undo, redo, save, flush: saver.flush, reload,
     validation, checkError, checking, sinceCheck, validate,
   };
 }

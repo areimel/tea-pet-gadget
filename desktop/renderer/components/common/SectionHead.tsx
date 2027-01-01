@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from "react";
-import { cx } from "../../utils/cx";
+import { cn } from "../../utils/cn";
 
 interface Props {
   title: string;
@@ -13,11 +13,13 @@ interface Props {
   className?: string;
 }
 
-/** A section heading in the kicker look (muted mono label led by an accent square), with optional content on the right. */
+const SIZES = { 2: "text-3xl", 3: "text-2xl", 4: "text-lg" };
+
+/** A section heading in the display face, with optional content on the right. */
 export function SectionHead({ title, level = 2, end, id, className }: Props) {
   return (
-    <div className={cx("section-head", className)}>
-      {createElement(`h${level}`, { className: "kicker", id }, title)}
+    <div className={cn("flex items-center justify-between gap-3", className)}>
+      {createElement(`h${level}`, { className: cn("m-0 min-w-0 font-display", SIZES[level]), id }, title)}
       {end}
     </div>
   );

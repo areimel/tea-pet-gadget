@@ -4,8 +4,12 @@ import { APPS, BASE_APPS, DEV_APPS } from "../renderer/apps/registry";
 import { activeCommands } from "../renderer/shell/commandTable";
 
 describe("app registry", () => {
-  it("has the five sections in sheet order", () => {
-    expect(BASE_APPS.map((a) => a.id)).toEqual(["device", "teas", "pets", "themes", "build"]);
+  it("has the five sections in sidebar order", () => {
+    expect(BASE_APPS.map((a) => a.id)).toEqual(["teas", "pets", "themes", "build", "device"]);
+  });
+  it("puts each section in its sidebar group", () => {
+    expect(BASE_APPS.map((a) => a.group)).toEqual(["customise", "customise", "customise", "gadget", "gadget"]);
+    expect(DEV_APPS.map((a) => a.group)).toEqual(["developer"]);
   });
   it("lists the dev-only apps separately", () => {
     expect(DEV_APPS.map((a) => a.id)).toEqual(["styleguide"]);

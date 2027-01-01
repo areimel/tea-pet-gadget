@@ -1,8 +1,8 @@
 /** Moving elements in the page: pointer arithmetic and arrow keys. The edit of `at` is in shared/edits. */
 import { asMap, elementsOf, pointOf, type Point } from "../../../shared/edits/themes";
 
-export const NUDGE = 1;
-export const NUDGE_FAST = 8;
+const NUDGE = 1;
+const NUDGE_FAST = 8;
 
 export interface Drag {
   screen: string;

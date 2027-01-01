@@ -8,10 +8,10 @@ export const entry = {
   family: "feedback",
   source: "renderer/components/common/Spinner.tsx",
   exports: ["Spinner"],
-  purpose: "A segment bar of four accent blocks that light up in turn; it shows work is under way and the screen cannot show a result yet. It has a required label, which is read to screen readers. It is the only looping motion in the app.",
+  purpose: "A row of four amber pixel blocks that light up in turn; it shows work is under way and the screen cannot show a result yet. It has a required label, which is read to screen readers.",
   useFor: [
-    "Whole-screen loading: the notes list, the system sheet and a lazy screen while it loads.",
-    "A request in progress beside its control, such as a refresh.",
+    "Whole-screen loading: a screen that is still opening, such as Home or the editor while its file loads.",
+    "A request in progress beside its control, such as a build or a preview being drawn.",
   ],
   notFor: [
     "A load that has a known length or a percentage: a bar would say how far it has got, a spinner cannot.",
@@ -24,7 +24,7 @@ export const entry = {
       label: "Default",
       render: () => (
         <div className="styleguide-row">
-          <Spinner label="Loading notes" />
+          <Spinner label="Loading teas" />
         </div>
       ),
     },
@@ -33,7 +33,7 @@ export const entry = {
       render: () => (
         <div className="styleguide-row">
           <Spinner label="Refreshing" />
-          <span className="styleguide-muted">Fetching the stories</span>
+          <span className="styleguide-muted">Drawing the screen</span>
         </div>
       ),
     },
@@ -52,13 +52,13 @@ export const entry = {
       label: "Loading a screen", wide: true,
       render: () => (
         <div className="styleguide-row">
-          <Spinner label="Loading the sheet" />
+          <Spinner label="Opening your teas" />
           <Spinner label="Loading Settings" />
         </div>
       ),
     },
   ],
   notes: [
-    "Each block is 6 by 12 pixels. A stylesheet can shrink it by setting --spinner-seg; there is no size prop. With reduced motion the blocks stop at stepped opacities.",
+    "Each block is 6 by 12 pixels; there is no size prop. With reduced motion the blocks stop at stepped opacities.",
   ],
 } satisfies CatalogueEntry;

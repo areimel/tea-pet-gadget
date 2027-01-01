@@ -39,6 +39,9 @@ describe("buildMenuModel", () => {
     expect(group("active", { context: { apps, app: { name: "N", commands: [cmd({ id: "notes.hid", menu: false }), cmd()] } } }).entries).toHaveLength(1);
     expect(m.length).toBeGreaterThan(0);
   });
+  it("lists Help on F1 first in the Help menu", () => {
+    expect(group("help").entries[0]).toMatchObject({ command: { id: "shell.help" }, accel: { accelerator: "F1" } });
+  });
   it("puts About in Help off Mac and in the app group on Mac", () => {
     expect(actions(group("help").entries)).toEqual(["about"]);
     expect(actions(group("help", { mac: true }).entries)).toEqual([]);

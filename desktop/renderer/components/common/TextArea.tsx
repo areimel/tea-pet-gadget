@@ -1,4 +1,6 @@
 import { useId, type Ref, type TextareaHTMLAttributes } from "react";
+import { cn } from "../../utils/cn";
+import { Textarea } from "../ui/textarea";
 import { FieldError, FieldLabel } from "./Field";
 import { joinIds } from "./fieldModel";
 
@@ -20,11 +22,13 @@ export function TextArea({ label, hideLabel, value, onChange, mono, fill, invali
   const areaId = id ?? auto;
   const errorId = `${areaId}-error`;
   return (
-    <div className={`text-field text-area-wrap ${fill ? "is-fill" : ""}`.trim()}>
+    <div className={cn("text-area-wrap flex min-h-0 min-w-0 flex-1 flex-col gap-1", fill && "h-full")}>
       <FieldLabel htmlFor={areaId} hidden={hideLabel}>{label}</FieldLabel>
-      <textarea {...rest} id={areaId} aria-invalid={invalid || error ? true : undefined}
+      <Textarea {...rest} id={areaId} aria-invalid={invalid || error ? true : undefined}
         aria-describedby={joinIds(rest["aria-describedby"], error && errorId)}
-        className={`text-area ${mono ? "is-mono" : ""} ${fill ? "is-fill" : ""} ${className ?? ""}`.trim()}
+        className={cn("text-area flex-1",
+          mono && "font-mono text-sm leading-[1.6] [font-variant-numeric:normal] [tab-size:2]",
+          fill && "h-full min-h-0 resize-none", className)}
         value={value} onChange={(e) => onChange(e.target.value)} />
       {error && <FieldError id={errorId}>{error}</FieldError>}
     </div>

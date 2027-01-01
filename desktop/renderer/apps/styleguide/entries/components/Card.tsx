@@ -1,74 +1,74 @@
+import { Badge } from "../../../../components/common/Badge";
 import { Button } from "../../../../components/common/Button";
-import { Card, CardBody, CardFooter, CardHeader } from "../../../../components/common/Card";
-import { StatusDot } from "../../../../components/common/StatusDot";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../../../../components/common/Card";
 import type { CatalogueEntry } from "../../types";
 
-const body = <CardBody><p>A short summary of what this record is.</p></CardBody>;
+const body = <CardContent><p>A short summary of what this group is.</p></CardContent>;
 
 export const entry = {
   id: "card",
   title: "Card",
   family: "display",
   source: "renderer/components/common/Card.tsx",
-  exports: ["Card", "CardHeader", "CardBody", "CardFooter"],
-  purpose: "A flat, hairline-bordered square for one object that sits in a grid with gaps, such as a record. Compose it from a header strip, a body and a footer of actions.",
+  exports: ["Card", "CardHeader", "CardTitle", "CardContent", "CardBody", "CardFooter"],
+  purpose: "A cream box with a hard border and a green step under it, for one group of things on the meadow ground. Compose it from a header (title, with room for a badge or action), content and a footer of actions.",
   useFor: [
-    "A record on a grid (as a list item) with its category, status light and action buttons.",
-    "A summary tile on a home screen.",
-    "Muting a card whose source is missing and marking the one deep-linked card as selected.",
+    "A group on a screen with its own heading, such as the Build tools card or an animation's details in Pets.",
+    "A block of facts or controls with a title and a footer, as the Device and Themes panels do.",
+    "A card with a header badge or action on the right, such as the count on a Home card.",
   ],
   notFor: [
-    "A whole page of facts: use KeyValue rows inside a Panel.",
-    "A boxed group of settings or form fields: use Panel.",
+    "A heading on the ground without a box: use SectionHead.",
+    "Facts about one thing: use KeyValue rows, inside a card if they need a frame.",
     "A single row in a short list: use ListRow.",
   ],
-  snippet: "<Card as=\"li\" muted={item.missing} selected={revealed} aria-label={item.name}>\n  <CardHeader start={item.category}\n    end={<StatusDot tone=\"accent\">Active</StatusDot>} />\n  <CardBody><h3>{item.name}</h3></CardBody>\n  <CardFooter><Button variant=\"quiet\">Open</Button></CardFooter>\n</Card>",
+  snippet: "<Card aria-label=\"Teas\">\n  <CardHeader end={<Button icon=\"plus\">Add a tea</Button>}>\n    <CardTitle>Teas</CardTitle>\n  </CardHeader>\n  <CardContent>...</CardContent>\n  <CardFooter><Button variant=\"primary\">Build and install</Button></CardFooter>\n</Card>",
   specimens: [
     {
-      label: "Header, body and footer", width: 320,
+      label: "Header with a badge, content and footer", width: 320,
       render: () => (
-        <Card aria-label="tea-pet-studio">
-          <CardHeader start="Desktop apps" end={<StatusDot tone="accent">Active</StatusDot>} />
-          <CardBody><h3>tea-pet-studio</h3><p>A short summary of what this record is.</p></CardBody>
-          <CardFooter><Button variant="quiet" icon="save">Editor</Button><Button variant="quiet" icon="copy">Copy</Button></CardFooter>
-        </Card>
-      ),
-    },
-    { label: "Body only", width: 320, render: () => <Card aria-label="Body only">{body}</Card> },
-    {
-      label: "Header start only", width: 320,
-      render: () => <Card aria-label="Header start only"><CardHeader start="01 / Personal" />{body}</Card>,
-    },
-    {
-      label: "Muted (missing source)", width: 320,
-      render: () => (
-        <Card muted aria-label="old-site">
-          <CardHeader start="Client sites" end={<StatusDot tone="danger">Missing</StatusDot>} />
-          <CardBody><h3>old-site</h3><p>The source was moved or renamed.</p></CardBody>
+        <Card aria-label="Changes">
+          <CardHeader end={<Badge>2 changes</Badge>}><CardTitle>Install</CardTitle></CardHeader>
+          {body}
+          <CardFooter><Button variant="primary">Build and install</Button></CardFooter>
         </Card>
       ),
     },
     {
-      label: "Selected", width: 320,
+      label: "Header with an action", width: 320,
       render: () => (
-        <Card selected aria-label="tea-pet-studio">
-          <CardHeader start="Desktop apps" end={<StatusDot tone="muted">Paused</StatusDot>} />
+        <Card aria-label="Teas">
+          <CardHeader end={<Button icon="plus">Add a tea</Button>}><CardTitle>Teas</CardTitle></CardHeader>
           {body}
         </Card>
       ),
     },
+    { label: "Content only", width: 320, render: () => <Card aria-label="Content only">{body}</Card> },
     {
-      label: "As a list item", width: 320,
+      label: "Muted (missing source)", width: 320, notInUse: true,
+      render: () => (
+        <Card muted aria-label="Old pet">
+          <CardHeader><CardTitle level={3}>Old pet</CardTitle></CardHeader>
+          <CardContent><p>The pet's folder was moved or renamed.</p></CardContent>
+        </Card>
+      ),
+    },
+    {
+      label: "Selected", width: 320, notInUse: true,
+      render: () => <Card selected aria-label="Chosen card">{body}</Card>,
+    },
+    {
+      label: "As a list item", width: 320, notInUse: true,
       render: () => (
         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          <Card as="li" aria-label="website">{body}</Card>
+          <Card as="li" aria-label="Sprout">{body}</Card>
         </ul>
       ),
     },
-    { label: "As a section", width: 320, notInUse: true, render: () => <Card as="section" aria-label="Section card">{body}</Card> },
   ],
   notes: [
-    "Only as=\"li\" is used (a record card on a grid); article is the default and section and div are unused.",
-    "The card is not clickable itself: the name inside it is the button, so give the card an aria-label.",
+    "The border and the step are drawn outside the box: keep 3px around a card and 9px below it.",
+    "article is the default element; section, div and li are the others. The card is not clickable itself.",
+    "CardHeader takes children (or start) on the left and end on the right. CardBody is the older name of CardContent.",
   ],
 } satisfies CatalogueEntry;

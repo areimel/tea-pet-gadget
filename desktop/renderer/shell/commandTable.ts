@@ -26,7 +26,7 @@ export function keyFor(commands: readonly CommandSpec[], id: string): string | u
   return c ? keysOf(c)[0] : undefined;
 }
 
-export interface HelpGroup { name: string; rows: { id: string; label: string; keys: string[] }[] }
+interface HelpGroup { name: string; rows: { id: string; label: string; keys: string[] }[] }
 
 /** Commands that have a key or accelerator, grouped for the help overlay: shell groups first, then app groups. */
 export function helpGroups(commands: readonly CommandSpec[]): HelpGroup[] {

@@ -1,47 +1,44 @@
-import { ColourSwatches, ContrastTable, type SwatchSpec } from "../../FoundationParts";
+import { COLOR_TOKENS } from "../../../../theme/tokenList";
+import { ColourSwatches, type SwatchSpec } from "../../FoundationParts";
 import type { CatalogueEntry } from "../../types";
 
-const BASE: SwatchSpec[] = [
-  { name: "bg", role: "Page background" },
-  { name: "surface", role: "Cards and panels" },
-  { name: "surface-raised", role: "Raised cells, selected controls" },
-  { name: "text", role: "Body text and headings" },
-  { name: "text-muted", role: "Secondary text, control borders" },
-  { name: "line", role: "Decorative hairlines" },
-  { name: "accent", role: "Fills, bars and status lights" },
-  { name: "accent-text", role: "The accent used as text or a thin line" },
-  { name: "accent-ink", role: "Text on an accent fill" },
-  { name: "danger", role: "Destructive fills, bars and dots" },
-  { name: "danger-text", role: "Danger as text or a thin line" },
-  { name: "danger-ink", role: "Text on a danger fill" },
-  { name: "success", role: "Done and healthy" },
-];
+// The names come from tokenList.ts and the values from the page, so only the job of each colour is written here.
+const ROLE: Record<(typeof COLOR_TOKENS)[number], string> = {
+  meadow: "The page ground", band: "Bands on the ground", edge: "The green step under a card",
+  cream: "Cards and dialogs", sand: "Quiet fills and rules", "tile-hover": "Pointer over a tile", paper: "Fields and wells",
+  bark: "Text and the pixel border", ink: "Text on amber", muted: "Small text on cream or paper", "muted-strong": "Small text on meadow",
+  amber: "Primary buttons", "amber-edge": "The foot of a button, bullets", "amber-light": "Highlights", "amber-selected": "The selected item",
+  bar: "A steep still to come", "bar-on": "A steep done or running",
+  dusk: "Dark chrome: header and footer", "dusk-side": "Sidebar", "dusk-field": "Fields on dusk", "dusk-hover": "Pointer on dusk",
+  "dusk-text": "Text on dusk", focus: "Focus ring on cream and meadow", "focus-dusk": "Focus ring on dusk", online: "Device connected",
+  danger: "Destructive actions and errors", success: "Done and healthy",
+  "gadget-body": "The drawn gadget", "gadget-rim": "Its rim", "key-a": "Key A", "key-a-light": "Key A highlight",
+  "key-b": "Key B", "key-b-light": "Key B highlight",
+};
 
-const DERIVED: SwatchSpec[] = [
-  { name: "hover", role: "Pointer over a control" },
-  { name: "selected", role: "Selected row or option" },
-  { name: "scrim", role: "Behind dialogs" },
-  { name: "media-bg", role: "Behind video" },
-  { name: "media-ink", role: "Text over video" },
-  { name: "grid", role: "Drafting grid" },
-  { name: "control-border", role: "Edges of controls" },
-  { name: "focus", role: "Keyboard focus ring" },
-];
+const SWATCHES: SwatchSpec[] = COLOR_TOKENS.map((name) => ({ name, role: ROLE[name] }));
 
 export const entry = {
   id: "colour",
   title: "Colour",
   family: "foundations",
   source: "renderer/theme/tokens.css",
-  exports: ["renderer/theme/themes/*.css", "renderer/theme/tokenList.ts", "renderer/theme/color.ts"],
-  purpose: "Thirteen base colours per variant (mode and contrast), set by the theme file. Everything else is derived from them, so a new theme or an accent override changes the whole interface.",
-  useFor: ["Any colour in a style rule, by token name.", "Checking that a new pairing is readable before using it."],
+  exports: ["renderer/theme/tokenList.ts"],
+  purpose: "One fixed palette: meadow ground, cream surfaces, bark text, amber actions and dusk chrome. Each is a Tailwind colour (bg-cream, text-bark) and a variable (--color-cream).",
+  useFor: ["Any colour in a class or a style rule, by token name.", "muted-strong for small text on meadow; muted for small text on cream or paper."],
   notFor: ["Raw hex or rgba outside renderer/theme/.", "Telling states apart by colour alone."],
-  snippet: ".notes-card { background: var(--surface); color: var(--text); border: var(--line-w) solid var(--line); }",
+  snippet: "<section className=\"px-card bg-cream text-bark\">\n  <p className=\"text-sm text-muted\">Last saved</p>\n</section>",
   specimens: [
-    { label: "Base palette", wide: true, render: () => <ColourSwatches tokens={BASE} showHex /> },
-    { label: "Derived colours", wide: true, render: () => <ColourSwatches tokens={DERIVED} showHex={false} /> },
-    { label: "Contrast of the pairs the interface uses", wide: true, render: () => <ContrastTable /> },
+    { label: "Palette", wide: true, render: () => <ColourSwatches tokens={SWATCHES} /> },
+    {
+      label: "Muted text on its ground", wide: true,
+      render: () => (
+        <div className="styleguide-row">
+          <p className="bg-meadow p-3 text-sm text-muted-strong">muted-strong on meadow</p>
+          <p className="bg-cream p-3 text-sm text-muted">muted on cream</p>
+        </div>
+      ),
+    },
   ],
-  notes: ["Hex values are read from the frame they sit in, so Dark and Light show their own."],
+  notes: ["shadcn's names (background, primary, destructive, ring and the rest) point at these colours in tokens.css."],
 } satisfies CatalogueEntry;

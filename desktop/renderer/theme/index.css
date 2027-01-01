@@ -1,6 +1,7 @@
+/* The app's one look: Tailwind, our tokens, the custom utilities and the shared helper classes. Tailwind scans renderer/ only. */
+@import "tailwindcss" source(none);
+@source "../";
+
 @import "./tokens.css";
-@import "./themes/blueprint.css";
-@import "./themes/graphite.css";
-@import "./themes/kraft.css";
-@import "./themes/gruvbox.css";
-@import "./themes/kojima.css";
+@import "./utilities.css";
+@import "./helpers.css" layer(components);

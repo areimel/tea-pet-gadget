@@ -1,47 +1,42 @@
-import { SPACES } from "../../../../theme/tokenList";
+import { SIZE_TOKENS } from "../../../../theme/tokenList";
 import { TokenRows } from "../../FoundationParts";
 import type { CatalogueEntry } from "../../types";
+
+const FRAMES = [
+  { name: "px-border", look: "bg-cream" },
+  { name: "px-card", look: "bg-cream" },
+  { name: "px-button", look: "bg-amber text-ink press" },
+];
 
 export const entry = {
   id: "spacing",
   title: "Space and shape",
   family: "foundations",
-  source: "renderer/theme/tokens.css",
-  exports: ["renderer/theme/tokenList.ts"],
-  purpose: "A seven-step space scale, one hairline weight, square corners and a short list of layers and durations. Nothing has a shadow.",
-  useFor: ["Padding, gaps and margins from the --sp scale.", "Layers by token, so a popover never needs a magic z-index."],
-  notFor: ["Rounded corners: --r is 0 by design.", "Motion other than a colour or border change in answer to an action."],
-  snippet: ".toolbar { gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-bottom: var(--line-w) solid var(--line); }",
+  source: "renderer/theme/utilities.css",
+  exports: ["px-border", "px-card", "px-button", "press", "tufts", "dusk"],
+  purpose: "Square pixel shapes: a 3px bark border, hard edges and named control sizes. Radius is 0 everywhere and there are no soft shadows.",
+  useFor: ["px-card for a card, px-button for a primary action, px-border for everything else framed.", "Spacing from Tailwind's scale (gap-2, p-4) and named sizes (h-control-md, w-sidebar)."],
+  notFor: ["Rounded corners or blurred shadows.", "A frame with no room around it: the border is drawn outside the box, so leave 3px."],
+  snippet: "<div className=\"px-card bg-cream p-4\">...</div>\n<button className=\"px-button press h-control-md bg-amber px-4\">Install</button>",
   specimens: [
     {
-      label: "Space scale",
-      render: () => <TokenRows names={SPACES} draw={(n) => <span className="styleguide-bar-sample" style={{ width: `var(--${n})` }} />} />,
+      label: "Frames", wide: true,
+      render: () => (
+        <div className="styleguide-row p-2">
+          {FRAMES.map((f) => <span key={f.name} className={`${f.name} ${f.look} inline-block px-4 py-3 font-bold`}>{f.name}</span>)}
+        </div>
+      ),
     },
+    { label: "Tiled ground (tufts)", render: () => <div className="tufts h-24" /> },
+    { label: "Dark chrome (dusk)", render: () => <div className="dusk bg-dusk p-3 text-dusk-text"><button type="button" className="press">Tab to me</button></div> },
     {
-      label: "Lines and focus",
+      label: "Named sizes", wide: true,
       render: () => (
         <TokenRows
-          names={["line-w", "focus-w", "focus-offset", "bullet"]}
-          draw={(n) => {
-            if (n === "line-w") return <span className="styleguide-box" style={{ borderWidth: "var(--line-w)" }} />;
-            if (n === "focus-w") return <span className="styleguide-box" style={{ outline: "var(--focus-w) solid var(--focus)", outlineOffset: "var(--focus-offset)" }} />;
-            if (n === "bullet") return <span className="bullet" />;
-            return null;
-          }}
+          names={SIZE_TOKENS.map((s) => `spacing-${s}`)}
+          draw={(n) => <span className="styleguide-bar-sample" style={{ width: `var(--${n})` }} />}
         />
       ),
     },
-    {
-      label: "Control height and radius",
-      render: () => (
-        <TokenRows
-          names={["control-h", "r", "r-pill"]} unused={["r-pill"]}
-          draw={(n) => <span className="styleguide-box" style={n === "control-h" ? { height: "var(--control-h)", width: 72 } : { borderRadius: `var(--${n})` }} />}
-        />
-      ),
-    },
-    { label: "Layers", render: () => <TokenRows names={["z-base", "z-chrome", "z-popover", "z-dialog", "z-toast"]} unused={["z-base", "z-chrome"]} /> },
-    { label: "Motion", render: () => <TokenRows names={["dur-fast", "dur", "ease"]} /> },
-    { label: "Shell sizes and shadow", render: () => <TokenRows names={["titlebar-h", "footer-h", "shadow-float"]} /> },
   ],
 } satisfies CatalogueEntry;

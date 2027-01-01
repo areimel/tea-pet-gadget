@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { animationFrame } from "@tea-pet/screen";
 import { Button } from "../../components/common/Button";
+import { Hint } from "../../components/common/Hint";
 import { FrameSprite } from "./FrameSprite";
 import { playable, type Animation } from "../../../shared/edits/pets";
 import type { SheetGridSize } from "./sheetGrid";
@@ -29,12 +30,12 @@ export function AnimationPlayer({ animation, sheet, grid, scale }: Props) {
     return () => cancelAnimationFrame(request);
   }, [key, run]);
 
-  if (!clip || !sheet || !grid) return <p className="hint">Nothing to play yet. It needs frames and a speed.</p>;
+  if (!clip || !sheet || !grid) return <Hint>Nothing to play yet. It needs frames and a speed.</Hint>;
   const zoom = typeof scale === "number" && Number.isInteger(scale) && scale > 0 ? Math.min(scale, 8) : 1;
   return (
-    <div className="pets-player" role="img" aria-label={`Playing ${animation.name}`}>
+    <div className="flex items-center gap-3 self-start bg-sand p-3" role="img" aria-label={`Playing ${animation.name}`}>
       <FrameSprite sheet={sheet} grid={grid} frame={frame ?? clip.frames[0]} zoom={zoom} />
-      {!clip.loop && <Button variant="quiet" icon="refresh" onClick={() => setRun(run + 1)}>Play again</Button>}
+      {!clip.loop && <Button variant="ghost" icon="refresh" onClick={() => setRun(run + 1)}>Play again</Button>}
     </div>
   );
 }

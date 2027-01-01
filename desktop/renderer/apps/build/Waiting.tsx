@@ -6,9 +6,9 @@ import { Spinner } from "../../components/common/Spinner";
 export function Waiting({ id, error, onRetry }: { id: string; error: string | null; onRetry(): void }) {
   if (!error) return <Spinner label="Loading" />;
   return (
-    <>
+    <div className="flex flex-col items-start gap-3">
       <FieldError id={id}>{error}</FieldError>
-      <div className="btn-row"><Button variant="quiet" onClick={onRetry}>Try again</Button></div>
-    </>
+      <Button variant="quiet" onClick={onRetry}>Try again</Button>
+    </div>
   );
 }

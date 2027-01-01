@@ -2,10 +2,8 @@
 import { execFile } from "node:child_process";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
-import { expect, openApp, test } from "./app";
+import { expect, invokeIn, openApp, test } from "./app";
 import { expectSaved, userText, watchErrors } from "./studio";
-
-test.use({ seed: "light" });
 
 const run = promisify(execFile);
 const CLI = resolve(__dirname, "..", "dist-electron", "cli.js");
@@ -27,9 +25,8 @@ test("the open app follows what the command line changes", async ({ launch, prof
   await expect(rows).toHaveCount(7);
   await expect(rows.last()).toContainText("From the command line");
 
-  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
-  await teaPet(profile, "settings", "set", "mode", "dark");
-  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  await teaPet(profile, "settings", "set", "notifications", "no");
+  await expect.poll(() => invokeIn(page, "settings:get")).toMatchObject({ notifications: false });
 
   // An unsaved edit, then the same file changed underneath it: saving must ask.
   const name = page.getByRole("textbox", { name: "Name" });

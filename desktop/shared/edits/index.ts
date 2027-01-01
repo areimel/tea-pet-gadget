@@ -5,6 +5,7 @@ export * from "./notice";
 export * from "./pets";
 export * from "./petsEdits";
 export * from "./slug";
+export * from "./teaChanges";
 export * from "./teas";
 export * from "./themes";
 export * from "./values";

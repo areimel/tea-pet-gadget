@@ -10,14 +10,14 @@ export interface SaveIo {
   confirm(options: ConfirmOptions): Promise<boolean>;
 }
 
-export type SaveOutcome =
+type SaveOutcome =
   | { kind: "saved"; doc: ContentDoc }
   /** The owner chose the newer file over their changes. */
   | { kind: "reload"; doc: ContentDoc }
   | { kind: "cancelled" }
   | { kind: "failed"; message: string };
 
-export const imageWrites = (images: Snapshot["images"]): ImageWrite[] =>
+const imageWrites = (images: Snapshot["images"]): ImageWrite[] =>
   Object.entries(images).map(([name, image]) => ({ name, data: image.data }));
 
 /**

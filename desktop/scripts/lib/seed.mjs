@@ -1,12 +1,9 @@
-// Seeds an Electron user-data profile for the screenshot harness and the e2e tests
-// (CLAUDE.md, "Verifying without a person").
-//   seedProfile(dir, { light, empty }) (CLI: node scripts/capture-seed.mjs <dir> [--light])
-// With `light` writes a settings.json that sets mode light; otherwise (and with `empty`) a fresh profile.
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+// Makes the Electron user-data profile for the screenshot harness and the e2e tests
+// (CLAUDE.md, "Verifying without a person"): a fresh folder, so the app starts with its default settings.
+//   seedProfile(dir) (CLI: node scripts/capture-seed.mjs <dir>)
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
 
-export function seedProfile(dirPath, { light = false, empty = false } = {}) {
-  const dir = resolve(dirPath);
-  mkdirSync(dir, { recursive: true });
-  if (light && !empty) writeFileSync(join(dir, "settings.json"), JSON.stringify({ version: 1, values: { mode: "light" } }) + "\n");
+export function seedProfile(dirPath) {
+  mkdirSync(resolve(dirPath), { recursive: true });
 }

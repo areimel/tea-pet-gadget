@@ -9,49 +9,49 @@ export const entry = {
   family: "feedback",
   source: "renderer/components/common/Toast.tsx",
   exports: ["ToastHost", "useToasts", "ToastKind", "ToastAction", "ToastItem"],
-  purpose: "A short message that reports what an action did, with a coloured edge for its kind. A toast with an action such as Undo stays until it is used or dismissed; one without an action goes after four seconds.",
+  purpose: "A short message that reports what an action did, with a square light and an icon for its kind. A toast with an action such as Undo stays until it is used or dismissed; one without an action goes after four seconds.",
   useFor: [
-    "Confirming a finished command: Data exported, Data reset, Copied.",
-    "Reporting a failed command in words the owner can act on, as kind error (the message is announced at once).",
-    "An undo for a removal: Removed <note> with Undo, which restores it.",
+    "Confirming a finished action: Your content was saved to the file, or a tea is used the next time you build.",
+    "Reporting a failed action in words the owner can act on, as kind error (the message is announced at once).",
+    "An undo for a removal: Removed Sencha with Undo, which restores it.",
   ],
   notFor: [
     "A question that needs an answer before the work goes on: use the shell's confirm dialog (useShell().confirm).",
-    "The state of an object such as a task's status: use StatusDot.",
+    "The state of one tea or pet, or of a build: use StatusDot.",
     "A message inside a form or next to a field: use the field's hint or error text.",
   ],
-  snippet: "toast(\"success\", \"Data exported\");\ntoast(\"info\", \"Removed demo-site\", { label: \"Undo\", run: restore });\ntoast(\"error\", \"Could not copy the snippet\");",
+  snippet: "const { toast } = useShell();\ntoast(\"success\", \"Your content was saved to the file.\");\ntoast(\"info\", \"Removed Sencha\", { label: \"Undo\", run: restore });\ntoast(\"error\", \"Could not copy the command\");",
   specimens: [
     {
       label: "Success", width: 360,
-      render: () => <ToastHost inline items={[{ id: 1, kind: "success", message: "Data exported" }]} onDismiss={() => {}} />,
+      render: () => <ToastHost inline items={[{ id: 1, kind: "success", message: "Your content was saved to the file." }]} onDismiss={() => {}} />,
     },
     {
       label: "Error (announced at once)", width: 360,
-      render: () => <ToastHost inline items={[{ id: 2, kind: "error", message: "Could not copy the snippet" }]} onDismiss={() => {}} />,
+      render: () => <ToastHost inline items={[{ id: 2, kind: "error", message: "Could not copy the command" }]} onDismiss={() => {}} />,
     },
     {
       label: "Info with Undo", width: 360,
       render: () => (
-        <ToastHost inline items={[{ id: 3, kind: "info", message: "Removed client-portal", action: undo }]} onDismiss={() => {}} />
+        <ToastHost inline items={[{ id: 3, kind: "info", message: "Removed Sencha", action: undo }]} onDismiss={() => {}} />
       ),
     },
     {
       label: "Several stacked", wide: true,
       render: () => {
         const items: ToastItem[] = [
-          { id: 4, kind: "info", message: "Removed old-site", action: undo },
-          { id: 5, kind: "success", message: "Data imported: notes, tasks" },
-          { id: 6, kind: "error", message: "File is not readable: ~/notes/locked.md" },
+          { id: 4, kind: "info", message: "Removed Oolong", action: undo },
+          { id: 5, kind: "success", message: "Teas and pets imported" },
+          { id: 6, kind: "error", message: "File is not readable: ~/teas/locked.yaml" },
         ];
         return <ToastHost inline items={items} onDismiss={() => {}} />;
       },
     },
   ],
   notes: [
-    "Screens never render ToastHost. They call useShell().toast(kind, message, action?); AppShell owns the one host, fixed to the bottom right corner. The inline host here is only for this sheet.",
+    "Screens never render ToastHost. They call useShell().toast(kind, message, action?); AppShell owns the one host, fixed to the bottom right corner above the footer. The inline host here is only for this page.",
     "Toasts without an action dismiss after four seconds. A toast with an action stays until its button is used or its Dismiss is pressed, and at most four are kept.",
-    "Copy: a short sentence in sentence case, naming the thing: Data imported: notes, tasks; Removed <name>. A failed action passes its error message through (useAttempt).",
+    "Copy: a short sentence in sentence case, naming the thing: Removed Sencha; Teas and pets imported. A failed action passes its error message through (errorMessage(e)).",
     "The toast host and useToasts are the shell's (AppShell); the styleguide does not call useToasts because a hook cannot run in a specimen.",
   ],
 } satisfies CatalogueEntry;

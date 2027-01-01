@@ -35,6 +35,18 @@ export default function PetsApp() {
 }
 ```
 
+`doc.save()` is one write at a time (`saver.ts`) and `doc.flush()` resolves once the latest text is
+on disk. A screen that saves by itself (Home) passes `{ saveOnLeave: true }`: leaving it or closing
+the window then saves first and asks only if that fails.
+
+## What the frame looks like
+
+`EditorFrame` is a `PageHeader` (title, unsaved and check status, Undo, Redo, Save), a cream band
+with the `picker` (hidden when the picker draws nothing), the problems as a `Notice`, and then your
+children in the scrolling body on the tufts ground. The body has no padding: give your content its
+own, with at least 3px around pixel borders. Text straight on the ground is `text-bark` or
+`text-muted-strong`.
+
 ## Messages after an edit
 
 The checker reads the saved files. Once the text differs from what it read, a message is hidden if
@@ -43,6 +55,8 @@ shifted (its length changed, or two or more places in it did). The status line t
 
 ## Beyond the bound fields
 
+- `YamlNumberField` with `step={5}` has minus and plus buttons (a `Stepper`). There is no minimum
+  or maximum.
 - Lists and other shapes: `doc.edit((t) => insertItem(t, ["teas"], n, tea))`. It returns false (and
   toasts) when the YAML cannot take the change. A second argument, a merge key, folds edits within
   a second into one undo step (bound fields pass their key path).
@@ -62,4 +76,7 @@ shifted (its length changed, or two or more places in it did). The status line t
 `selected` / `hovered` (element index) and `onPointer({type, x, y, elementIndex})` in canvas pixels.
 To drag: on "down" keep the index and the offset from the element's `at`; on "move" edit `at` with
 one merge key; "up" ends it. While the YAML is half edited it shows the last good picture.
+With `bezel` (and `circle`) the screen is cut round and sits in the gadget's body; `still` stops
+the animation. The canvas has no border or padding of its own, because pointer positions are
+measured from its rectangle.
 `useContentArt({themeId, petId})` shows other items; with no options, the ones in use.

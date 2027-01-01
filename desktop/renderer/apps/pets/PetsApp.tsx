@@ -1,6 +1,5 @@
 import { EditorFrame, ItemPicker, useContentDoc, useItemSelection } from "../../content";
 import { PetEditor } from "./PetEditor";
-import "./pets.css";
 
 const COMMANDS = { save: "pets.save", undo: "pets.undo", redo: "pets.redo" };
 

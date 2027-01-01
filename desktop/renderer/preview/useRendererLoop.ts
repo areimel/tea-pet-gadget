@@ -13,6 +13,8 @@ export interface Frame {
   hints: ScreenHints;
   petState?: string;
   focus?: number;
+  /** Stops the animation: time stands where it was. The picture still follows the other values. */
+  still?: boolean;
 }
 
 interface Held { renderer: ScreenRenderer; spec: RenderSpec; key: string; art: ScreenArt; scale: number }
@@ -21,6 +23,7 @@ export function useRendererLoop(canvas: RefObject<HTMLCanvasElement | null>, fra
   const latest = useLatest(frame);
   const report = useLatest(onProblem);
   const held = useRef<Held | null>(null);
+  const stoppedAt = useRef<number | null>(null);
 
   useEffect(() => {
     const element = canvas.current;
@@ -29,6 +32,7 @@ export function useRendererLoop(canvas: RefObject<HTMLCanvasElement | null>, fra
     const tick = (now: number) => {
       request = requestAnimationFrame(tick);
       const f = latest.current;
+      stoppedAt.current = f.still ? (stoppedAt.current ?? now) : null;
       const ctx = element.getContext("2d");
       if (!f.spec || !f.art || !ctx) return;
       try {
@@ -42,7 +46,7 @@ export function useRendererLoop(canvas: RefObject<HTMLCanvasElement | null>, fra
           h.spec.elements = f.spec.elements;
           h.spec.background = f.spec.background;
         }
-        h.renderer.draw(f.slots, now, f.hints, { state: f.petState, focus: f.focus });
+        h.renderer.draw(f.slots, stoppedAt.current ?? now, f.hints, { state: f.petState, focus: f.focus });
         report.current(null); // the same value again renders nothing
       } catch (e) {
         report.current(errorMessage(e));

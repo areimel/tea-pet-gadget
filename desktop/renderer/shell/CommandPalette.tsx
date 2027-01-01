@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import { keysOf, type CommandSpec } from "../../shared/commands";
 import { Dialog } from "../components/common/Dialog";
 import { Kbd } from "../components/common/Kbd";
@@ -17,11 +17,10 @@ export function CommandPalette({ commands, onRun, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [at, setAt] = useState(0);
   const listId = useId();
-  const body = useRef<HTMLDivElement>(null);
   const hits = useMemo(() => filterCommands(query, commands), [query, commands]);
   const active = Math.min(at, Math.max(hits.length - 1, 0));
 
-  useEffect(() => { body.current?.querySelector(".is-selected")?.scrollIntoView({ block: "nearest" }); }, [active, hits]);
+  useEffect(() => { document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" }); }, [listId, active, hits]);
 
   const run = (c: CommandSpec | undefined) => { if (c) { onClose(); onRun(c.id); } };
   const onKeyDown = (e: KeyboardEvent) => {
@@ -32,7 +31,7 @@ export function CommandPalette({ commands, onRun, onClose }: Props) {
 
   return (
     <Dialog title="Command palette" size="md" onClose={onClose}>
-      <div className="palette" ref={body} onKeyDown={onKeyDown}>
+      <div className="flex min-h-0 flex-col gap-3" onKeyDown={onKeyDown}>
         <TextField
           type="search" label="Search commands" hideLabel placeholder="Type a command" value={query}
           onChange={(v) => { setQuery(v); setAt(0); }} autoFocus
@@ -41,17 +40,20 @@ export function CommandPalette({ commands, onRun, onClose }: Props) {
           aria-activedescendant={hits.length ? `${listId}-${active}` : undefined}
         />
         {hits.length ? (
-          <List id={listId} role="listbox" label="Commands" className="palette-list">
-            {hits.map((c, i) => (
-              <ListRow
-                key={c.id} optionId={`${listId}-${i}`} selected={i === active} onSelect={() => run(c)}
-                title={c.label} meta={c.group}
-                trailing={keysOf(c)[0] ? <Kbd k={keysOf(c)[0]} /> : undefined}
-              />
-            ))}
-          </List>
+          // The padding keeps the rows' pixel borders and focus ring inside the scrolling box.
+          <div className="max-h-[50vh] overflow-y-auto p-1">
+            <List id={listId} role="listbox" label="Commands">
+              {hits.map((c, i) => (
+                <ListRow
+                  key={c.id} optionId={`${listId}-${i}`} selected={i === active} onSelect={() => run(c)}
+                  title={c.label} meta={c.group}
+                  trailing={keysOf(c)[0] ? <Kbd k={keysOf(c)[0]} /> : undefined}
+                />
+              ))}
+            </List>
+          </div>
         ) : (
-          <p className="palette-empty" role="status">No command matches "{query.trim()}".</p>
+          <p className="py-4 font-semibold text-muted" role="status">No command matches "{query.trim()}".</p>
         )}
       </div>
     </Dialog>

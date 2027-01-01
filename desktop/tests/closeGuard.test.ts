@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { INSTALL_HOLD } from "../renderer/apps/device/deviceView";
-import { askToClose, closeQuestions, createCloseGuard } from "../renderer/shell/closeGuard";
+import { askToClose, askToLeave, closeQuestions, createCloseGuard } from "../renderer/shell/closeGuard";
 
 describe("close guard", () => {
   it("asks nothing when there is nothing to lose", () => {
@@ -20,6 +20,27 @@ describe("close guard", () => {
     expect(sent.at(-1)).toBe("Unsaved");
     guard.setSheet(null);
     expect(sent.at(-1)).toBeNull();
+  });
+
+  it("saves before leaving or closing where it can, and asks only when that fails", async () => {
+    const asked: string[] = [];
+    const confirm = async (o: { title: string }) => { asked.push(o.title); return false; };
+    expect(await askToLeave("Unsaved", async () => true, confirm)).toBe(true);
+    expect(asked).toEqual([]);
+    expect(await askToLeave("Unsaved", async () => false, confirm)).toBe(false);
+    expect(await askToLeave("Unsaved", undefined, confirm)).toBe(false);
+    expect(asked).toHaveLength(2);
+
+    const guard = createCloseGuard(() => {});
+    guard.setSheet("Unsaved", async () => true);
+    expect(await guard.closing()).toEqual([]);
+    guard.setHold(INSTALL_HOLD);
+    expect((await guard.closing()).map((q) => q.confirmLabel)).toEqual(["Quit anyway"]);
+    guard.setHold(null);
+    guard.setSheet("Unsaved", async () => { throw new Error("disk"); });
+    expect((await guard.closing()).map((q) => q.confirmLabel)).toEqual(["Close anyway"]);
+    guard.setSheet("Unsaved");
+    expect(await guard.closing()).toHaveLength(1);
   });
 
   it("asks about the install first and stops at the first no", async () => {

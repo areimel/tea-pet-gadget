@@ -16,7 +16,7 @@ export const STEP_LABELS: Record<StepId, string> = {
 
 export type StepStatus = "done" | "current" | "failed" | "waiting";
 
-export interface StepView { id: StepId; label: string; status: StepStatus }
+interface StepView { id: StepId; label: string; status: StepStatus }
 
 export function stepViews(state: InstallState): StepView[] {
   const at = state.steps.indexOf(state.step);
@@ -46,7 +46,7 @@ export function canInstall(state: InstallState, set: FlashableImageSet | null, f
   return state.status !== "running" && !!set && !fetching;
 }
 
-export interface DetailRow { label: string; value: string }
+interface DetailRow { label: string; value: string }
 
 export function detailRows(set: FlashableImageSet): DetailRow[] {
   return [

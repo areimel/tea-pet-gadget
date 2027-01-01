@@ -6,7 +6,7 @@ import type { Tea } from "../../../shared/edits/teas";
 /** The theme's one-tea-per-view screen. */
 const SCREEN = "tea_picker";
 
-export interface TeaPreviewData { screen: string; slots: Record<string, string> }
+interface TeaPreviewData { screen: string; slots: Record<string, string> }
 
 /** The slots this tea fills, written as the device writes them. */
 function ownSlots(tea: Tea, index: number, count: number): Record<string, string> {

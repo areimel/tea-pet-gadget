@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { addSteep, addTea, duplicateTea, formatSeconds, freeName, moveTea, readTeas, removeSteep, removeTea, teaSummary, teaTitle }
   from "../../shared/edits/teas";
 import { teaPreview } from "../../renderer/apps/teas/teasPreview";
+import { steepBar, steepNumber, steepStored, steepText } from "../../renderer/apps/teas/steepModel";
+import { barBlocks, MAX_BLOCKS } from "../../renderer/components/common/steepBarsModel";
 import { writeValue } from "../../shared/edits/values";
 import type { Contract } from "../../shared/ipc/content";
 import { parse } from "../../shared/yaml";
@@ -121,5 +123,22 @@ describe("preview", () => {
     expect(teaPreview(contract, undefined, 0, 1)).toBeNull();
     expect(teaPreview({ ...contract, screens: [] }, teas[0], 0, 1)).toBeNull();
     expect(teaPreview({ ...contract, slots: ["tea_name"] }, teas[0], 0, 1)).toBeNull();
+  });
+});
+
+describe("steep times", () => {
+  it("reads minutes:seconds or seconds, and keeps anything else", () => {
+    expect(["1:30", "90", " 0:05 ", "1:", "soon", ""].map(steepStored)).toEqual([90, 90, 5, "1:", "soon", ""]);
+    expect([steepNumber("1:30"), steepNumber("1:")]).toEqual([90, null]);
+  });
+  it("shows a stored value", () => {
+    expect([90, -5, 1.5, "soon", undefined].map(steepText)).toEqual(["1:30", "-5", "1.5", "soon", ""]);
+    expect(steepBar(30, false)).toEqual({ label: "0:30", seconds: 30, error: false });
+    expect(steepBar("soon", true)).toEqual({ label: "soon", seconds: null, error: true });
+  });
+  it("draws bars in blocks against the longest", () => {
+    expect(barBlocks([10, 45, 90])).toEqual([1, Math.round(MAX_BLOCKS / 2), MAX_BLOCKS]);
+    expect(barBlocks([null, 0, -5, NaN])).toEqual([1, 1, 1, 1]);
+    expect(barBlocks([])).toEqual([]);
   });
 });

@@ -56,6 +56,11 @@ describe("shell commands", () => {
     expect(new Set(accels).size).toBe(accels.length);
     for (const c of SHELL_COMMANDS) expect(SHELL_GROUPS).toContain(c.group);
   });
+  it("include Help on F1 and the sidebar toggle", () => {
+    const accel = (id: string) => SHELL_COMMANDS.find((c) => c.id === id)?.accelerator;
+    expect(accel("shell.help")).toBe("F1");
+    expect(accel("shell.sidebar")).toBe("CmdOrCtrl+B");
+  });
   it("each have a key or accelerator, so each shows in the help", () => {
     for (const c of SHELL_COMMANDS) expect(keysOf(c).length).toBeGreaterThan(0);
   });

@@ -1,8 +1,8 @@
-import { BrowserWindow, app, nativeTheme, screen, session } from "electron";
+import { BrowserWindow, app, screen, session } from "electron";
 import { join } from "node:path";
 import { brand } from "@tea-pet/brand";
-import { windowBackground, type Settings } from "../shared/settings";
-import { resolveVariant } from "../shared/theme";
+import type { Settings } from "../shared/settings";
+import { WINDOW_BG } from "../shared/theme";
 import { appUrl } from "./features/appProtocol";
 import { displayServer } from "./features/displayServerCore";
 import { allowsSerial, setUpSerialPorts } from "./features/flash/serialPorts";
@@ -68,35 +68,19 @@ function boundsOverride(): WindowState["bounds"] | undefined {
   return n.length === 4 ? { x: n[0], y: n[1], width: n[2], height: n[3] } : undefined;
 }
 
-/** The ground colour for the current settings and OS mode. */
-export function currentBackground(): string {
-  return windowBackground(getSettings(), nativeTheme.shouldUseDarkColors);
-}
-
-/** Sandboxed, isolated, and told the theme variant for the first paint. */
+/** Sandboxed and isolated. */
 function appWebPreferences(): Electron.WebPreferences {
-  const variant = resolveVariant(getSettings(), nativeTheme.shouldUseDarkColors);
-  return {
-    preload: join(__dirname, "preload.js"),
-    contextIsolation: true, nodeIntegration: false, sandbox: true,
-    additionalArguments: [`--app-theme=${variant.theme}:${variant.mode}:${variant.contrast}`],
-  };
+  return { preload: join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true };
 }
 
-/**
- * Keeps the window's ground colour in step with the theme (settings and the OS mode) so resizes and reloads never flash
- * the wrong one. `onSettings` runs after the repaint. Stops when the window closes.
- */
-function followTheme(w: BrowserWindow, onSettings?: (s: Settings) => void): void {
-  const paint = (): void => { if (!w.isDestroyed()) w.setBackgroundColor(currentBackground()); };
-  const offSettings = onSettingsChanged((s) => { nativeTheme.themeSource = s.mode; paint(); onSettings?.(s); });
-  nativeTheme.on("updated", paint);
-  w.once("closed", () => { offSettings(); nativeTheme.removeListener("updated", paint); });
+/** Calls `onSettings` on every settings change. Stops when the window closes. */
+function followSettings(w: BrowserWindow, onSettings: (s: Settings) => void): void {
+  const off = onSettingsChanged(onSettings);
+  w.once("closed", off);
 }
 
 export function createWindow(opts: { onClosed?: () => void }): BrowserWindow {
   const settings = getSettings();
-  nativeTheme.themeSource = settings.mode;
   dropGuard(); rendererStuck = false;
 
   const override = boundsOverride();
@@ -114,7 +98,7 @@ export function createWindow(opts: { onClosed?: () => void }): BrowserWindow {
       ? { titleBarStyle: "hidden" as const, trafficLightPosition: { x: 14, y: 12 } }
       : { frame: false }),
     show: false,                                   // shown on ready-to-show: no white flash
-    backgroundColor: currentBackground(),
+    backgroundColor: WINDOW_BG,
     webPreferences: appWebPreferences(),
   });
   win = w;
@@ -137,7 +121,7 @@ export function createWindow(opts: { onClosed?: () => void }): BrowserWindow {
   w.webContents.on("did-start-navigation", (e) => { if (e.isMainFrame && !e.isSameDocument) { dropGuard(); rendererStuck = false; } });
 
   w.setAlwaysOnTop(settings.keepOnTop);
-  followTheme(w, (s) => { if (!w.isDestroyed() && w.isAlwaysOnTop() !== s.keepOnTop) w.setAlwaysOnTop(s.keepOnTop); });
+  followSettings(w, (s) => { if (!w.isDestroyed() && w.isAlwaysOnTop() !== s.keepOnTop) w.setAlwaysOnTop(s.keepOnTop); });
 
   w.on("close", (e) => {
     if (quitting) return;
@@ -163,8 +147,9 @@ function dropGuard(): void {
 }
 
 export function setCloseGuard(message: string | null): void {
-  if (message === null) dropGuard();
-  else guard = message;
+  guard = message;
+  // A quit that is waiting stays a quit: the page may clear the guard by saving just before it confirms.
+  if (message === null) guardConfirmed = false;
 }
 
 /** The renderer confirmed: close the window, or finish the quit that was waiting for it. */

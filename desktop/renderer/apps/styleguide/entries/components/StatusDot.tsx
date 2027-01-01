@@ -7,10 +7,10 @@ export const entry = {
   family: "display",
   source: "renderer/components/common/StatusDot.tsx",
   exports: ["StatusDot", "StatusTone"],
-  purpose: "A square light and a mono label that say the state of one object, such as a task's or a service's status. The tone colours the light; the label is the words that say it.",
+  purpose: "A square 8px light and a small bold label that say the state of one thing, such as a build or a theme screen. The tone colours the light; the label is the words that say it.",
   useFor: [
-    "The status of a record on its card header: Active in accent, Paused or Archived in muted.",
-    "A record whose source has gone missing: Missing in danger, which outranks the stored status.",
+    "The build state on the Build screen: Your firmware is ready (success) or Your content changed since this build (muted).",
+    "A theme screen or an install step with a problem: Has a problem in danger, with the name of the screen carrying the words (hideLabel).",
     "A compact row where the light alone shows and the name next to it carries the label (hideLabel).",
   ],
   notFor: [
@@ -18,58 +18,52 @@ export const entry = {
     "A result of an action (saved, failed): use Toast, which shows a message and can carry Undo.",
     "A count or a number: use a Badge with count, or plain text.",
   ],
-  snippet: "{/* status: { tone, label } from the screen's own rule */}\n<StatusDot tone={status.tone}>{status.label}</StatusDot>\n<StatusDot tone=\"accent\" hideLabel>Active</StatusDot>",
+  snippet: "{/* status: { tone, label } from the screen's own rule */}\n<StatusDot tone={status.tone}>{status.label}</StatusDot>\n<StatusDot tone=\"danger\" hideLabel>Has a problem</StatusDot>",
   specimens: [
     {
-      label: "Accent, Active",
-      render: () => <StatusDot tone="accent">Active</StatusDot>,
+      label: "Accent",
+      render: () => <StatusDot tone="accent">Ready to build</StatusDot>,
     },
     {
-      label: "Muted, Paused and Archived",
-      render: () => (
-        <div className="styleguide-row">
-          <StatusDot tone="muted">Paused</StatusDot>
-          <StatusDot tone="muted">Archived</StatusDot>
-        </div>
-      ),
+      label: "Success",
+      render: () => <StatusDot tone="success">Your firmware is ready</StatusDot>,
     },
     {
-      label: "Danger, missing",
-      render: () => <StatusDot tone="danger">Missing</StatusDot>,
+      label: "Muted",
+      render: () => <StatusDot tone="muted">Your content changed since this build</StatusDot>,
+    },
+    {
+      label: "Danger",
+      render: () => <StatusDot tone="danger">Has a problem</StatusDot>,
     },
     {
       label: "Light only, label hidden",
       render: () => (
         <div className="styleguide-row">
-          <StatusDot tone="danger" hideLabel>Missing</StatusDot>
-          <StatusDot tone="accent" hideLabel>Active</StatusDot>
-          <span className="hint">The name of the record carries the words.</span>
+          <StatusDot tone="danger" hideLabel>Has a problem</StatusDot>
+          <StatusDot tone="success" hideLabel>Your firmware is ready</StatusDot>
+          <span className="hint">The name of the screen carries the words.</span>
         </div>
       ),
     },
     {
-      label: "Success", notInUse: true,
-      render: () => <StatusDot tone="success">Synced</StatusDot>,
-    },
-    {
-      label: "A status beside a card header", wide: true,
+      label: "A status beside a row label", wide: true,
       render: () => (
         <div className="styleguide-stack">
           <div className="styleguide-row">
-            <span className="label">Client sites</span>
-            <StatusDot tone="accent">Active</StatusDot>
+            <span className="label">Build</span>
+            <StatusDot tone="success">Your firmware is ready</StatusDot>
           </div>
           <div className="styleguide-row">
-            <span className="label">Desktop apps</span>
-            <StatusDot tone="muted">Archived</StatusDot>
+            <span className="label">Sprout</span>
+            <StatusDot tone="muted">Your content changed since this build</StatusDot>
           </div>
         </div>
       ),
     },
   ],
   notes: [
-    "The light and the label colour come from the shared tone classes (tone-accent, tone-success, tone-muted, tone-danger in renderer/styles/base.css), which toasts and the stamp use too.",
+    "The light and the label colour come from the shared tone classes (tone-accent, tone-success, tone-muted, tone-danger in renderer/theme/helpers.css), which toasts use too.",
     "Each screen decides its own tone and label from its data; the component only draws them.",
-    "success is not used by any status light yet; the success tone is used by toasts.",
   ],
 } satisfies CatalogueEntry;

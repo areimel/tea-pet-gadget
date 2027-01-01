@@ -8,5 +8,5 @@ declare module "*/scripts/lib/display.mjs" {
   export function dropLock(): void;
 }
 declare module "*/scripts/lib/seed.mjs" {
-  export function seedProfile(dir: string, opts?: { light?: boolean; empty?: boolean }): void;
+  export function seedProfile(dir: string): void;
 }

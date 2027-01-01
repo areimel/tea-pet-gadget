@@ -1,7 +1,7 @@
 import type { ValidationResult } from "../../shared/ipc/content";
 import type { SinceCheck } from "./staleness";
 
-export interface CheckStatus { tone: "success" | "danger" | "muted"; text: string }
+interface CheckStatus { tone: "success" | "danger" | "muted"; text: string }
 
 /** The one line about checking. Missing build tools is a calm note, never an error. */
 export function checkStatus(

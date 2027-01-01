@@ -5,7 +5,8 @@ const IDS = ["notes", "tasks"];
 const home: Route = { view: "home" };
 
 describe("routerReducer", () => {
-  it("goes home and to settings", () => {
+  it("goes home, to help and to settings", () => {
+    expect(routerReducer(home, { type: "help" }, IDS)).toEqual({ view: "help" });
     expect(routerReducer({ view: "settings" }, { type: "home" }, IDS)).toEqual(home);
     expect(routerReducer(home, { type: "settings" }, IDS)).toEqual({ view: "settings" });
   });
@@ -18,6 +19,7 @@ describe("routerReducer", () => {
   });
   it("maps deep links, and unknown apps or missing ids go home", () => {
     expect(routerReducer(home, { type: "deep-link", link: { view: "settings" } }, IDS)).toEqual({ view: "settings" });
+    expect(routerReducer(home, { type: "deep-link", link: { view: "help" } }, IDS)).toEqual({ view: "help" });
     expect(routerReducer({ view: "settings" }, { type: "deep-link", link: { view: "home" } }, IDS)).toEqual(home);
     expect(routerReducer(home, { type: "deep-link", link: { view: "app", appId: "notes", recordId: "r1" } }, IDS))
       .toEqual({ view: "app", appId: "notes", recordId: "r1" });
@@ -32,7 +34,9 @@ describe("leavesSheet", () => {
     expect(leavesSheet(notes, { ...notes, recordId: "r2" })).toBe(true);   // it replaces the open item
     expect(leavesSheet(notes, { ...notes, recordId: null })).toBe(false);
   });
-  it("is true for another app, home or settings", () => {
+  it("is true for another app, home, help or settings", () => {
+    expect(leavesSheet(home, { view: "app", appId: "tasks", recordId: null })).toBe(true);
+    expect(leavesSheet(home, { view: "help" })).toBe(true);
     expect(leavesSheet(notes, { view: "app", appId: "tasks", recordId: null })).toBe(true);
     expect(leavesSheet(notes, home)).toBe(true);
     expect(leavesSheet(home, { view: "settings" })).toBe(true);

@@ -12,16 +12,6 @@ for (const name of DEMOS) {
 
 test("Settings opens from a deep link", async ({ launch }) => {
   const { page } = await launch("tea-pet-studio://settings");
-  await expectText(page, "Appearance", "Show data folder", "Reset all data");
+  await expectText(page, "Behaviour", "Show data folder", "Reset all data");
   await expectNoErrorSheet(page);
-});
-
-test.describe("light mode seed", () => {
-  test.use({ seed: "light" });
-
-  test("the page follows the seeded mode", async ({ launch }) => {
-    const { page } = await launch();
-    await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
-    await expectNoErrorSheet(page);
-  });
 });

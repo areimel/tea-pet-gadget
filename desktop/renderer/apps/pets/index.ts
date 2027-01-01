@@ -3,6 +3,7 @@ import type { AppDefinition } from "../types";
 
 export const pets: AppDefinition = {
   id: "pets",
+  group: "customise",
   name: "Pets",
   icon: "paw",
   summary: "Edit the pets and choose the active one",

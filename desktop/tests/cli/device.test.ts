@@ -1,4 +1,5 @@
-import { rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
+import { resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { setDeviceDepsForTests, type DeviceDeps } from "../../cli/commands/device/deps";
 import type { FlashableImageSet, ImagePartData } from "../../shared/firmware/imageSet";
@@ -182,6 +183,29 @@ describe("device install", () => {
   });
 });
 
+describe("the install record", () => {
+  it("notes what was installed, which 'content changes' then compares with", async () => {
+    // A release of the bundled source's own version: its content is then the bundled one.
+    const { version } = JSON.parse(await readFile(resolve(__dirname, "../../resources/source/source.json"), "utf8")) as { version: string };
+    const same = { ...image.set, version };
+    fakes({ deps: { images: async () => ({ imageSet: async () => same, fetchStock: async () => same, readImage: async () => image.parts }) } });
+    const own = await tempDir("tea-installed-");
+    const run = (argv: string[]) => cli([...argv, "--data-dir", own]);
+    const before = await run(["content", "changes", "--json"]);
+    expect(lines(before.out).at(-1).data).toMatchObject({ from: "stock", version: null, teaChanges: [], changedItems: [] });
+    const done = await run(["device", "install", "--yes", "--json"]);
+    expect(lines(done.out).at(-1).data).toMatchObject({ recorded: true });
+    expect((await run(["content", "set", "teas", "teas[0].temp_c", "75", "--no-check"])).code).toBe(0);
+    const after = await run(["content", "changes", "--json"]);
+    expect(lines(after.out).at(-1).data).toMatchObject({
+      from: "installed", version, editedTeas: 1, sourceChanged: false,
+      teaChanges: [{ what: "Green, water", from: "80 °C", to: "75 °C" }],
+    });
+    expect((await run(["content", "changes"])).out).toContain("Green, water: 80 °C -> 75 °C");
+    await rm(own, { recursive: true, force: true });
+  });
+});
+
 describe("device info", () => {
   it("needs --yes, because it restarts the device", async () => {
     const f = fakes();
@@ -215,5 +239,38 @@ describe("device info", () => {
     expect(code).toBe(1);
     expect(err).toContain("Nothing was changed on the device.");
     expect(err).toContain("dialout");
+  });
+});
+
+describe("an official release this app does not hold the content of", () => {
+  it("is never reported as unchanged by 'content changes'", async () => {
+    const other = { ...image.set, version: "v1.0.1" };
+    fakes({ deps: { images: async () => ({ imageSet: async () => other, fetchStock: async () => other, readImage: async () => image.parts }) } });
+    const own = await tempDir("tea-unknown-");
+    const run = (argv: string[]) => cli([...argv, "--data-dir", own]);
+    expect((await run(["device", "install", "--yes"])).code).toBe(0);
+    expect(lines((await run(["content", "changes", "--json"])).out).at(-1).data)
+      .toMatchObject({ version: "v1.0.1", contentKnown: false, sourceChanged: true });
+    const { out } = await run(["content", "changes"]);
+    expect(out).toContain("your gadget has firmware v1.0.1");
+    expect(out).not.toContain("No changes.");
+    await rm(own, { recursive: true, force: true });
+  });
+});
+
+describe("an install that stops half way", () => {
+  it("forgets what was installed before; one stopped before writing keeps it", async () => {
+    const own = await tempDir("tea-halfway-");
+    const run = (argv: string[]) => cli([...argv, "--data-dir", own]);
+    const from = async () => lines((await run(["content", "changes", "--json"])).out).at(-1).data.from;
+    fakes();
+    expect((await run(["device", "install", "--yes"])).code).toBe(0);
+    fakes({ chip: { chipName: "ESP32-C3" } });
+    expect((await run(["device", "install", "--yes"])).code).toBe(1);
+    expect(await from()).toBe("installed");
+    fakes({ failWrite: new Error("port lost") });
+    expect((await run(["device", "install", "--yes"])).code).toBe(1);
+    expect(await from()).toBe("stock");
+    await rm(own, { recursive: true, force: true });
   });
 });

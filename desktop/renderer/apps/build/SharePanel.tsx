@@ -4,6 +4,7 @@
  */
 import { useRef, useState } from "react";
 import { Button } from "../../components/common/Button";
+import { Hint } from "../../components/common/Hint";
 import { useCommandHandlers, useShell } from "../../shell/ShellContext";
 import { errorMessage } from "../../utils/errorMessage";
 import { SAVE_NOTICE } from "../../../shared/edits/notice";
@@ -42,15 +43,15 @@ export function SharePanel() {
   useCommandHandlers({ "build.saveContent": () => void save(), "build.loadContent": () => void load() });
 
   return (
-    <>
-      <p className="hint">
+    <div className="flex flex-col gap-3">
+      <Hint>
         One file holds the teas, pets and themes you have changed or made, to keep a copy or to share with someone.
-      </p>
-      <div className="btn-row">
-        <Button icon="save" disabled={busy} onClick={() => void save()}>Save my content to a file…</Button>
-        <Button variant="quiet" disabled={busy} onClick={() => void load()}>Load content from a file…</Button>
+      </Hint>
+      <div className="flex flex-wrap items-center gap-3.5 p-[3px]">
+        <Button size="md" icon="save" disabled={busy} onClick={() => void save()}>Save my content to a file…</Button>
+        <Button size="md" variant="quiet" disabled={busy} onClick={() => void load()}>Load content from a file…</Button>
       </div>
-      <p className="hint" role="status">{loaded}</p>
-    </>
+      <Hint role="status">{loaded}</Hint>
+    </div>
   );
 }

@@ -2,24 +2,17 @@ import { defineCommand, type Command, type CommandContext } from "../command";
 import { confirmed } from "../context";
 import { failed, usageError } from "../errors";
 import { defaultSettings, healSettings, healSettingsPatch, type Settings } from "../../shared/settings";
-import { CONTRASTS, MODES, THEMES } from "../../shared/theme";
 
 type Name = keyof Settings;
 
 const names = (): Name[] => Object.keys(defaultSettings()) as Name[];
-const themes = THEMES.map((t) => t.id).join(", ");
-const contrasts = CONTRASTS.map((c) => c.id).join(", ");
 const YES_NO = "yes, no";
 const YES = ["yes", "true", "on"];
 const NO = ["no", "false", "off"];
 
 /** What each setting takes, in words. A new setting does not compile until it is described here. */
 const ALLOWED: Record<Name, string> = {
-  lightTheme: themes, darkTheme: themes,
-  mode: ["system", ...MODES].join(", "),
-  lightContrast: contrasts, darkContrast: contrasts,
-  accent: "a colour such as #3366ff, or none",
-  notifications: YES_NO, keepOnTop: YES_NO, autoCheckUpdates: YES_NO,
+  notifications: YES_NO, keepOnTop: YES_NO, sidebarOpen: YES_NO, autoCheckUpdates: YES_NO,
   skippedVersion: "a version such as 1.2.3, or none",
 };
 
@@ -54,7 +47,7 @@ const get = defineCommand({
   name: "settings get",
   summary: "Show the app's settings, or one of them.",
   args: [{ name: "name", description: "The setting; leave it out to see them all" }],
-  examples: ["tea-pet settings get", "tea-pet settings get mode --json"],
+  examples: ["tea-pet settings get", "tea-pet settings get notifications --json"],
   changes: "nothing",
   run: async (ctx: CommandContext) => {
     const wanted = ctx.args.string("name");
@@ -70,9 +63,9 @@ const set = defineCommand({
   details: "An open app picks the change up at once. 'tea-pet settings get' lists the settings and what each takes.",
   args: [
     { name: "name", description: "The setting", required: true },
-    { name: "value", description: "The new value; 'none' clears the accent or the skipped version", required: true },
+    { name: "value", description: "The new value; 'none' clears the skipped version", required: true },
   ],
-  examples: ["tea-pet settings set mode dark", "tea-pet settings set notifications no", "tea-pet settings set accent none"],
+  examples: ["tea-pet settings set notifications no", "tea-pet settings set keepOnTop yes", "tea-pet settings set skippedVersion none"],
   changes: "settings",
   run: async (ctx: CommandContext) => {
     const name = toName(ctx.args.required("name"));

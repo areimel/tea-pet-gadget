@@ -8,7 +8,7 @@ import { seedProfile } from "../scripts/lib/seed.mjs";
 const ROOT = resolve(__dirname, "..");
 const FEED_FILE = "update-feed.json";
 
-export type SeedKind = "empty" | "seeded" | "light";
+export type SeedKind = "empty" | "seeded";
 export interface Running { app: ElectronApplication; page: Page }
 
 interface Fixtures {
@@ -35,7 +35,7 @@ export const test = base.extend<Fixtures, { display: void }>({
 
   profile: async ({ seed, feed }, use) => {
     const dir = mkdtempSync(join(tmpdir(), `${PREFIX}-e2e-`));
-    if (seed !== "empty") seedProfile(dir, { light: seed === "light" });
+    if (seed !== "empty") seedProfile(dir);
     // No test run may reach api.github.com: automatic update checks are off in every profile (a feed file still reports its release).
     const settingsFile = join(dir, "settings.json");
     const saved = existsSync(settingsFile) ? JSON.parse(readFileSync(settingsFile, "utf8")) : { version: 1, values: {} };
@@ -91,19 +91,20 @@ export type Invoke = (channel: string, ...args: unknown[]) => Promise<unknown>;
 export const invokeIn = <T = unknown>(page: Page, channel: string, ...args: unknown[]): Promise<T> =>
   page.evaluate(([c, a]) => (window as unknown as { app: { invoke: Invoke } }).app.invoke(c as string, ...(a as unknown[])), [channel, args] as const) as Promise<T>;
 
-/** Names of the apps on the sheet index (the registry names are the capitalised ids). The e2e build includes the dev apps. */
-export const DEMOS = ["Device", "Teas", "Pets", "Themes", "Build", "Styleguide"] as const;
+/** Names of the sections in sidebar order (the capitalised registry ids). The e2e build includes the dev apps. */
+export const DEMOS = ["Teas", "Pets", "Themes", "Build", "Device", "Styleguide"] as const;
 
-/** Fails when the shell shows an error sheet ("This sheet stopped working") instead of the app. */
+/** Fails when the shell shows its error screen ("This screen stopped working") instead of the app. */
 export async function expectNoErrorSheet(page: Page): Promise<void> {
   const { expect } = await import("@playwright/test");
   await expect(page.locator(".error-sheet")).toHaveCount(0);
 }
 
-/** Opens a demo by its registry id ("notes"): goes home if needed, then clicks its sheet-index row. */
+/** A sidebar link by its words. A badge ("2 edited") may follow them. */
+export const sidebarLink = (page: Page, name: string) =>
+  page.getByRole("complementary", { name: "Sidebar" }).getByRole("link", { name: new RegExp(`^${name}`) });
+
+/** Opens a section by its registry id ("teas") from the sidebar. */
 export async function openApp(page: Page, appId: string): Promise<void> {
-  const name = appId.charAt(0).toUpperCase() + appId.slice(1);   // registry names are the capitalised ids
-  const row = page.locator(".sheet-row").filter({ has: page.locator(".sheet-name", { hasText: new RegExp(`^${name}$`) }) });
-  if (!(await row.isVisible())) await page.getByRole("button", { name: /^Go to home/i }).click();
-  await row.click();
+  await sidebarLink(page, appId.charAt(0).toUpperCase() + appId.slice(1)).click();   // registry names are the capitalised ids
 }

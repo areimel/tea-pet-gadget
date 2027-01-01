@@ -428,6 +428,24 @@ tea-pet content contract --json
 
 Changes: nothing.
 
+#### tea-pet content changes
+
+Show what you have changed since the firmware you last installed from here.
+
+With nothing installed from this computer yet, your content is compared with the shipped content. Installing with the app or with 'device install' sets the point to compare with. After installing an official release of another version than this app's firmware, what it holds is not known, so the original content is compared.
+
+```sh
+tea-pet content changes [options]
+```
+
+Example:
+
+```sh
+tea-pet content changes
+```
+
+Changes: nothing.
+
 #### tea-pet content image list
 
 List an item's pictures and their sizes.
@@ -1783,12 +1801,12 @@ tea-pet settings set <name> <value> [options]
 Arguments:
 
 - `name`: The setting (needed)
-- `value`: The new value; 'none' clears the accent or the skipped version (needed)
+- `value`: The new value; 'none' clears the skipped version (needed)
 
 Example:
 
 ```sh
-tea-pet settings set mode dark
+tea-pet settings set notifications no
 ```
 
 Changes: settings.

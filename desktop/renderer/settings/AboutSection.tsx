@@ -3,13 +3,15 @@ import { brand, type LinkKey } from "@tea-pet/brand";
 import type { AppInfo } from "../../shared/ipc/app";
 import { Button } from "../components/common/Button";
 import { Field } from "../components/common/Field";
-import { Switch } from "../components/common/Switch";
-import { useSetting } from "../hooks/useSettings";
+import { KeyValue, KeyValueList } from "../components/common/KeyValue";
+import { ProgressBar } from "../components/common/ProgressBar";
 import { useUpdate } from "../hooks/useUpdate";
 import { useShell } from "../shell/ShellContext";
 import { aboutStatus, updateBusy } from "../shell/updateViewModel";
 import { CHANGELOG } from "../utils/changelog";
 import { CREDITS } from "../utils/credits";
+import { aboutProgress } from "./aboutModel";
+import { SettingsCard } from "./SettingsCard";
 
 const LINKS: { key: LinkKey; label: string }[] = [
   { key: "website", label: "Website" }, { key: "issues", label: "Report an issue" }, { key: "source", label: "Source code" },
@@ -22,32 +24,30 @@ export function AboutSection() {
   }, []);
   const shell = useShell();
   const update = useUpdate();
-  const [auto, setAuto] = useSetting("autoCheckUpdates");
   const checkNow = () => {
     void update.check().then((s) => { if (s?.release && !s.skipped) shell.openUpdate(); });
   };
+  const progress = aboutProgress(update.state);
   const recent = CHANGELOG.slice(0, 3);
 
   return (
-    <section className="settings-section" aria-labelledby="set-about">
-      <h2 id="set-about">About</h2>
-      <Field label={brand.name} hint={brand.tagline}>
-        <dl className="about-facts">
-          <dt>Version</dt><dd>{info?.version ?? CREDITS.version}</dd>
-          <dt>Electron</dt><dd>{info?.electron ?? "Not available"}</dd>
-          <dt>Chrome</dt><dd>{info?.chrome ?? "Not available"}</dd>
-        </dl>
+    <SettingsCard title="About">
+      <Field stacked label={brand.name} hint={brand.tagline}>
+        <KeyValueList className="min-w-0 flex-1">
+          <KeyValue label="Version">{info?.version ?? CREDITS.version}</KeyValue>
+          <KeyValue label="Electron">{info?.electron ?? "Not available"}</KeyValue>
+          <KeyValue label="Chrome">{info?.chrome ?? "Not available"}</KeyValue>
+        </KeyValueList>
       </Field>
-      <Field label="Updates">
-        <p className="update-status" role="status">{aboutStatus(update.state, Date.now())}</p>
-        <div className="update-actions">
-          <Button variant="quiet" disabled={!update.state || updateBusy(update.state)} onClick={checkNow}>Check for updates</Button>
-          {update.state?.release && <Button variant="quiet" onClick={shell.openUpdate}>View update</Button>}
+      <Field stacked label="Updates">
+        <div className="grid min-w-0 flex-1 gap-3">
+          <p className="font-semibold" role="status">{aboutStatus(update.state, Date.now())}</p>
+          {progress && <ProgressBar label={progress.label} value={progress.value} />}
+          <div className="flex flex-wrap gap-3">
+            <Button variant="quiet" disabled={!update.state || updateBusy(update.state)} onClick={checkNow}>Check for updates</Button>
+            {update.state?.release && <Button variant="quiet" onClick={shell.openUpdate}>View update</Button>}
+          </div>
         </div>
-        <label className="update-auto">
-          <Switch checked={auto} label="Check for updates automatically" onChange={setAuto} />
-          <span>Check for updates automatically</span>
-        </label>
       </Field>
       <Field label="Links">
         {LINKS.map((l) => (
@@ -55,17 +55,17 @@ export function AboutSection() {
         ))}
       </Field>
       {recent.length > 0 && (
-        <Field label="Recent changes">
-          <ul className="about-list">
+        <Field stacked label="Recent changes">
+          <ul className="grid gap-1 font-semibold">
             {recent.map((c) => <li key={c.version}>{c.version}{c.date ? `, ${c.date}` : ""}</li>)}
           </ul>
         </Field>
       )}
-      <Field label="Credits" hint={brand.copyright}>
+      <Field stacked label="Credits" hint={brand.copyright}>
         {CREDITS.thirdParty.length > 0
-          ? <ul className="about-list">{CREDITS.thirdParty.map((t) => <li key={t}>{t}</li>)}</ul>
-          : <span className="settings-muted">No third-party notices listed.</span>}
+          ? <ul className="grid gap-1 font-semibold">{CREDITS.thirdParty.map((t) => <li key={t}>{t}</li>)}</ul>
+          : <span className="font-semibold text-muted">No third-party notices listed.</span>}
       </Field>
-    </section>
+    </SettingsCard>
   );
 }

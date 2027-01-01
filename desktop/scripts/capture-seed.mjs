@@ -1,16 +1,13 @@
 // Seeds an Electron user-data profile for the screenshot harness (CLAUDE.md, "Verifying without a person").
-//   node scripts/capture-seed.mjs <dir> [--light]
-// With --light writes a settings.json that sets mode light (scripts/lib/seed.mjs).
+//   node scripts/capture-seed.mjs <dir>
 import { resolve } from "node:path";
 import { seedProfile } from "./lib/seed.mjs";
 
-const args = process.argv.slice(2);
-const light = args.includes("--light");
-const dirArg = args.find((a) => !a.startsWith("--"));
+const dirArg = process.argv.slice(2).find((a) => !a.startsWith("--"));
 if (!dirArg) {
-  console.error("usage: node scripts/capture-seed.mjs <dir> [--light]");
+  console.error("usage: node scripts/capture-seed.mjs <dir>");
   process.exit(2);
 }
 const dir = resolve(dirArg);
-seedProfile(dir, { light });
+seedProfile(dir);
 console.log(`profile: ${dir}`);

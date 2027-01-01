@@ -13,12 +13,17 @@ it is free for non-commercial use only.
 Much of the app has not been tried by a person or on a device. Read
 [Not yet observed](#not-yet-observed) first.
 
-## The five sections
+## What is in the app
 
-- **Device.** Plug the device in, choose "Official release" or "My build", and
-  press Install. The app checks the chip and the firmware before writing. A
-  normal install is meant to keep the saved WiFi, tea and mute settings. "Erase
-  everything first" is off unless you tick it, and it asks again.
+A sidebar lists Home, then Teas, Pets and Themes (Customise), Build and Device
+(Gadget), with Help and Settings at the foot; Ctrl/Cmd+B closes it to icons. The
+strip at the bottom says whether a device is plugged in by USB and which version
+was last installed from this app. The app has one look.
+
+- **Home.** A virtual gadget to try the timer on (its A and B buttons work; no
+  Start Menu, sound or vibration), what has changed since your last install from
+  this app, a quick tea editor that saves each change at once, and the pet and
+  theme in use. "Build and install" does both steps.
 - **Teas.** Add, copy, delete and reorder teas; set the name, water temperature
   and steep times; see a preview.
 - **Pets.** Choose a pet, replace its sprite sheet and background, make and edit
@@ -30,11 +35,18 @@ Much of the app has not been tried by a person or on a device. Read
   possible yet. A new theme is a copy of an existing one.
 - **Build.** Set up the tools (once), then build your own firmware. It shows
   progress, a log and any problems with your content.
+- **Device.** Plug the device in, choose "Official release" or "My build", and
+  press Install. The app checks the chip and the firmware before writing. A
+  normal install is meant to keep the saved WiFi, tea and mute settings. "Erase
+  everything first" is off unless you tick it, and it asks again.
+- **Help** (F1). How to change and install, what each part does, and what to try
+  when the device is not found.
 - **Share.** In the Build section, save the teas, pets and themes you changed or
   made to one file, and load such a file again. The art that comes with the app
   is for non-commercial use, and the file carries its credits.
 
-Nothing is written until you press Save. Saving checks the content with the
+In the Teas, Pets and Themes sections nothing is written until you press Save.
+Saving checks the content with the
 build's own rules once the checking tools are set up, and shows each problem
 beside its field. "Reset to original" puts an item back.
 
@@ -114,7 +126,6 @@ Before a commit run `pnpm typecheck && pnpm test` and check the exit status.
 | `pnpm dist` | `build:release`, then a Linux x64 `.deb` in `release/` |
 | `pnpm dist:win`, `pnpm dist:mac` | NSIS installer, dmg (never run) |
 | `pnpm test:e2e` | Playwright on the built app; needs Xephyr or Xvfb |
-| `pnpm theme:check [id]` | Contrast check of the app's colour themes |
 
 The bundled source holds tracked files only, so commit a firmware change before
 you expect the app to build it.
@@ -134,7 +145,10 @@ shared/              code both sides import
   edits/ flash/      tea, pet and theme edits; the install sequence
   preview/           what a screen preview shows
 renderer/            the page
-  apps/              device, teas, pets, themes, build (and a dev-only styleguide)
+  home/ help/        Home and Help
+  apps/              teas, pets, themes, build, device (and a dev-only styleguide)
+  shell/ settings/   the window frame and Settings
+  components/ theme/ the parts and the look (Tailwind, shadcn/ui)
   content/           the editing model the editors share
   preview/           the screen preview's view
 resources/           pinned Python and lock files; resources/source/ is generated
@@ -179,7 +193,7 @@ In Electron's user data folder, named `tea-pet-studio`
 | `content/` | The teas, pets and themes you saved |
 | `trees/` | Copies of the firmware source used to check and build |
 | `toolchain/` | The private Python, PlatformIO and compilers |
-| `firmware/` | The downloaded official release and your last build |
+| `firmware/` | The official release, your last build and a record of the last install |
 | `build/` | A summary of the last build, and the log of a command-line build |
 | `locks/` | Lock files that keep the app and `tea-pet` apart |
 
@@ -206,8 +220,9 @@ Pending:
 
 - Opening the port, identifying, writing, erasing, verifying and restarting a
   real device; installing the official release from the app.
-- The editors and the Build and Device sections used by a person in the running
-  app (they were exercised only in browser harnesses with a fake main process).
+- The screens used by a person in the running app. The redesigned screens have
+  been seen only in first-paint captures.
+- "Build and install" on Home, the install record and the "plugged in" indicator.
 - File dialogs, content packs, the `.deb` and its udev rule, the app updater.
 - `tea-pet`: `device info` and `device install` on a device; a real tools
   install, build and firmware download through it; the installed wrapper; an AI

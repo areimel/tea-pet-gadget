@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "../../components/common/Button";
 import { FormDialog } from "../../components/common/FormDialog";
 import { List, ListRow } from "../../components/common/List";
+import { SectionCard } from "../../components/common/SectionCard";
 import { TextField } from "../../components/common/TextField";
 import { useShell } from "../../shell/ShellContext";
 import type { ContentDocApi } from "../../content";
@@ -36,25 +37,27 @@ export function AnimationList({ doc, animations, selected, onSelect }: Props) {
   };
 
   return (
-    <div className="pets-animations">
-      <List label="Animations">
-        {animations.map((a) => (
-          <ListRow key={a.name} title={a.name} secondary={summary(a)} selected={a.name === selected} onSelect={() => onSelect(a.name)} />
-        ))}
-      </List>
-      <div className="btn-row">
-        <Button variant="quiet" icon="plus" onClick={() => setNaming({ from: null, name: "" })}>Add</Button>
-        <Button variant="quiet" disabled={!selected} onClick={() => selected && setNaming({ from: selected, name: selected })}>Rename</Button>
-        <Button variant="quiet" icon="trash" disabled={!selected} onClick={() => selected && void remove(selected)}>Delete</Button>
+    <SectionCard title="Animations">
+      <div className="flex flex-col gap-3">
+        <List label="Animations">
+          {animations.map((a) => (
+            <ListRow key={a.name} title={a.name} secondary={summary(a)} selected={a.name === selected} onSelect={() => onSelect(a.name)} />
+          ))}
+        </List>
+        <div className="btn-row">
+          <Button variant="quiet" icon="plus" onClick={() => setNaming({ from: null, name: "" })}>Add</Button>
+          <Button variant="quiet" disabled={!selected} onClick={() => selected && setNaming({ from: selected, name: selected })}>Rename</Button>
+          <Button variant="quiet" icon="trash" disabled={!selected} onClick={() => selected && void remove(selected)}>Delete</Button>
+        </div>
+        {naming && (
+          <FormDialog<string> title={naming.from === null ? "Add an animation" : `Rename "${naming.from}"`} size="sm"
+            saveLabel={naming.from === null ? "Add" : "Rename"} invalid={!typed || taken}
+            patch={() => (typed === naming.from ? null : typed)} onSave={save} onClose={() => setNaming(null)}>
+            <TextField label="Name" value={naming.name} onChange={(name) => setNaming({ ...naming, name })}
+              error={taken ? "There is already an animation with this name." : undefined} />
+          </FormDialog>
+        )}
       </div>
-      {naming && (
-        <FormDialog<string> title={naming.from === null ? "Add an animation" : `Rename "${naming.from}"`} size="sm"
-          saveLabel={naming.from === null ? "Add" : "Rename"} invalid={!typed || taken}
-          patch={() => (typed === naming.from ? null : typed)} onSave={save} onClose={() => setNaming(null)}>
-          <TextField label="Name" value={naming.name} onChange={(name) => setNaming({ ...naming, name })}
-            error={taken ? "There is already an animation with this name." : undefined} />
-        </FormDialog>
-      )}
-    </div>
+    </SectionCard>
   );
 }

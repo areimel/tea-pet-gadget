@@ -1,4 +1,4 @@
-import { expect, invokeIn, test } from "./app";
+import { expect, invokeIn, openApp, test } from "./app";
 import { expectSaved, sectionLink } from "./studio";
 
 // Real downloads into the temporary profile: the official release (under 2 MB) and the small tool level
@@ -19,8 +19,7 @@ test("sets up checking, then shows the validator's message beside the field", as
   await page.getByRole("button", { name: "Set up checking" }).click();
   await expect(page.getByText("Checking is set up")).toBeVisible({ timeout: 240_000 });
 
-  await page.getByRole("button", { name: /^Go to home/i }).click();
-  await page.locator(".sheet-row").filter({ hasText: "Teas" }).click();
+  await openApp(page, "teas");
   const name = page.getByRole("textbox", { name: "Name" });
   const save = page.getByRole("button", { name: "Save" });
   await name.fill("Much too long a tea name");

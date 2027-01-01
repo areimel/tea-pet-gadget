@@ -8,36 +8,25 @@ export const entry = {
   family: "display",
   source: "renderer/components/common/Badge.tsx",
   exports: ["Badge", "BadgeVariant"],
-  purpose: "A small chip for a label: a plain fact, a count, a toggle filter, or a removable tag. Tags the owner typed use the text face (variant tag); a fixed vocabulary such as format names keeps the mono outline.",
+  purpose: "A small sand chip for a short label: a count, a fact about an item, or a mark on a card header. It can also be a toggle filter or a removable tag, but no screen uses those yet.",
   useFor: [
-    "Tags on a record and in an edit dialog, as variant tag, with Remove in the dialog and include and exclude toggles for filters.",
-    "Fixed ids such as a format or a stack name: the default mono outline, with a count in a filter rail.",
-    "Services the owner typed on a site (variant tag), and the chips of active filters that can be removed one by one.",
+    "A short label on a card header, such as the count of changes on Home.",
+    "The origin of an item in a picker, as variant quiet, and the On device mark on the active one (solid).",
+    "A warning on one item, with a title that says what to do (the picker's Original updated).",
   ],
   notFor: [
-    "A status with a light and a label, such as Active or Paused: use StatusDot.",
+    "A status with a light and a label, such as Ready or Has a problem: use StatusDot.",
     "A button with a text label and no toggle state: use Button.",
     "A long sentence or a note: use a paragraph; a badge truncates its text with an ellipsis.",
   ],
-  snippet: "<div className=\"chip-row\">\n  <Badge variant=\"tag\" onClick={() => filterTag(t)} pressed={selected}>{t}</Badge>\n  <Badge count={4} pressed={stack === \"vite\"}>vite</Badge>\n  <Badge variant=\"tag\" onRemove={() => remove(t)}>{t}</Badge>\n</div>",
+  snippet: "<Badge>2 changes</Badge>\n<Badge variant=\"quiet\">Made by you</Badge>\n<Badge variant=\"solid\">On device</Badge>",
   specimens: [
     {
-      label: "Outline, the default (fixed ids)",
+      label: "Default",
       render: () => (
         <div className="styleguide-row">
-          <Badge>node</Badge>
-          <Badge>vite</Badge>
-          <Badge>electron</Badge>
-        </div>
-      ),
-    },
-    {
-      label: "Tag, the owner's words",
-      render: () => (
-        <div className="styleguide-row">
-          <Badge variant="tag">client</Badge>
-          <Badge variant="tag">side project</Badge>
-          <Badge variant="tag">wordpress</Badge>
+          <Badge>2 changes</Badge>
+          <Badge>Sencha</Badge>
         </div>
       ),
     },
@@ -45,22 +34,22 @@ export const entry = {
       label: "With a count",
       render: () => (
         <div className="styleguide-row">
-          <Badge count={4}>vite</Badge>
-          <Badge variant="tag" count={2}>client</Badge>
+          <Badge count={4}>Changes</Badge>
         </div>
       ),
+      notInUse: true,
     },
     {
-      label: "Toggle, live (off, include, exclude)",
+      label: "Toggle, live (off, include, exclude)", notInUse: true,
       render: () => (
         <Live initial="off">
           {(state, set) => {
             const next = state === "off" ? "include" : state === "include" ? "exclude" : "off";
             return (
               <div className="styleguide-row">
-                <Badge variant="tag" count={3} pressed={state === "include"} excluded={state === "exclude"}
-                  title={`Tag: ${state}. Click to change`} onClick={() => set(next)}>client</Badge>
-                <span className="hint">{state === "off" ? "Not filtered" : state === "include" ? "Only records with this tag" : "Hides records with this tag"}</span>
+                <Badge variant="outline" count={3} pressed={state === "include"} excluded={state === "exclude"}
+                  title={`Tag: ${state}. Click to change`} onClick={() => set(next)}>Oolong</Badge>
+                <span className="hint">{state === "off" ? "Not filtered" : state === "include" ? "Only teas with this tag" : "Hides teas with this tag"}</span>
               </div>
             );
           }}
@@ -68,22 +57,13 @@ export const entry = {
       ),
     },
     {
-      label: "Pressed and excluded, static",
+      label: "Removable", notInUse: true,
       render: () => (
-        <div className="styleguide-row">
-          <Badge variant="tag" pressed onClick={() => undefined}>side project</Badge>
-          <Badge variant="tag" excluded onClick={() => undefined}>archive</Badge>
-        </div>
-      ),
-    },
-    {
-      label: "Removable",
-      render: () => (
-        <Live initial={["client", "wordpress"]}>
+        <Live initial={["Sencha", "Oolong"]}>
           {(tags, set) => (
             <div className="chip-row">
               {tags.map((t) => (
-                <Badge key={t} variant="tag" onRemove={() => set(tags.filter((x) => x !== t))}>{t}</Badge>
+                <Badge key={t} onRemove={() => set(tags.filter((x) => x !== t))}>{t}</Badge>
               ))}
             </div>
           )}
@@ -91,30 +71,20 @@ export const entry = {
       ),
     },
     {
-      label: "Solid", notInUse: true,
-      render: () => <div className="styleguide-row"><Badge variant="solid">Primary</Badge><Badge variant="solid" count={2}>Selected</Badge></div>,
+      label: "Solid",
+      render: () => <div className="styleguide-row"><Badge variant="solid">On device</Badge></div>,
     },
     {
-      label: "Quiet", notInUse: true,
-      render: () => <div className="styleguide-row"><Badge variant="quiet">Optional</Badge><Badge variant="quiet" count={0}>None</Badge></div>,
+      label: "Quiet",
+      render: () => <div className="styleguide-row"><Badge variant="quiet">Original</Badge><Badge variant="quiet">Made by you</Badge></div>,
     },
     {
-      label: "A row of tags", wide: true,
-      render: () => (
-        <div className="chip-row">
-          <Badge variant="tag">client</Badge>
-          <Badge variant="tag">side project</Badge>
-          <Badge variant="tag">wordpress</Badge>
-          <Badge variant="tag">needs review</Badge>
-          <Badge variant="tag">archive later</Badge>
-          <Badge variant="tag">internal tools</Badge>
-        </div>
-      ),
+      label: "On dark chrome",
+      render: () => <div className="styleguide-row dusk bg-dusk-side p-3"><Badge>2 changes</Badge></div>,
     },
   ],
   notes: [
-    "The rule: a tag the owner typed is variant tag (text face, sentence case). A fixed id such as a format name is the default mono outline.",
-    "A toggle is a button inside the badge: aria-pressed is true or false, or mixed for excluded. A removable badge has its own button labelled Remove <text>.",
-    "solid and quiet exist in the component and its CSS, but no screen uses them yet.",
+    "solid is amber; quiet has no fill; the default is a sand chip.",
+    "The toggle and removable forms (onClick, onRemove, excluded) exist for filters and tags; no screen uses them yet. A toggle is a button inside the badge, with aria-pressed. A removable badge has its own button labelled Remove <text>.",
   ],
 } satisfies CatalogueEntry;

@@ -93,6 +93,7 @@ export async function runInstall<P>(
     checkChip(chip, set);
     update({ step: "check" });
     const parts = await loadParts(set, chip, deps);
+    await deps.beforeWrite?.();
     if (erase) {
       update({ step: "erase" });
       touched = true;

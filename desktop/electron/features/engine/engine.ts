@@ -29,6 +29,7 @@ export async function refreshFromDisk(): Promise<void> {
       const set = await imageSets().imageSet(source);
       if (set) host().emit("flash:image-set-changed", set);
     }
+    host().emit("content:baseline-changed");     // it may have recorded an install
   } catch (e) {
     log.warn("engine", "Could not look for outside changes", e);
   }

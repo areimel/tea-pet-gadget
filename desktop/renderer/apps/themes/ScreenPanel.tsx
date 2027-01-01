@@ -1,4 +1,5 @@
 /** "This screen": its background, its elements and the selected element's fields. */
+import { Hint } from "../../components/common/Hint";
 import { List, ListRow } from "../../components/common/List";
 import { SectionHead } from "../../components/common/SectionHead";
 import { StatusDot } from "../../components/common/StatusDot";
@@ -21,7 +22,7 @@ export function ScreenPanel({ doc, contract, screen, selected, onSelect }: Props
   const backgrounds = backgroundOptions(doc.value);
   return (
     <>
-      <SectionHead title={screenName(screen)} />
+      <SectionHead title={screenName(screen)} level={3} />
       <YamlDropdown doc={doc} path={["screens", screen, "background"]} label="Background" options={backgrounds} />
       <List label="Things on this screen">
         {elements.map((element, i) => {
@@ -33,7 +34,7 @@ export function ScreenPanel({ doc, contract, screen, selected, onSelect }: Props
           );
         })}
       </List>
-      <p className="hint">Adding, removing and reordering things is not possible here yet.</p>
+      <Hint>Adding, removing and reordering things is not possible here yet.</Hint>
       {selected !== null && selected < elements.length && (
         <ElementEditor key={`${screen}:${selected}`} doc={doc} contract={contract} screen={screen} index={selected} />
       )}

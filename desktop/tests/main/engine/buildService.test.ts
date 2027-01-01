@@ -15,6 +15,11 @@ const compile = async (o: RunOptions): Promise<number> => {
   return 0;
 };
 
+const built = {
+  teas: "teas: []\n", pet: "sprout", theme: "sprout", hashes: { pet: "p", theme: "t", title: null },
+  source: { version: "v1.2.3", commit: "c" },
+};
+
 function setup(patch: Partial<BuildDeps> = {}, run: (o: RunOptions) => Promise<number | null> = compile) {
   const states: BuildState[] = [];
   const events: string[] = [];
@@ -35,7 +40,8 @@ function setup(patch: Partial<BuildDeps> = {}, run: (o: RunOptions) => Promise<n
     run: async (o) => { runs.push(o); return { code: await run(o), signal: null }; },
     makeOutputDir: async () => "/data/build/out",
     removeDir: async (d) => { removed.push(d); },
-    register: async (d) => { registered.push(d); },
+    capture: async () => built,
+    register: async (d) => { registered.push(d); return { id: "img" }; },
     readLast: async () => null,
     writeLast: async (l) => { saved.push(l); },
     onState: (s) => { states.push(s); events.push(`state:${s.phase}`); },
@@ -72,7 +78,7 @@ describe("build service", () => {
     ]);
     expect(t.registered).toEqual(["/data/build/out"]);
     expect(t.removed).toEqual(["/data/build/out"]);
-    expect(t.saved).toEqual([{ version: "v1.2.3-custom", planHash: "h1", time: 42, toolsKey: "k" }]);
+    expect(t.saved).toEqual([{ version: "v1.2.3-custom", planHash: "h1", time: 42, toolsKey: "k", image: "img", content: built }]);
     // The new build's state is out before its first line, and no private path reaches the page.
     expect(t.events.indexOf("state:preparing")).toBeLessThan(t.events.findIndex((e) => e.startsWith("line:")));
     expect(t.service.logLines()).toContain("Linking app-data/trees/x.elf");

@@ -4,7 +4,7 @@ import type { MenuAction } from "../menuModel";
 import { event, invoke } from "./define";
 
 export interface AppInfo { version: string; platform: string; electron: string; chrome: string; node: string; isPackaged: boolean }
-export interface DeepLink { view: "home" | "settings" | "app"; appId?: string; recordId?: string }
+export interface DeepLink { view: "home" | "help" | "settings" | "app"; appId?: string; recordId?: string }
 export type DisplayServer = "wayland" | "x11" | "other";
 /** launch-options.json: choices main needs before it starts (Linux: run under X11 instead of Wayland). */
 export interface LaunchOptions { linuxX11: boolean }
@@ -22,7 +22,7 @@ export interface CliInfo {
   firstCommands: CliCommandExample[];
 }
 export interface WindowFrameState { maximized: boolean; fullscreen: boolean; focused: boolean; canKeepOnTop: boolean }
-// tea-pet-studio://home | tea-pet-studio://settings | tea-pet-studio://open/<appId>[/<recordId>]
+// tea-pet-studio://home | tea-pet-studio://help | tea-pet-studio://settings | tea-pet-studio://open/<appId>[/<recordId>]
 // appId matches ^[a-z][a-z0-9-]{0,31}$, recordId is 16 hex characters; the renderer checks appId against its registry.
 
 export const appIpc = {

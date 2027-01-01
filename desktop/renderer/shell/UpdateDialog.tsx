@@ -1,11 +1,12 @@
 import { Button } from "../components/common/Button";
 import { Dialog } from "../components/common/Dialog";
 import { FieldError } from "../components/common/Field";
+import { ProgressBar } from "../components/common/ProgressBar";
 import { Spinner } from "../components/common/Spinner";
 import type { UpdateApi } from "../hooks/useUpdate";
 import { dialogModel, type UpdateAction, type UpdateActionId } from "./updateViewModel";
 
-/** The update sheet: what is new, then the steps for this build's update method. Opened from the title bar chip, About and the palette. */
+/** What is new, then the steps for this build's update method. Opened from the header chip, About and the palette. */
 export function UpdateDialog({ update, onClose }: { update: UpdateApi; onClose(): void }) {
   const s = update.state;
   if (!s) return null;
@@ -31,18 +32,15 @@ export function UpdateDialog({ update, onClose }: { update: UpdateApi; onClose()
         {m.secondary.map((a) => btn(a, "quiet"))}
         {m.primary && btn(m.primary, "primary")}
       </>}>
-      <p className="update-current">{m.current}</p>
+      <p className="font-semibold text-muted">{m.current}</p>
       {m.showNotes && (
-        <div className="update-notes" tabIndex={0} role="region" aria-label="Release notes">{s.release?.notes}</div>
+        <div className="max-h-56 overflow-auto bg-paper p-3 leading-normal break-words whitespace-pre-wrap px-border" tabIndex={0} role="region" aria-label="Release notes">{s.release?.notes}</div>
       )}
-      {m.lines.map((l) => <p key={l} className="update-line">{l}</p>)}
+      {m.lines.map((l) => <p key={l} className="font-semibold text-muted">{l}</p>)}
       {m.progress && (
-        <div className="update-progress">
-          <div className="update-bar" role="progressbar" aria-label="Download progress" aria-valuemin={0} aria-valuemax={100}
-            aria-valuenow={m.progress.percent ?? undefined}>
-            <span className="update-bar-fill" style={{ width: `${m.progress.percent ?? 0}%` }} />
-          </div>
-          <p className="update-line">{m.progress.percent === null ? m.progress.text || "Starting the download" : `${m.progress.percent}%, ${m.progress.text}`}</p>
+        <div className="grid gap-2">
+          <ProgressBar label="Download progress" value={m.progress.percent} />
+          <p className="font-semibold text-muted">{m.progress.percent === null ? m.progress.text || "Starting the download" : `${m.progress.percent}%, ${m.progress.text}`}</p>
         </div>
       )}
       {m.indeterminate && <Spinner label={m.lines[0] ?? "Working"} />}

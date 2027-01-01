@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  FAMILIES, activeEntry, anchorId, collectEntries, contrastGrade, contrastPairs, framesFor, railGroups, railScrollTop, sheetSerial, spansRow, stackFrames,
+  FAMILIES, activeEntry, anchorId, collectEntries, railGroups, railScrollTop, sheetSerial, spansRow,
 } from "../../renderer/apps/styleguide/styleguideModel";
 
 const spec = { label: "x", render: () => null };
@@ -32,13 +32,6 @@ describe("rail and anchors", () => {
   });
 });
 
-describe("framesFor", () => {
-  it("gives one frame, or dark then light", () => {
-    expect(framesFor("light")).toEqual(["light"]);
-    expect(framesFor("both")).toEqual(["dark", "light"]);
-  });
-});
-
 describe("activeEntry", () => {
   const tops = [{ id: "a", top: -300 }, { id: "b", top: -20 }, { id: "c", top: 400 }];
   it("picks the last sheet whose top has reached the offset, else the first", () => {
@@ -49,29 +42,12 @@ describe("activeEntry", () => {
   });
 });
 
-describe("contrast", () => {
-  it("grades at 7, 4.5 and 3", () => {
-    expect([8, 7, 5, 4.5, 3.5, 3, 2.9].map(contrastGrade)).toEqual(["AAA", "AAA", "AA", "AA", "AA large", "AA large", "Fail"]);
-  });
-  it("builds the pairs from the palette and skips non-hex values", () => {
-    const pairs = contrastPairs({ text: "#000000", bg: "#ffffff", surface: "rgb(0 0 0)" });
-    expect(pairs).toHaveLength(1);
-    expect(pairs[0]).toMatchObject({ fg: "text", bg: "bg", grade: "AAA" });
-    expect(pairs[0].ratio).toBeCloseTo(21, 0);
-  });
-});
-
-describe("spansRow and stackFrames", () => {
+describe("spansRow", () => {
   it("spans the row when wide or wider than a cell", () => {
     expect(spansRow({})).toBe(false);
     expect(spansRow({ width: 320 })).toBe(false);
     expect(spansRow({ width: 420 })).toBe(true);
     expect(spansRow({ wide: true })).toBe(true);
-  });
-  it("stacks the frames when any specimen spans the row", () => {
-    expect(stackFrames([{}, { width: 280 }])).toBe(false);
-    expect(stackFrames([{}, { width: 640 }])).toBe(true);
-    expect(stackFrames([{ wide: true }])).toBe(true);
   });
 });
 

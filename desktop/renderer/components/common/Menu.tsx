@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MutableRefObject } from "react";
 import { useDismiss } from "../../hooks/useDismiss";
+import { cn } from "../../utils/cn";
 import { Icon, type IconName } from "./Icon";
 import { edgeIndex, flyoutSide, isActionable, stepIndex, type MenuItem } from "./menuNav";
 
@@ -25,6 +26,13 @@ interface MenuProps {
 /** How long the pointer rests on a submenu row before it opens, and how long a sibling row waits before it closes it. */
 const OPEN_MS = 150;
 const CLOSE_MS = 250;
+
+// The menu opens over the title bar, so all of it is no-drag. Its rows sit on cream even under dark chrome, hence
+// the forced focus colour. A flyout is fixed so the parent's scrolling cannot cut it; left and top are set below.
+const ROOT = "relative inline-block [-webkit-app-region:no-drag]";
+const TRIGGER = "press inline-flex size-control-sm items-center justify-center border-0 bg-transparent p-0 text-inherit [-webkit-app-region:no-drag] hover:bg-current/15";
+const PANEL = "z-50 flex min-w-56 max-h-[calc(100vh-var(--spacing-header)-16px)] flex-col overflow-y-auto bg-cream px-border p-1 text-left font-sans text-bark [-webkit-app-region:no-drag]";
+const ROW = "flex h-control-sm shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap px-3 text-md font-bold focus-visible:bg-tile-hover focus-visible:-outline-offset-3 focus-visible:outline-focus!";
 
 /** What every level shares. */
 interface Ctx {
@@ -114,14 +122,14 @@ export function Menu(p: MenuProps) {
   };
 
   return (
-    <div className={`menu ${p.className ?? ""}`.trim()} ref={root}>
-      <button type="button" ref={btn} className={`icon-btn menu-trigger ${open ? "is-active" : ""}`.trim()}
+    <div className={cn(ROOT, p.className)} ref={root}>
+      <button type="button" ref={btn} className={cn(TRIGGER, open && "bg-current/15")}
         title={open ? undefined : p.title ?? p.label} aria-label={p.label} aria-haspopup="menu" aria-expanded={open}
         disabled={p.disabled}
         onMouseDown={(e) => e.preventDefault()} // keep focus where it was, so a command acts on it
         onClick={() => (open ? closeAll(false) : show())}
         onKeyDown={(e) => { if (!open && e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); show(); } }}>
-        <Icon name={p.icon} />
+        <Icon name={p.icon} size={24} />
       </button>
       {open && <MenuPanel items={p.items} depth={0} label={p.label} ctx={ctx} />}
     </div>
@@ -177,10 +185,10 @@ function MenuPanel({ items, depth, label, ctx, anchor, focusFirst }: PanelProps)
 
   return (
     <div ref={panel} role="menu" aria-label={label} onKeyDown={onKeyDown} onPointerEnter={ctx.cancelTimers}
-      className={`menu-panel ${anchor ? "is-flyout" : ""}`.trim()}
+      className={cn(PANEL, anchor ? "fixed" : "absolute right-0 top-[calc(100%+6px)]")}
       style={anchor ? { left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? "visible" : "hidden" } : undefined}>
       {items.map((item, i) => {
-        if (item.kind === "separator") return <div key={`sep-${i}`} role="separator" className="menu-sep" />;
+        if (item.kind === "separator") return <div key={`sep-${i}`} role="separator" className="my-1 h-0.5 shrink-0 bg-sand" />;
         return <MenuRow key={item.id} item={item} depth={depth} label={label} ctx={ctx} rowRef={(el) => { rows.current[i] = el; }} />;
       })}
     </div>
@@ -201,23 +209,23 @@ function MenuRow({ item, depth, label, ctx, rowRef }: { item: Exclude<MenuItem, 
   };
 
   return (
-    <div className="menu-item-wrap">
+    <div className="contents">
       <div ref={(node) => {
         el.current = node; rowRef(node);
         if (sub) { if (node) ctx.subRows.current.set(item.id, node); else ctx.subRows.current.delete(item.id); }
       }}
         role="menuitem" tabIndex={-1} aria-disabled={item.disabled || undefined}
         aria-haspopup={sub ? "menu" : undefined} aria-expanded={sub ? isOpen : undefined}
-        className={`menu-item ${item.disabled ? "is-disabled" : ""} ${isOpen ? "is-open" : ""}`.trim()}
+        className={cn(ROW, item.disabled ? "cursor-default opacity-45" : "hover:bg-tile-hover", isOpen && "bg-tile-hover")}
         onMouseDown={(e) => e.preventDefault()} onClick={act}
         onPointerEnter={(e) => {
           if (e.pointerType !== "mouse") return;
           ctx.hover(depth, item);
           if (ctx.userOpened.current && !item.disabled) el.current?.focus({ preventScroll: true });
         }}>
-        <span className="menu-label">{item.label}</span>
-        {item.kind === "item" && item.shortcut && <span className="menu-shortcut">{item.shortcut}</span>}
-        {sub && <span className="menu-chevron"><Icon name="chevronRight" size={14} /></span>}
+        <span className="flex-auto">{item.label}</span>
+        {item.kind === "item" && item.shortcut && <span className="ml-auto pl-6 text-sm font-semibold text-muted">{item.shortcut}</span>}
+        {sub && <span className="ml-auto inline-flex pl-4 text-muted"><Icon name="chevronRight" size={12} /></span>}
       </div>
       {sub && isOpen && anchor && (
         <MenuPanel items={item.items} depth={depth + 1} label={item.label} ctx={ctx} anchor={anchor} focusFirst={ctx.focusInto.current === item.id} />

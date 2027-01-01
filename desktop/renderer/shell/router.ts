@@ -1,8 +1,9 @@
 import type { DeepLink } from "../../shared/ipc/app";
 
-export type Route = { view: "home" } | { view: "settings" } | { view: "app"; appId: string; recordId: string | null };
-export type RouterAction = { type: "home" } | { type: "settings" } | { type: "open"; appId: string; recordId?: string }
-  | { type: "deep-link"; link: DeepLink };
+export type Route = { view: "home" } | { view: "help" } | { view: "settings" }
+  | { view: "app"; appId: string; recordId: string | null };
+export type RouterAction = { type: "home" } | { type: "help" } | { type: "settings" }
+  | { type: "open"; appId: string; recordId?: string } | { type: "deep-link"; link: DeepLink };
 
 const HOME: Route = { view: "home" };
 
@@ -15,18 +16,19 @@ function open(appId: string | undefined, recordId: string | undefined, appIds: r
 export function routerReducer(_route: Route, action: RouterAction, appIds: readonly string[]): Route {
   switch (action.type) {
     case "home": return HOME;
+    case "help": return { view: "help" };
     case "settings": return { view: "settings" };
     case "open": return open(action.appId, action.recordId, appIds);
     case "deep-link": {
       const { view, appId, recordId } = action.link;
-      if (view === "settings") return { view: "settings" };
+      if (view === "settings" || view === "help") return { view };
       return view === "app" ? open(appId, recordId, appIds) : HOME;
     }
   }
 }
 
 /**
- * True when moving between the two routes leaves what is on screen (so a navigation guard applies): another sheet,
+ * True when moving between the two routes leaves what is on screen (so a navigation guard applies): another screen,
  * or a named record in this one, which replaces the item being edited.
  */
 export function leavesSheet(from: Route, to: Route): boolean {

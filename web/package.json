@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",
+    "@emnapi/runtime": "1.11.3",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",

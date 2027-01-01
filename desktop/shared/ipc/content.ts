@@ -36,6 +36,23 @@ export interface Contract {            // printed by scripts/print_contract.py; 
   maxLabelChars: number; maxNoticeChars: number; noticeLines: number;
 }
 
+/** What the content is compared with: the last firmware installed from here, else the stock content. */
+export interface Baseline {
+  from: "installed" | "stock";
+  version: string | null;            // of the installed firmware
+  installedAt: number | null;        // milliseconds
+  teas: string;                      // teas.yaml text of the baseline
+  pet: ContentId | null;             // in use in the baseline
+  theme: ContentId | null;
+  changedItems: ContentId[];         // the in-use pet, theme or title where it differs now from the baseline
+  sourceChanged: boolean;            // the app's bundled firmware source is not the one that was installed
+  /**
+   * False after installing an official release that is not the bundled source's version: the app does not
+   * hold its content, so the fields above are the bundled original content (and sourceChanged is true).
+   */
+  contentKnown: boolean;
+}
+
 export const contentIpc = {
   "content:list": invoke<[], ContentItem[]>(),
   "content:read": invoke<[ContentId], ContentDoc>(),                       // the editable document
@@ -51,4 +68,6 @@ export const contentIpc = {
   "content:export": invoke<[], { saved: boolean }>(),
   "content:import": invoke<[], { imported: boolean; items: ContentId[] }>(),
   "content:changed": event<ContentItem[]>(),
+  "content:baseline": invoke<[], Baseline>(),
+  "content:baseline-changed": event(),                                    // ask content:baseline again
 } as const;

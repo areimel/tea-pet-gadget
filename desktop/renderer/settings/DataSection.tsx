@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "../components/common/Button";
 import { Field } from "../components/common/Field";
 import { useShell } from "../shell/ShellContext";
+import { SettingsCard } from "./SettingsCard";
 
 /** Show the data folder and reset. Each action says what happened in a toast, with the same words as its button. */
 export function DataSection() {
@@ -29,14 +30,13 @@ export function DataSection() {
   }, "Could not reset your data. Close the app and try again.");
 
   return (
-    <section className="settings-section" aria-labelledby="set-data">
-      <h2 id="set-data">Data</h2>
+    <SettingsCard title="Data">
       <Field label="Data folder" hint="Where this app keeps its files on this computer.">
         <Button variant="quiet" icon="external" disabled={busy} onClick={showFolder}>Show data folder</Button>
       </Field>
       <Field label="Reset" hint="Puts every setting back to its default.">
         <Button variant="danger" icon="trash" disabled={busy} onClick={reset}>Reset all data</Button>
       </Field>
-    </section>
+    </SettingsCard>
   );
 }

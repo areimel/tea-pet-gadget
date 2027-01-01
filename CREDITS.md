@@ -37,12 +37,12 @@ The art paths below (`pets/`, `ui/`, `title/`) are relative to the firmware proj
 - The website in `web/` publishes the mascot sheet and the composed background. At build time `web/scripts/sync-device-assets.ts` copies them from `pets/sprout/` into `web/public/device/`, which is gitignored. The site footer carries the credit line. The site does not use the UI pack's font or button images.
 - This project is non-commercial.
 
-## Website fonts
+## Website and desktop app fonts
 
 - Jersey 15: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey). Source: the `@fontsource/jersey-15` npm package, version 5.3.1.
 - Nunito: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). Source: the `@fontsource-variable/nunito` npm package, version 5.3.1.
 - Both are licensed under the SIL Open Font License, Version 1.1. The licence text is in each package's `LICENSE` file.
-- The website is the only user of these fonts. They are self-hosted in the built site and are not in the firmware.
+- The website and the desktop app use these fonts. Each bundles its own copy; they are not in the firmware.
 
 ## Device 3D model
 
@@ -51,7 +51,7 @@ The art paths below (`pets/`, `ui/`, `title/`) are relative to the firmware proj
 
 ## Desktop app
 
-The desktop app (`desktop/`) ships the firmware source it builds from, and so the art above that is in this repository: the Sprout Lands files, under their terms (some are non-commercial only), and the ARDA logo in `title/`. It ships this file beside them, and a content pack exported from it carries a copy. The app's libraries and fonts are in `desktop/THIRD_PARTY_NOTICES.md`.
+The desktop app (`desktop/`) ships the firmware source it builds from, and so the art above that is in this repository: the Sprout Lands files, under their terms (some are non-commercial only), and the ARDA logo in `title/`. It ships this file beside them, and a content pack exported from it carries a copy. The app's libraries and fonts are in `desktop/THIRD_PARTY_NOTICES.md`. The app's own interface art (its icons and ground tile) was drawn for this project and needs no credit.
 
 ## Title sequence logo
 

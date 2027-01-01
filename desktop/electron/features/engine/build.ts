@@ -5,6 +5,7 @@ import { isBuilding } from "../../../shared/buildPhases";
 import { registerLocalImageSet } from "../flash/imageSets";
 import { host } from "../host";
 import { log } from "../logger";
+import { captureTree } from "./baseline";
 import { buildPlanHash } from "./buildPlanHash";
 import { createBuildService, healLastBuild, type BuildService, type LastBuild } from "./buildService";
 import { runProcess } from "./process";
@@ -44,6 +45,7 @@ function create(): BuildService {
     run: (o) => runProcess(o),
     makeOutputDir: async () => { await mkdir(dir, { recursive: true }); return mkdtemp(join(dir, "package-")); },
     removeDir: (path) => rm(path, { recursive: true, force: true }),
+    capture: async (tree) => captureTree(tree, await sourceInfo()),
     register: registerLocalImageSet,
     // The same file as the tools: a build and a tools change shut each other out, in any process.
     lock: (what) => tryLock(lockFile("work"), what),

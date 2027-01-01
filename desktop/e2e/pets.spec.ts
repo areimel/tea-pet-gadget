@@ -10,7 +10,7 @@ test("copies a pet, changes a reaction, draws it and puts it on the device", asy
   await expect(page.locator(".item-picker")).toContainText("Made by you");
 
   await choice(page, "Reactions and preview").click();
-  await page.getByRole("button", { name: /^Animation: While tea steeps/ }).click();
+  await page.getByRole("combobox", { name: /^Animation: While tea steeps/ }).click();
   await page.getByRole("menuitem", { name: "cheer" }).or(page.getByRole("option", { name: "cheer" }))
     .or(page.getByRole("menuitemradio", { name: "cheer" })).first().click();
 

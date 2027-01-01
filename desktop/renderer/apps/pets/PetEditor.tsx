@@ -26,8 +26,10 @@ export function PetEditor({ doc }: { doc: ContentDocApi }) {
   const grid = sheet && gridOf(sheet.width, sheet.height,
     valueIn(doc.value, ["sprite", "frame", 0]), valueIn(doc.value, ["sprite", "frame", 1]));
   return (
-    <div className="pets-editor">
+    <div className="flex flex-col items-stretch gap-5 px-6 pt-4 pb-8">
+      <div className="self-start">
       <Segmented label="Part of the pet to edit" options={TABS} value={tab} onChange={setTab} />
+      </div>
       {tab === "basics" && <BasicsTab doc={doc} sheet={sheet} background={background} grid={grid} />}
       {tab === "animations" && <AnimationsTab doc={doc} sheet={sheet} grid={grid} selected={animation} onSelect={setAnimation} />}
       {tab === "reactions" && <ReactionsTab doc={doc} />}
