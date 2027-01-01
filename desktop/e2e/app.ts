@@ -8,7 +8,7 @@ import { seedProfile } from "../scripts/lib/seed.mjs";
 const ROOT = resolve(__dirname, "..");
 const FEED_FILE = "update-feed.json";
 
-export type SeedKind = "empty" | "seeded" | "light";
+export type SeedKind = "empty" | "seeded";
 export interface Running { app: ElectronApplication; page: Page }
 
 interface Fixtures {
@@ -35,7 +35,7 @@ export const test = base.extend<Fixtures, { display: void }>({
 
   profile: async ({ seed, feed }, use) => {
     const dir = mkdtempSync(join(tmpdir(), `${PREFIX}-e2e-`));
-    if (seed !== "empty") seedProfile(dir, { light: seed === "light" });
+    if (seed !== "empty") seedProfile(dir);
     // No test run may reach api.github.com: automatic update checks are off in every profile (a feed file still reports its release).
     const settingsFile = join(dir, "settings.json");
     const saved = existsSync(settingsFile) ? JSON.parse(readFileSync(settingsFile, "utf8")) : { version: 1, values: {} };

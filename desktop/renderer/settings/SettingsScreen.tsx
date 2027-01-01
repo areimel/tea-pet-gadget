@@ -2,7 +2,6 @@ import { Field } from "../components/common/Field";
 import { Switch } from "../components/common/Switch";
 import { useSetting } from "../hooks/useSettings";
 import { AboutSection } from "./AboutSection";
-import { AppearanceSection } from "./AppearanceSection";
 import { CliSection } from "./CliSection";
 import { DataSection } from "./DataSection";
 import { X11Field } from "./X11Field";
@@ -21,13 +20,12 @@ function BehaviourSection() {
   );
 }
 
-/** The `settings` route: one column of ruled sections. Quiet, and the same on every theme. */
+/** The `settings` route: one column of ruled sections. Quiet. */
 export function SettingsScreen() {
   return (
     <div className="app-root settings">
       <div className="settings-sheet">
         <h1>Settings</h1>
-        <AppearanceSection />
         <BehaviourSection />
         <DataSection />
         <CliSection />

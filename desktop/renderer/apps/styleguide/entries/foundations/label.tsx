@@ -7,20 +7,20 @@ import type { CatalogueEntry } from "../../types";
 
 export const entry = {
   id: "label",
-  title: "The mono label",
+  title: "The small label",
   family: "foundations",
-  source: "renderer/styles/base.css",
+  source: "renderer/theme/helpers.css",
   exports: [".label", ".kicker", ".bullet"],
-  purpose: "Small upper-case mono text for anything that names or commands: buttons, badges, field labels, key caps. One rule drives them all through the mono face and the small size.",
-  useFor: ["Names, tags and commands in short runs of one to three words.", "A kicker above a block, led by the accent square."],
-  notFor: ["Sentences or anything longer than a line.", "Upper-case source copy: write sentence case, CSS does the rest."],
+  purpose: "Small extra-bold text that names a thing: a group, a column, a state. The kicker is a label led by an amber square.",
+  useFor: ["Names, tags and commands in short runs of one to three words.", "A kicker above a block, led by the amber square."],
+  notFor: ["Sentences or anything longer than a line.", "Upper-case copy: write sentence case."],
   snippet: "<p className=\"label\">Last saved</p>\n<p className=\"kicker\">Pinned</p>",
   specimens: [
     { label: ".label", render: () => <p className="label">Last saved</p> },
     { label: ".kicker", render: () => <p className="kicker">Pinned</p> },
     { label: ".bullet", render: () => <span className="bullet" /> },
     {
-      label: "Where it applies", wide: true,
+      label: "Beside other small parts", wide: true,
       render: () => (
         <div className="styleguide-row">
           <Button variant="quiet">Button</Button>

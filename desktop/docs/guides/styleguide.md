@@ -1,6 +1,6 @@
 # The styleguide: task guide
 
-The styleguide is a dev-only section, `renderer/apps/styleguide/`, that shows every token and every component in `renderer/components/common/`, and a palette card for every theme variant, in dark and light, with what each is for and what it is not for. It exists so a developer or an AI agent builds UI from the parts that already exist instead of writing new markup.
+The styleguide is a dev-only section, `renderer/apps/styleguide/`, that shows every token and every component in `renderer/components/common/`, in the app's one look, with what each is for and what it is not for. It exists so a developer or an AI agent builds UI from the parts that already exist instead of writing new markup.
 
 It is dev-only. `__STYLEGUIDE__` (set in `vite.config.ts`, false only for `--mode release`) removes it from release builds: `pnpm build:release` (which `pnpm dist`, `dist:win` and `dist:mac` run) builds with the flag off, and `scripts/check-release.mjs` fails the build if `dist-renderer` still holds styleguide code.
 
@@ -14,17 +14,17 @@ Before building or changing UI, read the matching entry in `renderer/apps/styleg
 
 | Path | What |
 | --- | --- |
-| `entries/foundations/` | colour, type, spacing, label look, icons; the Palettes sheet shows a card for every theme variant (each theme in soft and hard, light and dark) at once, from `themeVariants()` in `shared/theme.ts`, with `PaletteCard.tsx`; a theme added to `THEMES` appears with no change here |
+| `entries/foundations/` | colour, type, space and shape, the small label, icons. Token names come from `renderer/theme/tokenList.ts` and values are read from the page, so no value is retyped here |
 | `entries/components/` | one sheet per file in `renderer/components/common/*.tsx`, named after the file |
 | `entries/patterns/` | compositions that are not a common component (none yet; the `patterns` family is there for when one is needed) |
 | `types.ts` | the `CatalogueEntry` and `Specimen` contract |
 | `catalogue.ts` | `import.meta.glob` over `entries/**/*.tsx`; adding a file is all the registration there is |
-| `styleguideModel.ts` | pure: entry checks, family order, index rail, mode frames, scroll spy, contrast table (`tests/apps/styleguideModel.test.ts`) |
+| `styleguideModel.ts` | pure: entry checks, family order, index rail, scroll spy (`tests/apps/styleguideModel.test.ts`) |
 | `Sheet.tsx`, `PlateHeader.tsx`, `IndexRail.tsx`, `SpecimenFrame.tsx`, `SpecimenBoundary.tsx`, `FoundationParts.tsx` | the one renderer for every sheet; no entry has its own layout |
 | `Live.tsx` | the one place a specimen holds state |
-| `styleguide.css`, `styleguide-sheet.css` | styles, every class starts with `styleguide-` (tested) |
+| `styleguide.css`, `styleguide-sheet.css` | layout of the page, every class they define starts with `styleguide-` and uses tokens, no raw colours (tested). Frames and fills are Tailwind classes in the TSX |
 
-`SpecimenFrame.tsx` renders each specimen set in a frame with its own `data-mode`, `data-contrast` (the setting for that mode) and `applyTheme`, so the Dark, Light and Both switch in the index rail (it starts at the current mode) shows the real tokens of each mode. `SpecimenBoundary.tsx` catches a specimen that throws so one broken specimen does not blank the sheet.
+`SpecimenFrame.tsx` is the ruled box around a sheet's specimens; it contains their layout, so a fixed overlay stays inside. `SpecimenBoundary.tsx` catches a specimen that throws so one broken specimen does not blank the sheet.
 
 ## The entry contract
 
@@ -89,13 +89,13 @@ export interface CatalogueEntry {
 5. **Text.** `purpose`, `useFor` and `notFor` say what a developer needs to choose between parts; name the alternative in `notFor`. `snippet` is the shortest real use, copied from the app where one exists.
 6. **Specimens.** One per variant, size and state a reader needs. Rules:
    - `render()` is a plain function: no hooks. Anything with state goes in `<Live initial={...}>{(value, set) => ...}</Live>`.
-   - No hard-coded DOM ids or `htmlFor` targets: Both mode renders every specimen twice, so a fixed id would repeat.
-   - A specimen wider than a grid cell sets `wide: true` or `width` over 320 and takes the row. In Both mode a sheet with such a specimen stacks Dark over Light instead of side by side.
+   - No hard-coded DOM ids or `htmlFor` targets that another specimen could repeat.
+   - A specimen wider than a grid cell sets `wide: true` or `width` over 320 and takes the row.
    - A specimen with an open menu sets `minHeight`.
    - A variant or prop that no screen uses gets `notInUse: true` on that specimen; a whole component no screen uses sets `status: "not-in-use"` on the entry (check the existing sheets for which).
    - Layout helpers for specimens: `styleguide-row` (wrapping row), `styleguide-stack` (column), `styleguide-inline`, `styleguide-muted`, `styleguide-small`. They live in `styleguide-sheet.css`.
 7. **No helper files.** Everything under `entries/` must be an entry; the coverage test fails on any other `.tsx` there. Shared specimen data goes in `fixtures.ts`, shared pieces next to it (`FoundationParts.tsx`).
-8. **Check.** `pnpm typecheck && pnpm test`, then look at the sheet in both modes (see "Capture a sheet").
+8. **Check.** `pnpm typecheck && pnpm test`, then look at the sheet (see "Capture a sheet").
 
 Entry ids are unique across all folders and match `^[a-z][a-z0-9-]*$`; `collectEntries` in `styleguideModel.ts` throws, naming the file, when an entry has no export, a bad or repeated id, an unknown family or no specimens.
 
@@ -104,7 +104,7 @@ Entry ids are unique across all folders and match `^[a-z][a-z0-9-]*$`; `collectE
 A dialog, a menu or a toast normally covers the page. The common components take a prop that draws them where they sit:
 
 - `inline` on `Dialog`, `ConfirmDialog`, `ToastHost` and `FormDialog`: no backdrop, no focus move or trap, and nothing closes it. Never pass it in a screen.
-- `defaultOpen` on `Dropdown`, `Popover` and `TagInput`: the menu starts open. A click outside closes it; the sheet's "Reset specimens" button reopens every specimen. Give such a specimen `minHeight` so the menu has room.
+- `defaultOpen` on `Dropdown`: the menu starts open. A click outside closes it; the sheet's "Reset specimens" button reopens every specimen. Give such a specimen `minHeight` so the menu has room.
 - `mac` on `Kbd` shows the macOS key symbols whatever the platform.
 
 ## Patterns
@@ -118,7 +118,7 @@ The rail and the sheet numbers (`SG-01`, ...) follow `FAMILIES` in `styleguideMo
 ## Limits
 
 - Hover, focus and pressed states are live only: hover or tab to a specimen to see them. The styleguide has no way to freeze them, and they are not in captures.
-- There is no deep link to one sheet. `deepLinkParse.ts` accepts only a 16-hex record id after `open/<appId>/`, so `tea-pet-studio://open/styleguide/palettes` is refused. Use the index rail, or the capture recipe below.
+- There is no deep link to one sheet. `deepLinkParse.ts` accepts only a 16-hex record id after `open/<appId>/`, so `tea-pet-studio://open/styleguide/colour` is refused. Use the index rail, or the capture recipe below.
 - A pre-opened menu closes on an outside click; "Reset specimens" on the sheet reopens it.
 - A real dialog caps at the window height and scrolls its body; an `inline` one sizes by content, so a long body is cropped in the sheet instead.
 
@@ -134,11 +134,11 @@ node scripts/capture.mjs --out /tmp/sheet.png --link tea-pet-studio://open/style
 })"
 ```
 
-Swap `styleguide-toolbar` for another sheet's id. The profile is seeded by default (`--empty` for none, `--seed-light` for light mode); click the Both button in the rail from the eval to see both. See `AGENTS.md` ("Verifying without a person") for the rest.
+Swap `styleguide-toolbar` for another sheet's id. The profile is seeded by default (`--empty` for none). See `AGENTS.md` ("Verifying without a person") for the rest.
 
 ## Checklist
 
 - [ ] `pnpm typecheck && pnpm test` exit 0
 - [ ] the sheet has a use-for and a not-for list that name the neighbouring parts
-- [ ] every specimen renders in Dark and Light and in Both without a repeated DOM id
+- [ ] every specimen renders without a repeated DOM id
 - [ ] the sheet's `source` file is the one the code imports

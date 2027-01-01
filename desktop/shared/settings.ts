@@ -1,17 +1,9 @@
-import { brand } from "@tea-pet/brand";
 import { isObject } from "./heal";
-import { WINDOW_BG, isContrast, isThemeId, resolveVariant, type Contrast, type ThemeId } from "./theme";
 
-export type ModeSetting = "system" | "light" | "dark";
 export interface Settings {
-  lightTheme: ThemeId;       // from shared/theme.ts; used while the mode in force is light
-  darkTheme: ThemeId;        // used while the mode in force is dark
-  mode: ModeSetting;
-  lightContrast: Contrast;   // "soft" or "hard", used while the mode in force is light
-  darkContrast: Contrast;
-  accent: string | null;     // ^#[0-9a-f]{6}$ override of --accent, null = theme accent
   notifications: boolean;    // default true
   keepOnTop: boolean;        // window stays above others; default false (not possible on Wayland)
+  sidebarOpen: boolean;      // the shell's sidebar is shown; default true
   autoCheckUpdates: boolean; // look for a newer release at start and once a day; default true
   skippedVersion: string | null;   // a release the user chose to skip (x.y.z); null = none
 }
@@ -19,38 +11,20 @@ export interface Settings {
 // lacks it and heals to the default. Bump only when a stored key changes meaning, with a migration here.
 export const SETTINGS_VERSION = 1;
 
-const MODES: readonly ModeSetting[] = ["system", "light", "dark"];
-const HEX = /^#[0-9a-fA-F]{6}$/;
 /** A plain release version, x.y.z (no pre-release part: the updater ignores pre-releases). */
 export const VERSION = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 
-export function defaultSettings(): Settings {     // theme/mode from brand
-  const theme: ThemeId = isThemeId(brand.defaultTheme) ? brand.defaultTheme : "blueprint";
-  return {
-    lightTheme: theme, darkTheme: theme,
-    mode: brand.defaultMode,
-    lightContrast: "hard", darkContrast: "hard",
-    accent: null, notifications: true, keepOnTop: false,
-    autoCheckUpdates: true, skippedVersion: null,
-  };
+export function defaultSettings(): Settings {
+  return { notifications: true, keepOnTop: false, sidebarOpen: true, autoCheckUpdates: true, skippedVersion: null };
 }
 
 /** Keeps only the keys whose value is valid, so a patch and a stored file share one rule set. */
 export function healSettingsPatch(raw: unknown): Partial<Settings> {
   const out: Partial<Settings> = {};
   if (!isObject(raw)) return out;
-  // A legacy single `theme` fills whichever per-mode key the input does not itself carry validly.
-  if (isThemeId(raw.lightTheme)) out.lightTheme = raw.lightTheme;
-  else if (isThemeId(raw.theme)) out.lightTheme = raw.theme;
-  if (isThemeId(raw.darkTheme)) out.darkTheme = raw.darkTheme;
-  else if (isThemeId(raw.theme)) out.darkTheme = raw.theme;
-  if (MODES.includes(raw.mode as ModeSetting)) out.mode = raw.mode as ModeSetting;
-  if (isContrast(raw.lightContrast)) out.lightContrast = raw.lightContrast;
-  if (isContrast(raw.darkContrast)) out.darkContrast = raw.darkContrast;
-  if (raw.accent === null) out.accent = null;
-  else if (typeof raw.accent === "string" && HEX.test(raw.accent)) out.accent = raw.accent.toLowerCase();
   if (typeof raw.notifications === "boolean") out.notifications = raw.notifications;
   if (typeof raw.keepOnTop === "boolean") out.keepOnTop = raw.keepOnTop;
+  if (typeof raw.sidebarOpen === "boolean") out.sidebarOpen = raw.sidebarOpen;
   if (typeof raw.autoCheckUpdates === "boolean") out.autoCheckUpdates = raw.autoCheckUpdates;
   if (raw.skippedVersion === null) out.skippedVersion = null;
   else if (typeof raw.skippedVersion === "string" && VERSION.test(raw.skippedVersion)) out.skippedVersion = raw.skippedVersion;
@@ -79,10 +53,4 @@ export function healSettings(raw: unknown): Settings {
     values = raw.values;
   }
   return { ...defaultSettings(), ...healSettingsPatch(values) };
-}
-
-/** The window background (`--bg`) for these settings; main paints it before the page does. */
-export function windowBackground(s: Settings, systemDark: boolean): string {
-  const v = resolveVariant(s, systemDark);
-  return WINDOW_BG[v.theme][v.mode][v.contrast];
 }

@@ -3,9 +3,7 @@ import { brand } from "@tea-pet/brand";
 import { APPS } from "../apps/registry";
 import { Spinner } from "../components/common/Spinner";
 import { ToastHost, useToasts } from "../components/common/Toast";
-import { useSetting } from "../hooks/useSettings";
 import { useUpdate } from "../hooks/useUpdate";
-import { useTheme } from "../theme/useTheme";
 import { CREDITS } from "../utils/credits";
 import { IS_MAC } from "../utils/platform";
 import { CommandPalette } from "./CommandPalette";
@@ -30,7 +28,6 @@ const SettingsScreen = lazy(() => import("../settings/SettingsScreen").then((m) 
 
 /** The frame: title bar, rail, the sheet that is open, and the footer with the title block. */
 export function AppShell() {
-  useTheme();
   const toasts = useToasts();
   const confirm = useConfirm();
   const { route, navigate, setGuard } = useShellNav(confirm.confirm);
@@ -41,7 +38,6 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
   const update = useUpdate();
-  const [mode] = useSetting("mode");
 
   const appIndex = route.view === "app" ? APPS.findIndex((a) => a.id === route.appId) : -1;
   const app = appIndex >= 0 ? APPS[appIndex] : null;
@@ -93,7 +89,7 @@ export function AppShell() {
     <ShellProvider api={api} internals={internals}>
       <div className="shell" data-view={route.view}>
         <TitleBar
-          name={name} mode={mode} hintOf={hintOf} paletteKey={keyFor(commands, "shell.palette")} onPalette={togglePalette}
+          name={name} hintOf={hintOf} paletteKey={keyFor(commands, "shell.palette")} onPalette={togglePalette}
           onSettings={() => navigate({ type: "settings" })}
           app={app} registry={registry} commandsEnabled={commandsEnabled} menuOpen={menuOpen} onMenuOpenChange={setMenuOpen}
           update={update.state} onUpdate={openUpdate}

@@ -76,14 +76,14 @@ describe("the engine's wiring on a host", () => {
   it("saves, reports and resets settings", async () => {
     await setup();
     const store = await import("../../electron/store/settingsStore");
-    const seen: string[] = [];
-    store.onSettingsChanged((s) => seen.push(s.mode));
-    const mode = store.getSettings().mode === "dark" ? "light" : "dark";
-    expect(store.updateSettings({ mode }).mode).toBe(mode);
-    expect(JSON.parse(readFileSync(join(dir, "settings.json"), "utf8")).values.mode).toBe(mode);
+    const seen: boolean[] = [];
+    store.onSettingsChanged((s) => seen.push(s.keepOnTop));
+    const keepOnTop = !store.getSettings().keepOnTop;
+    expect(store.updateSettings({ keepOnTop }).keepOnTop).toBe(keepOnTop);
+    expect(JSON.parse(readFileSync(join(dir, "settings.json"), "utf8")).values.keepOnTop).toBe(keepOnTop);
     store.resetSettings();
     expect(existsSync(join(dir, "settings.json"))).toBe(false);
-    expect(seen).toEqual([mode, store.getSettings().mode]);
+    expect(seen).toEqual([keepOnTop, store.getSettings().keepOnTop]);
   });
 
   it("downloads and fetches through the host", async () => {

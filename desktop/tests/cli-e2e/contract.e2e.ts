@@ -14,7 +14,7 @@ const WITH_ARGS = [
   "content show teas", "content show title --file CREDITS.md", "content get teas teas[0].temp_c",
   "content image list pet:sprout", "content list", "tea show 1", "tea show Oolong", "pet show sprout", "pet animation list sprout",
   "pet state list sprout", "theme show sprout", "theme show sprout --screen menu", "theme layout show sprout",
-  "firmware show stock", "firmware show local", "settings get mode", "preview list --theme sprout",
+  "firmware show stock", "firmware show local", "settings get notifications", "preview list --theme sprout",
   "mcp config --client cursor", "build log --tail 5", "guide --format json",
 ];
 
@@ -79,7 +79,7 @@ describe("destructive commands without --yes and without a terminal", () => {
     await box.ok(["pet", "duplicate", "sprout", "mine"]);
     await box.ok(["theme", "duplicate", "sprout", "look"]);
     await box.ok(["tea", "add", "--name", "Keep"]);
-    await box.ok(["settings", "set", "mode", "dark"]);
+    await box.ok(["settings", "set", "notifications", "no"]);
     await box.ok(["content", "image", "get", "pet:sprout", "sprites.png", "--out", "new.png"]);
     await box.ok(["pack", "export", "mine.zip"]);
   });

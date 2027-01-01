@@ -1,11 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { IPC } from "../shared/ipc";
 import type { AppBridge } from "../shared/ipc/bridge";
-import { isContrast, isThemeId } from "../shared/theme";
-import { brand } from "@tea-pet/brand";
-
-const argValue = (name: string): string | undefined =>
-  process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 
 type Kind = "invoke" | "drop" | "event";
 /** The channel exists and has this kind. Main checks the sender and the arguments; this fails early. */
@@ -30,16 +25,6 @@ function droppedPaths(files: unknown): string[] {
 const PREFIX = /^Error invoking remote method '[^']*': (?:Error: )?/;
 const rethrow = (e: unknown): never => { throw new Error((e instanceof Error ? e.message : String(e)).replace(PREFIX, "")); };
 
-function initialTheme(): AppBridge["initialTheme"] {
-  const arg = argValue("app-theme") ?? "";
-  const [theme, mode, contrast] = arg.split(":");
-  return {
-    theme: isThemeId(theme) ? theme : brand.defaultTheme,
-    mode: mode === "light" ? "light" : "dark",
-    contrast: isContrast(contrast) ? contrast : "hard",
-  };
-}
-
 const bridge: AppBridge = {
   invoke: (channel, ...args) => { spec(channel, "invoke"); return ipcRenderer.invoke(channel, ...args).catch(rethrow); },
   drop: (channel, files) => { spec(channel, "drop"); return ipcRenderer.invoke(channel, droppedPaths(files)).catch(rethrow); },
@@ -50,7 +35,6 @@ const bridge: AppBridge = {
     return () => { ipcRenderer.removeListener(event, handler); };
   },
   platform: process.platform as AppBridge["platform"],
-  initialTheme: initialTheme(),
 };
 
 contextBridge.exposeInMainWorld("app", bridge);

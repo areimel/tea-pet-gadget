@@ -19,8 +19,6 @@ export const brand = {
     source: "https://github.com/areimel/tea-pet-gadget",
     releases: "https://github.com/areimel/tea-pet-gadget/releases",
   },
-  defaultTheme: "blueprint",
-  defaultMode: "system",
 } as const;
 
 export type LinkKey = keyof typeof brand.links;

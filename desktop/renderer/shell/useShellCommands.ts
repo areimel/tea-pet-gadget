@@ -10,7 +10,6 @@ import { menuContext } from "./commandTable";
 import type { HandlerRegistry } from "./handlerRegistry";
 import { fire } from "./ipcSafe";
 import type { RouterAction } from "./router";
-import { nextMode } from "./shellModel";
 
 interface Options {
   registry: HandlerRegistry;
@@ -31,7 +30,6 @@ interface Options {
  */
 export function useShellCommands(o: Options): void {
   const { registry, commands, activeApp, navigate, togglePalette, toggleHelp, openMenu, checkUpdates } = o;
-  const [mode, setMode] = useSetting("mode");
   const [keepOnTop, setKeepOnTop] = useSetting("keepOnTop");
   const { canKeepOnTop } = useWindowFrame();
 
@@ -43,14 +41,13 @@ export function useShellCommands(o: Options): void {
       "shell.shortcuts": toggleHelp,
       "shell.menu": openMenu,
       "shell.checkUpdates": checkUpdates,
-      "shell.cycleMode": () => setMode(nextMode(mode)),
       "shell.fullscreen": () => fire(() => window.app.invoke("window:toggle-fullscreen"), "Toggling fullscreen"),
     };
     // Only where the window can stay on top: on Wayland the palette leaves it out (it lists handled commands only).
     if (canKeepOnTop) handlers["shell.keepOnTop"] = () => setKeepOnTop(!keepOnTop);
     for (const a of APPS) handlers[`go.${a.id}`] = () => navigate({ type: "open", appId: a.id });
     return registry.register(handlers);
-  }, [registry, navigate, togglePalette, toggleHelp, openMenu, checkUpdates, mode, setMode, canKeepOnTop, keepOnTop, setKeepOnTop]);
+  }, [registry, navigate, togglePalette, toggleHelp, openMenu, checkUpdates, canKeepOnTop, keepOnTop, setKeepOnTop]);
 
   useShortcuts(commands, registry.table, o.commandsEnabled);
 

@@ -2,7 +2,7 @@
 // Run one screenshot capture (see electron/devCapture.ts) inside a nested X display (Xephyr, or Xvfb when Xephyr is missing), so test windows never
 // open on the desktop itself: one Xephyr window holds them all and they cannot take keyboard focus.
 //
-//   node scripts/capture.mjs --out shot.png [--size 1280x800] [--seed | --seed-light | --empty | --profile <dir>]
+//   node scripts/capture.mjs --out shot.png [--size 1280x800] [--seed | --empty | --profile <dir>]
 //                            [--link tea-pet-studio://open/teas] [--eval '<js>'] [--delay 4000] [--keys /,Down]
 //   node scripts/capture.mjs --stop        shut the nested display down
 //
@@ -22,7 +22,7 @@ import { seedProfile } from "./lib/seed.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VALUE_FLAGS = new Set(["out", "size", "profile", "link", "eval", "delay", "keys"]);
-const SWITCHES = new Set(["seed", "seed-light", "empty", "stop"]);   // --seed is the default, accepted for clarity
+const SWITCHES = new Set(["seed", "empty", "stop"]);   // --seed is the default, accepted for clarity
 
 function fail(message) {
   console.error(`capture: ${message}`);
@@ -52,7 +52,7 @@ function makeProfile(o) {
   const dir = mkdtempSync(join(tmpdir(), `${PREFIX}-capture-`));
   if (o.empty) return dir;
   try {
-    seedProfile(dir, { light: Boolean(o["seed-light"]) });
+    seedProfile(dir);
   } catch (e) {
     fail(`seeding the profile failed: ${e.message}`);
   }

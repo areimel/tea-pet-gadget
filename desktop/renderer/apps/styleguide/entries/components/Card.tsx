@@ -18,8 +18,8 @@ export const entry = {
     "Muting a card whose source is missing and marking the one deep-linked card as selected.",
   ],
   notFor: [
-    "A whole page of facts: use KeyValue rows inside a Panel.",
-    "A boxed group of settings or form fields: use Panel.",
+    "A whole page of facts: use KeyValue rows under a SectionHead.",
+    "A group of settings or form fields: use Field under a SectionHead.",
     "A single row in a short list: use ListRow.",
   ],
   snippet: "<Card as=\"li\" muted={item.missing} selected={revealed} aria-label={item.name}>\n  <CardHeader start={item.category}\n    end={<StatusDot tone=\"accent\">Active</StatusDot>} />\n  <CardBody><h3>{item.name}</h3></CardBody>\n  <CardFooter><Button variant=\"quiet\">Open</Button></CardFooter>\n</Card>",

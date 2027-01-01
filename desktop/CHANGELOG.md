@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- The app now has one look: a light, meadow-green pixel style
+- The app's themes, light and dark mode, contrast and accent colour settings are gone
+- `tea-pet settings set mode` and the other removed settings now fail with a usage error
+
 ## 0.1.0 - 2026-12-26
 - First version of Tea Pet Studio
 - Device: find a Stopwatch over USB and install the official release or your own build

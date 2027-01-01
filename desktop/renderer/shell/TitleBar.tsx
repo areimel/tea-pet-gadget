@@ -1,7 +1,4 @@
-import type { ModeSetting } from "../../shared/settings";
-import { Icon, type IconName } from "../components/common/Icon";
-import { Popover } from "../components/common/Popover";
-import { ThemeControls } from "../settings/ThemeControls";
+import { Icon } from "../components/common/Icon";
 import { IconButton } from "../components/common/IconButton";
 import { Kbd } from "../components/common/Kbd";
 import { useWindowFrame } from "../hooks/useWindowFrame";
@@ -14,11 +11,8 @@ import type { UpdateState } from "../../shared/ipc/update";
 import { PinButton } from "./PinButton";
 import { WindowControls } from "./WindowControls";
 
-const MODE_ICON: Record<ModeSetting, IconName> = { system: "monitor", light: "sun", dark: "moon" };
-
 interface Props {
   name: string;
-  mode: ModeSetting;
   /** Tooltip text per command id, from the command table. */
   hintOf(id: string): string;
   /** The palette command's key, from the command table. */
@@ -34,8 +28,8 @@ interface Props {
   onUpdate(): void;
 }
 
-/** In-page header that is the window frame: where you are, the command palette, mode and settings. */
-export function TitleBar({ name, mode, hintOf, paletteKey, onPalette, onSettings, app, registry, commandsEnabled, menuOpen, onMenuOpenChange, update, onUpdate }: Props) {
+/** In-page header that is the window frame: where you are, the command palette and settings. */
+export function TitleBar({ name, hintOf, paletteKey, onPalette, onSettings, app, registry, commandsEnabled, menuOpen, onMenuOpenChange, update, onUpdate }: Props) {
   const { fullscreen, focused } = useWindowFrame();
   const controls = !IS_MAC && !fullscreen;
   return (
@@ -48,10 +42,6 @@ export function TitleBar({ name, mode, hintOf, paletteKey, onPalette, onSettings
           {paletteKey && <Kbd k={paletteKey} />}
         </button>
         <UpdateBadge state={update} onOpen={onUpdate} />
-        <Popover icon={MODE_ICON[mode]} label="Appearance" title={hintOf("shell.cycleMode")} openOnHover panelClassName="titlebar-appearance">
-          <p className="titlebar-appearance-head label">Appearance</p>
-          <ThemeControls compact />
-        </Popover>
         <IconButton icon="settings" label={hintOf("shell.settings")} onClick={onSettings} />
         <AppMenu app={app} registry={registry} commandsEnabled={commandsEnabled} open={menuOpen}
           onOpenChange={onMenuOpenChange} title={hintOf("shell.menu")} />

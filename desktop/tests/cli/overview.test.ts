@@ -12,7 +12,7 @@ describe("data reset", () => {
   it("asks first, then removes the settings and the last check and leaves content alone", async () => {
     await mkdir(join(dir, "content"), { recursive: true });
     await writeFile(join(dir, "content", "teas.yaml"), "teas: []\n");
-    await writeFile(join(dir, "settings.json"), JSON.stringify({ version: 1, values: { mode: "dark" } }));
+    await writeFile(join(dir, "settings.json"), JSON.stringify({ version: 1, values: { keepOnTop: true } }));
     await writeFile(join(dir, "update-cache.json"), "{}");
 
     expect((await cli(["data", "reset", "--data-dir", dir])).code).toBe(2);

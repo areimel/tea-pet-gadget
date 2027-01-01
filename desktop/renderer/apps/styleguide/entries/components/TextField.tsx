@@ -17,8 +17,8 @@ export const entry = {
     "Showing what is wrong with a value through the error prop.",
   ],
   notFor: [
-    "A value that should come from a known list: use Dropdown, or TagInput for several free words.",
-    "Several values such as tags or services: use TagInput. Long or multi-line text: use TextArea.",
+    "A value that should come from a known list: use Dropdown.",
+    "Long or multi-line text: use TextArea.",
     "A choice from a fixed list: use Dropdown or Segmented. A label next to a non-text control: use Field.",
   ],
   snippet: "<TextField\n  label=\"Address\"\n  value={draft.url}\n  onChange={(v) => set(\"url\", v)}\n  error={problem ?? undefined}\n  placeholder=\"https://\"\n  spellCheck={false}\n  inputMode=\"url\"\n/>",

@@ -16,7 +16,7 @@ export const entry = {
   ],
   notFor: [
     "Choosing between three or more options: use Segmented.",
-    "A value on a continuous range: use Slider.",
+    "A value on a continuous range: use a number field (TextField).",
     "An action that runs once: use Button.",
   ],
   snippet: "<Switch checked={notifications} label=\"Notifications\"\n  onChange={setNotifications} />",

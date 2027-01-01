@@ -2,8 +2,8 @@ import { memo, useState } from "react";
 import { Button } from "../../components/common/Button";
 import { Badge } from "../../components/common/Badge";
 import { SpecimenBoundary } from "./SpecimenBoundary";
-import { SpecimenFrames } from "./SpecimenFrame";
-import { anchorId, sheetSerial, spansRow, stackFrames, FAMILIES, type ModeChoice } from "./styleguideModel";
+import { SpecimenFrame } from "./SpecimenFrame";
+import { anchorId, sheetSerial, spansRow, FAMILIES } from "./styleguideModel";
 import type { CatalogueEntry, Specimen } from "./types";
 
 function Cell({ s }: { s: Specimen }) {
@@ -30,19 +30,16 @@ function List({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-interface Props { entry: CatalogueEntry; index: number; choice: ModeChoice }
+interface Props { entry: CatalogueEntry; index: number }
 
 /** The one renderer every catalogue entry goes through. Memoised: the scroll spy re-renders the page as the reader scrolls. */
-export const Sheet = memo(function Sheet({ entry, index, choice }: Props) {
+export const Sheet = memo(function Sheet({ entry, index }: Props) {
   const [round, setRound] = useState(0);
   const heading = `${anchorId(entry.id)}-title`;
-  // Specimens that carry their own variant are drawn once, whatever mode choice is active.
-  const frameChoice: ModeChoice = entry.specimens.every((s) => s.single) && choice === "both" ? "dark" : choice;
   const family = FAMILIES.find((f) => f.id === entry.family)?.title ?? entry.family;
 
-
   return (
-    <section id={anchorId(entry.id)} className="styleguide-sheet" aria-labelledby={heading}>
+    <section id={anchorId(entry.id)} className="styleguide-sheet px-card bg-cream" aria-labelledby={heading}>
       <header className="styleguide-sheet-head">
         <p className="styleguide-serial label">{sheetSerial(index)} / {family}</p>
         <h2 id={heading} className="styleguide-sheet-title">{entry.title}</h2>
@@ -62,13 +59,11 @@ export const Sheet = memo(function Sheet({ entry, index, choice }: Props) {
         <span className="styleguide-bar-title label">Specimens</span>
         <Button variant="quiet" onClick={() => setRound((r) => r + 1)}>Reset specimens</Button>
       </div>
-      <SpecimenFrames key={round} choice={frameChoice} stacked={stackFrames(entry.specimens)}>
-        {() => (
-          <div className="styleguide-specimens">
-            {entry.specimens.map((s) => <Cell key={s.label} s={s} />)}
-          </div>
-        )}
-      </SpecimenFrames>
+      <SpecimenFrame key={round}>
+        <div className="styleguide-specimens">
+          {entry.specimens.map((s) => <Cell key={s.label} s={s} />)}
+        </div>
+      </SpecimenFrame>
 
       {entry.notes && entry.notes.length > 0 && (
         <>
@@ -81,7 +76,7 @@ export const Sheet = memo(function Sheet({ entry, index, choice }: Props) {
         <span className="styleguide-bar-title label">Snippet</span>
         <span className="styleguide-bar-hint">Click the code to select it all</span>
       </div>
-      <pre className="styleguide-snippet"><code>{entry.snippet}</code></pre>
+      <pre className="styleguide-snippet bg-paper"><code>{entry.snippet}</code></pre>
     </section>
   );
 });

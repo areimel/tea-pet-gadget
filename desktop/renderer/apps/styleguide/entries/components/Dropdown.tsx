@@ -24,7 +24,7 @@ export const entry = {
   ],
   notFor: [
     "Two or three options that should all be visible at once, such as the theme mode: use Segmented.",
-    "A free-text value with suggestions, such as a tag: use TagInput.",
+    "A free-text value: use TextField.",
     "Commands or actions: a Dropdown keeps a selection, it does not run things. Use Button or the command palette.",
   ],
   snippet: "<Dropdown\n  label=\"Sort notes\"\n  buttonText={`Sort: ${sortLabel}`}\n  options={SORT_OPTIONS}\n  selected={sort}\n  onSelect={setSort}\n/>",

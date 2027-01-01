@@ -32,7 +32,7 @@ export const entry = {
     "FieldLabel and FieldError when building a new text-like input, so the label and error look like TextField's.",
   ],
   notFor: [
-    "A text, search or date value: TextField, TextArea and TagInput already render their own label and error. Wrapping them in Field doubles the label.",
+    "A text, search or date value: TextField and TextArea already render their own label and error. Wrapping them in Field doubles the label.",
     "A group heading or section title: use SectionHead.",
     "Helper text with no control to explain: use a paragraph with the .hint class. Field expects a control as its child.",
   ],

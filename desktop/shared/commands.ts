@@ -19,7 +19,6 @@ export const SHELL_GROUPS = ["File", "View", "Go", "Help"] as const;
 export const SHELL_COMMANDS: readonly CommandSpec[] = [
   { id: "shell.settings", label: "Open settings", group: "File", accelerator: "CmdOrCtrl+," },
   { id: "shell.palette", label: "Command palette", group: "View", accelerator: "CmdOrCtrl+K" },
-  { id: "shell.cycleMode", label: "Switch light or dark mode", group: "View", accelerator: "CmdOrCtrl+Shift+L" },
   { id: "shell.fullscreen", label: "Fullscreen", group: "View", accelerator: "F11" },
   { id: "shell.keepOnTop", label: "Keep on top", group: "View", accelerator: "CmdOrCtrl+Shift+T" },
   { id: "shell.menu", label: "Open menu", group: "View", accelerator: "F10", palette: false },

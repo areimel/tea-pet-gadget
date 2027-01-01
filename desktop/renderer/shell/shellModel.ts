@@ -1,11 +1,5 @@
-import type { ModeSetting } from "../../shared/settings";
 import type { Route } from "./router";
 import type { SaveState, TitleInfo } from "./ShellContext";
-
-/** system -> light -> dark -> system. */
-export function nextMode(mode: ModeSetting): ModeSetting {
-  return mode === "system" ? "light" : mode === "light" ? "dark" : "system";
-}
 
 export const SAVE_LABEL: Record<SaveState, string> = {
   saved: "Saved", saving: "Saving", unsaved: "Unsaved changes", error: "Save failed",

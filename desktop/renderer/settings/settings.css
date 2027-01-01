@@ -38,14 +38,6 @@
   .settings .field-hint { grid-area: hint; }
 }
 
-/* Theme samples: swatch chips, each swatch carries its own data-theme, data-mode and data-contrast. */
-.accent-control { display: grid; gap: var(--sp-2); min-width: 0; }
-.accent-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
-.accent-swatch {
-  width: var(--control-h); height: var(--control-h); padding: 2px; flex: none; cursor: pointer;
-  background: var(--surface-raised); border: var(--line-w) solid var(--control-border); border-radius: var(--r);
-}
-.accent-hex { width: 9rem; }
 .settings-note { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--text); }
 .settings-note.is-warning, .settings-note.is-error { color: var(--danger-text); }
 .settings-note .icon { flex: none; }

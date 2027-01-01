@@ -1,113 +1,83 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CONTRASTS, THEMES, WINDOW_BG, isContrast, isThemeId, resolveMode, resolveVariant, themeVariants, variantKey, parseVariantKey, variantOptions, type Contrast, type ThemeId } from "../shared/theme";
+import { WINDOW_BG } from "../shared/theme";
 import { contrastRatio } from "../renderer/theme/color";
-import { ALL_TOKENS } from "../renderer/theme/tokenList";
-import { checkPalette, missingOrExtraTokens, parseThemeBlock, softBelowHard, type Palette } from "../renderer/theme/contrastRules";
+import { COLOR_TOKENS, FONT_TOKENS, SEMANTIC_COLOR_TOKENS, SIZE_TOKENS, TEXT_SIZES } from "../renderer/theme/tokenList";
+import { cn } from "../renderer/utils/cn";
 
-function parse(theme: ThemeId, mode: "light" | "dark", contrast: Contrast): Palette {
-  const css = readFileSync(resolve(__dirname, `../renderer/theme/themes/${theme}.css`), "utf8");
-  const p = parseThemeBlock(css, theme, mode, contrast);
-  if (!p) throw new Error(`no ${theme} ${mode} ${contrast} block`);
-  return p as Palette;
-}
+const css = readFileSync(resolve(__dirname, "../renderer/theme/tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
-describe.each(themeVariants())("$theme $label", ({ theme, mode, contrast }) => {
-  const p = parse(theme, mode, contrast);
-
-  it("defines every base token and nothing else", () => {
-    expect(missingOrExtraTokens(p)).toEqual({ missing: [], extra: [] });
-  });
-  it("window background matches --bg", () => {
-    expect(WINDOW_BG[theme][mode][contrast].toLowerCase()).toBe(p.bg.toLowerCase());
-  });
-  it.each(checkPalette(p).map((r) => [`${r.rule.fg} on ${r.rule.bg} >= ${r.rule.min} (${r.rule.why})`, r] as const))("%s", (_name, r) => {
-    expect(r.ratio).toBeGreaterThanOrEqual(r.rule.min);
-  });
-});
-
-describe("checkPalette", () => {
-  const good = parse("kraft", "dark", "hard");
-  it("passes a real palette", () => {
-    expect(checkPalette(good).every((r) => r.ok && r.suggest === undefined)).toBe(true);
-  });
-  it("flags a failing pair and suggests a colour that passes", () => {
-    const bad = { ...good, "surface-raised": "#45403d", text: "#5a5550" };
-    const failed = checkPalette(bad).filter((r) => !r.ok);
-    expect(failed.length).toBeGreaterThan(0);
-    for (const r of failed) {
-      expect(r.ratio).toBeLessThan(r.rule.min);
-      expect(r.suggest).toBeDefined();
-      expect(contrastRatio(r.suggest!, bad[r.rule.bg])).toBeGreaterThanOrEqual(r.rule.min);
-    }
-  });
-});
-
-describe.each(THEMES.map((t) => t.id))("%s soft vs hard", (theme) => {
-  it.each(["light", "dark"] as const)("%s soft has lower text contrast than hard", (mode) => {
-    expect(softBelowHard(parse(theme, mode, "soft"), parse(theme, mode, "hard"))).toBe(true);
-  });
-});
+/** The names declared as `--<namespace>-<name>:`, without the clearing `--x-*` lines and line heights. */
+const declared = (namespace: string): string[] =>
+  [...css.matchAll(new RegExp(`(?:^|[{;\\s])--${namespace}-([a-z0-9-]+)\\s*:`, "g"))]
+    .map((m) => m[1]).filter((n) => !n.endsWith("--line-height"));
 
 describe("token list", () => {
-  const declared = (file: string): string[] => {
-    const css = readFileSync(resolve(__dirname, `../renderer/theme/${file}`), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    return [...css.matchAll(/(?:^|[{;\s])--([a-z0-9-]+)\s*:/g)].map((m) => m[1]);
-  };
-  it("matches the custom properties declared in tokens.css and the theme files", () => {
-    const found = new Set([...declared("tokens.css"), ...THEMES.flatMap((t) => declared(`themes/${t.id}.css`))]);
-    expect([...found].sort()).toEqual([...new Set(ALL_TOKENS)].sort());
-  });
-  it("lists no token twice", () => {
-    expect(new Set(ALL_TOKENS).size).toBe(ALL_TOKENS.length);
+  it.each([
+    ["color", [...COLOR_TOKENS, ...SEMANTIC_COLOR_TOKENS]],
+    ["text", [...TEXT_SIZES]],
+    ["font", [...FONT_TOKENS]],
+    ["spacing", [...SIZE_TOKENS]],
+  ])("matches the --%s-* properties in tokens.css", (namespace, listed) => {
+    expect(declared(namespace as string).sort()).toEqual([...(listed as string[])].sort());
   });
 });
 
-describe("theme helpers", () => {
-  it("knows the theme ids", () => {
-    expect(isThemeId("kraft")).toBe(true);
-    expect(isThemeId("neon")).toBe(false);
-    expect(isThemeId("gruvbox")).toBe(true);
-    expect(isThemeId("kojima")).toBe(true);
+const value = (name: string): string => {
+  const v = new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})\\s*;`).exec(css)?.[1];
+  if (!v) throw new Error(`no colour ${name}`);
+  return v;
+};
+
+// Text on background, as the design uses them. muted is not on meadow (4.23:1): muted-strong is used there.
+const TEXT_PAIRS: Record<string, string[]> = {
+  bark: ["meadow", "band", "cream", "sand", "tile-hover", "paper", "amber-selected"],
+  ink: ["amber", "amber-light", "amber-selected", "band", "cream"],
+  muted: ["cream", "paper", "tile-hover"],
+  "muted-strong": ["meadow", "cream", "paper", "tile-hover", "amber-selected"],
+  cream: ["bark", "dusk", "dusk-side", "dusk-field", "dusk-hover"],
+  "dusk-text": ["dusk", "dusk-side", "dusk-field", "dusk-hover"],
+  "focus-dusk": ["dusk-hover"],
+  paper: ["danger"],
+  danger: ["cream", "paper"],
+  success: ["cream", "paper"],
+};
+
+// Focus rings and status lights need 3:1 against what is behind them.
+const EDGE_PAIRS: Record<string, string[]> = {
+  focus: ["meadow", "cream", "paper", "sand"],
+  "focus-dusk": ["dusk", "dusk-side", "dusk-field"],
+  online: ["dusk"],
+};
+
+const pairs = (table: Record<string, string[]>) => Object.entries(table).flatMap(([fg, bgs]) => bgs.map((bg) => [fg, bg]));
+
+describe("contrast", () => {
+  it.each(pairs(TEXT_PAIRS))("%s text on %s is at least 4.5:1", (fg, bg) => {
+    expect(contrastRatio(value(fg), value(bg))).toBeGreaterThanOrEqual(4.5);
   });
-  it("resolves the mode", () => {
-    expect(resolveMode("system", true)).toBe("dark");
-    expect(resolveMode("system", false)).toBe("light");
-    expect(resolveMode("light", true)).toBe("light");
+  it.each(pairs(EDGE_PAIRS))("%s against %s is at least 3:1", (fg, bg) => {
+    expect(contrastRatio(value(fg), value(bg))).toBeGreaterThanOrEqual(3);
   });
-  it("knows the contrasts", () => {
-    expect(CONTRASTS.map((c) => c.id)).toEqual(["soft", "hard"]);
-    expect(isContrast("soft")).toBe(true);
-    expect(isContrast("medium")).toBe(false);
+});
+
+describe("page colour", () => {
+  it("is the window's background", () => {
+    expect(WINDOW_BG).toBe(value("meadow"));
   });
-  it("resolves the variant from the mode and the contrast of that mode", () => {
-    const s = { mode: "system", lightTheme: "kraft", darkTheme: "kraft", lightContrast: "soft", darkContrast: "hard" } as const;
-    expect(resolveVariant(s, true)).toEqual({ theme: "kraft", mode: "dark", contrast: "hard" });
-    expect(resolveVariant(s, false)).toEqual({ theme: "kraft", mode: "light", contrast: "soft" });
-    expect(resolveVariant({ ...s, mode: "light" }, true)).toEqual({ theme: "kraft", mode: "light", contrast: "soft" });
+});
+
+describe("cn", () => {
+  it("keeps a text size and a text colour together", () => {
+    expect(cn("text-md", "text-bark")).toBe("text-md text-bark");
+    expect(cn("text-bark", "text-2xl")).toBe("text-bark text-2xl");
   });
-  it("picks the theme of the mode in force", () => {
-    const t = THEMES[THEMES.length - 1].id;
-    const s = { mode: "dark", lightTheme: THEMES[0].id, darkTheme: t, lightContrast: "soft", darkContrast: "hard" } as const;
-    expect(resolveVariant(s, false).theme).toBe(t);
-    expect(resolveVariant({ ...s, mode: "light" }, true).theme).toBe(THEMES[0].id);
-  });
-  it("round-trips variant keys and rejects junk", () => {
-    expect(variantKey("kraft", "soft")).toBe("kraft:soft");
-    for (const t of THEMES) for (const c of CONTRASTS) expect(parseVariantKey(variantKey(t.id, c.id))).toEqual({ theme: t.id, contrast: c.id });
-    for (const junk of ["", "kraft", "kraft:medium", "nope:soft", "kraft:soft:x", 4, null, undefined]) expect(parseVariantKey(junk)).toBeNull();
-  });
-  it("lists a dropdown option per theme and contrast", () => {
-    const o = variantOptions();
-    expect(o).toHaveLength(THEMES.length * CONTRASTS.length);
-    expect(o).toContainEqual({ value: "kraft:soft", label: "Kraft, soft" });
-    expect(o).toContainEqual({ value: "kraft:hard", label: "Kraft, hard" });
-  });
-  it("lists every theme, mode and contrast", () => {
-    const v = themeVariants();
-    expect(v).toHaveLength(THEMES.length * 2 * CONTRASTS.length);
-    expect(v.map((x) => x.label)).toContain("Dark hard");
-    expect(v.map((x) => x.label)).toContain("Light soft");
+  it("lets the later class of one kind win", () => {
+    expect(cn("text-sm", "text-md")).toBe("text-md");
+    expect(cn("bg-cream", false, "bg-amber-selected")).toBe("bg-amber-selected");
+    expect(cn("h-control-sm", "h-control-lg")).toBe("h-control-lg");
+    expect(cn("px-border", "px-card")).toBe("px-card");
+    expect(cn("px-4", "px-button")).toBe("px-4 px-button");
   });
 });

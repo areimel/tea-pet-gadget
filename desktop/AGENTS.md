@@ -169,8 +169,7 @@ uses `useContentDoc` and `EditorFrame` from `renderer/content/`.
 ## Guides
 
 `docs/guides/`: `add-an-app.md`, `add-an-ipc-channel.md`, `add-a-command.md`
-(shortcuts and menus), `add-a-cli-command.md`, `add-a-theme.md` (the app's
-colours, not the firmware's), `styleguide.md`, `updates.md`.
+(shortcuts and menus), `add-a-cli-command.md`, `styleguide.md`, `updates.md`.
 
 ## Verifying without a person
 

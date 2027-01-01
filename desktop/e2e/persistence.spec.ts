@@ -5,10 +5,8 @@ test("settings survive a relaunch", async ({ launch, relaunch }) => {
   let { page } = await launch();
 
   // A setting, through the same IPC the Settings sheet uses.
-  await invokeIn(page, "settings:set", { mode: "light", accent: "#aa3300" });
-  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+  await invokeIn(page, "settings:set", { notifications: false, sidebarOpen: false });
 
   ({ page } = await relaunch());
-  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
-  expect(await invokeIn<{ mode: string; accent: string }>(page, "settings:get")).toMatchObject({ mode: "light", accent: "#aa3300" });
+  expect(await invokeIn<{ notifications: boolean; sidebarOpen: boolean }>(page, "settings:get")).toMatchObject({ notifications: false, sidebarOpen: false });
 });

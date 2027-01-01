@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { brand } from "@tea-pet/brand";
@@ -18,6 +19,13 @@ export default defineConfig(({ mode }) => ({
     __STYLEGUIDE__: JSON.stringify(mode !== "release"),
   },
   plugins: [
+    // A release build has no styleguide, so Tailwind must not make classes only it uses. Runs before Tailwind.
+    mode === "release" && {
+      name: "no-styleguide-classes",
+      enforce: "pre" as const,
+      transform: (code: string, id: string) => (id.endsWith("/renderer/theme/index.css") ? `${code}\n@source not "../apps/styleguide";\n` : undefined),
+    },
+    tailwindcss(),
     react(),
     // The Content-Security-Policy is a response header set by the main process (shared/csp.ts), not a <meta> tag.
     {

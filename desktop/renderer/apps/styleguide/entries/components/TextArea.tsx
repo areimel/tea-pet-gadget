@@ -19,7 +19,6 @@ export const entry = {
   ],
   notFor: [
     "A single-line value: use TextField.",
-    "A list of short values such as tags: use TagInput.",
     "Secrets or passwords. Records are stored unencrypted in the data folder and in exports.",
   ],
   snippet: "<TextArea\n  label=\"Description\"\n  value={draft.body}\n  rows={3}\n  onChange={(v) => set(\"body\", v)}\n  placeholder=\"Write something\"\n  maxLength={2000}\n/>",

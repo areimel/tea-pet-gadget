@@ -30,7 +30,7 @@ export const entry = {
   ],
   notFor: [
     "Choosing one value from a list: use Dropdown.",
-    "A few settings that take effect at once: use Popover.",
+    "Settings with labels and controls: use the Settings screen's fields.",
     "Anything that needs a form or a decision: use FormDialog or a confirm dialog.",
   ],
   snippet: "<Menu icon=\"more\" label=\"Menu\" items={[\n  { kind: \"item\", id: \"new\", label: \"New note\", shortcut: \"Ctrl+N\", onSelect: newNote },\n  { kind: \"separator\" },\n  { kind: \"submenu\", id: \"edit\", label: \"Edit\", items: [...] },\n]} />",
