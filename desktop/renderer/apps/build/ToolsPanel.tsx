@@ -1,6 +1,6 @@
 import { Button } from "../../components/common/Button";
 import { FieldError } from "../../components/common/Field";
-import { ProgressBar } from "./ProgressBar";
+import { ProgressBar } from "../../components/common/ProgressBar";
 import type { ToolsActionId, ToolsModel } from "./toolsViewModel";
 
 export function ToolsPanel({ model: m, onAction }: { model: ToolsModel; onAction(id: ToolsActionId): void }) {
@@ -8,7 +8,7 @@ export function ToolsPanel({ model: m, onAction }: { model: ToolsModel; onAction
     <>
       <p className="build-headline" role="status">{m.headline}</p>
       {m.lines.map((l) => <p key={l} className="hint">{l}</p>)}
-      {m.progress && <ProgressBar label={m.headline} percent={m.progress.percent} />}
+      {m.progress && <ProgressBar label={m.headline} value={m.progress.percent} />}
       {m.progress?.text && <p className="hint">{m.progress.text}</p>}
       {m.detail && <p className="hint build-detail">{m.detail}</p>}
       {m.error && <FieldError id="build-tools-error">{m.error}</FieldError>}

@@ -1,3 +1,5 @@
+import { Switch as SwitchRoot } from "../ui/switch";
+
 interface Props {
   checked: boolean;
   label: string;
@@ -7,9 +9,6 @@ interface Props {
 
 export function Switch({ checked, label, onChange, disabled }: Props) {
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} title={label} disabled={disabled}
-      className={`switch ${checked ? "is-on" : ""}`} onClick={() => onChange(!checked)}>
-      <span className="switch-knob" />
-    </button>
+    <SwitchRoot className="switch" checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} title={label} />
   );
 }

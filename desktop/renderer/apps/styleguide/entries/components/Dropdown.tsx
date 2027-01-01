@@ -54,8 +54,8 @@ export const entry = {
     },
   ],
   notes: [
-    "Keyboard: Arrow Down on the button opens the menu, arrows, Home and End move, Enter or Space picks, Escape closes and returns focus to the button.",
-    "The menu is position absolute under the button, so leave room below it (or use placement \"above\" with room above). An empty option list disables the button.",
-    "defaultOpen exists for this page only: it opens the menu without moving focus. Screens never pass it.",
+    "Keyboard: Arrow Down, Enter or Space on the button opens the list; arrows, Home, End and typing move; Enter or Space picks; Escape closes and returns focus to the button. To screen readers and tests the button is a combobox named by label.",
+    "The list is drawn over the page (a Radix select), so nothing clips it, and it moves to the other side when it does not fit. Values may be any string or number, \"\" included. An empty option list disables the button.",
+    "defaultOpen exists for this page only: it draws the open list in place without moving focus. Screens never pass it.",
   ],
 } satisfies CatalogueEntry;

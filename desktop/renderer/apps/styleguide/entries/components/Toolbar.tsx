@@ -14,7 +14,7 @@ export const entry = {
   family: "layout",
   source: "renderer/components/common/Toolbar.tsx",
   exports: ["Toolbar"],
-  purpose: "The bar of controls across the top of a screen or a page section, with a hairline under it. Its children sit on the left; end content is pushed to the right edge.",
+  purpose: "The bar of controls across the top of a screen or a page section, with a sand line under it. Its children sit on the left; end content is pushed to the right edge.",
   useFor: [
     "The News bar: the feed choice on the left, the Refresh button and a spinner in end.",
     "The Notes editor bar and the Editor's file bar, with actions at the end.",
@@ -73,6 +73,6 @@ export const entry = {
   ],
   notes: [
     "inset=\"page\" adds the screen's side padding and a taller row; the plain form is for a bar inside a panel.",
-    "Toolbar is for a screen; btn-row (renderer/styles/layout.css) is the plain wrapping row of buttons anywhere, and it takes the gap from --sp-2.",
+    "Toolbar is for a screen; btn-row (renderer/theme/helpers.css) is the plain wrapping row of buttons anywhere, with an 8px gap.",
   ],
 } satisfies CatalogueEntry;

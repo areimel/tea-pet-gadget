@@ -49,7 +49,9 @@ export const entry = {
   ],
   notes: [
     "Every specimen here is shown in place with the inline prop: no backdrop, no focus move, and nothing closes it. Never pass inline in a screen.",
-    "A real Dialog is modal: it covers the window, moves focus to [data-autofocus] or the first control, keeps Tab inside, closes on Escape and on a click on the backdrop, and returns focus when it closes.",
+    "A real Dialog is modal: it covers the window below the header (the window controls keep working), moves focus to [data-autofocus] or the first control, keeps Tab inside, closes on Escape and on a click on the backdrop, and returns focus when it closes.",
+    "Built on the Radix dialog in components/ui/dialog.tsx, used non-modal so the body keeps its pointer events. Escape goes through useDismiss only, so nested overlays close one at a time.",
+    "A footer button with className dialog-foot-start sits at the start of the footer.",
     "Screens do not render ConfirmDialog. useShell().confirm(options) returns a promise of true or false and the shell shows one dialog at a time; a second call cancels the first.",
     "A real dialog caps at the window height and scrolls its body; inline dialogs size by content, so the long body specimen is only cropped here and the scroll cannot be shown.",
   ],

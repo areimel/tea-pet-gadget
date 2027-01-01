@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from "react";
+import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 
 export interface SegmentOption<T> {
   value: T;
@@ -12,31 +13,18 @@ interface Props<T> {
   onChange: (v: T) => void;
 }
 
-const DELTA: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+/** Arrows choose within the group, so they must not also reach window-level shortcuts. */
+function keepArrows(e: KeyboardEvent) {
+  if (e.key.startsWith("Arrow") && !e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation();
+}
 
+/** A short set of choices side by side, exactly one chosen. Radio values are the options' positions. */
 export function Segmented<T>({ options, value, label, onChange }: Props<T>) {
   const current = options.findIndex((o) => o.value === value);
-
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const d = DELTA[e.key];
-    if (d === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
-    e.preventDefault();
-    e.stopPropagation(); // arrows must not also reach window-level shortcuts
-    const n = options.length;
-    const next = (Math.max(current, 0) + d + n) % n;
-    onChange(options[next].value);
-    (e.currentTarget.children[next] as HTMLElement | undefined)?.focus();
-  };
-
   return (
-    <div className="segmented" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
-      {options.map((o, i) => {
-        const on = i === current;
-        return (
-          <button key={i} type="button" role="radio" aria-checked={on} tabIndex={on || (current < 0 && i === 0) ? 0 : -1}
-            className={on ? "is-selected" : ""} onClick={() => onChange(o.value)}>{o.label}</button>
-        );
-      })}
-    </div>
+    <RadioGroup className="segmented" aria-label={label} value={current < 0 ? "" : String(current)}
+      onValueChange={(i) => onChange(options[Number(i)].value)} onKeyDown={keepArrows}>
+      {options.map((o, i) => <RadioGroupItem key={i} value={String(i)}>{o.label}</RadioGroupItem>)}
+    </RadioGroup>
   );
 }

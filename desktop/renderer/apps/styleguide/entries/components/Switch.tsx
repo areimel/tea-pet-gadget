@@ -9,10 +9,10 @@ export const entry = {
   family: "inputs",
   source: "renderer/components/common/Switch.tsx",
   exports: ["Switch"],
-  purpose: "A square on/off toggle for one setting that takes effect at once. Use it where a setting is either on or off, and say what it is in the label beside it.",
+  purpose: "A square on/off toggle (bark when on) for one setting that takes effect at once. Use it where a setting is either on or off, and say what it is in the label beside it.",
   useFor: [
     "A yes/no setting in Settings, such as Notifications.",
-    "A flag on a form, such as Notifications in Settings.",
+    "A true or false value of an item in an editor (YamlSwitch).",
   ],
   notFor: [
     "Choosing between three or more options: use Segmented.",
@@ -49,5 +49,8 @@ export const entry = {
       ),
     },
   ],
-  notes: ["Hover and focus are live: point at it or press Tab. Space and Enter toggle it."],
+  notes: [
+    "Built on components/ui/switch.tsx (Radix). The label is the accessible name and the tooltip; put visible words beside it, for example with Field.",
+    "Hover and focus are live: point at it or press Tab. Space and Enter toggle it.",
+  ],
 } satisfies CatalogueEntry;

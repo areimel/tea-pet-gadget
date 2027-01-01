@@ -41,6 +41,7 @@ export const entry = {
     },
   ],
   notes: [
+    "A paper box with a 2px sand edge (components/ui/input.tsx); the edge turns danger red when invalid.",
     "onChange receives the string, not the event. onEnter fires on Enter; inside a FormDialog the form submit already handles Enter, so dialogs do not pass it.",
     "invalid only draws the border and sets aria-invalid. error does both and also shows the words under the field, linked with aria-describedby. Prefer error; no screen uses invalid alone.",
     "data-autofocus on the first field of a dialog tells Dialog where to put focus. The ref prop reaches the inner input.",

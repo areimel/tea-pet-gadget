@@ -9,7 +9,7 @@ export const entry = {
   family: "display",
   source: "renderer/components/common/KeyValue.tsx",
   exports: ["KeyValueList", "KeyValue"],
-  purpose: "A definition list of facts about one thing: a mono label on the left and a value on the right that is cut with an ellipsis when too long. Use it to show read-only traits of one thing, such as a file or a record.",
+  purpose: "A definition list of facts about one thing: a small bold label on the left and a value on the right that is cut with an ellipsis when too long. Use it to show read-only traits of one thing, such as a file or a record.",
   useFor: [
     "Trait rows on a card or in a side panel: Format, Saved, Folder.",
     "A short block of facts in Settings > About.",

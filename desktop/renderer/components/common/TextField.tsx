@@ -1,4 +1,6 @@
 import { useId, type InputHTMLAttributes, type Ref } from "react";
+import { cn } from "../../utils/cn";
+import { Input } from "../ui/input";
 import { FieldError, FieldLabel } from "./Field";
 import { joinIds } from "./fieldModel";
 
@@ -19,9 +21,9 @@ export function TextField({ label, hideLabel, value, onChange, onEnter, invalid,
   const inputId = id ?? auto;
   const errorId = `${inputId}-error`;
   return (
-    <div className={`text-field ${className ?? ""}`.trim()}>
+    <div className={cn("text-field flex min-w-0 flex-col gap-1", className)}>
       <FieldLabel htmlFor={inputId} hidden={hideLabel}>{label}</FieldLabel>
-      <input {...rest} id={inputId} aria-invalid={invalid || error ? true : undefined}
+      <Input {...rest} id={inputId} aria-invalid={invalid || error ? true : undefined}
         aria-describedby={joinIds(rest["aria-describedby"], error && errorId)}
         value={value} onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => { rest.onKeyDown?.(e); if (e.key === "Enter") onEnter?.(); }} />

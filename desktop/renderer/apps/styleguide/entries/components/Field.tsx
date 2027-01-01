@@ -27,8 +27,8 @@ export const entry = {
   exports: ["Field", "FieldLabel", "FieldError"],
   purpose: "Field puts a label, one control and an optional hint together for controls that have no label of their own (Switch, Segmented, Dropdown, buttons). FieldLabel and FieldError are the two smaller parts the text inputs use inside themselves.",
   useFor: [
-    "Settings rows: Mode, Accent, Notifications, Backup, Reset.",
-    "Labelled non-text controls in a dialog: Status (Segmented) and Pinned (Switch).",
+    "Settings rows: Notifications, Data folder, Reset.",
+    "Labelled non-text controls in an editor: a Switch or a Dropdown bound to a value.",
     "FieldLabel and FieldError when building a new text-like input, so the label and error look like TextField's.",
   ],
   notFor: [
@@ -71,6 +71,7 @@ export const entry = {
     },
   ],
   notes: [
+    "The label is bold and muted, the hint muted, the error in the danger colour. FieldLabel is built on components/ui/label.tsx.",
     "Pass htmlFor only when the control has an id to point at. Switch and Segmented carry their own aria-label, so the Field label is the visible copy of it and the call sites pass no htmlFor.",
     "Two looks, one component. Settings wraps its sections in .settings, where from 760px viewport width a field becomes two columns: label and hint on the left (15rem), control on the right. Below that width it stacks, like everywhere else. The dialogs use .form-grid, where each field stays stacked (label above, control below) inside the dialog's two equal columns. The component is identical; the screen's wrapper class decides. The settings specimen above only goes two-column in a window at least 760px wide.",
     "FieldLabel has a hidden prop that keeps the label for assistive tech only; FieldError takes an id, which the input links with aria-describedby (use joinIds from fieldModel to combine ids).",

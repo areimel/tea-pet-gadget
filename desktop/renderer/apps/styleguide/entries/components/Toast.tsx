@@ -9,7 +9,7 @@ export const entry = {
   family: "feedback",
   source: "renderer/components/common/Toast.tsx",
   exports: ["ToastHost", "useToasts", "ToastKind", "ToastAction", "ToastItem"],
-  purpose: "A short message that reports what an action did, with a coloured edge for its kind. A toast with an action such as Undo stays until it is used or dismissed; one without an action goes after four seconds.",
+  purpose: "A short message that reports what an action did, with a square light and an icon for its kind. A toast with an action such as Undo stays until it is used or dismissed; one without an action goes after four seconds.",
   useFor: [
     "Confirming a finished command: Data exported, Data reset, Copied.",
     "Reporting a failed command in words the owner can act on, as kind error (the message is announced at once).",
@@ -49,7 +49,7 @@ export const entry = {
     },
   ],
   notes: [
-    "Screens never render ToastHost. They call useShell().toast(kind, message, action?); AppShell owns the one host, fixed to the bottom right corner. The inline host here is only for this sheet.",
+    "Screens never render ToastHost. They call useShell().toast(kind, message, action?); AppShell owns the one host, fixed to the bottom right corner above the footer. The inline host here is only for this sheet.",
     "Toasts without an action dismiss after four seconds. A toast with an action stays until its button is used or its Dismiss is pressed, and at most four are kept.",
     "Copy: a short sentence in sentence case, naming the thing: Data imported: notes, tasks; Removed <name>. A failed action passes its error message through (useAttempt).",
     "The toast host and useToasts are the shell's (AppShell); the styleguide does not call useToasts because a hook cannot run in a specimen.",

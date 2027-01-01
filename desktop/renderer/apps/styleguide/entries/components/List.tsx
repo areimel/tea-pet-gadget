@@ -32,7 +32,7 @@ export const entry = {
   family: "display",
   source: "renderer/components/common/List.tsx",
   exports: ["List", "ListRow"],
-  purpose: "A hairline-ruled list of rows, each with a title, optional meta and a trailing control. Use it for short lists of things the owner manages or picks from.",
+  purpose: "A list of rows on cream, ruled with sand lines, each with a title, optional meta and a trailing control. Use it for short lists of things the owner manages or picks from.",
   useFor: [
     "A list of items with a title, a count and a remove button.",
     "The command palette's results, in option mode with the active row following the arrow keys.",
@@ -75,8 +75,8 @@ export const entry = {
       label: "Secondary line and leading icon", wide: true, notInUse: true,
       render: () => (
         <List label="Files">
-          <ListRow leading={<Icon name="folder" size={16} />} title="tea-pet-studio" secondary="~/code_projects/desktop-app-projects" meta={<Badge>Active</Badge>} />
-          <ListRow leading={<Icon name="folder" size={16} />} title="harbor-dental" secondary="~/notes/harbor-dental" />
+          <ListRow leading={<Icon name="folder" size={24} />} title="tea-pet-studio" secondary="~/code_projects/desktop-app-projects" meta={<Badge>Active</Badge>} />
+          <ListRow leading={<Icon name="folder" size={24} />} title="harbor-dental" secondary="~/notes/harbor-dental" />
         </List>
       ),
     },
@@ -91,6 +91,7 @@ export const entry = {
     { label: "Option mode (click to move the active row)", width: 360, render: () => <Options /> },
   ],
   notes: [
+    "The chosen row is amber with a bark inset frame.",
     "Option mode (optionId) applies only when the list is a listbox driven by a field that keeps focus, as in the command palette: give List role=\"listbox\", each row an id (the palette derives them from a list id, which the field's aria-activedescendant points at), and move selected with the arrow keys. The row itself is clicked, not a button inside it.",
     "Without onSelect the title is plain text, so use that when the row's own control does the work, as in Settings.",
     "In the app only Settings (plain rows with meta and a trailing IconButton) and the palette (option mode) use it. secondary, leading, wrap and selectable button rows are not used yet.",

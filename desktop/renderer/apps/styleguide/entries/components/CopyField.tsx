@@ -19,6 +19,7 @@ export const entry = {
     { label: "Several lines", render: () => <CopyField label="Settings" value={"{\n  \"command\": \"tea-pet\",\n  \"args\": [\"mcp\"]\n}"} /> },
   ],
   notes: [
+    "The box is as tall as its text and cannot be resized.",
     "The label is for screen readers; put the visible words around it, for example in a Field.",
     "Copying goes through window:run, so the page needs no clipboard permission.",
   ],

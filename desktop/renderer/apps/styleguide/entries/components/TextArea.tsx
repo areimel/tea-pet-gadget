@@ -47,6 +47,7 @@ export const entry = {
     },
   ],
   notes: [
+    "The same box as TextField, from components/ui/textarea.tsx.",
     "mono is meant for the Editor only; no screen in this app uses it. fill takes the full height of its parent and turns resizing off, so the parent needs a set height.",
     "Inside a form-grid a TextArea spans both columns on its own; a TextField needs form-wide to do that.",
     "rows and maxLength pass through to the native element. error shows the words under the field; invalid alone only draws the border.",

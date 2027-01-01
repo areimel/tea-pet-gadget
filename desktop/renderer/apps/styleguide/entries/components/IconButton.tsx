@@ -8,7 +8,7 @@ export const entry = {
   family: "actions",
   source: "renderer/components/common/IconButton.tsx",
   exports: ["IconButton"],
-  purpose: "A square, ghost button that shows only an icon. The label is required: it becomes the tooltip and the accessible name. Use it where the icon is already understood, such as a card's footer or the title bar.",
+  purpose: "A square (36, or 44 with size lg) ghost button that shows only a pixel icon. The label is required: it becomes the tooltip and the accessible name. Use it where the icon is already understood, such as a card's footer or the title bar.",
   useFor: [
     "Secondary actions in a row or card footer: copy, edit, delete, pin.",
     "Close and dismiss controls on dialogs and toasts.",
@@ -30,6 +30,10 @@ export const entry = {
           <IconButton icon="close" label="Dismiss" onClick={() => {}} />
         </div>
       ),
+    },
+    {
+      label: "Large, 44", notInUse: true,
+      render: () => <IconButton icon="settings" label="Settings" size="lg" onClick={() => {}} />,
     },
     {
       label: "Disabled",

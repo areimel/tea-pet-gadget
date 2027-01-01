@@ -1,18 +1,27 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
+import { Button as UiButton } from "../ui/button";
 import { Icon, type IconName } from "./Icon";
 
-export type ButtonVariant = "primary" | "quiet" | "link" | "danger";
+/** "quiet" is the sand button; "dark" is bark with cream words; "ghost" has no fill until pointed at. */
+export type ButtonVariant = "primary" | "quiet" | "dark" | "ghost" | "link" | "danger";
+/** 36, 40 or 44 high. A large primary button is set in the display face. */
+export type ButtonSize = "sm" | "md" | "lg";
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface Props extends ComponentProps<"button"> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
   icon?: IconName;
 }
 
-export function Button({ variant = "primary", icon, className = "", type = "button", children, ...rest }: Props) {
+export function Button({ variant = "primary", size = "sm", icon, className, children, ...rest }: Props) {
   return (
-    <button type={type} className={`btn btn-${variant} ${className}`.trim()} {...rest}>
-      {icon && <Icon name={icon} size={16} />}
+    // `btn` and `btn-<variant>` carry no style of their own: screens and tests find buttons by them.
+    <UiButton
+      variant={variant === "quiet" ? "secondary" : variant} size={variant === "link" ? "inline" : size}
+      className={["btn", `btn-${variant}`, className].filter(Boolean).join(" ")} {...rest}
+    >
+      {icon && <Icon name={icon} size={12} />}
       {children}
-    </button>
+    </UiButton>
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx } from "../../utils/cx";
+import { cn } from "../../utils/cn";
 
 interface Props {
   start: ReactNode;
@@ -17,9 +17,14 @@ interface Props {
 /** A fixed start column and a flexible end column, each scrolling on its own. A change of startWidth animates. */
 export function SplitPane({ start, end, startWidth = "280px", label, className, startId, startAs: Start = "div", startLabel }: Props) {
   return (
-    <div className={cx("split-pane", className)} role="group" aria-label={label} style={{ gridTemplateColumns: `${startWidth} minmax(0, 1fr)` }}>
-      <Start className="split-pane-start" id={startId} aria-label={startLabel}>{start}</Start>
-      <div className="split-pane-end">{end}</div>
+    <div
+      className={cn("grid h-full min-h-0 transition-[grid-template-columns] duration-200", className)}
+      role="group"
+      aria-label={label}
+      style={{ gridTemplateColumns: `${startWidth} minmax(0, 1fr)` }}
+    >
+      <Start className="min-h-0 min-w-0 overflow-auto border-r-3 border-bark" id={startId} aria-label={startLabel}>{start}</Start>
+      <div className="min-h-0 min-w-0 overflow-auto">{end}</div>
     </div>
   );
 }

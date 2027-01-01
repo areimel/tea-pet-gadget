@@ -8,7 +8,7 @@ export const entry = {
   family: "feedback",
   source: "renderer/components/common/Spinner.tsx",
   exports: ["Spinner"],
-  purpose: "A segment bar of four accent blocks that light up in turn; it shows work is under way and the screen cannot show a result yet. It has a required label, which is read to screen readers. It is the only looping motion in the app.",
+  purpose: "A row of four amber pixel blocks that light up in turn; it shows work is under way and the screen cannot show a result yet. It has a required label, which is read to screen readers. It is the only looping motion in the app.",
   useFor: [
     "Whole-screen loading: the notes list, the system sheet and a lazy screen while it loads.",
     "A request in progress beside its control, such as a refresh.",
@@ -59,6 +59,6 @@ export const entry = {
     },
   ],
   notes: [
-    "Each block is 6 by 12 pixels. A stylesheet can shrink it by setting --spinner-seg; there is no size prop. With reduced motion the blocks stop at stepped opacities.",
+    "Each block is 6 by 12 pixels; there is no size prop. With reduced motion the blocks stop at stepped opacities.",
   ],
 } satisfies CatalogueEntry;

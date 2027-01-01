@@ -8,10 +8,10 @@ export const entry = {
   family: "display",
   source: "renderer/components/common/Badge.tsx",
   exports: ["Badge", "BadgeVariant"],
-  purpose: "A small chip for a label: a plain fact, a count, a toggle filter, or a removable tag. Tags the owner typed use the text face (variant tag); a fixed vocabulary such as format names keeps the mono outline.",
+  purpose: "A small chip for a label: a plain fact, a count, a toggle filter, or a removable tag. Tags the owner typed use the text face (variant tag); on dark chrome it turns dusk with amber words.",
   useFor: [
     "Tags on a record and in an edit dialog, as variant tag, with Remove in the dialog and include and exclude toggles for filters.",
-    "Fixed ids such as a format or a stack name: the default mono outline, with a count in a filter rail.",
+    "Fixed ids such as a format or a stack name: the default, with a count in a filter rail.",
     "Services the owner typed on a site (variant tag), and the chips of active filters that can be removed one by one.",
   ],
   notFor: [
@@ -22,7 +22,7 @@ export const entry = {
   snippet: "<div className=\"chip-row\">\n  <Badge variant=\"tag\" onClick={() => filterTag(t)} pressed={selected}>{t}</Badge>\n  <Badge count={4} pressed={stack === \"vite\"}>vite</Badge>\n  <Badge variant=\"tag\" onRemove={() => remove(t)}>{t}</Badge>\n</div>",
   specimens: [
     {
-      label: "Outline, the default (fixed ids)",
+      label: "Default (fixed ids)",
       render: () => (
         <div className="styleguide-row">
           <Badge>node</Badge>
@@ -91,12 +91,16 @@ export const entry = {
       ),
     },
     {
-      label: "Solid", notInUse: true,
+      label: "Solid",
       render: () => <div className="styleguide-row"><Badge variant="solid">Primary</Badge><Badge variant="solid" count={2}>Selected</Badge></div>,
     },
     {
-      label: "Quiet", notInUse: true,
+      label: "Quiet",
       render: () => <div className="styleguide-row"><Badge variant="quiet">Optional</Badge><Badge variant="quiet" count={0}>None</Badge></div>,
+    },
+    {
+      label: "On dark chrome",
+      render: () => <div className="styleguide-row dusk bg-dusk-side p-3"><Badge>2 edited</Badge></div>,
     },
     {
       label: "A row of tags", wide: true,
@@ -113,8 +117,8 @@ export const entry = {
     },
   ],
   notes: [
-    "The rule: a tag the owner typed is variant tag (text face, sentence case). A fixed id such as a format name is the default mono outline.",
+    "A tag the owner typed is variant tag and a fixed id is the default; today both are the same sand chip.",
     "A toggle is a button inside the badge: aria-pressed is true or false, or mixed for excluded. A removable badge has its own button labelled Remove <text>.",
-    "solid and quiet exist in the component and its CSS, but no screen uses them yet.",
+    "solid is amber; quiet has no fill.",
   ],
 } satisfies CatalogueEntry;

@@ -7,7 +7,7 @@ export const entry = {
   family: "display",
   source: "renderer/components/common/Kbd.tsx",
   exports: ["Kbd"],
-  purpose: "A key cap that shows a shortcut. It takes the accelerator spelling the code already uses (CmdOrCtrl+O) and writes it as the platform reads it: Ctrl on Linux and Windows, the symbols on macOS.",
+  purpose: "A small bold key label that shows a shortcut; sand on a card, dusk on dark chrome. It takes the accelerator spelling the code already uses (CmdOrCtrl+O) and writes it as the platform reads it: Ctrl on Linux and Windows, the symbols on macOS.",
   useFor: [
     "The shortcut beside a command in the command palette and the title bar's search button.",
     "A row of keys in the keyboard shortcuts help, one Kbd per key.",
@@ -39,6 +39,10 @@ export const entry = {
           <Kbd k="CmdOrCtrl+Shift+H" mac={false} />
         </div>
       ),
+    },
+    {
+      label: "On dark chrome",
+      render: () => <div className="styleguide-row dusk bg-dusk-field p-3"><Kbd k="CmdOrCtrl+K" mac={false} /></div>,
     },
     {
       label: "Single keys",

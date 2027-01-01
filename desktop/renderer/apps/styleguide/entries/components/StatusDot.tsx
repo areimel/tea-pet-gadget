@@ -7,7 +7,7 @@ export const entry = {
   family: "display",
   source: "renderer/components/common/StatusDot.tsx",
   exports: ["StatusDot", "StatusTone"],
-  purpose: "A square light and a mono label that say the state of one object, such as a task's or a service's status. The tone colours the light; the label is the words that say it.",
+  purpose: "A square 8px light and a small bold label that say the state of one object, such as a task's or a service's status. The tone colours the light; the label is the words that say it.",
   useFor: [
     "The status of a record on its card header: Active in accent, Paused or Archived in muted.",
     "A record whose source has gone missing: Missing in danger, which outranks the stored status.",
@@ -68,7 +68,7 @@ export const entry = {
     },
   ],
   notes: [
-    "The light and the label colour come from the shared tone classes (tone-accent, tone-success, tone-muted, tone-danger in renderer/styles/base.css), which toasts and the stamp use too.",
+    "The light and the label colour come from the shared tone classes (tone-accent, tone-success, tone-muted, tone-danger in renderer/theme/helpers.css), which toasts and the stamp use too.",
     "Each screen decides its own tone and label from its data; the component only draws them.",
     "success is not used by any status light yet; the success tone is used by toasts.",
   ],

@@ -28,10 +28,10 @@ export const entry = {
   family: "inputs",
   source: "renderer/components/common/Segmented.tsx",
   exports: ["Segmented", "SegmentOption"],
-  purpose: "A row of tab-like options where exactly one is chosen, the chosen one underlined in the accent. Use it for a short, fixed set of choices that reads better side by side than in a menu.",
+  purpose: "A green strip of options where exactly one is chosen, the chosen one filled bark. Use it for a short, fixed set of choices that reads better side by side than in a menu.",
   useFor: [
-    "A mode or status with two or three fixed values, such as Light, Dark and System in Appearance.",
-    "The filter of the Tasks demo and the theme mode in Settings: a few exclusive choices.",
+    "Switching between parts of an editor: Part of the pet to edit, What to change.",
+    "A few exclusive choices: What to install, Zoom, Reaction to play.",
   ],
   notFor: [
     "Yes/no settings: use Switch.",
@@ -59,6 +59,12 @@ export const entry = {
       ),
     },
     {
+      label: "Wraps when narrow", width: 220,
+      render: () => (
+        <Live initial={"month"}>{(v, set) => <Segmented label="Range" options={RANGE} value={v} onChange={set} />}</Live>
+      ),
+    },
+    {
       label: "In a field", wide: true,
       render: () => (
         <Field label="Mode">
@@ -67,5 +73,9 @@ export const entry = {
       ),
     },
   ],
-  notes: ["Arrow keys move the choice and select it at once. Tab leaves the group."],
+  notes: [
+    "Arrow keys move the choice and select it at once. Tab leaves the group. A choice cannot be cleared.",
+    "It wraps onto more lines when narrow. Its root keeps the radiogroup role, which editors use to leave arrow keys alone.",
+    "It has a 3px margin so the hard border has room.",
+  ],
 } satisfies CatalogueEntry;

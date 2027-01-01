@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState } from "react";
 import { useDismiss } from "../../hooks/useDismiss";
+import { cn } from "../../utils/cn";
+import { Select, SelectContent, SelectItem, SelectTrigger, selectItemClass, selectPanelClass, selectTriggerClass } from "../ui/select";
 import { Icon, type IconName } from "./Icon";
 
 export interface Option<T extends string | number> {
@@ -24,65 +26,56 @@ interface Props<T extends string | number> {
 }
 
 export function Dropdown<T extends string | number>(p: Props<T>) {
-  const [open, setOpen] = useState(p.defaultOpen ?? false);
-  const userOpened = useRef(false);
-  const [active, setActive] = useState(0);
+  // The pre-opened list is a plain picture: a real Radix list takes focus and blocks the rest of the page.
+  const [preview, setPreview] = useState(p.defaultOpen ?? false);
+  const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const btn = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLUListElement>(null);
-
   const unavailable = p.disabled || p.options.length === 0;
-  // A menu that was only pre-opened (never opened by the owner) closes without pulling focus to its button.
-  const close = (refocus: boolean) => { setOpen(false); if (refocus && userOpened.current) btn.current?.focus(); };
-  const show = () => {
-    if (unavailable) return;
-    setActive(Math.max(0, p.options.findIndex((o) => o.value === p.selected)));
-    userOpened.current = true;
-    setOpen(true);
-  };
-  useDismiss(ref, (reason) => close(reason === "escape"), { enabled: open });
+  const shown = open && !unavailable;
+  // Escape belongs to useDismiss; Radix handles outside clicks of its own list.
+  useDismiss(ref, () => setOpen(false), { enabled: shown, outside: false });
+  useDismiss(ref, () => setPreview(false), { enabled: preview });
 
-  useEffect(() => {
-    if (open && userOpened.current) (menu.current?.children[active] as HTMLElement | undefined)?.focus();
-  }, [open, active]);
-
-  const choose = (v: T) => { p.onSelect(v); close(true); };
-  const onMenuKey = (e: KeyboardEvent) => {
-    const n = p.options.length;
-    if (n === 0) return;
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") setActive((a) => (a + (e.key === "ArrowDown" ? 1 : n - 1)) % n);
-    else if (e.key === "Home") setActive(0);
-    else if (e.key === "End") setActive(n - 1);
-    else if (e.key === "Enter" || e.key === " ") choose(p.options[active].value);
-    else if (e.key === "Tab") { close(true); return; } // default Tab then moves on from the button
-    else return;
-    e.preventDefault();
-    e.stopPropagation();
+  // Radix refuses "" as an item value, so its items are known by their index.
+  const index = p.options.findIndex((o) => o.value === p.selected);
+  const trigger = {
+    title: p.label,
+    "aria-label": p.label,
+    disabled: unavailable,
+    className: cn(!p.buttonText && "w-control-md justify-center px-0"),
   };
+  const content = (
+    <>
+      {p.icon && <Icon name={p.icon} size={12} />}
+      {p.buttonText && <span className="dropdown-text whitespace-nowrap">{p.buttonText}</span>}
+      {p.buttonText && <Icon name="chevronDown" size={12} />}
+    </>
+  );
+  const side = p.placement === "above" ? "top" : "bottom";
 
   return (
-    <div className={`dropdown ${p.className ?? ""}`} ref={ref}>
-      <button type="button" ref={btn} className="icon-btn dropdown-btn" title={p.label} aria-label={p.label}
-        aria-haspopup="listbox" aria-expanded={open} disabled={unavailable} onClick={() => (open ? close(false) : show())}
-        onKeyDown={(e) => { if (!open && e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); show(); } }}>
-        {p.icon && <Icon name={p.icon} />}
-        {p.buttonText && <span className="dropdown-text">{p.buttonText}</span>}
-        {p.buttonText && <Icon name="chevronDown" size={14} />}
-      </button>
-      {open && !unavailable && (
-        <ul className={`dropdown-menu ${p.placement === "above" ? "is-above" : ""}`.trim()} role="listbox" aria-label={p.label} ref={menu} onKeyDown={onMenuKey}>
-          {p.options.map((o, i) => {
-            const on = o.value === p.selected;
-            return (
-              <li key={String(o.value)} role="option" aria-selected={on} tabIndex={-1}
-                className={`dropdown-item ${on ? "is-selected" : ""}`.trim()}
-                onMouseEnter={() => setActive(i)} onClick={() => choose(o.value)}>
-                {o.label}
-                {on && <span className="dropdown-item-check"><Icon name="check" size={16} /></span>}
-              </li>
-            );
-          })}
-        </ul>
+    <div className={cn("relative inline-block", p.className)} ref={ref}>
+      {preview && !unavailable ? (
+        <>
+          <button type="button" {...trigger} className={cn(selectTriggerClass, trigger.className)}
+            role="combobox" aria-expanded onClick={() => setPreview(false)}>{content}</button>
+          <ul className={cn(selectPanelClass, "absolute left-0 z-20 m-0 min-w-[max(100%,160px)] list-none", side === "top" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]")}
+            role="listbox" aria-label={p.label}>
+            {p.options.map((o) => (
+              <li key={String(o.value)} role="option" aria-selected={o.value === p.selected} className={selectItemClass}
+                data-state={o.value === p.selected ? "checked" : "unchecked"}
+                onClick={() => { p.onSelect(o.value); setPreview(false); }}>{o.label}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <Select open={shown} onOpenChange={setOpen} value={index < 0 ? "" : String(index)}
+          onValueChange={(key) => { const o = p.options[Number(key)]; if (o) p.onSelect(o.value); }}>
+          <SelectTrigger {...trigger}>{content}</SelectTrigger>
+          <SelectContent side={side} align="start" aria-label={p.label} onEscapeKeyDown={(e) => e.preventDefault()}>
+            {p.options.map((o, i) => <SelectItem key={String(o.value)} value={String(i)}>{o.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
       )}
     </div>
   );
